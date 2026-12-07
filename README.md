@@ -10,7 +10,7 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 <img src="docs/screenshots/log-game.jpg" width="200" alt="Log game screen">
 <img src="docs/screenshots/squads.jpg" width="200" alt="Squads screen">
 <img src="docs/screenshots/stats.jpg" width="200" alt="Stats screen">
-<img src="docs/screenshots/card-viewer.jpg" width="200" alt="Card viewer">
+<img src="docs/screenshots/rules.jpg" width="200" alt="Rules tab">
 </p>
 
 *(Screenshots use made-up players and games.)*
@@ -22,6 +22,7 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 - [What it does](#what-it-does)
 - [Installing it on your phone](#installing-it-on-your-phone)
 - [Signing in to sync and back up](#signing-in-to-sync-and-back-up)
+- [Getting around](#getting-around)
 - [The tabs](#the-tabs)
   - [Log game](#log-game)
   - [History](#history)
@@ -45,10 +46,10 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 ## What it does
 
 - **Build squads** of 3 units and 9 tactics cards, with the deck rules checked for you as you pick.
-- **Log games**: date, scenario, both players, their squads, VP and notes. The app works out the winner, including tie-breaks.
+- **Log games**: date, scenario, both players, their squads, which tactics cards were actually played, VP and notes. The app works out the winner, including tie-breaks.
 - **History** of every game, which you can filter, edit or delete.
-- **Stats**: win rates by player and squad, most-used units and cards, and scenario averages.
-- **Challenger Cup registrations**: register 3 tournament squads (4 units and 12 tactics each), with all the cross-squad rules checked.
+- **Stats**: win rates by player and squad, most-used units and cards, the tactics cards that get played most, and scenario averages. Filter by game type or by one player.
+- **Challenger Cup registrations**: register 3 tournament squads (4 units and 12 tactics each), with all the cross-squad rules checked. Any tournament squad can also be cut down to a 3 + 9 squad for Friendly games.
 - **Card library**: every unit, tactics card and token, with sharp images you can zoom, the unit's rules side and model photo, and the full card text.
 - **Scenario guides**: maps, setup, scoring and special rules for each scenario.
 - **Rules**: the Official Core Rulebook split into pages you can search, with Bandai's official Q&A under each rule and on each card.
@@ -112,9 +113,17 @@ Good to know:
 
 ---
 
-## The tabs
+## Getting around
 
-Across the top are eight tabs. On a phone, swipe the tab bar sideways to see them all.
+At the top of the app is the **Gundam Assemble** title banner, and under it a menu of nine icon tiles, one for each part of the app:
+
+**Log game · History · Squads · Tournament · Stats · Scenarios · Cards · Rules · Sync**
+
+On a phone the tiles sit in two rows, so they're all in view at once; on a wider screen they fit on one row. The tile you're on is highlighted. The banner and menu scroll away as you scroll down a page; scroll back to the top to switch to another part. Short messages, such as "Deleted." or a reminder of what still needs filling in, appear in a bar that stays pinned at the top of the screen.
+
+---
+
+## The tabs
 
 ### Log game
 
@@ -127,7 +136,10 @@ Record a game as you play or straight after.
 3. For each side, **Red player** and **Blue player**:
    - **Player**: pick a name, or **Add new player…** to type a new one. New names are remembered for next time.
    - **VP**: the victory points they scored.
-   - **The squad**: pick a **Saved squad** to fill in all 3 units and 9 cards in one tap, or choose the units and cards one by one. Tactics cards are colour-coded: red for Attack, blue for Command, orange for Response.
+   - **The squad**: pick a **Saved squad** to fill in all 3 units and 9 cards in one tap, or choose the units and cards one by one. Tactics cards are colour-coded: red for Attack, blue for Command, orange for Response. Cards you can't add are greyed out with the reason, such as "(already chosen)" or "(needs Zeon)".
+   - The **Saved squad** list also has your **tournament squads**. Pick one and untick 1 unit and 3 tactics cards to leave the 3 + 9 you played.
+   - **Played**: tick the box next to each tactics card that was actually played during the game. Stats use this to show which cards earn their place.
+   - If you entered a squad by hand, tick **Save this squad to my Squads list** and give it a name to keep it for next time.
 4. If the VP are tied, the app asks the tie-break question (see [Who wins](#who-wins-vp-and-ties)).
 5. Add **Notes** if you like (key moments, house rules, what to try next time) and tap **Save game**.
 
@@ -145,6 +157,7 @@ Every game, newest first, showing the date, scenario, result, both players' VP, 
 - **Edit** opens the game in the Log game form so you can fix anything. **Delete** asks "Sure?" before it removes the game.
 - Tap a scenario name to open its overview.
 - "(tie-break)" next to the result means the VP were level and the tie-break decided it.
+- Tactics cards that were ticked as **Played** are outlined with a ✓.
 
 ### Squads
 
@@ -152,7 +165,9 @@ Every game, newest first, showing the date, scenario, result, both players' VP, 
 
 Build a squad once, then pick it whenever you log a game.
 
-- **New squad**: give it a name, choose 3 units and 9 tactics cards, add notes (how it plays, combos to remember), then **Save squad**. Pick units first: the trait rule depends on them.
+- **New squad**: give it a name, choose 3 units and 9 tactics cards, add notes (how it plays, combos to remember), then **Save squad**. Pick units first: the trait rule depends on them, and cards that can't go in the squad are greyed out.
+- **Start from a tournament squad**: pick one of your registered squads and untick 1 unit and 3 tactics cards to make a 3 + 9 squad from it.
+- Units and tactics cards in each saved squad are listed alphabetically.
 - Each squad shows its **win/loss record** from the games it was used in.
 - **Edit**, **Copy** (handy for trying a variation), **PDF** and **Delete** on each squad.
 - **Export all to PDF** puts every squad in one file.
@@ -165,22 +180,26 @@ For **Challenger Cup** events, where you register 3 squads up front.
 
 - **New registration**: name it (for example "Challenger Cup, March"), then fill in **3 squads of 4 units and 12 tactics cards**. Each can **Start from a saved squad** to save typing.
 - Give each squad a **Swiss round** (1, 2 or 3) and a **Top cut** game (Top 8, Top 4 or Final). Each round and each top-cut game needs exactly one squad.
+- While you pick, units and tactics cards already used in another of the 3 squads, and tactics cards whose trait no unit in that squad has, are greyed out and moved to the bottom of the list. Mass Produced units can still repeat inside their own squad.
 - The app checks all the registration rules as you go (see [Squad rules](#squad-rules-the-app-checks)) and marks it **Valid** or **Not valid**. You can save an unfinished one and come back later, but only valid ones can be used when logging a game.
 - Each registration shows its record overall and per squad, plus which cards you **left out most** in your games, to help you tune it.
-- **Edit**, **Copy**, **PDF** and **Delete** on each registration.
+- **Edit**, **Copy**, **PDF** and **Delete** on each registration, and **Save as squad** on each of its squads to turn it into a 3 + 9 squad on the Squads tab.
 
 ### Stats
 
 <img src="docs/screenshots/stats.jpg" width="240" alt="Stats tab">
 
-Filter by **Game type**, then see:
+Filter by **Game type** and by **Player**, then see:
 
 - **Totals**: games logged, number of players, average VP per player, and the most played scenario. A bar shows how often Red and Blue have won.
 - **Scenarios**: games played, average VP per player, average winning VP and average winning margin for each.
 - **Players**: each player's wins out of games played, win percentage and average VP.
 - **Squads**: each saved squad's win rate.
 - **Units**: how often each unit has been fielded and how often it won.
-- **Tactics cards**: the most used cards.
+- **Tactics cards**: how often each card was in a deck, and how often it was actually played.
+- **Most played tactics cards**: the cards ticked as Played most often, with the win rate in games where they were played.
+
+**Picking a player** shows only their games. The top shows their record (won, lost, drawn) and win percentage, **Opponents** replaces Players and shows how they've done against each person, and units, cards, squads and VP count only that player's side of each game.
 
 ### Scenarios
 
@@ -219,6 +238,8 @@ The full card library: every unit, tactics card and token.
 
 ### Rules
 
+<img src="docs/screenshots/rules.jpg" width="240" alt="Rules tab">
+
 The Official Core Rulebook and Bandai's official Q&A, built into the app so they work without internet. The top of the tab shows which rulebook version is used (for example **Official Core Rulebook v1.2 · updated 6 Nov 2026**) and the date the Q&A was last checked, with links to Bandai's PDF and Q&A page.
 
 - **Contents**: the rulebook's chapters. Tap a chapter for its sections, then a section to read it, with its diagrams. Each section shows its page number, the Q&A answers about it, and buttons to go to the previous or next section.
@@ -228,6 +249,8 @@ The Official Core Rulebook and Bandai's official Q&A, built into the app so they
 - Q&A answers that are new or changed since the last check are marked **New** or **Updated**.
 
 ### Sync and backup
+
+The **Sync** tile in the menu.
 
 - **Cloud sync**: sign in with Google, see the sync status, **Sync now**, **Sign out**. See [Signing in](#signing-in-to-sync-and-back-up).
 - **Card images**: **Save all sharp card images** downloads them all at once (about 11 MB) so they're ready without internet. It shows how many are saved.
@@ -320,7 +343,7 @@ Things that need internet:
 
 Plain HTML, CSS and JavaScript with no build step, hosted on GitHub Pages from the `main` branch.
 
-- `index.html`, `style.css`, `app.js` (main app), `tour.js` (Challenger Cup formats and registrations), `cardview.js` (card viewer), `carddata.js` (card text), `scenarios.js` (scenario data), `pdf.js` (PDF export using jsPDF in `lib/`, MIT licence).
+- `index.html` (banner and icon menu), `style.css`, `app.js` (main app), `tour.js` (Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker), `cardview.js` (card viewer), `carddata.js` (card text), `scenarios.js` (scenario data), `pdf.js` (PDF export using jsPDF in `lib/`, MIT licence).
 - `img/` holds small card images and scenario maps; sharp images are loaded from Bandai's site and cached by the service worker.
 - `sw.js` caches the app for offline use. Bump `V` in it whenever you change files.
 - Data lives in `localStorage` (key `gat1`).
