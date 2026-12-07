@@ -7,7 +7,8 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 > This is a fan-made app. It is not made by, endorsed by or affiliated with Bandai Namco or BANDAI SPIRITS. Gundam Assemble, its card art and its card text belong to their owners. Sharp card images are loaded from Bandai's official card list website.
 
 <p>
-<img src="docs/screenshots/log-game.jpg" width="200" alt="Log game screen">
+<img src="docs/screenshots/home.jpg" width="200" alt="Home screen">
+<img src="docs/screenshots/log-game-squads.jpg" width="200" alt="Log game screen">
 <img src="docs/screenshots/squads.jpg" width="200" alt="Squads screen">
 <img src="docs/screenshots/stats.jpg" width="200" alt="Stats screen">
 <img src="docs/screenshots/rules.jpg" width="200" alt="Rules tab">
@@ -47,7 +48,7 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 
 - **Build squads** of 3 units and 9 tactics cards, with the deck rules checked for you as you pick.
 - **Log games**: date, scenario, both players, their squads, which tactics cards were actually played, VP and notes. The app works out the winner, including tie-breaks.
-- **History** of every game, which you can filter, edit or delete.
+- **History** of every game, which you can filter, open for the full details with card pictures, edit or delete.
 - **Stats**: win rates by player and squad, most-used units and cards, the tactics cards that get played most, and scenario averages. Filter by game type or by one player.
 - **Challenger Cup registrations**: register 3 tournament squads (4 units and 12 tactics each), with all the cross-squad rules checked. Any tournament squad can also be cut down to a 3 + 9 squad for Friendly games.
 - **Card library**: every unit, tactics card and token, with sharp images you can zoom, the unit's rules side and model photo, and the full card text.
@@ -99,7 +100,7 @@ With a Google account:
 
 How to sign in:
 
-1. Open the **Sync and backup** tab.
+1. Open **Sync and backup** (the cloud button at the top right).
 2. Tap **Sign in with Google** and pick your account.
 3. You'll see "Signed in as …" and the sync status, such as **Up to date** and when it last synced.
 
@@ -126,9 +127,9 @@ Every page has a slim bar at the top with the Gundam Assemble logo. Tap **☰** 
 
 At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto follows your phone), and **Sync and backup** opens sign-in, backup files and card images. The cloud button at the top right goes there too. Short messages, such as "Deleted." or a reminder of what still needs filling in, appear in a bar under the top bar.
 
-**Choosing cards.** In Log game, Squads and Tournament, tap **Units** or **Tactics** to open a full-screen picker with the card pictures. Tap a card to add it and tap it again to remove it. Filter by Attack, Command or Response, or search by name, pack number or trait. Cards you can't add (a trait none of your units have, already chosen, or used in another tournament squad) are listed under **Unavailable**, which is closed until you tap it and says why for each card. Cards already in another tournament squad come first there, with a gold border and a tick. In Log game, **Played** is a section you open on the page and tap each tactics card you played.
+**Choosing cards.** In Log game, Squads and Tournament, tap **Units** or **Tactics** to open a full-screen picker with the card pictures. Tap a card to add it and tap it again to remove it. Filter by Attack, Command or Response, or search by name, pack number or trait. Cards you can't add (a trait none of your units have, already chosen, or used in another tournament squad) are listed under **Unavailable**, which is closed until you tap it and says why for each card. Cards already in another tournament squad come first there, with a gold border and a tick. Tap **Done** to go back.
 
-**Viewing squads.** Tapping a saved squad or a tournament registration opens it to look at, with the card pictures. Tap **Edit** to change it, or the back arrow to return to the list. You can type the VP score or use the − and + buttons.
+**Look first, then edit.** Tapping a saved squad, a tournament registration or a game in History opens it to look at, with the card pictures. Nothing changes until you tap **Edit**. The back button returns you to the list.
 
 ---
 
@@ -138,16 +139,16 @@ At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto fo
 
 Record a game as you play or straight after.
 
-<img src="docs/screenshots/log-game.jpg" width="240" alt="New game form"> <img src="docs/screenshots/log-game-squads.jpg" width="240" alt="Picking a squad's units and tactics cards">
+<img src="docs/screenshots/log-game.jpg" width="240" alt="New game form"> <img src="docs/screenshots/log-game-squads.jpg" width="240" alt="A player's squad with the Played section open">
 
 1. **Game type**: **Friendly** for casual games, or **Challenger Cup** for a tournament game. For a Challenger Cup game, also choose the **Round** (Round 1, 2 or 3, Top 8, Top 4 or Final).
-2. **Date** (today is filled in) and **Scenario**. Once you pick a scenario, its scoring appears underneath, and **Scenario details** opens the full map and rules.
+2. **Date** (today is filled in) and **Scenario**. Once you pick a scenario, its scoring appears underneath, and **Scenario details** opens the full map and rules. **How the winner is decided** opens to show the tie-break rule for this game type.
 3. For each side, **Red player** and **Blue player**:
    - **Player**: pick a name, or **Add new player…** to type a new one. New names are remembered for next time.
-   - **VP**: the victory points they scored.
-   - **The squad**: pick a **Saved squad** to fill in all 3 units and 9 cards in one tap, or choose the units and cards one by one. Tactics cards are colour-coded: red for Attack, blue for Command, orange for Response. Cards you can't add are greyed out with the reason, such as "(already chosen)" or "(needs Zeon)".
+   - **VP**: next to the player's colour. Type the score (numbers only) or use the **−** and **+** buttons.
+   - **The squad**: pick a **Saved squad** to fill in all 3 units and 9 cards in one tap, or tap **Units** and **Tactics** to choose them in the card picker. The rows show the cards you've chosen as small pictures. Tactics cards are colour-coded: red for Attack, blue for Command, orange for Response. Cards you can't add are under **Unavailable**, with the reason, such as "Already chosen" or "Needs Zeon".
    - The **Saved squad** list also has your **tournament squads**. Pick one and untick 1 unit and 3 tactics cards to leave the 3 + 9 you played.
-   - **Played**: tick the box next to each tactics card that was actually played during the game. Stats use this to show which cards earn their place.
+   - **Played**: tap to open the section under the squad, then tap each tactics card that was actually played. Played cards turn gold with a tick, and the heading counts them (for example "2 of 9 played"). Tap the heading again to close it. Stats use this to show which cards earn their place.
    - If you entered a squad by hand, tick **Save this squad to my Squads list** and give it a name to keep it for next time.
 4. If the VP are tied, the app asks the tie-break question (see [Who wins](#who-wins-vp-and-ties)).
 5. Add **Notes** if you like (key moments, house rules, what to try next time) and tap **Save game**.
@@ -158,27 +159,29 @@ As you fill in a squad, any rule problems show in red under that player, for exa
 
 ### History
 
-<img src="docs/screenshots/history.jpg" width="240" alt="History tab">
+<img src="docs/screenshots/history.jpg" width="240" alt="History tab"> <img src="docs/screenshots/game-details.jpg" width="240" alt="Game details">
 
-Every game, newest first, showing the date, scenario, result, both players' VP, squads, units and cards, and your notes.
+Every game, newest first, one row each: the players, who won, the game type, scenario, date and score.
+
+**Tap a game** for its details: the score, both players and squads, your notes, and a **Red / Blue** switch that shows that player's units and tactics cards as pictures. Cards that were played have a **Played** badge.
 
 - **Filters** at the top: **Game type** (Friendly or Challenger Cup), **Player**, and **Squad**. Picking a player shows their won/lost/drawn record; picking a squad shows its record.
-- **Edit** opens the game in the Log game form so you can fix anything. **Delete** asks "Sure?" before it removes the game.
+- On the game details, **Edit** opens the game in the Log game form so you can fix anything. **Delete** asks "Sure?" before it removes the game.
 - Tap a scenario name to open its overview.
 - "(tie-break)" next to the result means the VP were level and the tie-break decided it.
-- Tactics cards that were ticked as **Played** are outlined with a ✓.
 
 ### Squads
 
-<img src="docs/screenshots/squads.jpg" width="240" alt="Squads tab">
+<img src="docs/screenshots/squads.jpg" width="240" alt="Squads tab"> <img src="docs/screenshots/squad-view.jpg" width="240" alt="Viewing a squad">
 
 Build a squad once, then pick it whenever you log a game.
 
-- **New squad**: give it a name, choose 3 units and 9 tactics cards, add notes (how it plays, combos to remember), then **Save squad**. Pick units first: the trait rule depends on them, and cards that can't go in the squad are greyed out.
+- Each squad in the list shows its unit pictures, its record and how many Attack, Command and Response cards it has. **Tap a squad** to view it: its record, unit and tactics card pictures (tap one to enlarge) and notes. Tap **Edit** to change it.
+- **New squad**: give it a name, tap **Units** and **Tactics** to choose 3 units and 9 tactics cards in the card picker, add notes (how it plays, combos to remember), then **Save squad**. Pick units first: the trait rule depends on them, and cards that can't go in the squad are moved to **Unavailable**.
 - **Start from a tournament squad**: pick one of your registered squads and untick 1 unit and 3 tactics cards to make a 3 + 9 squad from it.
 - Units and tactics cards in each saved squad are listed alphabetically.
 - Each squad shows its **win/loss record** from the games it was used in.
-- **Edit**, **Copy** (handy for trying a variation), **PDF** and **Delete** on each squad.
+- **Edit**, **Copy** (handy for trying a variation), **PDF** and **Delete** on each squad, in the list and on the squad's page.
 - **Export all to PDF** puts every squad in one file.
 
 A game only counts towards a squad's record if the squad was picked from **Saved squad** and the units and cards weren't changed.
@@ -187,9 +190,10 @@ A game only counts towards a squad's record if the squad was picked from **Saved
 
 For **Challenger Cup** events, where you register 3 squads up front.
 
-- **New registration**: name it (for example "Challenger Cup, March"), then fill in **3 squads of 4 units and 12 tactics cards**. Each can **Start from a saved squad** to save typing.
+- **Tap a registration** to view it: whether it's valid, its record, and each squad's rounds, unit and tactics card pictures. Tap **Edit** to change it.
+- **New registration**: name it (for example "Challenger Cup, March"), then fill in **3 squads of 4 units and 12 tactics cards** using the card picker. Each can **Start from a saved squad** to save typing.
 - Give each squad a **Swiss round** (1, 2 or 3) and a **Top cut** game (Top 8, Top 4 or Final). Each round and each top-cut game needs exactly one squad.
-- While you pick, units and tactics cards already used in another of the 3 squads, and tactics cards whose trait no unit in that squad has, are greyed out and moved to the bottom of the list. Mass Produced units can still repeat inside their own squad.
+- While you pick, units and tactics cards already used in another of the 3 squads, and tactics cards whose trait no unit in that squad has, are moved to **Unavailable**. Cards used in another squad come first there, with a gold border, a tick and the squad they're in. Mass Produced units can still repeat inside their own squad.
 - The app checks all the registration rules as you go (see [Squad rules](#squad-rules-the-app-checks)) and marks it **Valid** or **Not valid**. You can save an unfinished one and come back later, but only valid ones can be used when logging a game.
 - Each registration shows its record overall and per squad, plus which cards you **left out most** in your games, to help you tune it.
 - **Edit**, **Copy**, **PDF** and **Delete** on each registration, and **Save as squad** on each of its squads to turn it into a 3 + 9 squad on the Squads tab.
@@ -259,7 +263,7 @@ The Official Core Rulebook and Bandai's official Q&A, built into the app so they
 
 ### Sync and backup
 
-The **Sync** tile in the menu.
+Open it from **Sync and backup** at the bottom of the side menu, or the cloud button at the top right.
 
 - **Cloud sync**: sign in with Google, see the sync status, **Sync now**, **Sign out**. See [Signing in](#signing-in-to-sync-and-back-up).
 - **Card images**: **Save all sharp card images** downloads them all at once (about 11 MB) so they're ready without internet. It shows how many are saved.
@@ -325,7 +329,7 @@ After you've opened the app once with internet, it works fully offline: logging 
 Things that need internet:
 
 - **Signing in** and **syncing** (changes made offline sync automatically when you're back online).
-- **Sharp card images** the first time you view each one. Use **Save all sharp card images** on the Sync and backup tab before a tournament or anywhere with bad signal. Without them, the smaller built-in images still show.
+- **Sharp card images** the first time you view each one. Use **Save all sharp card images** on the Sync and backup page before a tournament or anywhere with bad signal. Without them, the smaller built-in images still show.
 
 ---
 
@@ -341,7 +345,7 @@ Things that need internet:
 ## Questions and problems
 
 - **I don't see "Add to Home screen"**: make sure you're in Chrome (Android) or Safari (iPhone), not inside another app's built-in browser (like opening the link from WhatsApp or Instagram). Open the link in the browser itself.
-- **My data is gone on a new phone**: sign in with the same Google account on the Sync and backup tab, or load your backup file.
+- **My data is gone on a new phone**: sign in with the same Google account on the Sync and backup page, or load your backup file.
 - **A card image is blurry**: that's the small built-in image. Open it with internet once to get the sharp version, or use Save all sharp card images.
 - **I can't save a game**: look for red messages under each player; a squad rule isn't met, or the VP are tied and the tie-break question needs answering.
 - **New cards are missing**: they get added in app updates. Ask Liam.
@@ -352,7 +356,7 @@ Things that need internet:
 
 Plain HTML, CSS and JavaScript with no build step, hosted on GitHub Pages from the `main` branch.
 
-- `index.html` (banner and icon menu), `style.css`, `app.js` (main app), `tour.js` (Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker), `cardview.js` (card viewer), `carddata.js` (card text), `scenarios.js` (scenario data), `pdf.js` (PDF export using jsPDF in `lib/`, MIT licence).
+- `index.html` (top bar and side menu), `style.css`, `app.js` (main app), `ui.js` (side menu, theme, Home, game details, squad and registration views, and the card picker, which fills in the hidden form fields so the rule checks in `app.js` and `tour.js` still apply), `tour.js` (Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker), `cardview.js` (card viewer), `carddata.js` (card text), `scenarios.js` (scenario data), `pdf.js` (PDF export using jsPDF in `lib/`, MIT licence).
 - `img/` holds small card images and scenario maps; sharp images are loaded from Bandai's site and cached by the service worker.
 - `sw.js` caches the app for offline use. Bump `V` in it whenever you change files.
 - Data lives in `localStorage` (key `gat1`).
