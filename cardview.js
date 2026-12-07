@@ -34,7 +34,8 @@ function info(k){var c=cd(k);if(!c)return'<p class="mute">No details for this ca
  if(c.e)h+='<p><em>Effect</em> '+tx(c.e)+'</p>';if(c.c)h+='<p><em class="crit">Critical</em> '+tx(c.c)+'</p>';
  if(c.w&&c.w.length)h+='<h3>'+(c.w.length>1?"Weapons":"Weapon")+'</h3>'+c.w.map(weap).join("");
  if(c.a&&c.a.length)h+='<h3>Abilities</h3>'+c.a.map(function(x){return '<div class="cvw"><div class="cvwh"><b>'+esc(x.n)+'</b>'+(x.k?'<span class="ab ab-'+esc(x.k)+'">'+esc(KIND[x.k]||x.k)+'</span>':"")+(x.cost?'<span class="kw en">'+esc(x.cost)+'</span>':"")+'</div>'+(x.e?'<p>'+tx(x.e)+'</p>':"")+'</div>'}).join("");
- h+='<p class="mute">'+esc(c.set)+' · details from the official card list</p>';return h}
+ h+='<p class="mute">'+esc(c.set)+' · details from the official card list</p>';
+ if(window.RV)h+=RV.cardRulings(k);return h}
 function hasHD(){return typeof caches!=="undefined"}
 function setImg(){var k=st.list[st.i],F=faces(k),f=F[st.f],box=document.querySelector("#lb .cvimg");if(!box)return;
  var im=box.querySelector("img"),msg=box.querySelector(".cvmsg"),want=f.src;st.z=1;zoom(1);

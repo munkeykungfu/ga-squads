@@ -206,7 +206,8 @@ function scr(){var f=$("#gf"),e=$("#scr");if(!f||!e)return;var z=scnBy(f.element
  e.hidden=false;e.innerHTML='<span><b>Scoring:</b> '+z.vp.map(function(v){return esc(v[0])+" "+esc(v[1])}).join(" · ")+'</span><button type="button" class="sm" data-a="scni">Scenario details</button>'}
 
 function R(){
- $("#app").innerHTML=({log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,lib:vLib})[tab]();
+ $("#app").innerHTML=({log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,rules:function(){return RV.view()},lib:vLib})[tab]();
+ if(tab==="rules")RV.after();
  if(tab==="log"){fmtUI();if(ge)fillLog();deck("red");deck("blue");vp();scr()}
  if(tab==="sq"&&sqe!==null){fillSq();deck("sq")}
  if(tab==="tour"&&tse!==null){fillTs();tChk()}
@@ -219,7 +220,7 @@ function go(t,m){tab=t;arm="";say(m||"");R();window.scrollTo(0,0)}
 document.addEventListener("click",function(e){
  if(e.target.id==="lb")return lbx();
  var b=e.target.closest("button");if(!b)return;
- if(b.dataset.t){ge="";sqe=null;scv="";return go(b.dataset.t)}
+ if(b.dataset.t){ge="";sqe=null;scv="";if(b.dataset.t==="rules"&&tab==="rules"&&window.RV)RV.reset();return go(b.dataset.t)}
  var a=b.dataset.a,i=b.dataset.i;
  if(a==="gdel"||a==="sqdel"){var k=(a==="gdel"?"g":"s")+i;if(arm!==k){arm=k;return R()}
   S.del[i]=now();if(a==="gdel")S.games=S.games.filter(function(g){return g.id!==i});else{S.squads=S.squads.filter(function(q){return q.id!==i});if(hfs===i)hfs=""}

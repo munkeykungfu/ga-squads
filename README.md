@@ -30,6 +30,7 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
   - [Stats](#stats)
   - [Scenarios](#scenarios)
   - [Cards](#cards)
+  - [Rules](#rules)
   - [Sync and backup](#sync-and-backup)
 - [Squad rules the app checks](#squad-rules-the-app-checks)
 - [Who wins: VP and ties](#who-wins-vp-and-ties)
@@ -50,6 +51,7 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 - **Challenger Cup registrations**: register 3 tournament squads (4 units and 12 tactics each), with all the cross-squad rules checked.
 - **Card library**: every unit, tactics card and token, with sharp images you can zoom, the unit's rules side and model photo, and the full card text.
 - **Scenario guides**: maps, setup, scoring and special rules for each scenario.
+- **Rules**: the Official Core Rulebook split into pages you can search, with Bandai's official Q&A under each rule and on each card.
 - **PDF export** of your squads or tournament registration, as a tidy list or as card images.
 - **Works offline**, and with an optional **Google sign-in** your data syncs between devices and is backed up online.
 
@@ -213,6 +215,17 @@ The full card library: every unit, tactics card and token.
 - Swipe left or right, or use the **‹ ›** arrows, to go to the next card.
 - Below the image is the card's text written out: HP, VP and TL for units, traits, each **weapon** with its Timeline, Range and Strength, effects and Critical effects, and **abilities** with their type and Energy cost.
 - **Tokens**: units that place tokens on the board (such as Gundam Aerial's BIT Stave or the Zaku Minelayer's Space Mines) list their tokens, and token cards link back to the unit that places them.
+- **Rulings**: any of Bandai's official Q&A answers about the card are listed at the bottom.
+
+### Rules
+
+The Official Core Rulebook and Bandai's official Q&A, built into the app so they work without internet. The top of the tab shows which rulebook version is used (for example **Official Core Rulebook v1.2 · updated 6 Nov 2026**) and the date the Q&A was last checked, with links to Bandai's PDF and Q&A page.
+
+- **Contents**: the rulebook's chapters. Tap a chapter for its sections, then a section to read it, with its diagrams. Each section shows its page number, the Q&A answers about it, and buttons to go to the previous or next section.
+- **All Q&A**: every answer, by topic (Bandai's categories) or by set for card rulings. Tap a question to show the answer. Tags under an answer open the card, the rulebook section or the topic it's about.
+- **Search** looks through the rulebook, the glossary and the Q&A at once and highlights what it found. Opening a rulebook result highlights the words on that page.
+- **Glossary**: all the rulebook's terms, A to Z.
+- Q&A answers that are new or changed since the last check are marked **New** or **Updated**.
 
 ### Sync and backup
 
@@ -311,6 +324,17 @@ Plain HTML, CSS and JavaScript with no build step, hosted on GitHub Pages from t
 - `img/` holds small card images and scenario maps; sharp images are loaded from Bandai's site and cached by the service worker.
 - `sw.js` caches the app for offline use. Bump `V` in it whenever you change files.
 - Data lives in `localStorage` (key `gat1`).
+- `rules.js` (rulebook text), `qa.js` (Bandai's Q&A) and `rulesview.js` (Rules tab). `rules.js` and `img/rules/` are built from the PDF; `qa.js` from a Q&A scrape. Don't edit them by hand.
+
+### Updating the rules and Q&A
+
+When Bandai publishes a new rulebook:
+
+    pip install pymupdf
+    python3 tools/build-rules.py "<rulebook.pdf>" <version> <updated YYYY-MM-DD> "<PDF url>"
+    node tools/build-qa.js <qa.json> <Q&A check date>   # re-links the Q&A to the new sections
+
+When Bandai adds Q&A: open their Q&A page in a browser, run `tools/scrape-qa.js` in the console, save the result as `qa.json`, then run `node tools/build-qa.js qa.json <today>`. Answers are matched by Bandai's question number; new and changed ones are marked with that date. Then bump `V` in `sw.js`.
 
 ### Cloud sync
 
