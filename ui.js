@@ -67,19 +67,19 @@ function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g
 function grid(list,cls,cols){var keys=list.map(key).filter(Boolean);return '<div class="vg c'+cols+'">'+list.map(function(n){return '<button class="uc" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'">'+thumb(n,cls)+'<span>'+esc(cname(n))+'</span></button>'}).join("")+'</div>'}
 function mix(t){var c={A:0,C:0,R:0};t.forEach(function(n){if(c[ty(n)]!=null)c[ty(n)]++});return["A","C","R"].filter(function(k){return c[k]}).map(function(k){return '<span class="mx ty-'+k+'"><i></i>'+c[k]+" "+TN[k]+'</span>'}).join("")}
 function sqView(id){var q=sqBy(id);if(!q){sqv="";return null}var r=sqRec(q.id);
- return '<p class="bk"><button class="sm" data-a="sqback">'+ic("back")+' Squads</button></p><div class="vh"><h2>'+esc(q.name)+'</h2><button class="go" data-a="sqedit" data-i="'+q.id+'">'+ic("edit")+' Edit</button></div>'
+ return '<p class="bk"><button class="sm" data-a="sqback">'+ic("back")+' Squads</button></p><div class="vh"><h2>'+esc(q.name)+'</h2><button class="go" data-a="sqedit" data-i="'+esc(q.id)+'">'+ic("edit")+' Edit</button></div>'
  +'<p class="rec">'+recTxt(r)+'</p>'
  +'<h3>Units</h3>'+grid(q.u,"tu",3)+'<div class="hrow"><h3>Tactics cards</h3><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t,"tt",3)
  +(q.note?'<p class="gnote">'+esc(q.note)+'</p>':"")
- +'<div class="acts"><button class="sm" data-a="sqcopy" data-i="'+q.id+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+q.id+'">PDF</button><button class="sm" data-a="sqdel" data-i="'+q.id+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button></div>'}
+ +'<div class="acts"><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button><button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button></div>'}
 function tsView(id){var r=tsBy(id);if(!r){tsv="";return null}var ok=tsOk(r);
- return '<p class="bk"><button class="sm" data-a="tsback">'+ic("back")+' Tournament</button></p><div class="vh"><h2>'+esc(r.name)+'</h2><button class="go" data-a="tsedit" data-i="'+r.id+'">'+ic("edit")+' Edit</button></div>'
+ return '<p class="bk"><button class="sm" data-a="tsback">'+ic("back")+' Tournament</button></p><div class="vh"><h2>'+esc(r.name)+'</h2><button class="go" data-a="tsedit" data-i="'+esc(r.id)+'">'+ic("edit")+' Edit</button></div>'
  +'<p><span class="'+(ok?"rec":"bad")+'">'+(ok?"Valid":"Not valid yet: tap Edit to fix it")+'</span> · <span class="rec">'+recTxt(tsRec(r.id))+'</span></p>'
  +r.regs.map(function(q,i){var lo=leftOut(r,q);return '<section class="card tv"><div class="vh"><h3>'+esc(qn(q,i))+'</h3><span><span class="pill">'+RDN[q.r]+'</span> <span class="pill">'+RDN[q.c]+'</span></span></div><p class="rec">'+recTxt(tsRec(r.id,q))+'</p>'
   +'<p class="vl">Units</p>'+grid(q.u.filter(Boolean),"tu",4)+'<div class="hrow"><p class="vl">Tactics cards</p><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t.filter(Boolean),"tt",4)
   +(lo.n&&lo.top.length?'<p class="mute">Left out most: '+lo.top.map(esc).join(", ")+'</p>':'')+'<p><button class="sm" data-a="ts2sq" data-v="ts|'+esc(r.id)+'|'+i+'">Save as squad</button></p></section>'}).join("")
  +(r.note?'<p class="gnote">'+esc(r.note)+'</p>':'')
- +'<div class="acts"><button class="sm" data-a="tscopy" data-i="'+r.id+'">Copy</button><button class="sm" data-a="pdfts" data-i="'+r.id+'">PDF</button><button class="sm" data-a="tsdel" data-i="'+r.id+'">'+(arm==="t"+r.id?"Sure? Delete it":"Delete")+'</button></div>'}
+ +'<div class="acts"><button class="sm" data-a="tscopy" data-i="'+esc(r.id)+'">Copy</button><button class="sm" data-a="pdfts" data-i="'+esc(r.id)+'">PDF</button><button class="sm" data-a="tsdel" data-i="'+esc(r.id)+'">'+(arm==="t"+r.id?"Sure? Delete it":"Delete")+'</button></div>'}
 
 // ---------- summary rows that open the picker ----------
 // <button class="pkrow" data-f="gf" data-p="red" data-k="u" data-n="3" data-l="Units">, filled in by paint()
