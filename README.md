@@ -271,7 +271,6 @@ Open it from **Sync and backup** at the bottom of the side menu, or the cloud bu
   - **Download backup file** saves a `.json` file with everything in it. Keep it somewhere safe, or send it to yourself.
   - **Load backup file** restores from one. This **replaces** everything on the phone (and in your online copy, if you're signed in), so be sure first.
   - **Copy and paste backup instead** is for moving data from the old web version of the game log.
-- **Lists**: the names that fill the dropdowns for units, tactics cards and scenarios, one per line. You normally don't need to touch these; new cards are added in app updates.
 
 ---
 
