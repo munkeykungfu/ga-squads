@@ -126,7 +126,9 @@ Every page has a slim bar at the top with the Gundam Assemble logo. Tap **☰** 
 
 At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto follows your phone), and **Sync and backup** opens sign-in, backup files and card images. The cloud button at the top right goes there too. Short messages, such as "Deleted." or a reminder of what still needs filling in, appear in a bar under the top bar.
 
-**Choosing cards.** In Log game, Squads and Tournament, tap **Units** or **Tactics** to open a full-screen picker with the card pictures. Tap a card to add it and tap it again to remove it. Filter by Attack, Command or Response, or search by name, pack number or trait. Cards you can't add (a trait none of your units have, already chosen, or used in another tournament squad) are listed under **Unavailable**, which is closed until you tap it and says why for each card. In Log game, **Played** opens a list where you tap each tactics card you played. You can type the VP score or use the − and + buttons.
+**Choosing cards.** In Log game, Squads and Tournament, tap **Units** or **Tactics** to open a full-screen picker with the card pictures. Tap a card to add it and tap it again to remove it. Filter by Attack, Command or Response, or search by name, pack number or trait. Cards you can't add (a trait none of your units have, already chosen, or used in another tournament squad) are listed under **Unavailable**, which is closed until you tap it and says why for each card. Cards already in another tournament squad come first there, with a gold border and a tick. In Log game, **Played** is a section you open on the page and tap each tactics card you played.
+
+**Viewing squads.** Tapping a saved squad or a tournament registration opens it to look at, with the card pictures. Tap **Edit** to change it, or the back arrow to return to the list. You can type the VP score or use the − and + buttons.
 
 ---
 

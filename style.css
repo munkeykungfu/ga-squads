@@ -352,3 +352,20 @@ h3{margin-top:14px}
 .side.won .sh h3::after{content:none}
 .sh h3{white-space:nowrap}
 #msg{padding:6px 16px}#msg:empty{padding:0}
+/* view screens, played section, VP box (fixes round 2) */
+.vh{display:flex;align-items:center;justify-content:space-between;gap:10px}.vh h2,.vh h3{margin:16px 0 8px;min-width:0}.vh .go{display:inline-flex;align-items:center;gap:6px;flex:none}.vh .go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tv .vh h3{margin:0}
+.vg{display:grid;gap:8px;margin-bottom:6px}.vg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.vg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (min-width:700px){.vg.c3{grid-template-columns:repeat(6,minmax(0,1fr))}.vg.c4{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.vl{margin:10px 0 6px;font-weight:600}
+.mxs{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;color:var(--mute)}.mx i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--tc);margin-right:4px;vertical-align:-1px}
+.tsn{display:flex;flex-direction:column;gap:2px;margin-top:8px;font-size:.9rem}
+.pld{margin:0 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.pld summary{display:flex;align-items:center;gap:10px;min-height:50px;padding:8px 10px 8px 12px;list-style:none;cursor:pointer}.pld summary::-webkit-details-marker{display:none}
+.pld summary svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:var(--mute);transition:transform .15s}
+.pld[open] summary svg{transform:rotate(180deg)}
+.pldb{padding:0 8px 4px}.pldb .plr{min-height:56px}.pldb .tick svg{width:16px;height:16px}
+.pu.used .pui{position:relative;display:block;border-radius:6px;box-shadow:0 0 0 3px var(--gold)}.pu.used img,.pu.used .noimg{opacity:.7}.pu.used .tick{width:22px;height:22px;top:4px;right:4px}.pu.used>span:last-child{color:var(--ink);font-weight:600}
+.pui{display:block;position:relative}
+.vps input{display:block;box-sizing:border-box;width:68px;height:46px;padding:0!important;margin:0!important;line-height:normal;text-align:center;font-size:1.9rem}
+.vps input::placeholder{font-size:1.9rem;line-height:normal;color:var(--mute);opacity:.6;text-align:center}
