@@ -115,11 +115,18 @@ Good to know:
 
 ## Getting around
 
-At the top of the app is the **Gundam Assemble** title banner, and under it a menu of nine icon tiles, one for each part of the app:
+The app opens on **Home**: the title banner, a short description, a big **Log a game** button, and a switch between your **Recent games** (tap one for its details) and a quick **Stats** summary.
 
-**Log game · History · Squads · Tournament · Stats · Scenarios · Cards · Rules · Sync**
+Every page has a slim bar at the top with the Gundam Assemble logo. Tap **☰** (top left) to open the side menu:
 
-On a phone the tiles sit in two rows, so they're all in view at once; on a wider screen they fit on one row. The tile you're on is highlighted. The banner and menu scroll away as you scroll down a page; scroll back to the top to switch to another part. Short messages, such as "Deleted." or a reminder of what still needs filling in, appear in a bar that stays pinned at the top of the screen.
+- **Home**
+- **Play:** Log game · History · Tournament
+- **Build:** Squads · Cards
+- **Learn:** Scenarios · Rules · Stats
+
+At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto follows your phone), and **Sync and backup** opens sign-in, backup files and card images. The cloud button at the top right goes there too. Short messages, such as "Deleted." or a reminder of what still needs filling in, appear in a bar under the top bar.
+
+**Choosing cards.** In Log game, Squads and Tournament, tap **Units** or **Tactics** to open a full-screen picker with the card pictures. Tap a card to add it and tap it again to remove it. Filter by Attack, Command or Response, or search by name, pack number or trait. Cards you can't add (a trait none of your units have, already chosen, or used in another tournament squad) are listed under **Unavailable**, which is closed until you tap it and says why for each card. In Log game, **Played** opens a list where you tap each tactics card you played. You can type the VP score or use the − and + buttons.
 
 ---
 

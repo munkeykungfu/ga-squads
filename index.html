@@ -13,27 +13,36 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem("ga-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<div class="banner">
-<img src="icons/head.png" alt="" width="72" height="72">
-<h1>Gundam Assemble</h1>
-<p class="sub">Squads &amp; game log</p>
-<div class="pips" aria-hidden="true"><i></i><i></i><i></i></div>
-</div>
-<header>
+<header id="top">
+<button class="ib" id="mbtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button class="home" data-t="home" aria-label="Gundam Assemble home"><span class="brand"><img src="icons/head.png" alt="" width="36" height="36"><span><b>Gundam Assemble</b><span class="pips" aria-hidden="true"><i></i><i></i><i></i></span></span></span></button>
+<button class="ib" data-t="lib" aria-label="Sync and backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg></button>
+</header>
+<div id="veil" hidden></div>
+<aside id="drawer" aria-label="Menu" hidden>
+<div class="dh"><img src="icons/head.png" alt="" width="48" height="48"><span><b>Gundam Assemble</b><span class="pips" aria-hidden="true"><i></i><i></i><i></i></span></span><button class="ib" id="dclose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <nav id="nav">
+<button data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button>
+<p class="dg">Play</p>
 <button data-t="log"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Log game</span></button>
 <button data-t="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span></button>
-<button data-t="sq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span>Squads</span></button>
 <button data-t="tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg><span>Tournament</span></button>
-<button data-t="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span>Stats</span></button>
-<button data-t="scn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Scenarios</span></button>
+<p class="dg">Build</p>
+<button data-t="sq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span>Squads</span></button>
 <button data-t="db"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="11" height="16" rx="1.5"/><path d="M9 4V3h10a1 1 0 0 1 1 1v13h-1"/></svg><span>Cards</span></button>
+<p class="dg">Learn</p>
+<button data-t="scn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Scenarios</span></button>
 <button data-t="rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg><span>Rules</span></button>
-<button data-t="lib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span>Sync</span></button>
+<button data-t="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span>Stats</span></button>
 </nav>
-</header>
+<div class="df">
+<div class="thm" role="group" aria-label="Colour mode"><button data-a="theme" data-v="light">Light</button><button data-a="theme" data-v="dark">Dark</button><button data-a="theme" data-v="auto">Auto</button></div>
+<button class="dsync" data-t="lib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><span><b>Sync and backup</b><span>Google sign-in, backup files, card images</span></span></button>
+</div>
+</aside>
 <p id="msg" role="status"></p>
 <main id="app"></main>
 <script src="firebase-config.js"></script>
@@ -44,6 +53,7 @@
 <script src="qa.js"></script>
 <script src="rulesview.js"></script>
 <script src="tour.js"></script>
+<script src="ui.js"></script>
 <script src="pdf.js"></script>
 <script src="app.js"></script>
 <script type="module" src="sync.js"></script>
