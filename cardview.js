@@ -20,9 +20,19 @@ function cd(k){return(window.CD||{})[k]}
 function words(k){var c=cd(k);if(!c)return"";var a=[c.sig,c.type,c.e,c.c,c.tok&&c.tok.n,c.tok&&"token"];
  (c.w||[]).forEach(function(w){a.push(w.n,w.e,w.c,(w.tags||[]).join(" "))});(c.a||[]).forEach(function(x){a.push(x.n,x.k,x.e)});
  return a.filter(Boolean).join(" ")}
+// Special range area: grey origin hex (this unit) and red target hexes, flat-top, from weapon hx
+function hexSvg(t,R){var h=Math.sqrt(3)/2*R,pts=[[0,0,1]].concat(t.map(function(p){return[p[0],p[1],0]}));
+ var xs=pts.map(function(p){return p[0]*1.5*R}),ys=pts.map(function(p){return p[1]*h}),
+  x0=Math.min.apply(0,xs)-R-1,y0=Math.min.apply(0,ys)-h-1,w=Math.max.apply(0,xs)+R+1-x0,ht=Math.max.apply(0,ys)+h+1-y0;
+ function poly(cx,cy){var a=[];for(var i=0;i<6;i++){var g=Math.PI/3*i;a.push((cx+R*.94*Math.cos(g)).toFixed(1)+","+(cy+R*.94*Math.sin(g)).toFixed(1))}return a.join(" ")}
+ return '<svg viewBox="'+x0.toFixed(1)+' '+y0.toFixed(1)+' '+w.toFixed(1)+' '+ht.toFixed(1)+'" width="'+Math.round(w)+'" height="'+Math.round(ht)+'" aria-hidden="true">'
+  +pts.map(function(p,i){return '<polygon class="'+(p[2]?"o":"t")+'" points="'+poly(xs[i],ys[i])+'"/>'}).join("")+'</svg>'}
+function area(w){var t=w.hx;if(!t||!t.length)return"";
+ return '<div class="cvhx" role="img" aria-label="Attack area: '+t.length+' target hexes">'+hexSvg(t,13)
+  +'<div><p><b>Attack area</b> · '+t.length+' hexes</p><p class="lg"><i class="o"></i>This unit <i class="t"></i>Targets</p></div></div>'}
 function weap(w){var s=w.s||[];
  return '<div class="cvw"><div class="cvwh"><b>'+esc(w.n)+'</b>'+(w.tags||[]).map(function(t){return '<span class="kw">'+esc(t)+'</span>'}).join("")+'</div>'
-  +(s.length?'<div class="cvst"><span><i>Timeline</i>'+esc(s[0])+'</span><span><i>Range</i>'+esc(s[1]==="SP"?"Special":s[1])+'</span><span><i>Strength</i>'+esc(s[2])+'</span></div>':"")
+  +(s.length?'<div class="cvst"><span><i>Timeline</i>'+esc(s[0])+'</span><span><i>Range</i>'+esc(s[1]==="SP"?"Special":s[1])+'</span><span><i>Strength</i>'+esc(s[2])+'</span></div>':"")+area(w)
   +(w.e?'<p><em>Effect</em> '+tx(w.e)+'</p>':"")+(w.c?'<p><em class="crit">Critical</em> '+tx(w.c)+'</p>':"")+'</div>'}
 function info(k){var c=cd(k);if(!c)return'<p class="mute">No details for this card yet.</p>';var h="";
  if(isTok(k)){h+='<p class="cvty">Token</p>';if(c.of&&cd(c.of))h+='<p><em>Placed by</em> <button class="tg" data-cv="go" data-v="'+esc(c.of)+'">'+esc(cd(c.of).name)+'</button></p>';if(c.hp!=null)h+='<div class="cvhp"><span><i>HP</i>'+esc(c.hp)+'</span><span><i>VP</i>'+esc(c.vp)+'</span></div>'}
