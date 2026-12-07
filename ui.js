@@ -1,0 +1,152 @@
+// Layout: side drawer menu, colour mode, Home dashboard, game details, the full-screen card picker
+// and the "mark played" screen. Loaded after tour.js and before app.js; app.js calls UI.after()
+// at the end of every render. The pickers fill the same hidden dropdowns the forms always used,
+// so the existing checks (deck, tChk) still decide which cards are allowed.
+var hv="",hside="red",homeT="recent";
+var UI=(function(){
+var ICON={plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',chev:'<path d="M9 5l7 7-7 7"/>',back:'<path d="M15 5l-7 7 7 7"/>',
+ down:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',check:'<path d="M5 12l5 5 9-10"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
+function ic(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>'}
+function key(n){var m=/\[([A-Z0-9]+-U\d+A?)\]$/.exec(n||"")||/\(([A-Z0-9]+-T\d+)\)$/.exec(n||"");return m?m[1]:""}
+function img(n){var k=key(n);return k?"img/"+k+".jpg":""}
+function thumb(n,cls){var s=img(n);return s?'<img class="'+cls+'" src="'+s+'" alt="'+esc(cname(n))+'" loading="lazy" decoding="async">':'<span class="'+cls+' noimg">'+esc(cname(n))+'</span>'}
+var TN={A:"Attack",C:"Command",R:"Response"};
+function fd(d){if(!d)return"";var x=new Date(d+"T12:00:00");return isNaN(x)?esc(d):x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}
+function byDate(a,b){return b.d<a.d?-1:b.d>a.d?1:b.id<a.id?-1:1}
+function seg(list,cur,a){return '<div class="segc" role="group">'+list.map(function(x){return '<button type="button" data-a="'+a+'" data-v="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'"'+(x[2]?' class="'+x[2]+'"':"")+'>'+x[1]+'</button>'}).join("")+'</div>'}
+function first(p){return esc(String(p||"").split(" ")[0])}
+
+// ---------- drawer and colour mode ----------
+function drawer(o){var d=$("#drawer"),v=$("#veil");if(!d)return;d.hidden=!o;v.hidden=!o;$("#mbtn").setAttribute("aria-expanded",String(o));document.body.classList.toggle("dopen",o);
+ if(o){var c=d.querySelector('[aria-current="true"]')||d.querySelector("button");if(c)c.focus()}}
+function curTheme(){return document.documentElement.dataset.theme||"auto"}
+function theme(v){if(v==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;try{localStorage.setItem("ga-theme",v)}catch(e){}paintTheme()}
+function paintTheme(){document.querySelectorAll("[data-a=theme]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===curTheme()))});
+ var m=document.querySelector('meta[name="theme-color"]'),dk=curTheme()==="dark"||curTheme()==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;if(m)m.content=dk?"#10161f":"#16202e"}
+
+// ---------- Home ----------
+function row(g){var z=win(g),col=z==="red"?"r":z==="blue"?"b":"d",res=z==="draw"?"Draw":z?first(g[z].p)+" won":"";
+ var sc=function(v){return v==null?"–":v};
+ return '<button class="gr '+col+'" data-a="hopen" data-i="'+esc(g.id)+'"><i aria-hidden="true"></i><span class="gt"><b><span class="cr">'+first(g.red.p)+'</span> v <span class="cb">'+first(g.blue.p)+'</span>'+(res?" · "+res:"")+'</b><span>'+esc([gfmt(g)==="cc"?gtype(g):"Friendly",g.s].filter(Boolean).join(" · "))+(g.d?" · "+fd(g.d):"")+'</span></span><b class="gs">'+sc(g.red.v)+'–'+sc(g.blue.v)+'</b>'+ic("chev")+'</button>'}
+function homeStats(){if(!S.games.length)return '<p class="empty">Stats appear once you have logged a game.</p>';
+ var n=S.games.length,rw=0,bw=0,P={},pc=function(a,b){return b?Math.round(a/b*100):0};
+ S.games.forEach(function(g){var z=win(g);if(z==="red")rw++;if(z==="blue")bw++;["red","blue"].forEach(function(c){var p=g[c].p||c,o=P[p]||(P[p]={n:0,w:0});o.n++;if(z===c)o.w++})});
+ var pl=Object.keys(P).map(function(k){return[k,P[k]]}).sort(function(a,b){return pc(b[1].w,b[1].n)-pc(a[1].w,a[1].n)||b[1].n-a[1].n||a[0].localeCompare(b[0])}).slice(0,5);
+ var sq=S.squads.map(function(q){return[q,sqRec(q.id)]}).filter(function(e){return e[1].n}).sort(function(a,b){return b[1].w-a[1].w||a[1].l-b[1].l}).slice(0,3);
+ var t=function(v,l,c){return '<div class="tile '+c+'"><b>'+v+'</b><span>'+l+'</span></div>'};
+ return '<div class="tiles t3">'+t(n,n===1?"Game":"Games","g")+t(pc(rw,n)+"%","Red wins","r")+t(pc(bw,n)+"%","Blue wins","b")+'</div>'
+ +'<section class="card"><h3>Win rate by player</h3>'+pl.map(function(e){var p=pc(e[1].w,e[1].n);return '<div class="pr"><span>'+esc(e[0])+'</span><span class="bt"><i style="width:'+Math.max(3,p)+'%"></i></span><span>'+p+'% · '+e[1].w+' of '+e[1].n+'</span></div>'}).join("")+'</section>'
+ +(sq.length?'<section class="card"><h3>Top squads</h3>'+sq.map(function(e){var r=e[1];return '<div class="tsr"><span><b>'+esc(e[0].name)+'</b><span>'+r.n+(r.n===1?" game":" games")+'</span></span><b>'+r.w+'–'+r.l+(r.d?'–'+r.d:"")+'</b></div>'}).join("")+'</section>':"")
+ +'<p class="more"><button class="lnk" data-t="stats">See all stats</button></p>'}
+function home(){var G=S.games.slice().sort(byDate);
+ return '<div class="hero"><img src="icons/head.png" alt="" width="72" height="72"><h1>Gundam Assemble</h1><p class="sub">Squads &amp; game log</p><div class="pips" aria-hidden="true"><i></i><i></i><i></i></div></div>'
+ +'<p class="intro">Build squads for the Gundam Assemble tabletop game, log every game you play and see who is winning. Works offline on your phone, and syncs when you sign in with Google.</p>'
+ +'<button class="cta" data-t="log"><span class="ci">'+ic("plus")+'</span><span class="ct"><b>Log a game</b><span>'+(G.length?"Last game: "+fd(G[0].d):"Record your first game")+'</span></span></button>'
+ +seg([["recent","Recent games"],["stats","Stats"]],homeT,"homet")
+ +(homeT==="recent"?(G.length?'<div class="rl">'+G.slice(0,5).map(row).join("")+'</div><p class="more"><button class="lnk" data-t="hist">See all history</button></p>':'<p class="empty">No games yet. Tap Log a game to record your first one.</p>'):homeStats())}
+
+// ---------- History: game details ----------
+function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g){hv="";return null}
+ var z=win(g),tie=z&&z!=="draw"&&g.red.v===g.blue.v,c=hside==="blue"?"blue":"red",x=g[c],sv=function(v){return v==null?"–":v};
+ var lab=function(k){var w=z===k?' · Winner':"";return '<span class="dl '+k+'">'+(k==="red"?"Red":"Blue")+w+'</span>'};
+ var sqn=function(s){var q=s.sq&&sqBy(s.sq),r=s.ts&&tsBy(s.ts);return q?esc(q.name):r?esc(r.name):""};
+ var h='<p class="bk"><button class="sm" data-a="hback">'+ic("back")+' History</button></p><h2>Game details</h2>'
+ +'<section class="card gd"><p class="mute">'+esc([g.d?fd(g.d):"",gtype(g)].filter(Boolean).join(" · "))+(g.s?' · '+scLink(g.s):"")+'</p>'
+ +'<div class="gdh"><div>'+lab("red")+'<b>'+esc(g.red.p)+'</b><span>'+sqn(g.red)+'</span></div><div class="gdv"><span class="cr">'+sv(g.red.v)+'</span><span class="mute"> – </span><span class="cb">'+sv(g.blue.v)+'</span></div><div class="rt">'+lab("blue")+'<b>'+esc(g.blue.p)+'</b><span>'+sqn(g.blue)+'</span></div></div>'
+ +(z==="draw"?'<p class="mute">Draw</p>':tie?'<p class="mute">Won on the tie-break</p>':"")+(g.note?'<p class="gnote">'+esc(g.note)+'</p>':"")+'</section>'
+ +seg([["red","Red: "+first(g.red.p),"red"],["blue","Blue: "+first(g.blue.p),"blue"]],c,"hside");
+ var keys=x.u.concat(x.t).map(key).filter(Boolean);
+ h+='<h3>Units</h3><div class="ug3">'+(x.u.length?x.u.map(function(n){return '<button class="uc" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'">'+thumb(n,"tu")+'<span>'+esc(cname(n))+'</span></button>'}).join(""):'<p class="empty">No units recorded.</p>')+'</div>';
+ var rp=(x.pl||[]).slice(),np=0,rows=x.t.map(function(n){var j=rp.indexOf(n),p=j>=0;if(p){rp.splice(j,1);np++}var t=ty(n);
+  return '<div class="tr2'+(x.pl&&!p?" np":"")+'"><button class="tx" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'" aria-label="Enlarge '+esc(cname(n))+'">'+thumb(n,"tt")+'</button><span class="tn"><b>'+esc(cname(n))+'</b><span class="ty-'+t+'">'+(TN[t]||"")+'</span></span>'+(x.pl?(p?'<span class="pb">'+ic("check")+'Played</span>':'<span class="mute">Not played</span>'):"")+'</div>'}).join("");
+ h+='<div class="hrow"><h3>Tactics cards</h3>'+(x.pl?'<span class="mute">'+np+' of '+x.t.length+' played</span>':"")+'</div>'+(x.t.length?'<div class="card tl2">'+rows+'</div>':'<p class="empty">No tactics cards recorded.</p>')
+ +'<div class="acts"><button class="go" data-a="gedit" data-i="'+esc(g.id)+'">'+ic("edit")+' Edit game</button><button class="sm" data-a="gdel" data-i="'+esc(g.id)+'">'+(arm==="g"+g.id?"Sure? Delete it":"Delete")+'</button></div>';
+ return h}
+
+// ---------- summary rows that open the picker ----------
+// <button class="pkrow" data-f="gf" data-p="red" data-k="u" data-n="3" data-l="Units">, filled in by paint()
+function prow(f,p,k,n,l,big){return '<button type="button" class="pkrow'+(big?" big":"")+'" data-a="pko" data-f="'+f+'" data-p="'+p+'" data-k="'+k+'" data-n="'+n+'" data-l="'+esc(l)+'"></button>'}
+function plrow(c){return '<button type="button" class="pkrow pl" data-a="plo" data-p="'+c+'"></button>'}
+function vals(f,p,k,n){var a=[];for(var i=0;i<n;i++){var s=f.elements[p+k+i];if(s&&s.value)a.push(s.value)}return a}
+function paint(){document.querySelectorAll(".pkrow").forEach(function(b){var f=document.getElementById(b.dataset.f||"gf");if(!f)return;var p=b.dataset.p,k=b.dataset.k;
+ if(b.classList.contains("pl")){var t=vals(f,p,"t",9),n=0;for(var i=0;i<9;i++){var s=f.elements[p+"t"+i],c=f.elements[p+"pl"+i];if(s&&s.value&&c&&c.checked)n++}
+  b.innerHTML='<span class="pkl"><b>Played</b><span>'+(t.length?(n?n+(n===1?" card":" cards")+" played":"Tap to mark the cards you played"):"Choose tactics first")+'</span></span>'+ic("chev");b.disabled=!t.length;return}
+ var N=+b.dataset.n,v=vals(f,p,k,N),cls=k==="u"?"tu":"tt",th="";
+ if(b.classList.contains("big")){for(var j=0;j<N;j++)th+=v[j]?thumb(v[j],cls):'<span class="'+cls+' empt">'+ic("plus")+'</span>'}
+ else th=v.map(function(x){return thumb(x,cls)}).join("");
+ b.innerHTML='<span class="pkl"><b>'+esc(b.dataset.l)+'</b><span>'+v.length+' of '+N+(v.length<N?" · tap to choose":"")+'</span></span>'+(b.classList.contains("big")?"":ic("chev"))+(th?'<span class="pth '+k+'">'+th+'</span>':"")})}
+
+// ---------- full-screen picker ----------
+var P=null;
+function els(){var f=document.getElementById(P.f);if(!f)return[];var a=[];for(var i=0;i<P.n;i++){var s=f.elements[P.p+P.k+i];if(s)a.push(s)}return a}
+function why(o){var m=/\(([^)]*)\)\s*$/.exec(o.textContent||""),r=m?m[1]:"not allowed";return r.charAt(0).toUpperCase()+r.slice(1)}
+function subOf(f,p){var e=f.elements,g=function(n){var x=e[n];if(!x)return"";if(x.value==="__new")return(e[p+"pn"]||{}).value||"";return x.value||""};
+ if(f.id==="gf")return g(p+"p")||(p==="red"?"Red player":"Blue player");if(f.id==="sf")return g("sqn")||"New squad";var m=/^q(\d)$/.exec(p);return m?(g(p+"n")||"Squad "+(+m[1]+1))+(g("tn")?" · "+g("tn"):""):""}
+function open(b){var f=document.getElementById(b.dataset.f);if(!f)return;
+ var c=b.dataset.p,k=b.dataset.k,m=/^q(\d)$/.exec(c),side=c==="red"?"Red ":c==="blue"?"Blue ":m?"Squad "+(+m[1]+1)+" ":"Squad ";
+ P={m:"pick",f:b.dataset.f,p:c,k:k,n:+b.dataset.n,title:side+(k==="u"?"units":"tactics"),sub:subOf(f,c),q:"",ty:"",un:false};show()}
+function openPl(c){P={m:"pl",f:"gf",p:c,title:(c==="red"?"Red":"Blue")+" tactics played",sub:subOf($("#gf"),c)};show()}
+function show(){var d=$("#pk");if(!d){d=document.createElement("div");d.id="pk";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.appendChild(d)}
+ d.setAttribute("aria-label",P.title);document.body.classList.add("pko");try{if(!(history.state&&history.state.pk))history.pushState({pk:1},"")}catch(e){}render();var x=d.querySelector(".pkh button");if(x)x.focus()}
+function close(){var d=$("#pk");if(d)d.remove();P=null;document.body.classList.remove("pko");paint()}
+function done(){if(history.state&&history.state.pk)history.back();else close()}
+function fire(s){s.dispatchEvent(new Event("change",{bubbles:true}))}
+function render(){var d=$("#pk");if(!d||!P)return;var sc=d.querySelector(".pkc"),top=sc?sc.scrollTop:0;
+ d.innerHTML=P.m==="pl"?renderPl():renderPick();sc=d.querySelector(".pkc");if(sc)sc.scrollTop=top}
+function renderPl(){var f=$("#gf"),rows="",n=0,t=0;for(var i=0;i<9;i++){var s=f.elements[P.p+"t"+i],c=f.elements[P.p+"pl"+i];if(!s||!s.value||!c)continue;t++;if(c.checked)n++;var v=s.value,y=ty(v);
+  rows+='<button class="plr'+(c.checked?" on":"")+'" data-a="plt" data-i="'+i+'" aria-pressed="'+c.checked+'">'+thumb(v,"tt")+'<span class="tn"><b>'+esc(cname(v))+'</b><span class="ty-'+y+'">'+(TN[y]||"")+'</span></span><span class="tick">'+(c.checked?ic("check"):"")+'</span></button>'}
+ return head()+'<div class="pkc"><p class="pkn"><b>Tap each card you played.</b><span>'+n+' of '+t+' played</span></p>'+(rows||'<p class="empty">Choose tactics cards first.</p>')+'</div><div class="pkf"><button class="go wide" data-a="pkx">Done</button></div>'}
+function head(){return '<div class="pkh"><button class="ib" data-a="pkx" aria-label="Back">'+ic("back")+'</button><div><b>'+esc(P.title)+'</b><span>'+esc(P.sub)+'</span></div></div>'}
+function renderPick(){var E=els();if(!E.length){close();return""}
+ var empty=E.filter(function(s){return!s.value}),ref=empty[0]||E[0],full=!empty.length,cnt={},chosen=0;
+ E.forEach(function(s){if(s.value){cnt[s.value]=(cnt[s.value]||0)+1;chosen++}});
+ var q=P.q.toLowerCase().split(/[\s,]+/).filter(Boolean),av=[],un=[];
+ [].slice.call(ref.options,1).sort(function(a,b){return a.dataset.i-b.dataset.i}).forEach(function(o){var v=o.value,y=ty(v);if(P.ty&&y!==P.ty)return;
+  var hay=(o.dataset.n+" "+key(v)+" "+(o.dataset.r||"")+" "+(UT[v]||[]).join(" ")).toLowerCase();if(q.some(function(w){return hay.indexOf(w)<0}))return;
+  var c=cnt[v]||0;if(c)av.push({v:v,c:c,mp:P.k==="u"&&isMP(v)&&!o.disabled});else if(o.disabled)un.push({v:v,w:why(o)});else av.push({v:v,c:0})});
+ var tile=function(e){var on=e.c>0,dim=!on&&full,cls=P.k==="u"?"tu":"tt";
+  return '<div class="pt'+(on?" on":"")+(dim?" dim":"")+'"><button data-a="pkt" data-v="'+esc(e.v)+'" aria-pressed="'+on+'"'+(dim?' disabled aria-label="'+esc(cname(e.v))+', squad full"':' aria-label="'+esc(cname(e.v))+'"')+'>'+thumb(e.v,cls)+(on?'<span class="tick">'+ic("check")+'</span>':"")+(e.c>1?'<span class="cnt">×'+e.c+'</span>':"")+'</button><span class="ptn">'+esc(cname(e.v))+'</span>'+(e.mp&&!full?'<button class="sm add" data-a="pkadd" data-v="'+esc(e.v)+'">+ Another</button>':"")+'</div>'};
+ var ut=function(e){return '<div class="pu">'+thumb(e.v,P.k==="u"?"tu":"tt")+'<b>'+esc(cname(e.v))+'</b><span>'+esc(e.w)+'</span></div>'};
+ var filt=P.k==="t"?'<div class="pkty">'+[["","All"],["A","Attack"],["C","Command"],["R","Response"]].map(function(x){return '<button class="sm seg'+(x[0]?" ty-"+x[0]:"")+'" data-a="pkty" data-v="'+x[0]+'" aria-pressed="'+(P.ty===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>':"";
+ return head()+'<div class="pkc"><input type="search" id="pkq" aria-label="Search cards" placeholder="Search by name, pack number or trait" value="'+esc(P.q)+'" autocomplete="off">'+filt
+ +'<p class="pkn"><b>Available <span class="mute">('+av.length+')</span></b><span><b class="'+(full?"okc":"cr")+'">'+chosen+' of '+E.length+'</b> chosen</span></p>'
+ +(av.length?'<div class="pg '+P.k+'">'+av.map(tile).join("")+'</div>':'<p class="empty">No cards match.</p>')
+ +(un.length?'<button class="unh" data-a="pkun" aria-expanded="'+P.un+'"><span><b>Unavailable <span class="mute">('+un.length+')</span></b><span>'+(P.un?"Tap to hide":"Cards you can’t add right now. Tap to see why.")+'</span></span>'+ic(P.un?"up":"down")+'</button>'+(P.un?'<div class="ugr '+P.k+'">'+un.map(ut).join("")+'</div>':""):"")
+ +'</div><div class="pkf"><span>'+(full?"All "+E.length+" chosen.":"Pick "+empty.length+" more.")+'</span><button class="go" data-a="pkx">Done</button></div>'}
+function tap(v,add){var E=els(),i;
+ if(!add)for(i=E.length-1;i>=0;i--)if(E[i].value===v){E[i].value="";fire(E[i]);return render()}
+ for(i=0;i<E.length;i++)if(!E[i].value){E[i].value=v;fire(E[i]);if(E[i].value!==v){E[i].value="";fire(E[i]);say("That card can’t be added.")}return render()}
+ say("All "+E.length+" are chosen. Tap a chosen card to remove it first.")}
+
+document.addEventListener("click",function(e){
+ if(e.target.id==="veil")return drawer(false);
+ var b=e.target.closest("button");if(!b)return;
+ if(b.id==="mbtn")return drawer(true);
+ if(b.id==="dclose")return drawer(false);
+ if(b.dataset.t){hv="";drawer(false);return}
+ var a=b.dataset.a;
+ if(a==="theme")return theme(b.dataset.v);
+ if(a==="homet"){homeT=b.dataset.v;return R()}
+ if(a==="hopen"){hv=b.dataset.i;hside="red";ge="";sqe=null;return go("hist")}
+ if(a==="hback"){hv="";return go("hist")}
+ if(a==="hside"){hside=b.dataset.v;return R()}
+ if(a==="cvo"){var L=(b.dataset.l||"").split(",").filter(Boolean);if(window.CV&&b.dataset.k)CV.open(b.dataset.k,L);return}
+ if(a==="pko")return open(b);
+ if(a==="plo")return openPl(b.dataset.p);
+ if(a==="pkx")return done();
+ if(!P)return;
+ if(a==="pkt")return tap(b.dataset.v);
+ if(a==="pkadd")return tap(b.dataset.v,true);
+ if(a==="pkty"){P.ty=b.dataset.v;return render()}
+ if(a==="pkun"){P.un=!P.un;return render()}
+ if(a==="plt"){var c=$("#gf").elements[P.p+"pl"+b.dataset.i];if(c){c.checked=!c.checked;fire(c)}return render()}
+});
+document.addEventListener("input",function(e){if(e.target.id==="pkq"&&P){P.q=e.target.value;render();var q=$("#pkq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
+document.addEventListener("change",function(){setTimeout(paint,0)});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(P)done();else if(!$("#drawer").hidden)drawer(false)});
+window.addEventListener("popstate",function(){if(P)close()});
+if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintTheme)}catch(e){}
+
+return{home:home,detail:detail,row:row,prow:prow,plrow:plrow,thumb:thumb,key:key,ic:ic,paint:paint,fd:fd,
+ after:function(){paint();paintTheme();document.body.dataset.tab=tab;if(P&&!$("#pk"))P=null}};
+})();
