@@ -1,5 +1,5 @@
 var K="gat1",SEED=["Char’s Zaku II (MS-06S) [ST01-U04]","Darilbalde (MD-0064) [EX02-U03]","Delta Plus (MSN-001A1) [EX01-U03]","Guncannon (RX-77-2) [PA01-U02]","Gundam (RX-78-2) [PA01-U01]","Gundam (RX-78-2) [ST01-U01]","Gundam Aerial (XVX-016) [EX02-U01]","Gundam Barbatos Lupus Rex (ASW-G-08) [ST01-U03]","Gundam Epyon (EW) (OZ-13MS) [ST01-U05]","Gundam Pharact (FP/A-77) [EX02-U02]","Gundam Vidar (ASW-G-XX) [ST01-U06]","Guntank (RX-75) [PA01-U03]","Torohachi (TOLRO-800) [EX01-U02]","Unicorn Gundam (Destroy Mode) (RX-0) [EX01-U01]","Wing Gundam Zero (EW) (XXXG-00W0) [ST01-U02]"];
-var SC=["Sleeping Leviathan","Azure Fang","Operation Lockdown","Operation Gravedigger"];
+var SC=["Sleeping Leviathan","Azure Fang","Operation Lockdown","Operation Gravedigger","Operation Shattered Vortex"];
 var S={lib:{u:SEED,t:[],s:SC.slice()},games:[],squads:[]},tab="home",arm="";
 try{var x0=JSON.parse(localStorage.getItem(K)||"null");if(x0&&x0.lib&&x0.games)S=x0}catch(e){}
 var $=function(s){return document.querySelector(s)};
@@ -116,7 +116,8 @@ function deck(c){var f=$(c==="sq"?"#sf":"#gf");if(!f||!f.elements[c+"u0"])return
   if(s.value){n++;var r2=s.options[s.selectedIndex].dataset.r,bad=!!r2&&!has(r2);s.setAttribute("aria-invalid",bad);if(bad)p.push(s.value+" needs the trait "+r2+" from one of your units.")}else s.removeAttribute("aria-invalid")}
  Object.keys(cnt).forEach(function(k){if(cnt[k]>1)p.push(k+" is chosen more than once.")});
  if(n<9)p.push("Choose 9 tactics cards ("+n+" so far).");
- var e=$("#chk-"+c);e.textContent=p.length?p.join("\n"):(c==="sq"?"Squad is valid.":"Deck is valid.");e.className="chk"+(p.length?"":" ok");
+ if(c!=="sq")return gameChk(c,p,pick(f,c,9,"t"));
+ var e=$("#chk-"+c);e.textContent=p.length?p.join("\n"):"Squad is valid.";e.className="chk"+(p.length?"":" ok");
  return p}
 function selT(n,a,ph){return '<select name="'+n+'" data-k="t" aria-label="'+esc(ph)+'"><option value="">'+esc(ph)+'</option>'+a.map(function(x,k){var t=ty(x);return '<option value="'+esc(x)+'" data-t="'+t+'" data-r="'+esc(ctr(x))+'" data-l="'+esc((EM[t]||"")+x)+'" data-n="'+esc(x)+'" data-i="'+k+'">'+(EM[t]||"")+esc(x)+'</option>'}).join("")+'</select>'}
 function sel(n,a,ph){return '<select name="'+n+'" aria-label="'+esc(ph)+'"><option value="">'+esc(ph)+'</option>'+a.map(function(x,k){return '<option value="'+esc(x)+'" data-n="'+esc(x)+'" data-i="'+k+'">'+esc(x)+'</option>'}).join("")+'</select>'}
@@ -135,8 +136,8 @@ function vLog(){
  var side=function(c,n){var h='<section class="side '+c+'"><div class="sh"><h3>'+n+' player</h3><div class="vps" role="group" aria-label="'+n+' VP"><button type="button" class="vpb" data-a="vpm" data-c="'+c+'" aria-label="'+n+' minus 1 VP">'+UI.ic("minus")+'</button><input name="'+c+'v" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="'+n+' VP" placeholder="VP"><button type="button" class="vpb p" data-a="vpp" data-c="'+c+'" aria-label="'+n+' plus 1 VP">'+UI.ic("plus")+'</button></div></div><label>Player'+selP(c)+'<input name="'+c+'pn" placeholder="New player name" autocomplete="off" hidden></label>';
   h+='<div id="tsw-'+c+'" hidden>'+((S.tsq||[]).some(tsOk)?'<label>Registered squads<select name="'+c+'ts"><option value="">Not registered: enter the squad by hand</option>'+S.tsq.filter(tsOk).map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>'}).join("")+'</select></label>':'<p class="mute">No valid registrations yet. Add them on the Tournament tab, or enter the squad by hand.</p>')+'</div>';
   var tso=tsqOpts();h+=S.squads.length||tso?'<label id="sqw-'+c+'">Saved squad<select name="'+c+'sq" data-a="usq" data-c="'+c+'"><option value="">Pick a saved squad (optional)</option>'+(S.squads.length?'<optgroup label="Squads">'+S.squads.map(function(q){return '<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>'}).join("")+'</optgroup>':'')+(tso?'<optgroup label="Tournament squads (pick 3 + 9)">'+tso+'</optgroup>':'')+'</select></label>':'';
-  return h+'<div id="pool-'+c+'" class="pool" hidden></div><div id="man-'+c+'">'+UI.prow("gf",c,"u",3,"Units")+UI.prow("gf",c,"t",9,"Tactics")+UI.plrow(c)+'<div class="slots" hidden><fieldset><legend>Units (3)</legend>'+units([],c)+'</fieldset><fieldset><legend>Tactics cards (9)</legend>'+cards(c)+'</fieldset></div></div><p class="chk" id="chk-'+c+'"></p><div id="svw-'+c+'" class="svw"><label class="ply"><input type="checkbox" name="'+c+'sv"> Save this squad to my Squads list</label><input name="'+c+'svn" placeholder="Squad name" autocomplete="off" hidden></div></section>'};
- return '<h2>'+(g?"Edit game":"New game")+'</h2>'+(S.lib.t.length&&S.lib.s.length?'':'<p class="mute">The tactics card or scenario dropdown is empty. Load a backup file on the Sync and backup page, or reinstall the app.</p>')+'<form id="gf"><div class="top"><label>Game type<select name="fmt"><option value="fr">Friendly</option><option value="cc">Challenger Cup</option></select></label><label id="rdw" hidden>Round'+'<select name="rd"><option value="">Choose round</option>'+FMT.cc.rounds.concat(FMT.cc.cut).map(function(r){return '<option value="'+r+'">'+RDN[r]+'</option>'}).join("")+'</select></label></div><div class="top"><label>Date<input type="date" name="d" value="'+today()+'" required></label><label>Scenario'+sel("s",S.lib.s,"Choose scenario")+'</label></div><div id="scr" class="scr" hidden></div><div class="top"><label id="lastw" hidden><span id="lastq">Tied on VP: who activated last?</span><select name="last"><option value="">Choose player</option><option value="red">Red player</option><option value="blue">Blue player</option></select></label></div><details class="howto"><summary>How the winner is decided</summary><p class="mute">The player with the most VP wins. On a VP tie, the last player to activate wins a Friendly game, a Challenger Cup Swiss round is a draw, and in the Challenger Cup top cut the player who took the second turn wins. Pick a saved or registered squad, or choose the units first: a card with a trait needs a unit with that trait.</p></details><p id="wb" class="wb" role="status"></p><div class="sides">'+side("red","Red")+side("blue","Blue")+'</div><label>Notes<textarea name="note" class="note" placeholder="Key moments, house rules, what to try next time"></textarea></label><div class="acts"><button class="go">'+(g?"Save changes":"Save game")+'</button>'+(g?' <button type="button" class="sm" data-a="gcancel">Cancel</button>':'')+'</div></form>'}
+  return h+'<div id="pool-'+c+'" class="pool" hidden></div><div id="man-'+c+'">'+UI.prow("gf",c,"u",3,"Units")+UI.prow("gf",c,"t",9,"Tactics")+'<div class="swE" id="swe-'+c+'" role="alert" hidden></div>'+UI.plrow(c)+'<div class="slots" hidden><fieldset><legend>Units (3)</legend>'+units([],c)+'</fieldset><fieldset><legend>Tactics cards (9)</legend>'+cards(c)+'</fieldset></div></div><p class="chk" id="chk-'+c+'"></p><div id="svw-'+c+'" class="svw"><label class="ply"><input type="checkbox" name="'+c+'sv"> Save this squad to my Squads list</label><input name="'+c+'svn" placeholder="Squad name" autocomplete="off" hidden></div></section>'};
+ return '<h2>'+(g?"Edit game":"New game")+'</h2>'+(S.lib.t.length&&S.lib.s.length?'':'<p class="mute">The tactics card or scenario dropdown is empty. Load a backup file on the Sync and backup page, or reinstall the app.</p>')+'<form id="gf"><div class="top"><label>Game type<select name="fmt"><option value="fr">Friendly</option><option value="cc">Challenger Cup</option></select></label><label id="rdw" hidden>Round'+'<select name="rd"><option value="">Choose round</option>'+FMT.cc.rounds.concat(FMT.cc.cut).map(function(r){return '<option value="'+r+'">'+RDN[r]+'</option>'}).join("")+'</select></label></div><div class="top"><label>Date<input type="date" name="d" value="'+today()+'" required></label><label>Scenario'+sel("s",S.lib.s,"Choose scenario")+'</label></div><p class="ferr" id="scnerr" hidden>'+WARN+'<span>Choose a scenario.</span></p><div id="scr" class="scr" hidden></div><div class="top"><label id="lastw" hidden><span id="lastq">Tied on VP: who activated last?</span><select name="last"><option value="">Choose player</option><option value="red">Red player</option><option value="blue">Blue player</option></select></label></div><details class="howto"><summary>How the winner is decided</summary><p class="mute">The player with the most VP wins. On a VP tie, the last player to activate wins a Friendly game, a Challenger Cup Swiss round is a draw, and in the Challenger Cup top cut the player who took the second turn wins. Pick a saved or registered squad, or choose the units first: a card with a trait needs a unit with that trait.</p></details><p id="wb" class="wb" role="status"></p><div class="sides">'+side("red","Red")+side("blue","Blue")+'</div><label>Notes<textarea name="note" class="note" placeholder="Key moments, house rules, what to try next time"></textarea></label><div class="acts"><button class="go">'+(g?"Save changes":"Save game")+'</button>'+(g?' <button type="button" class="sm" data-a="gcancel">Cancel</button>':'')+'</div></form>'}
 function fillLog(){var g=S.games.filter(function(x){return x.id===ge})[0],f=$("#gf");if(!g||!f)return;
  f.elements.d.value=g.d||"";f.elements.s.value=g.s||"";f.elements.note.value=g.note||"";f.elements.fmt.value=gfmt(g);f.elements.rd.value=g.rd||"";f.elements.last.value=(isCut(g.rd)?g.sec:g.last)||"";fmtUI();
  ["red","blue"].forEach(function(c){var x=g[c],ps=f.elements[c+"p"];ps.value=x.p;if(ps.value!==x.p){ps.value="__new";f.elements[c+"pn"].value=x.p}
@@ -217,7 +218,7 @@ function scr(){var f=$("#gf"),e=$("#scr");if(!f||!e)return;var z=scnBy(f.element
 function R(){
  $("#app").innerHTML=({home:UI.home,log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,rules:function(){return RV.view()},lib:vLib})[tab]();
  if(tab==="rules")RV.after();
- if(tab==="log"){fmtUI();if(ge)fillLog();deck("red");deck("blue");vp();scr()}
+ if(tab==="log"){fmtUI();if(ge)fillLog();deck("red");deck("blue");vp();scr();scnErr();UI.paint()}
  if(tab==="sq"&&sqe!==null){fillSq();deck("sq")}
  if(tab==="tour"&&tse!==null){fillTs();tChk()}
  if(tab==="db")dbRender();
@@ -252,13 +253,14 @@ document.addEventListener("click",function(e){
  if(a==="lbx")lbx();
  if(a==="sco"){scv=b.dataset.v;go("scn")}
  if(a==="scback"){scv="";go("scn")}
+ if(a==="plno"||a==="plyes"){var ps=$("#plsh");if(ps)ps.remove();var pf=$("#gf");if(a==="plyes"&&pf){pf.dataset.np="1";pf.requestSubmit()}return}
  if(a==="scgo"){var sz=scnBy(b.dataset.v);if(sz){lbx();scv=sz.k;go("scn")}}
  if(a==="scni"){var gz=scnBy($("#gf").elements.s.value);if(gz)scnModal(gz)}
  if(a==="scimg")lbImg(b.dataset.v,b.dataset.n);
  if(a==="vpm"||a==="vpp"){var vi=$("#gf").elements[b.dataset.c+"v"],vn=parseInt(vi.value,10);vn=isNaN(vn)?(a==="vpp"?1:0):vn+(a==="vpp"?1:-1);vi.value=String(Math.max(0,Math.min(999,vn)));vp()}
 });
 document.addEventListener("change",function(e){var t=e.target;
- if(t.name==="s"&&t.form&&t.form.id==="gf"){scr();return}
+ if(t.name==="s"&&t.form&&t.form.id==="gf"){scr();scnErr();deck("red");deck("blue");UI.paint();return}
  if(t.id==="ds"){dbs=t.value;dbRender();return}
  if(t.id==="hfp"){hfp=t.value;return R()}
  if(t.id==="spf"){spf=t.value;return R()}
@@ -268,9 +270,10 @@ document.addEventListener("change",function(e){var t=e.target;
  var m=/^(red|blue|sq)(u\d|t\d|p|pn)$/.exec(t.name||"");if(m)deck(m[1]);vp()});
 document.addEventListener("submit",function(e){
  e.preventDefault();var f=e.target,d=new FormData(f),v=function(n){return(d.get(n)||"").toString().trim()};
- if(f.id==="gf"){var pr=deck("red").concat(deck("blue"));if(pr.length)return say("Fix the deck problems shown under each player before saving.");
+ if(f.id==="gf"){scnErr();var pr=deck("red").concat(deck("blue"));if(!v("s"))pr.push("scenario");if(pr.length){delete f.dataset.np;return say("Fix the problems shown before saving.")}
   var fm=v("fmt")||"fr",rd=fm==="cc"?v("rd"):"",tq=fm==="fr"||isCut(rd);if(fm==="cc"&&!rd)return say("Choose the Challenger Cup round.");
   if(tq&&v("redv")!==""&&v("redv")===v("bluev")&&!v("last"))return say(fm==="fr"?"VP are tied: choose who activated last.":"VP are tied: choose who took the second turn.");
+  if(!f.dataset.np&&!playedOf("red").length&&!playedOf("blue").length){say("");return plAsk(f)}delete f.dataset.np;
   var side=function(c,n){var pq=poolReg(c),u=pq?poolPick(c,"u"):pick(f,c,3,"u"),t=pq?poolPick(c,"t"):pick(f,c,9,"t"),vp=parseInt(v(c+"v"),10),pl=v(c+"p")==="__new"?v(c+"pn"):v(c+"p");if(pl&&S.lib.p.indexOf(pl)<0){S.lib.p.push(pl)}
    var o={p:pl||n,v:isNaN(vp)?null:vp,u:u,t:t},q=sqBy(v(c+"sq"));if(pq&&fm==="cc")o.ts=v(c+"ts");else if(fm==="fr"&&q&&same(q.u,u)&&same(q.t,t))o.sq=q.id;
    var pd=playedOf(c);if(pd.length)o.pl=pd;
@@ -285,7 +288,12 @@ document.addEventListener("submit",function(e){
   sqe=null;save();go("sq","Squad saved.")}
  if(f.id==="lf"){S.lib.u=lines(v("u"));S.lib.t=lines(v("t"));S.lib.s=lines(v("s"));S.libm=now();save();go("lib","Lists saved.")}
 });
-function vp(){var f=$("#gf");if(!f)return;var a=f.elements.redv.value,b=f.elements.bluev.value,w="";
+// Save game with no tactics marked Played: ask first (Go back / Save anyway)
+function plAsk(f){var e=f.elements,nm=function(c){var p=e[c+"p"].value==="__new"?e[c+"pn"].value.trim():e[c+"p"].value;return p||(c==="red"?"Red":"Blue")};
+ var o=$("#plsh");if(o)o.remove();var d=document.createElement("div");d.className="sheet";d.id="plsh";d.addEventListener("click",function(ev){if(ev.target===d)d.remove()});
+ d.innerHTML='<div role="alertdialog" aria-modal="true" aria-labelledby="plsht" aria-describedby="plshd"><h3 id="plsht">No cards marked as played</h3><p id="plshd">Neither <b>'+esc(nm("red"))+'</b> (Red) nor <b>'+esc(nm("blue"))+'</b> (Blue) has any tactics cards ticked as Played. Played cards are used in your stats.</p><div class="bt2"><button type="button" class="sm" data-a="plno">Go back</button><button type="button" class="go" data-a="plyes">Save anyway</button></div></div>';
+ document.body.appendChild(d);d.querySelector("button[data-a=plno]").focus()}
+function vp(){var f=$("#gf");if(!f)return;gameChkAgain("red");gameChkAgain("blue");var a=f.elements.redv.value,b=f.elements.bluev.value,w="";
  var fm=f.elements.fmt.value,tq=fm==="fr"||isCut(f.elements.rd.value),lt=f.elements.last.value,tie=a!==""&&b!==""&&+a===+b,pend=tie&&tq&&!lt;$("#lastw").hidden=!(tie&&tq);
  var qt=fm==="fr"?"who activated last":"who took the second turn";$("#lastq").textContent="Tied on VP: "+qt+"?";
  if(a!==""&&b!==""){a=+a;b=+b;w=a>b?"red":b>a?"blue":tq?(lt||""):"draw"}
@@ -296,7 +304,7 @@ function vp(){var f=$("#gf");if(!f)return;var a=f.elements.redv.value,b=f.elemen
  else if(w==="draw"){e.textContent="Draw at "+a+" VP each";e.className="wb win-draw"}
  else{var ps=f.elements[w+"p"],nm=ps.value==="__new"?f.elements[w+"pn"].value.trim():ps.value;e.textContent="🏆 "+(nm||(w==="red"?"Red":"Blue")+" player")+(tie?" wins on the tie-break, "+a+" VP each":" wins, "+Math.max(a,b)+" VP to "+Math.min(a,b));e.className="wb win-"+w}}
 document.addEventListener("input",function(e){var n=e.target.name;if((n==="redv"||n==="bluev")&&/\D/.test(e.target.value))e.target.value=e.target.value.replace(/\D/g,"");if(n==="redv"||n==="bluev"||n==="redpn"||n==="bluepn")vp();if(e.target.id==="dq"){dbq=e.target.value;dbRender()}});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")lbx()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){lbx();var ps=$("#plsh");if(ps)ps.remove()}});
 if(!S.v7){S.lib.u=SEED.slice();S.v7=1;save()}
 if(!S.v6){var ren={};OLDU.forEach(function(o,i){ren[o]=SEED15[i]});S.lib.u=SEED.slice();S.games.forEach(function(g){["red","blue"].forEach(function(c){g[c].u=g[c].u.map(function(u){return ren[u]||u})})});S.v6=1;save()}
 if(!S.v5){S.v5=1;save()}
@@ -305,6 +313,7 @@ if(!S.abc){var srt=function(q){var u=abc(q.u),t=abc(q.t),ch=u.join("|")!==q.u.jo
 if(!S.t36){SEEDT.forEach(function(n){if(S.lib.t.indexOf(n)<0)S.lib.t.push(n)});S.lib.t.sort(function(a,b){return a.localeCompare(b)});S.t36=1;S.libm=now();save()}
 if(!S.v3){S.lib.u=SEED.slice();S.v3=1;save()}
 if(!S.v2){SC.forEach(function(n){if(S.lib.s.indexOf(n)<0)S.lib.s.push(n)});S.v2=1;save()}
+if(!S.sv1){if(S.lib.s.indexOf("Operation Shattered Vortex")<0)S.lib.s.push("Operation Shattered Vortex");S.sv1=1;S.libm=now();save()}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 R();
