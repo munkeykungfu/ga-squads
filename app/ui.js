@@ -4,7 +4,7 @@
 // so the existing checks (deck, tChk) still decide which cards are allowed.
 var hv="",hside="red",homeT="recent",sqv="",tsv="";
 var UI=(function(){
-var ICON={plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',chev:'<path d="M9 5l7 7-7 7"/>',back:'<path d="M15 5l-7 7 7 7"/>',
+var ICON={shuf:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',chev:'<path d="M9 5l7 7-7 7"/>',back:'<path d="M15 5l-7 7 7 7"/>',
  down:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',check:'<path d="M5 12l5 5 9-10"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
 function ic(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>'}
 function key(n){var m=/\[([A-Z0-9]+-U\d+A?)\]$/.exec(n||"")||/\(([A-Z0-9]+-T\d+)\)$/.exec(n||"");return m?m[1]:""}
@@ -71,7 +71,22 @@ function sqView(id){var q=sqBy(id);if(!q){sqv="";return null}var r=sqRec(q.id);
  +'<p class="rec">'+recTxt(r)+'</p>'
  +'<h3>Units</h3>'+grid(q.u,"tu",3)+'<div class="hrow"><h3>Tactics cards</h3><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t,"tt",3)
  +(q.note?'<p class="gnote">'+esc(q.note)+'</p>':"")
- +'<div class="acts"><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button><button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button></div>'}
+ +'<div class="acts"><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button><button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button></div>'+tdView(q)}
+
+// ---------- test draw: a shuffled deck of the squad's tactics; drawn cards build a hand you can mark played. Not saved. ----------
+var TD=null;
+function rnd(n){if(window.crypto&&crypto.getRandomValues){var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}return Math.floor(Math.random()*n)}
+function shuffle(l){var a=l.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),x=a[i];a[i]=a[j];a[j]=x}return a}
+function tdFor(q){var sig=q.id+"|"+q.t.join("|");if(!TD||TD.sig!==sig)TD={sig:sig,deck:shuffle(q.t),hand:[],pl:[]};return TD}
+function tdView(q){if(!q.t.length)return"";var d=tdFor(q),left=d.deck.length,np=d.pl.filter(Boolean).length,keys=d.hand.map(key).filter(Boolean);
+ var hand=d.hand.map(function(n,i){var p=d.pl[i];return '<div class="tdc'+(p?" used":"")+'"><button class="tdi" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'" aria-label="Enlarge '+esc(cname(n))+'"><i class="tdn">'+(i+1)+'</i>'+thumb(n,"tt")+(p?'<span class="tick">'+ic("check")+'</span>':"")+'</button><span class="tdl">'+esc(cname(n))+'</span><button class="tdp" data-a="tdplay" data-i="'+i+'" aria-pressed="'+!!p+'">'+(p?ic("check")+"Played":"Play")+'</button></div>'}).join("");
+ return '<section class="td" id="td"><h3>Test draw</h3><p class="mute">A shuffled deck of this squad’s tactics cards. Cards stay in your hand until you reshuffle. Tap Play to mark a card played.</p>'
+ +'<div class="tdk"><div class="tdpile'+(left?"":" empty")+'" aria-label="'+left+' left in deck"><span class="tdb"></span><span class="tdb"></span><span class="tdb"><b>'+left+'</b><small>left in deck</small></span></div>'
+ +'<div class="tdbs"><button class="sm" data-a="tdraw" data-n="1"'+(left<1?" disabled":"")+'>Draw 1</button><button class="sm" data-a="tdraw" data-n="3"'+(left<3?" disabled":"")+'>Draw 3</button><button class="sm" data-a="tdraw" data-n="'+left+'"'+(left<1?" disabled":"")+'>'+(d.hand.length?"Draw the rest ("+left+")":"Draw all ("+left+")")+'</button></div></div>'
+ +'<div class="hrow"><h4>Your hand · '+d.hand.length+(d.hand.length===1?" card":" cards")+'</h4>'+(d.hand.length?'<span class="mute">'+np+' played</span>':"")+'</div>'
+ +(d.hand.length?'<div class="tdh">'+hand+'</div>':'<p class="empty">Draw cards to start a test hand.</p>')
+ +'<div class="acts"><button class="sm" data-a="tdre"'+(d.hand.length?"":" disabled")+'>'+ic("shuf")+' Reshuffle</button></div></section>'}
+function tdPaint(){var q=sqBy(sqv),el=document.getElementById("td");if(q&&el)el.outerHTML=tdView(q)}
 function tsView(id){var r=tsBy(id);if(!r){tsv="";return null}var ok=tsOk(r);
  return '<p class="bk"><button class="sm" data-a="tsback">'+ic("back")+' Tournament</button></p><div class="vh"><h2>'+esc(r.name)+'</h2><button class="go" data-a="tsedit" data-i="'+esc(r.id)+'">'+ic("edit")+' Edit</button></div>'
  +'<p><span class="'+(ok?"rec":"bad")+'">'+(ok?"Valid":"Not valid yet: tap Edit to fix it")+'</span> · <span class="rec">'+recTxt(tsRec(r.id))+'</span></p>'
@@ -159,6 +174,9 @@ document.addEventListener("click",function(e){
  if(a==="tsview"){tsv=b.dataset.i;tse=null;return go("tour")}
  if(a==="tsback"){tsv="";return go("tour")}
  if(a==="plt2"){var cb=$("#gf").elements[b.dataset.p+"pl"+b.dataset.i];if(cb){cb.checked=!cb.checked;fire(cb)}return paintPl()}
+ if(a==="tdraw"&&TD){TD.hand=TD.hand.concat(TD.deck.splice(0,+b.dataset.n));return tdPaint()}
+ if(a==="tdplay"&&TD){var k=+b.dataset.i;TD.pl[k]=!TD.pl[k];return tdPaint()}
+ if(a==="tdre"&&TD){TD=null;return tdPaint()}
  if(a==="cvo"){var L=(b.dataset.l||"").split(",").filter(Boolean);if(window.CV&&b.dataset.k)CV.open(b.dataset.k,L);return}
  if(a==="pko")return open(b);
  if(a==="plo")return openPl(b.dataset.p);
