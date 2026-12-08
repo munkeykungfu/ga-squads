@@ -1,10 +1,10 @@
-// Build qa.js from a Q&A scrape (see tools/scrape-qa.js) and link each answer to cards and rulebook sections.
-// Usage: node tools/build-qa.js <qa.json> <checked YYYY-MM-DD>   (run from the repo root, after rules.js is built)
+// Build app/qa.js from a Q&A scrape (see tools/scrape-qa.js) and link each answer to cards and rulebook sections.
+// Usage: node tools/build-qa.js <qa.json> <checked YYYY-MM-DD>   (run from the repo root, after app/rules.js is built)
 const fs = require("fs");
 const [, , SRC, CHECKED] = process.argv;
 const load = (f, v) => { const g = {}; new Function("g", fs.readFileSync(f, "utf8").replace("var " + v, "g." + v))(g); return g[v]; };
-const CD = load("carddata.js", "CD"), RB = load("rules.js", "RB");
-const old = fs.existsSync("qa.js") ? load("qa.js", "QA") : null;
+const CD = load("app/carddata.js", "CD"), RB = load("app/rules.js", "RB");
+const old = fs.existsSync("app/qa.js") ? load("app/qa.js", "QA") : null;
 const list = JSON.parse(fs.readFileSync(SRC, "utf8"));
 
 // ---- names that point at a card ----
@@ -69,6 +69,6 @@ const out = list.map(x => {
 });
 const gone = old ? old.list.filter(x => !list.some(y => y.n === x.n)).map(x => x.n) : [];
 const QA = { checked: CHECKED, url: "https://global.bandai-hobby.net/en-others/site/gundam-assemble/rules-qa/qa/", list: out };
-fs.writeFileSync("qa.js", "// Bandai's official Gundam Assemble Q&A, built by tools/build-qa.js. Do not edit by hand.\nvar QA=" + JSON.stringify(QA) + ";\n");
+fs.writeFileSync("app/qa.js", "// Bandai's official Gundam Assemble Q&A, built by tools/build-qa.js. Do not edit by hand.\nvar QA=" + JSON.stringify(QA) + ";\n");
 console.log(out.length + " answers; new " + out.filter(x => x.new === CHECKED).length + "; updated " + out.filter(x => x.upd === CHECKED).length + "; removed " + gone.join(",") );
 if (process.env.SHOW) out.filter(x => x.k.length || !x.g).forEach(x => console.log(x.n, x.k.map(k => k + ":" + CD[k].name).join(", ") || "-", "|", x.r.join(",")));

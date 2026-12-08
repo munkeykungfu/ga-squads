@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build rules.js and img/rules/*.jpg from Bandai's Official Core Rulebook PDF.
+"""Build app/rules.js and app/img/rules/*.jpg from Bandai's Official Core Rulebook PDF.
 
 Usage: python3 tools/build-rules.py <rulebook.pdf> <version> <updated YYYY-MM-DD> <source url>
 Needs PyMuPDF (pip install pymupdf). Run from the repo root.
@@ -11,7 +11,8 @@ import sys, re, json, os, html
 import pymupdf
 
 PDF, VER, UPD, URL = sys.argv[1:5]
-OUT_IMG = "img/rules"
+URL_IMG = "img/rules"                # path the app uses
+OUT_IMG = os.path.join("app", URL_IMG)  # where the files are written
 doc = pymupdf.open(PDF)
 os.makedirs(OUT_IMG, exist_ok=True)
 for f in os.listdir(OUT_IMG):
@@ -184,13 +185,13 @@ for pn in range(4, len(doc)):
             clip = (r + (-2, -2, 2, 2)) & page.rect
             pix = page.get_pixmap(clip=clip, matrix=pymupdf.Matrix(1.75, 1.75))
             pix.save(os.path.join(OUT_IMG, name), jpg_quality=72)
-            items.append(("fig", OUT_IMG + "/" + name, txt, pn + 1, round(clip.width * 1.75), round(clip.height * 1.75)))
+            items.append(("fig", URL_IMG + "/" + name, txt, pn + 1, round(clip.width * 1.75), round(clip.height * 1.75)))
             continue
         if kind == "icon":
             figno += 1
             name = "p%02d-i%d.png" % (pn + 1, figno)
             page.get_pixmap(clip=obj, matrix=pymupdf.Matrix(3, 3)).save(os.path.join(OUT_IMG, name))
-            items.append(("cont", '<img class="ri" src="%s/%s" alt="" style="width:%.0fpx">' % (OUT_IMG, name, obj.width * 1.35), "", pn + 1, obj.x0))
+            items.append(("cont", '<img class="ri" src="%s/%s" alt="" style="width:%.0fpx">' % (URL_IMG, name, obj.width * 1.35), "", pn + 1, obj.x0))
             continue
         l = obj
         raw = "".join(s["text"] for s in l["spans"])
@@ -212,7 +213,7 @@ for pn in range(4, len(doc)):
                 figno += 1
                 name = "p%02d-i%d.png" % (pn + 1, figno)
                 page.get_pixmap(clip=r, matrix=pymupdf.Matrix(3, 3)).save(os.path.join(OUT_IMG, name))
-                tag = '<img class="ri" src="%s/%s" alt="" style="width:%.0fpx">' % (OUT_IMG, name, r.width * 1.35)
+                tag = '<img class="ri" src="%s/%s" alt="" style="width:%.0fpx">' % (URL_IMG, name, r.width * 1.35)
                 h = tag + " " + h if r.x0 <= l["bbox"][0] + 5 else h + " " + tag
         x = l["bbox"][0]
         if t.startswith("●"):
@@ -341,15 +342,15 @@ if g:
     g["x"] = ""
 
 data = {"v": VER, "upd": UPD, "url": URL, "pages": len(doc), "secs": secs, "gl": gl}
-with open("rules.js", "w", encoding="utf-8") as f:
+with open("app/rules.js", "w", encoding="utf-8") as f:
     f.write("// Official Core Rulebook text, built by tools/build-rules.py from Bandai's PDF. Do not edit by hand.\n")
     f.write("var RB=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("sections", len(secs), "glossary", len(gl), "figures", figno, file=sys.stderr)
 
 # keep the service worker's offline list in step with the diagram files
-sw = open("sw.js", encoding="utf-8").read()
-files = ",".join('"%s/%s"' % (OUT_IMG, f) for f in sorted(os.listdir(OUT_IMG)))
+sw = open("app/sw.js", encoding="utf-8").read()
+files = ",".join('"%s/%s"' % (URL_IMG, f) for f in sorted(os.listdir(OUT_IMG)))
 sw = re.sub(r'(,"img/rules/[^"]+")+', "", sw)
 sw = sw.replace('"rules.js",', '"rules.js",' + files + ",", 1)
-open("sw.js", "w", encoding="utf-8").write(sw)
-print("Bump the cache name V in sw.js before publishing.", file=sys.stderr)
+open("app/sw.js", "w", encoding="utf-8").write(sw)
+print("Bump the cache name V in app/sw.js before publishing.", file=sys.stderr)
