@@ -2,7 +2,7 @@
 // Loaded before app.js; everything here runs only when called from app.js or from these listeners.
 var FMT={
  fr:{n:"Friendly",play:{u:3,t:9},tie:"last"}, // VP tie: last player to activate wins
- cc:{n:"Challenger Cup",reg:{sq:3,u:4,t:12},play:{u:3,t:9},rounds:["1","2","3"],cut:["T8","T4","F"],tie:{swiss:"draw",cut:"second"}}
+ cc:{n:"Challenger Cup",reg:{sq:3,u:4,t:12},pool:["Sleeping Leviathan","Operation Lockdown","Operation Shattered Vortex"],play:{u:3,t:9},rounds:["1","2","3"],cut:["T8","T4","F"],tie:{swiss:"draw",cut:"second"}}
 };
 var RDN={"1":"Round 1","2":"Round 2","3":"Round 3","T8":"Top 8","T4":"Top 4","F":"Final"};
 var tse=null,hft="",sft="";
@@ -23,12 +23,34 @@ function qn(q,i){return q.n||"Squad "+(i+1)}
 // trait rule: every tactic with a trait needs a unit with that trait
 function traitProbs(us,ts,who){var p=[],open=us.some(function(u){return!UT[u]});
  ts.forEach(function(t){var r=ctr(t);if(r&&!open&&!us.some(function(u){return UT[u].indexOf(r)>=0}))p.push(t+" needs the trait "+r+" from one of "+who+" units.")});return p}
+// scenario-locked tactics: a card printed "Scenario : X" (CD[key].scn) only works in scenario X.
+// Saved squads may hold them; Log game blocks saving when the game's scenario is different;
+// Challenger Cup registrations can't hold one whose scenario isn't in FMT.cc.pool.
+var WARN='<svg class="swi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="currentColor"/><path d="M12 10v5M12 18v.01" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function tscn(n){var m=/\(([A-Z0-9]+-T\d+)\)$/.exec(n||""),c=m&&typeof CD!=="undefined"&&CD[m[1]];return c&&c.scn||""}
+function gscn(){var f=$("#gf");return f&&f.elements.s?f.elements.s.value:""}
+function scnClash(n){var s=gscn(),r=tscn(n);return!!(s&&r&&r!==s)}
+function inPool(n){var r=tscn(n);return!r||FMT.cc.pool.indexOf(r)>=0}
+function poolTxt(){return FMT.cc.pool.join(", ")}
+// Log game check line for one side: deck problems, scenario clashes and a missing VP score. Returns every problem (all block saving).
+var DK={};
+function gameChk(c,p,ts,note){var f=$("#gf");if(!f)return p;DK[c]={p:p,ts:ts,note:note||""};
+ var s=gscn(),cl=ts.filter(scnClash),man=!poolReg(c),all=p.slice(),e=$("#swe-"+c);
+ cl.forEach(function(t){all.push(cname(t)+" only works in "+tscn(t)+". This game is "+s+".")});
+ if(e){e.hidden=!(cl.length&&man);e.innerHTML=cl.length?'<span class="ic">'+WARN+'</span><span>'+cl.map(function(t){return '<b>'+esc(cname(t))+'</b> only works in <b>'+esc(tscn(t))+'</b>.'}).join(" ")+' This game is '+esc(s)+'. Change the scenario or swap the card to save.</span>':""}
+ document.querySelectorAll("#pool-"+c+" input[name^=pt-]").forEach(function(x){x.closest("label").classList.toggle("scx",scnClash(x.value))});
+ if(f.elements[c+"v"].value.trim()==="")all.push("Enter a VP score.");
+ var shown=man?all.filter(function(x){return!/ only works in .+\. This game is /.test(x)}):all,ce=$("#chk-"+c);
+ ce.textContent=(shown.length?shown.join("\n"):"Deck is valid.")+(note||"");ce.className="chk"+(shown.length?"":" ok");return all}
+function gameChkAgain(c){var d=DK[c];return d?gameChk(c,d.p,d.ts,d.note):[]}
+function scnErr(){var f=$("#gf"),e=$("#scnerr");if(!f||!e)return;var bad=!f.elements.s.value;e.hidden=!bad;f.elements.s.classList.toggle("bad",bad)}
 function regCheck(reg){var F=FMT[reg.fmt||"cc"].reg,out={sq:[],all:[]},U={},T={};
  reg.regs.forEach(function(q,i){var p=[],us=q.u.filter(Boolean),ts=q.t.filter(Boolean),uc={},tc={};
   if(us.length!==F.u)p.push("Choose "+F.u+" units ("+us.length+" so far).");
   if(ts.length!==F.t)p.push("Choose "+F.t+" tactics cards ("+ts.length+" so far).");
   us.forEach(function(u){var k=cname(u);uc[k]=(uc[k]||0)+1;if(uc[k]===2&&!isMP(u))p.push(k+" can only be in a squad once because it isn’t Mass Produced.");(U[k]=U[k]||{mp:isMP(u),q:[]});if(U[k].q.indexOf(i)<0)U[k].q.push(i)});
   ts.forEach(function(t){var k=cname(t);tc[k]=(tc[k]||0)+1;if(tc[k]===2)p.push(k+" is chosen more than once.");(T[k]=T[k]||[]);if(T[k].indexOf(i)<0)T[k].push(i)});
+  ts.forEach(function(t){if(!inPool(t))p.push(cname(t)+" can’t be registered: it only works in "+tscn(t)+", which isn’t in the Challenger Cup scenario pool ("+poolTxt()+").")});
   out.sq.push(p.concat(traitProbs(us,ts,"this squad’s")))});
  var nm=function(a){return a.map(function(i){return qn(reg.regs[i],i)}).join(" and ")};
  Object.keys(U).forEach(function(k){var o=U[k];if(o.q.length>1)out.all.push(k+" is in "+nm(o.q)+(o.mp?". A named Mass Produced unit can be in only one registered squad.":". Units can’t be repeated across registered squads."))});
@@ -64,7 +86,7 @@ function readTf(f){var e=f.elements,g=function(n){return e[n]?e[n].value.trim():
  return{name:g("tn"),fmt:g("tfmt")||"cc",note:g("tnote"),regs:[0,1,2].map(function(i){var u=[],t=[],k;for(k=0;k<4;k++)u.push(g("q"+i+"u"+k));for(k=0;k<12;k++)t.push(g("q"+i+"t"+k));return{n:g("q"+i+"n"),r:g("q"+i+"r"),c:g("q"+i+"c"),u:u.filter(Boolean),t:t.filter(Boolean)}})}}
 function fillTs(){var r=tsBy(tse),f=$("#tf");if(!r||!f)return;var e=f.elements;e.tn.value=r.name||"";e.tfmt.value=r.fmt||"cc";e.tnote.value=r.note||"";
  r.regs.forEach(function(q,i){e["q"+i+"n"].value=q.n||"";e["q"+i+"r"].value=q.r;e["q"+i+"c"].value=q.c;var k;for(k=0;k<4;k++)e["q"+i+"u"+k].value=q.u[k]||"";for(k=0;k<12;k++)e["q"+i+"t"+k].value=q.t[k]||""})}
-// grey out and move to the bottom: cards already used (in any squad) and tactics whose trait no unit in that squad has
+// grey out and move to the bottom: cards already used (in any squad), tactics whose trait no unit in that squad has, and tactics tied to a scenario outside the pool
 function tOpts(f){var e=f.elements,i,k,j,us=[],ts=[];
  for(i=0;i<3;i++){us.push([]);ts.push([]);for(k=0;k<4;k++)us[i].push(e["q"+i+"u"+k].value);for(k=0;k<12;k++)ts[i].push(e["q"+i+"t"+k].value)}
  var where=function(L,n,si,sk){for(var a=0;a<3;a++)for(var b=0;b<L[a].length;b++)if((a!==si||b!==sk)&&L[a][b]&&cname(L[a][b])===n)return a;return-1};
@@ -75,7 +97,7 @@ function tOpts(f){var e=f.elements,i,k,j,us=[],ts=[];
     if(a===i&&isMP(o.value))a=-1; // a Mass Produced unit can repeat inside its own squad
     o.disabled=a>=0;o.textContent=a>=0?"⬜ "+o.dataset.n+" ("+why(a,i)+")":o.dataset.n}order(s)}
   for(k=0;k<12;k++){var t=e["q"+i+"t"+k];for(j=1;j<t.options.length;j++){var p=t.options[j],r=p.dataset.r,need=!!r&&!open&&!tr[r],b=p.value===t.value?-1:where(ts,cname(p.value),i,k);
-    p.disabled=need||b>=0;p.textContent=need?"⬜ "+p.dataset.n+" (needs "+r+")":b>=0?"⬜ "+p.dataset.n+" ("+why(b,i)+")":p.dataset.l}order(t)}}}
+    var sx=!inPool(p.value);p.disabled=sx||need||b>=0;p.textContent=sx?"⬜ "+p.dataset.n+" ("+tscn(p.value)+" only)":need?"⬜ "+p.dataset.n+" (needs "+r+")":b>=0?"⬜ "+p.dataset.n+" ("+why(b,i)+")":p.dataset.l}order(t)}}}
 function tChk(){var f=$("#tf");if(!f)return null;tOpts(f);var c=regCheck(readTf(f));
  f.querySelectorAll("select[data-k=t]").forEach(function(s){s.className=ty(s.value)?"ty-"+ty(s.value):""});
  c.sq.forEach(function(p,i){var e=$("#tchk-"+i);e.textContent=p.length?p.join("\n"):"Squad is valid.";e.className="chk"+(p.length?"":" ok")});
@@ -108,7 +130,8 @@ function poolDeck(c){var f=pform(c),p=[],us=poolPick(c,"u"),ts=poolPick(c,"t"),d
  if(us.length!==3)p.push("Tick 3 units ("+us.length+" ticked).");if(ts.length!==9)p.push("Tick 9 tactics cards ("+ts.length+" ticked).");
  p=p.concat(traitProbs(us,ts,"your chosen"));
  if(c!=="sq"&&f.elements.fmt.value==="cc"){var id=f.elements[c+"ts"].value;rd=f.elements.rd.value;dup=S.games.filter(function(g){return g.id!==ge&&g.rd===rd&&(g.red.ts===id||g.blue.ts===id)})[0]}
- var e=$("#chk-"+c);e.textContent=(p.length?p.join("\n"):c==="sq"?"Squad is valid.":"Deck is valid.")+(dup?"\nNote: "+RDN[rd]+" for this registration is already logged ("+dup.d+").":"");e.className="chk"+(p.length?"":" ok");return p}
+ var dn=dup?"\nNote: "+RDN[rd]+" for this registration is already logged ("+dup.d+").":"";if(c!=="sq")return gameChk(c,p,ts,dn);
+ var e=$("#chk-"+c);e.textContent=(p.length?p.join("\n"):"Squad is valid.")+dn;e.className="chk"+(p.length?"":" ok");return p}
 // "save this squad" box in Log game: hidden when the side is exactly a squad from the Squads list
 function svUI(c){var f=$("#gf"),w=$("#svw-"+c);if(!f||!w)return;var s=f.elements[c+"sq"],q=s&&sqBy(s.value),same0=q&&!poolReg(c)&&same(q.u,pick(f,c,3,"u"))&&same(q.t,pick(f,c,9,"t"));w.hidden=!!same0;
  f.elements[c+"svn"].hidden=!f.elements[c+"sv"].checked}

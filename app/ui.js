@@ -70,6 +70,7 @@ function sqView(id){var q=sqBy(id);if(!q){sqv="";return null}var r=sqRec(q.id);
  return '<p class="bk"><button class="sm" data-a="sqback">'+ic("back")+' Squads</button></p><div class="vh"><h2>'+esc(q.name)+'</h2><button class="go" data-a="sqedit" data-i="'+esc(q.id)+'">'+ic("edit")+' Edit</button></div>'
  +'<p class="rec">'+recTxt(r)+'</p>'
  +'<h3>Units</h3>'+grid(q.u,"tu",3)+'<div class="hrow"><h3>Tactics cards</h3><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t,"tt",3)
+ +(function(){var L=q.t.filter(tscn);return L.length?'<p class="scnote">'+L.map(function(t){return '<b>'+esc(cname(t))+'</b>'}).join(", ")+(L.length>1?" need ":" needs ")+esc(tscn(L[0]))+'. Fine for Friendly games on that scenario, but not allowed in Challenger Cup.</p>':""})()
  +(q.note?'<p class="gnote">'+esc(q.note)+'</p>':"")
  +'<div class="acts"><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button><button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button></div>'+tdView(q)}
 
@@ -110,8 +111,10 @@ function paint(){paintPl();document.querySelectorAll(".pkrow").forEach(function(
  if(b.classList.contains("pl")){var t=vals(f,p,"t",9),n=0;for(var i=0;i<9;i++){var s=f.elements[p+"t"+i],c=f.elements[p+"pl"+i];if(s&&s.value&&c&&c.checked)n++}
   b.innerHTML='<span class="pkl"><b>Played</b><span>'+(t.length?(n?n+(n===1?" card":" cards")+" played":"Tap to mark the cards you played"):"Choose tactics first")+'</span></span>'+ic("chev");b.disabled=!t.length;return}
  var N=+b.dataset.n,v=vals(f,p,k,N),cls=k==="u"?"tu":"tt",th="";
- if(b.classList.contains("big")){for(var j=0;j<N;j++)th+=v[j]?thumb(v[j],cls):'<span class="'+cls+' empt">'+ic("plus")+'</span>'}
- else th=v.map(function(x){return thumb(x,cls)}).join("");
+// a tactic that can't be used here (wrong scenario in Log game, outside the Challenger Cup pool in a registration) gets a red ! flag
+ var flag=function(x){var t0=thumb(x,cls),bad=k==="t"&&(f.id==="gf"?scnClash(x):f.id==="tf"&&!inPool(x));return bad?'<span class="cw" title="Needs '+esc(tscn(x))+'">'+t0+'<b class="bd" aria-hidden="true">!</b></span>':t0};
+ if(b.classList.contains("big")){for(var j=0;j<N;j++)th+=v[j]?flag(v[j]):'<span class="'+cls+' empt">'+ic("plus")+'</span>'}
+ else th=v.map(flag).join("");
  b.innerHTML='<span class="pkl"><b>'+esc(b.dataset.l)+'</b><span>'+v.length+' of '+N+(v.length<N?" · tap to choose":"")+'</span></span>'+(b.classList.contains("big")?"":ic("chev"))+(th?'<span class="pth '+k+'">'+th+'</span>':"")})}
 
 // ---------- full-screen picker ----------
