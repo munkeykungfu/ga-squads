@@ -353,13 +353,38 @@ Things that need internet:
 
 ## For developers
 
-Plain HTML, CSS and JavaScript with no build step, hosted on GitHub Pages from the `main` branch.
+Plain HTML, CSS and JavaScript with no build step. Everything the phone downloads is in `app/`; the `Publish app` workflow (`.github/workflows/pages.yml`) puts that folder on GitHub Pages each time `main` changes. In Settings > Pages, Source must be "GitHub Actions".
 
-- `index.html` (top bar and side menu), `style.css`, `app.js` (main app), `ui.js` (side menu, theme, Home, game details, squad and registration views, and the card picker, which fills in the hidden form fields so the rule checks in `app.js` and `tour.js` still apply), `tour.js` (Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker), `cardview.js` (card viewer), `carddata.js` (card text), `scenarios.js` (scenario data), `pdf.js` (PDF export using jsPDF in `lib/`, MIT licence).
-- `img/` holds small card images and scenario maps; sharp images are loaded from Bandai's site and cached by the service worker.
-- `sw.js` caches the app for offline use. Bump `V` in it whenever you change files.
+### What's where
+
+    app/                 the app itself, served at https://munkeykungfu.github.io/gundam-assemble-squad-app/
+      index.html         top bar and side menu
+      style.css
+      app.js             main app
+      ui.js              side menu, theme, Home, game details, squad and registration views, card picker
+      tour.js            Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker
+      cardview.js        card viewer
+      carddata.js        card text
+      scenarios.js       scenario data
+      pdf.js             PDF export (uses jsPDF in lib/, MIT licence)
+      rules.js, qa.js    rulebook text and Bandai's Q&A (built by tools/, don't edit by hand)
+      rulesview.js       Rules tab
+      sync.js            Google sign-in and cloud sync (built from src/sync-src.js)
+      firebase-config.js Firebase web config and Google client id
+      sw.js              service worker: offline cache
+      manifest.webmanifest, icons/
+      img/               small card images, scenario maps and sheets, rulebook diagrams (img/rules/)
+      lib/               jsPDF
+    src/sync-src.js      source for app/sync.js
+    tools/               scripts that rebuild app/rules.js, app/qa.js and app/img/rules/
+    firestore.rules      Firestore security rules (pasted into the Firebase console)
+    docs/screenshots/    pictures for this README
+
+- The card picker fills in the hidden form fields so the rule checks in `app.js` and `tour.js` still apply.
+- Sharp card images are loaded from Bandai's site and cached by the service worker.
+- `sw.js` caches the app for offline use. Bump `V` in it whenever you change files in `app/`.
 - Data lives in `localStorage` (key `gat1`).
-- `rules.js` (rulebook text), `qa.js` (Bandai's Q&A) and `rulesview.js` (Rules tab). `rules.js` and `img/rules/` are built from the PDF; `qa.js` from a Q&A scrape. Don't edit them by hand.
+- Run the scripts in `tools/` from the repo root.
 
 ### Updating the rules and Q&A
 
@@ -369,11 +394,11 @@ When Bandai publishes a new rulebook:
     python3 tools/build-rules.py "<rulebook.pdf>" <version> <updated YYYY-MM-DD> "<PDF url>"
     node tools/build-qa.js <qa.json> <Q&A check date>   # re-links the Q&A to the new sections
 
-When Bandai adds Q&A: open their Q&A page in a browser, run `tools/scrape-qa.js` in the console, save the result as `qa.json`, then run `node tools/build-qa.js qa.json <today>`. Answers are matched by Bandai's question number; new and changed ones are marked with that date. Then bump `V` in `sw.js`.
+When Bandai adds Q&A: open their Q&A page in a browser, run `tools/scrape-qa.js` in the console, save the result as `qa.json`, then run `node tools/build-qa.js qa.json <today>`. Answers are matched by Bandai's question number; new and changed ones are marked with that date. Then bump `V` in `app/sw.js`.
 
 ### Cloud sync
 
-Google sign-in keeps a copy of everything in Firebase (Firestore, free plan), one document per person at `users/{uid}`. Configure it by putting the Firebase web config and Google client id in `firebase-config.js` and the rules from `firestore.rules` into Firestore. `sync.js` is built from `src/sync-src.js`:
+Google sign-in keeps a copy of everything in Firebase (Firestore, free plan), one document per person at `users/{uid}`. Configure it by putting the Firebase web config and Google client id in `app/firebase-config.js` and the rules from `firestore.rules` into Firestore. `app/sync.js` is built from `src/sync-src.js`:
 
     npm i firebase@13.4.0 esbuild
-    npx esbuild src/sync-src.js --bundle --minify --format=esm --outfile=sync.js
+    npx esbuild src/sync-src.js --bundle --minify --format=esm --outfile=app/sync.js

@@ -1,5 +1,5 @@
 // Cloud sync: Google sign-in + one Firestore document per user (users/{uid}).
-// Build: npx esbuild src/sync-src.js --bundle --minify --format=esm --outfile=sync.js
+// Build: npx esbuild src/sync-src.js --bundle --minify --format=esm --outfile=app/sync.js
 import { initializeApp } from "firebase/app";
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithCredential, onAuthStateChanged, signOut } from "firebase/auth";
 import { getFirestore, doc, runTransaction, serverTimestamp } from "firebase/firestore/lite";
