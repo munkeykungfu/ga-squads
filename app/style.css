@@ -1,6 +1,8 @@
-:root{color-scheme:light dark;--bg:#eceff3;--panel:#fff;--ink:#16202e;--mute:#5d6b7c;--line:#cfd6df;--red:#c4161c;--blue:#0a58ad;--gold:#e8a900;--redbg:#fbe9ea;--bluebg:#e6f0fb;--atk:#c4161c;--cmd:#232b78;--rsp:#e67300;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161f;--panel:#19222e;--ink:#e8edf3;--mute:#98a6b7;--line:#2c3947;--red:#ff7478;--blue:#6aaef5;--gold:#f2c230;--redbg:#2a1a1d;--bluebg:#16253a;--atk:#ff7478;--cmd:#8189da;--rsp:#ffa24a}}
-:root[data-theme="dark"]{--bg:#10161f;--panel:#19222e;--ink:#e8edf3;--mute:#98a6b7;--line:#2c3947;--red:#ff7478;--blue:#6aaef5;--gold:#f2c230;--redbg:#2a1a1d;--bluebg:#16253a;--atk:#ff7478;--cmd:#8189da;--rsp:#ffa24a}
+:root{color-scheme:light dark;--bg:#eceff3;--panel:#fff;--ink:#16202e;--mute:#5d6b7c;--line:#cfd6df;--red:#c4161c;--blue:#0a58ad;--gold:#e8a900;--goldbg:#fdf3d4;--redbg:#fbe9ea;--bluebg:#e6f0fb;--atk:#c4161c;--cmd:#232b78;--rsp:#e67300;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161f;--panel:#19222e;--ink:#e8edf3;--mute:#98a6b7;--line:#2c3947;--red:#ff7478;--blue:#6aaef5;--gold:#f2c230;--goldbg:#2b2716;--redbg:#2a1a1d;--bluebg:#16253a;--atk:#ff7478;--cmd:#8189da;--rsp:#ffa24a}}
+/* lock native controls to the chosen theme, so a light app on a dark phone gets light dropdowns */
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10161f;--panel:#19222e;--ink:#e8edf3;--mute:#98a6b7;--line:#2c3947;--red:#ff7478;--blue:#6aaef5;--gold:#f2c230;--goldbg:#2b2716;--redbg:#2a1a1d;--bluebg:#16253a;--atk:#ff7478;--cmd:#8189da;--rsp:#ffa24a}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
@@ -371,3 +373,14 @@ h3{margin-top:14px}
 .pui{display:block;position:relative}
 .vps input{display:block;box-sizing:border-box;width:68px;height:46px;padding:0!important;margin:0!important;line-height:normal;text-align:center;font-size:1.9rem}
 .vps input::placeholder{font-size:1.9rem;line-height:normal;color:var(--mute);opacity:.6;text-align:center}
+/* Dropdown lists: always the app's own colours; gold tint on the row under the finger/mouse */
+option{background:var(--panel);color:var(--ink)}
+@supports (appearance:base-select){
+select,::picker(select){appearance:base-select}
+select{display:flex;align-items:center;gap:8px}
+select::picker-icon{margin-left:auto;color:var(--mute)}
+::picker(select){background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.18);padding:4px 0;margin-top:4px;max-height:min(60vh,440px)}
+option{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px 8px 10px;border-left:4px solid transparent;background:none;font:400 16px Barlow,sans-serif}
+option::checkmark{order:1;margin-left:auto;color:var(--gold);font-weight:700}
+option:not(:disabled):hover,option:not(:disabled):focus-visible{background:var(--goldbg);border-left-color:var(--gold);color:var(--ink);outline:0}
+}
