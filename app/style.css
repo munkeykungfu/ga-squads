@@ -430,7 +430,7 @@ select.bad{border-color:var(--atk);box-shadow:0 0 0 1px var(--atk)}
 /* Sync and backup page */
 #gbtn{color-scheme:light;min-height:44px}#gbtn iframe{color-scheme:light}
 .acts .go,.acts .sec{box-sizing:border-box;min-height:48px;padding:10px 18px;border:1px solid transparent;border-radius:8px;font:600 1rem/1.2 Barlow,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0}
-.acts .sec{background:var(--panel);color:var(--ink);border-color:var(--line);cursor:pointer}
+.acts .sec{background:var(--panel);color:var(--ink);border-color:color-mix(in srgb,var(--ink) 45%,transparent);cursor:pointer}
 .acts .sec:disabled{opacity:.45;cursor:default}
 @media (max-width:520px){.lbk .go,.lbk .sec{flex:1 1 0;min-width:0;padding:10px 12px}}
 .more{text-align:left;margin:16px 0;border-top:1px solid var(--line);padding-top:4px}
