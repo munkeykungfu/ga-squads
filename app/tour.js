@@ -30,15 +30,18 @@ var WARN='<svg class="swi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3
 function tscn(n){var m=/\(([A-Z0-9]+-T\d+)\)$/.exec(n||""),c=m&&typeof CD!=="undefined"&&CD[m[1]];return c&&c.scn||""}
 function gscn(){var f=$("#gf");return f&&f.elements.s?f.elements.s.value:""}
 function scnClash(n){var s=gscn(),r=tscn(n);return!!(s&&r&&r!==s)}
+// games saved before the scenario check: when editing a game, a card that side already had, on the same scenario, isn't blocked
+function scnOld(c,n){var s=gscn();return!!ge&&S.games.some(function(g){return g.id===ge&&g.s===s&&g[c]&&(g[c].t||[]).indexOf(n)>=0})}
 function inPool(n){var r=tscn(n);return!r||FMT.cc.pool.indexOf(r)>=0}
 function poolTxt(){return FMT.cc.pool.join(", ")}
 // Log game check line for one side: deck problems, scenario clashes and a missing VP score. Returns every problem (all block saving).
 var DK={};
 function gameChk(c,p,ts,note){var f=$("#gf");if(!f)return p;DK[c]={p:p,ts:ts,note:note||""};
- var s=gscn(),cl=ts.filter(scnClash),man=!poolReg(c),all=p.slice(),e=$("#swe-"+c);
+ var s=gscn(),cl=ts.filter(function(t){return scnClash(t)&&!scnOld(c,t)}),old=ts.filter(function(t){return scnClash(t)&&scnOld(c,t)}),man=!poolReg(c),all=p.slice(),e=$("#swe-"+c);
+ if(old.length)note=(note||"")+"\nNote: "+old.map(cname).join(", ")+(old.length>1?" only work in ":" only works in ")+tscn(old[0])+". Kept because this game was saved before that check.";
  cl.forEach(function(t){all.push(cname(t)+" only works in "+tscn(t)+". This game is "+s+".")});
  if(e){e.hidden=!(cl.length&&man);e.innerHTML=cl.length?'<span class="ic">'+WARN+'</span><span>'+cl.map(function(t){return '<b>'+esc(cname(t))+'</b> only works in <b>'+esc(tscn(t))+'</b>.'}).join(" ")+' This game is '+esc(s)+'. Change the scenario or swap the card to save.</span>':""}
- document.querySelectorAll("#pool-"+c+" input[name^=pt-]").forEach(function(x){x.closest("label").classList.toggle("scx",scnClash(x.value))});
+ document.querySelectorAll("#pool-"+c+" input[name^=pt-]").forEach(function(x){x.closest("label").classList.toggle("scx",scnClash(x.value)&&!scnOld(c,x.value))});
  if(f.elements[c+"v"].value.trim()==="")all.push("Enter a VP score.");
  var shown=man?all.filter(function(x){return!/ only works in .+\. This game is /.test(x)}):all,ce=$("#chk-"+c);
  ce.textContent=(shown.length?shown.join("\n"):all.length?"Can’t save yet: see the scenario warning above.":"Deck is valid.")+(note||"");ce.className="chk"+(all.length?"":" ok");return all}
