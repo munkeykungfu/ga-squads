@@ -53,8 +53,7 @@ function setImg(){var k=st.list[st.i],F=faces(k),f=F[st.f],box=document.querySel
  im.classList.add("lo");im.alt=(cd(k)||{}).name||k;
  if(f.th){im.src=f.th;msg.textContent=""}else{im.removeAttribute("src");msg.textContent="Loading the sharp image…"}
  var hi=new Image();hi.onload=function(){if(st.list[st.i]!==k||faces(k)[st.f].src!==want)return;im.src=want;im.classList.remove("lo");msg.textContent=""};
- hi.onerror=function(){if(hasHD())caches.open(HDC).then(function(c){return c.delete(want)}).catch(function(){}); // a failed download kept in the cache: drop it so the next try fetches again
-  if(st.list[st.i]!==k)return;msg.textContent=f.th?"Showing the small image. The sharp one needs internet the first time.":"This side needs internet the first time you open it."};hi.src=want;
+ hi.onerror=function(){if(st.list[st.i]!==k)return;msg.textContent=f.th?"Showing the small image. The sharp one needs internet the first time.":"This side needs internet the first time you open it."};hi.src=want;
  document.querySelectorAll("#lb .cvf button").forEach(function(b,j){b.setAttribute("aria-pressed",j===st.f)})}
 function paint(){var k=st.list[st.i],c=cd(k)||{},F=faces(k),n=st.list.length,d=document.getElementById("lb");
  d.setAttribute("aria-label",c.name||k);
@@ -98,12 +97,8 @@ window.addEventListener("popstate",function(){close()});
 function saveAll(onp){if(!hasHD())return Promise.reject(new Error("no cache"));var keys=Object.keys(window.CD||{}),urls=[];
  keys.forEach(function(k){faces(k).forEach(function(f){urls.push(f.src)})});var done=0,bad=0;
  return caches.open(HDC).then(function(c){var q=urls.slice();function next(){var u=q.shift();if(!u)return Promise.resolve();
-  return c.match(u).then(function(m){return m||hdGet(u).then(function(r){if(r.type!=="opaque"&&!r.ok)throw 0;return c.put(u,r)})}).catch(function(){bad++}).then(function(){done++;onp(done,urls.length,bad);return next()})}
+  return c.match(u).then(function(m){return m||fetch(u,{mode:"no-cors"}).then(function(r){return c.put(u,r)})}).catch(function(){bad++}).then(function(){done++;onp(done,urls.length,bad);return next()})}
   return Promise.all([next(),next(),next(),next()])}).then(function(){return{n:urls.length,bad:bad}})}
-// same as sw.js: a readable response when the server allows it, so failed downloads count as failed and aren't saved
-var hdCors=null;
-function hdGet(u){if(hdCors===false)return fetch(u,{mode:"no-cors"});
- return fetch(u,{mode:"cors"}).then(function(r){hdCors=true;return r},function(){hdCors=false;return fetch(u,{mode:"no-cors"})})}
 function savedCount(){if(!hasHD())return Promise.resolve(0);return caches.open(HDC).then(function(c){return c.keys()}).then(function(k){return k.length})}
 window.CV={open:open,isTok:isTok,tokImg:tokImg,close:close,words:words,saveAll:saveAll,savedCount:savedCount,total:function(){var n=0;Object.keys(window.CD||{}).forEach(function(k){n+=faces(k).length});return n}};
 })();
