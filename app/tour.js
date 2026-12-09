@@ -30,18 +30,21 @@ var WARN='<svg class="swi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3
 function tscn(n){var m=/\(([A-Z0-9]+-T\d+)\)$/.exec(n||""),c=m&&typeof CD!=="undefined"&&CD[m[1]];return c&&c.scn||""}
 function gscn(){var f=$("#gf");return f&&f.elements.s?f.elements.s.value:""}
 function scnClash(n){var s=gscn(),r=tscn(n);return!!(s&&r&&r!==s)}
+// games saved before the scenario check: when editing a game, a card that side already had, on the same scenario, isn't blocked
+function scnOld(c,n){var s=gscn();return!!ge&&S.games.some(function(g){return g.id===ge&&g.s===s&&g[c]&&(g[c].t||[]).indexOf(n)>=0})}
 function inPool(n){var r=tscn(n);return!r||FMT.cc.pool.indexOf(r)>=0}
 function poolTxt(){return FMT.cc.pool.join(", ")}
 // Log game check line for one side: deck problems, scenario clashes and a missing VP score. Returns every problem (all block saving).
 var DK={};
 function gameChk(c,p,ts,note){var f=$("#gf");if(!f)return p;DK[c]={p:p,ts:ts,note:note||""};
- var s=gscn(),cl=ts.filter(scnClash),man=!poolReg(c),all=p.slice(),e=$("#swe-"+c);
+ var s=gscn(),cl=ts.filter(function(t){return scnClash(t)&&!scnOld(c,t)}),old=ts.filter(function(t){return scnClash(t)&&scnOld(c,t)}),man=!poolReg(c),all=p.slice(),e=$("#swe-"+c);
+ if(old.length)note=(note||"")+"\nNote: "+old.map(cname).join(", ")+(old.length>1?" only work in ":" only works in ")+tscn(old[0])+". Kept because this game was saved before that check.";
  cl.forEach(function(t){all.push(cname(t)+" only works in "+tscn(t)+". This game is "+s+".")});
  if(e){e.hidden=!(cl.length&&man);e.innerHTML=cl.length?'<span class="ic">'+WARN+'</span><span>'+cl.map(function(t){return '<b>'+esc(cname(t))+'</b> only works in <b>'+esc(tscn(t))+'</b>.'}).join(" ")+' This game is '+esc(s)+'. Change the scenario or swap the card to save.</span>':""}
- document.querySelectorAll("#pool-"+c+" input[name^=pt-]").forEach(function(x){x.closest("label").classList.toggle("scx",scnClash(x.value))});
+ document.querySelectorAll("#pool-"+c+" input[name^=pt-]").forEach(function(x){x.closest("label").classList.toggle("scx",scnClash(x.value)&&!scnOld(c,x.value))});
  if(f.elements[c+"v"].value.trim()==="")all.push("Enter a VP score.");
  var shown=man?all.filter(function(x){return!/ only works in .+\. This game is /.test(x)}):all,ce=$("#chk-"+c);
- ce.textContent=(shown.length?shown.join("\n"):"Deck is valid.")+(note||"");ce.className="chk"+(shown.length?"":" ok");return all}
+ ce.textContent=(shown.length?shown.join("\n"):all.length?"Can’t save yet: see the scenario warning above.":"Deck is valid.")+(note||"");ce.className="chk"+(all.length?"":" ok");return all}
 function gameChkAgain(c){var d=DK[c];return d?gameChk(c,d.p,d.ts,d.note):[]}
 function scnErr(){var f=$("#gf"),e=$("#scnerr");if(!f||!e)return;var bad=!f.elements.s.value;e.hidden=!bad;f.elements.s.classList.toggle("bad",bad)}
 function regCheck(reg){var F=FMT[reg.fmt||"cc"].reg,out={sq:[],all:[]},U={},T={};
@@ -59,6 +62,9 @@ function regCheck(reg){var F=FMT[reg.fmt||"cc"].reg,out={sq:[],all:[]},U={},T={}
  slot("r",FMT.cc.rounds);slot("c",FMT.cc.cut);
  out.ok=!out.all.length&&out.sq.every(function(p){return!p.length});return out}
 function tsOk(r){return regCheck(r).ok}
+// a registration can be picked in Log game when it's valid, or when the game being edited already uses it on that side
+// (registrations saved before a rule change, such as the scenario pool, stay linked to their games)
+function tsUse(r,c){return tsOk(r)||!!(ge&&S.games.some(function(g){return g.id===ge&&g[c]&&g[c].ts===r.id}))}
 function tsGames(id){return S.games.filter(function(g){return g.red.ts===id||g.blue.ts===id})}
 function tsRec(id,q){var r={n:0,w:0,l:0,d:0};S.games.forEach(function(g){var z=win(g);["red","blue"].forEach(function(c){if(g[c].ts!==id)return;if(q&&regFor(id,g.rd)!==q)return;r.n++;if(z===c)r.w++;else if(z==="draw")r.d++;else if(z)r.l++})});return r}
 // how often each card of a registered squad was left out of the 3 + 9 actually played
@@ -113,7 +119,7 @@ function poolKey(c){var f=pform(c);if(!f)return"";if(c==="sq")return(f.elements.
 function poolReg(c){var f=pform(c);if(!f)return null;
  if(c==="sq")return f.elements.sqts?tsqPick(f.elements.sqts.value):null;
  if(f.elements.fmt.value!=="cc")return f.elements[c+"sq"]?tsqPick(f.elements[c+"sq"].value):null;
- var s=f.elements[c+"ts"];if(!s||!s.value)return null;var r=tsBy(s.value);return r&&tsOk(r)?regFor(r,f.elements.rd.value):null}
+ var s=f.elements[c+"ts"];if(!s||!s.value)return null;var r=tsBy(s.value);return r&&tsUse(r,c)?regFor(r,f.elements.rd.value):null}
 function refreshPool(c,u,t,pl){var f=pform(c);if(!f)return;var q=poolReg(c),pe=$("#pool-"+c),me=$("#man-"+c);if(!pe)return;
  if(!q){pe.hidden=true;pe.innerHTML="";pe.dataset.k="";me.hidden=false;return}
  var key=poolKey(c);me.hidden=true;pe.hidden=false;if(pe.dataset.k===key&&!u)return;pe.dataset.k=key;
