@@ -110,6 +110,7 @@ Good to know:
 - If you're offline, the app says "changes will sync when you're back online" and does it automatically when you reconnect.
 - If you've changed things on two devices, the app merges them, keeping the most recent edit of each game or squad. Deleting something on one device deletes it on the others.
 - **Sign out** stops syncing. Your data stays on the phone.
+- If someone signs in with a different Google account on a phone that already has games or squads, the app asks first: **Add them to this account**, or **Use this account’s data instead** (which replaces what's on the phone). Nothing syncs until they choose.
 - Each person's data is private to their own Google account. Friends signing in see only their own games, not yours.
 
 ---
