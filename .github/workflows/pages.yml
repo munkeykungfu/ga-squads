@@ -26,6 +26,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
+      # The app opens from the phone's saved copy (app/sw.js), so each publish needs a new cache
+      # name for phones to pick up the update. Stamp it with the commit, in case V wasn't bumped.
+      - name: Stamp the service worker version
+        run: sed -i -E "s/^var V=\"[^\"]*\"/var V=\"ga-${GITHUB_SHA::8}\"/" app/sw.js && head -c 40 app/sw.js
       - uses: actions/upload-pages-artifact@v4
         with:
           path: app
