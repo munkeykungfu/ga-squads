@@ -1,39 +1,58 @@
 // Android back button and app updates. Loaded after app.js.
-// Back: the app keeps one spare history entry (the "guard") above its first entry. Pressing back
-// pops the guard, and the app does one in-app step instead: close the menu or a popup, leave a
-// screen that has a Back button, go to the previous tab, or on Home warn once before closing.
-// Then it puts the guard back. Card pickers and the card viewer add their own entries above the
-// guard and close themselves (ui.js, cardview.js), so a pop that lands on the guard is ignored.
+// Back: the app keeps spare history entries ({ga:n}, n = 1, 2, ...) above its first entry, one
+// for each step back can take. Pressing back pops one, and the app does one in-app step instead:
+// close the menu or a popup, leave a screen with a Back button, go to the previous tab, or on
+// Home warn once before closing.
+// Chrome skips history entries a page adds without a tap ("history manipulation intervention"),
+// and after a back press it ignores earlier taps, so entries are only ever added straight after
+// a tap, never on load or in the popstate handler.
+// Card pickers and the card viewer add their own entries above ours and close themselves
+// (ui.js, cardview.js); a pop that lands back on our top entry is ignored.
 // Updates: sw.js serves the app from the phone, so a new version waits in the background;
 // when it is ready a bar offers to reload.
 (function(){
-var stack=[],exitAt=0,timer=0,ready=false;
+var stack=[],cur=0,skip=false,timer=0,ready=false;
 function toast(m,btn,fn){var t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}
  t.innerHTML="<span></span>";t.firstChild.textContent=m;
  if(btn){var b=document.createElement("button");b.type="button";b.textContent=btn;b.addEventListener("click",fn);t.appendChild(b)}
  t.hidden=false;clearTimeout(timer);if(!btn)timer=setTimeout(function(){t.hidden=true},2500)}
-function guard(){try{history.pushState({ga:1},"")}catch(e){}}
 // remember the tab we came from whenever the tab changes
 var go0=window.go;
-window.go=function(t,m){if(t!==tab&&!back.busy){stack.push(tab);if(stack.length>50)stack.shift()}return go0(t,m)};
-function click(s){var b=document.querySelector(s);if(b){b.click();return true}return false}
+window.go=function(t,m){if(t!==tab&&!busy){stack.push(tab);if(stack.length>30)stack.shift()}return go0(t,m)};
+var busy=0;
+function $q(s){return document.querySelector(s)}
+var SUB='#app [data-a="hback"],#app [data-a="sqback"],#app [data-a="tsback"],#app [data-a="scback"],#app [data-rv="back"]';
+function overlay(){var d=document.getElementById("drawer");return d&&!d.hidden||!!$q(".sheet")||!!document.getElementById("lb")}
+// how many presses of back the app can use right now, plus one for the Home warning
+function need(){return (overlay()?1:0)+($q(SUB)?1:0)+stack.length+(tab!=="home"&&!stack.length?1:0)+1}
+function ours(){var s=history.state;return !s||!!s.ga}
+function fill(){if(!ours())return;var n=Math.min(need(),40);try{while(cur<n){cur++;history.pushState({ga:cur},"")}}catch(e){}}
+// after every tap, once the app has reacted to it
+document.addEventListener("click",function(){setTimeout(fill,0)},true);
+document.addEventListener("change",function(){setTimeout(fill,0)},true);
 function back(){
- var d=document.getElementById("drawer");if(d&&!d.hidden)return click("#dclose");
- var sh=document.querySelector(".sheet");if(sh){sh.remove();return}
+ var d=document.getElementById("drawer");if(d&&!d.hidden){$q("#dclose").click();return}
+ var sh=$q(".sheet");if(sh){sh.remove();return}
  if(document.getElementById("lb")){lbx();return}
- if(click('#app [data-a="hback"],#app [data-a="sqback"],#app [data-a="tsback"],#app [data-a="scback"],#app [data-rv="back"]'))return;
+ var b=$q(SUB);if(b){b.click();return}
  var t=stack.pop();
  if(!t&&tab!=="home")t="home";
- if(t){ge="";sqe=null;scv="";hv="";sqv="";tsv="";if(t==="rules"&&window.RV)RV.reset();back.busy=1;go(t);back.busy=0;return}
+ if(t){ge="";sqe=null;scv="";hv="";sqv="";tsv="";if(t==="rules"&&window.RV)RV.reset();busy=1;go(t);busy=0;return}
  return "exit"}
 window.addEventListener("popstate",function(e){
- if(e.state&&e.state.ga)return; // a picker or the card viewer closed
- if(back()==="exit"){exitAt=Date.now()+2500;toast("Press back again to close the app");
-  setTimeout(function(){if(exitAt&&Date.now()>=exitAt){exitAt=0;if(!(history.state&&history.state.ga))guard()}},2600);return}
- exitAt=0;guard()});
-// after the Home warning there is no guard; any tap puts it back (before pickers add their own entry)
-document.addEventListener("click",function(){if(exitAt){exitAt=0;guard()}},true);
-try{if(!(history.state&&history.state.ga))guard()}catch(e){}
+ var s=e.state;if(s&&!s.ga)return; // forward into a picker entry
+ var d=s?s.ga:0;
+ if(skip){skip=false;cur=d;return}
+ if(d>=cur){cur=d;return} // a picker or the card viewer closed itself
+ cur=d;
+ if(back()!=="exit")return;
+ // nothing left to do: drop any spare entries so the next back closes the app
+ if(d>0){skip=true;cur=0;history.go(-d)}
+ toast("Press back again to close the app")});
+
+// version on the menu, so it's easy to check a phone has the latest update
+if(window.caches)caches.keys().then(function(k){var v=k.filter(function(n){return /^ga-/.test(n)&&!/^ga-(hd|export)$/.test(n)}).sort().pop();var f=$q("#drawer .df");
+ if(v&&f){var p=document.createElement("p");p.className="ver";p.textContent="App version "+v.replace(/^ga-/,"");f.appendChild(p)}}).catch(function(){});
 
 if("serviceWorker"in navigator){
  var had=!!navigator.serviceWorker.controller;
