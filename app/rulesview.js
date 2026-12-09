@@ -7,6 +7,14 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 var dec=document.createElement("textarea");
 function txt(h){dec.innerHTML=String(h).replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"");return dec.value}
 function fmtDate(d){var p=d.split("-");return +p[2]+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1]-1]+" "+p[0]}
+// hand-written extra rules (rules-extra.js): text added below a rulebook section, or new sections
+var RBX=window.RBX||{src:{},list:[]};
+function xsrc(e){return RBX.src[e.src]||{t:"Supplementary rules",d:""}}
+RBX.list.forEach(function(e){var i=-1;RB.secs.some(function(s,j){if(s.id===(e.after||e.id)){i=j;return true}});if(i<0)return;
+ if(e.after)RB.secs.splice(i+1,0,{id:e.id,t:e.t,l:e.l,p:0,h:"",x:e.x,xs:[e]});
+ else{var s=RB.secs[i];(s.xs=s.xs||[]).push(e);s.x+=" "+e.x}});
+function pg(s){return s.p?"p."+s.p:"Extra"}
+function xtra(s){return(s.xs||[]).map(function(e){var c=xsrc(e);return '<p class="rxsrc">'+(s.p?"Also in the ":"From the ")+esc(c.t)+(c.d?" · added "+fmtDate(c.d):"")+'</p><div class="rtxt rx">'+e.h+'</div>'}).join("")}
 var SEC={},KIDS={},ORDER=[];
 (function(){var stack=[];RB.secs.forEach(function(s){SEC[s.id]=s;ORDER.push(s.id);
  while(stack.length&&stack[stack.length-1].l>=s.l)stack.pop();s.par=stack.length?stack[stack.length-1].id:"";s.ch=stack.length?stack[0].id:s.id;
@@ -34,7 +42,7 @@ function qaItem(x,w,open){w=w||[];var o=open||st.open[x.n];
  var h='<div class="rqa'+(o?" open":"")+'"><button class="rqq" data-rv="qt" data-v="'+x.n+'" aria-expanded="'+!!o+'"><span class="rqn">Q'+x.n+'</span><span>'+mark(x.qt,w).replace(/\n/g,"<br>")+badge+'</span></button>';
  if(o){h+='<div class="rqb"><p class="rqa-a"><b>A</b> '+mark(x.at,w).replace(/\n+/g,"<br>")+'</p><div class="rtags">'
   +x.k.map(function(k){return '<button class="rtag c" data-rv="card" data-v="'+esc(k)+'">🃏 '+esc(cardName(k))+'</button>'}).join("")
-  +x.r.map(function(id){return '<button class="rtag r" data-rv="sec" data-v="'+id+'">📖 '+esc(SEC[id].t)+' p.'+SEC[id].p+'</button>'}).join("")
+  +x.r.map(function(id){return '<button class="rtag r" data-rv="sec" data-v="'+id+'">📖 '+esc(SEC[id].t)+' '+pg(SEC[id])+'</button>'}).join("")
   +(x.g?'<button class="rtag r" data-rv="gl" data-v="'+x.g+'">📖 Glossary</button>':"")
   +x.s.map(function(s){return '<button class="rtag s" data-rv="set" data-v="'+esc(s)+'">'+esc(s)+'</button>'}).join("")
   +x.c.map(function(c){return '<button class="rtag" data-rv="cat" data-v="'+esc(c)+'">'+esc(c)+'</button>'}).join("")
@@ -42,7 +50,7 @@ function qaItem(x,w,open){w=w||[];var o=open||st.open[x.n];
  return h+'</div>'}
 function seg(){return '<div class="rseg" role="tablist"><button data-rv="toc" aria-pressed="'+(st.v!=="qa")+'">Contents</button><button data-rv="qa" aria-pressed="'+(st.v==="qa")+'">All Q&amp;A ('+QA.list.length+')</button></div>'}
 function srch(){return '<div class="rsrch"><input id="rq" type="search" placeholder="Search rules, Q&amp;A and glossary" autocomplete="off" value="'+esc(st.q)+'" aria-label="Search rules, Q&amp;A and glossary"></div>'}
-function row(id,deep){var s=SEC[id],n=qaCount(id);return '<button class="rrow l'+(deep?s.l:1)+'" data-rv="sec" data-v="'+id+'"><span>'+esc(s.t)+(n?'<span class="rcnt">'+n+' Q&amp;A</span>':"")+'</span><span class="rpg">p.'+s.p+'</span></button>'}
+function row(id,deep){var s=SEC[id],n=qaCount(id);return '<button class="rrow l'+(deep?s.l:1)+'" data-rv="sec" data-v="'+id+'"><span>'+esc(s.t)+(n?'<span class="rcnt">'+n+' Q&amp;A</span>':"")+'</span><span class="rpg">'+pg(s)+'</span></button>'}
 // ---- views ----
 function vToc(){var top=RB.secs.filter(function(s){return s.l===1});
  return top.map(function(s){var k=KIDS[s.id]||[];
@@ -57,11 +65,11 @@ function vList(){var l=st.cat?QA.list.filter(function(x){return x.c.indexOf(st.c
  return '<button class="rup" data-rv="back">‹ Back</button><h3 class="rcht">'+esc(st.cat||("Set "+st.set))+'<span class="rpg">'+l.length+' answers</span></h3>'+l.map(function(x){return qaItem(x)}).join("")}
 function vSec(){var s=SEC[st.id],i=ORDER.indexOf(s.id),pv=SEC[ORDER[i-1]],nx=SEC[ORDER[i+1]],q=qaFor(s.id),k=KIDS[s.id]||[];
  if(nx&&nx.id==="glossary")nx=null;
- return '<button class="rup" data-rv="back">‹ Back</button><p class="rcr">'+crumb(s).map(esc).join(" › ")+(crumb(s).length?" · ":"")+'p.'+s.p+'</p><h2>'+esc(s.t)+'</h2>'
-  +(s.h?'<div class="rtxt">'+s.h+'</div>':"")
+ return '<button class="rup" data-rv="back">‹ Back</button><p class="rcr">'+crumb(s).map(esc).join(" › ")+(crumb(s).length?" · ":"")+pg(s)+'</p><h2>'+esc(s.t)+'</h2>'
+  +(s.h?'<div class="rtxt">'+s.h+'</div>':"")+xtra(s)
   +(k.length?'<div class="rlist">'+k.map(function(id){return row(id)}).join("")+'</div>':"")
   +(q.length?'<h3 class="rgrp">Q&amp;A on this rule ('+q.length+')</h3>'+q.map(function(x){return qaItem(x)}).join(""):"")
-  +'<p class="mute rsrc">From the Official Core Rulebook v'+esc(RB.v)+', page '+s.p+'.</p>'
+  +'<p class="mute rsrc">'+(s.p?'From the Official Core Rulebook v'+esc(RB.v)+', page '+s.p+'.':'Not in the Official Core Rulebook v'+esc(RB.v)+'.')+'</p>'
   +'<div class="rpn">'+(pv?'<button data-rv="sec" data-v="'+pv.id+'" data-nb="1">‹ '+esc(pv.t)+'</button>':'<span></span>')+'<button class="m" data-rv="toc">Contents</button>'+(nx?'<button data-rv="sec" data-v="'+nx.id+'" data-nb="1">'+esc(nx.t)+' ›</button>':'<span></span>')+'</div>'}
 function vGl(){return '<button class="rup" data-rv="back">‹ Back</button><p class="rcr">p.'+SEC.glossary.p+'</p><h2>Glossary</h2><dl class="rgl">'
  +RB.gl.map(function(g){return '<dt id="'+g.id+'">'+esc(g.t)+'</dt><dd>'+g.h+'</dd>'}).join("")+'</dl>'}
@@ -69,7 +77,7 @@ function results(){var w=words(st.q);if(!w.length)return"";
  var s=RB.secs.filter(function(x){return x.id!=="glossary"&&hit(x.lc,w)}),g=RB.gl.filter(function(x){return hit(x.lc,w)}),q=QA.list.filter(function(x){return hit(x.lc,w)});
  if(!s.length&&!g.length&&!q.length)return '<p class="empty">Nothing matches “'+esc(st.q)+'”.</p>';
  var more=function(n,k){return n>5&&!st.open["m"+k]?'<button class="rmore" data-rv="more" data-v="'+k+'">Show all '+n+' ▾</button>':""},cut=function(a,k){return st.open["m"+k]?a:a.slice(0,5)};
- return(s.length?'<h3 class="rgrp">In the rulebook ('+s.length+')</h3>'+cut(s,"s").map(function(x){var c=crumb(x);return '<button class="rres" data-rv="sec" data-v="'+x.id+'" data-hl="1"><small>p.'+x.p+(c.length?" · "+esc(c.join(" › ")):"")+'</small><b>'+mark(x.t,w)+'</b><span>'+mark(snip(x.x,w),w)+'</span></button>'}).join("")+more(s.length,"s"):"")
+ return(s.length?'<h3 class="rgrp">In the rulebook ('+s.length+')</h3>'+cut(s,"s").map(function(x){var c=crumb(x);return '<button class="rres" data-rv="sec" data-v="'+x.id+'" data-hl="1"><small>'+pg(x)+(c.length?" · "+esc(c.join(" › ")):"")+'</small><b>'+mark(x.t,w)+'</b><span>'+mark(snip(x.x,w),w)+'</span></button>'}).join("")+more(s.length,"s"):"")
   +(g.length?'<h3 class="rgrp">Glossary ('+g.length+')</h3>'+cut(g,"g").map(function(x){return '<button class="rres" data-rv="gl" data-v="'+x.id+'"><b>'+mark(x.t,w)+'</b><span>'+mark(snip(x.x,w),w)+'</span></button>'}).join("")+more(g.length,"g"):"")
   +(q.length?'<h3 class="rgrp">In the Q&amp;A ('+q.length+')</h3>'+cut(q,"q").map(function(x,i){return qaItem(x,w,i===0&&st.open[x.n]!==false)}).join("")+more(q.length,"q"):"")}
 function view(){var h='<h2>Rules</h2>';
@@ -82,7 +90,7 @@ function paint(){var a=document.getElementById("app");if(!a)return;a.innerHTML=v
 function after(noScroll){var i=document.getElementById("rq");if(i&&st.focus){i.focus();i.setSelectionRange(i.value.length,i.value.length);st.focus=0}
  if(!noScroll)scrollTargets()}
 function scrollTargets(){
- if(st.v==="sec"&&st.hl){var w=words(st.hl),box=document.querySelector(".rtxt");if(box&&w.length){highlight(box,w);var m=box.querySelector("mark");if(m)m.scrollIntoView({block:"center"})}}
+ if(st.v==="sec"&&st.hl){var w=words(st.hl),bx=document.querySelectorAll(".rtxt");if(bx.length&&w.length){[].forEach.call(bx,function(b){highlight(b,w)});var m=document.querySelector(".rtxt mark");if(m)m.scrollIntoView({block:"center"})}}
  if(st.v==="gl"&&st.id){var d=document.getElementById(st.id);if(d){d.classList.add("hi");d.scrollIntoView({block:"start"})}}}
 function highlight(root,w){var re=new RegExp("("+w.map(function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|")+")","gi"),tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];
  while(tw.nextNode())ns.push(tw.currentNode);ns.forEach(function(n){if(!re.test(n.nodeValue))return;re.lastIndex=0;var s=document.createElement("span");s.innerHTML=esc(n.nodeValue).replace(re,"<mark>$1</mark>");n.parentNode.replaceChild(s,n)})}

@@ -439,3 +439,6 @@ select.bad{border-color:var(--atk);box-shadow:0 0 0 1px var(--atk)}
 .more[open] summary svg{transform:rotate(90deg)}
 
 .more .sm{margin:8px 6px 0 0}
+.rxsrc{font-size:.8rem;color:var(--mute,#888);margin:14px 0 6px;font-weight:600}
+.rtxt img.rxi{float:right;width:72px;height:auto;margin:0 0 6px 10px}
+.rtxt.rx::after{content:"";display:block;clear:both}
