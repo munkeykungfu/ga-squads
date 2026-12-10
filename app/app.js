@@ -70,7 +70,7 @@ function dbAll(){var a=[];
  var c=TAC.map(function(r){r=r.split("|");return{k:r[0],t:"t",name:r[1],ct:r[2],tr:CT[r[0]]?[{n:CT[r[0]],f:FAC.indexOf(CT[r[0]])>=0?"w":"k"}]:[],img:"img/"+r[0]+".jpg"}});
  c.sort(function(x,y){return x.name.localeCompare(y.name)});
  var x=[];if(window.CV)Object.keys(window.CD||{}).forEach(function(k){if(CV.isTok(k))x.push({k:k,t:"x",name:CD[k].name,tr:[],img:CV.tokImg(k)})});return a.concat(c,x)}
-function setSel(){var c={};dbAll().forEach(function(e){var s=e.k.split("-")[0];c[s]=(c[s]||0)+1});return '<select id="ds" aria-label="Set"><option value="">All sets</option>'+Object.keys(c).sort().map(function(s){return '<option value="'+s+'"'+(dbs===s?" selected":"")+'>'+s+" ("+c[s]+")</option>"}).join("")+"</select>"}
+function setSel(){var c={};dbAll().forEach(function(e){var s=e.k.split("-")[0];c[s]=(c[s]||0)+1});return '<select id="ds" aria-label="Set"><option value="">All sets</option>'+Object.keys(c).sort().map(function(s){return '<option value="'+s+'"'+(dbs===s?" selected":"")+'>'+s+" ("+c[s]+")</option>"}).join("")+'<option value="mine"'+(dbs==="mine"?" selected":"")+'>My collection</option></select>'}
 function vDb(){
  var seg=function(v,l){return '<button class="sm seg" data-a="dbk" data-v="'+v+'" aria-pressed="'+(dbk===v)+'">'+l+"</button>"};
  var tp=function(v,l){return '<button class="sm seg ty-'+v+'" data-a="dbt" data-v="'+v+'" aria-pressed="'+(dbt===v)+'">'+l+"</button>"};
@@ -78,7 +78,7 @@ function vDb(){
 function dbRender(){
  var all=dbAll(),q=dbq.toLowerCase().split(/[\s,]+/).filter(Boolean),TN={A:"Attack",C:"Command",R:"Response"};
  var L=all.filter(function(e){
-  if(dbk==="u"&&e.t!=="u")return false;if(dbk==="t"&&e.t!=="t")return false;if(dbk==="x"&&e.t!=="x")return false;if(dbt&&e.ct!==dbt)return false;if(dbs&&e.k.split("-")[0]!==dbs)return false;
+  if(dbk==="u"&&e.t!=="u")return false;if(dbk==="t"&&e.t!=="t")return false;if(dbk==="x"&&e.t!=="x")return false;if(dbt&&e.ct!==dbt)return false;if(dbs==="mine"?!(e.t==="x"?setCopies(setOf(e.k)):owned(e.name)):dbs&&e.k.split("-")[0]!==dbs)return false;
   var h=(e.name+" "+e.k+" "+e.tr.map(function(x){return x.n}).join(" ")+" "+(window.CV?CV.words(e.k):"")).toLowerCase();return q.every(function(w){return h.indexOf(w)>=0})});
  $("#cnt").textContent="Showing "+L.length+" of "+all.length;dbL=L.map(function(e){return e.k});
  $("#gal").innerHTML=L.length?L.map(function(e){
@@ -92,6 +92,7 @@ function now(){return Date.now()}
 function mergeData(a,b){var del={},k;[a.del||{},b.del||{}].forEach(function(d){for(k in d)if(!(del[k]>=d[k]))del[k]=d[k]});
  var un=function(x,y){var m={},o=[];(x||[]).concat(y||[]).forEach(function(it){var c=m[it.id];if(!c){m[it.id]=it;o.push(it.id)}else if((it.m||0)>(c.m||0))m[it.id]=it});return o.map(function(i){return m[i]}).filter(function(it){return!(del[it.id]>=(it.m||0))})};
  var r=JSON.parse(JSON.stringify((b.libm||0)>(a.libm||0)?b:a));r.games=un(a.games,b.games);r.squads=un(a.squads,b.squads);r.tsq=un(a.tsq,b.tsq);r.del=del;
+ var ca=a.col||{},cb=b.col||{};if(a.col||b.col)r.col=JSON.parse(JSON.stringify((cb.m||0)>(ca.m||0)?cb:ca));
  r.lib.p=(a.lib.p||[]).slice();(b.lib.p||[]).forEach(function(n){if(r.lib.p.indexOf(n)<0)r.lib.p.push(n)});if(!r.sv1)sv1(r);return r}
 // adds Operation Shattered Vortex to the scenario list. It doesn't touch libm, so it never makes this device's lists win a sync over newer edits from another device;
 // mergeData runs it again in case the newer side is still on an older version.
@@ -104,7 +105,7 @@ function deck(c){var f=$(c==="sq"?"#sf":"#gf");if(!f||!f.elements[c+"u0"])return
  var uc={};us.forEach(function(u){uc[u]=(uc[u]||0)+1});
  var mpf=function(u){return!!UT[u]&&UT[u].indexOf("Mass Produced")>=0};
  for(i=0;i<3;i++){var us2=f.elements[c+"u"+i];
-  for(j=1;j<us2.options.length;j++){var uo=us2.options[j],dd=!!uc[uo.value]&&uo.value!==us2.value&&!mpf(uo.value);uo.disabled=dd;uo.textContent=dd?"⬜ "+uo.dataset.n+" (already chosen)":uo.dataset.n}
+  for(j=1;j<us2.options.length;j++){var uo=us2.options[j],dd=!!uc[uo.value]&&uo.value!==us2.value&&!mpf(uo.value);var cw=c==="sq"&&!dd&&uo.value!==us2.value?colWhy(uo.value,uc[uo.value]||0):"";uo.disabled=dd||!!cw;uo.textContent=dd?"⬜ "+uo.dataset.n+" (already chosen)":cw?"⬜ "+uo.dataset.n+" ("+cw+")":uo.dataset.n}
   var uv=us2.value;[].slice.call(us2.options,1).sort(function(a,b){return(a.disabled-b.disabled)||(a.dataset.i-b.dataset.i)}).forEach(function(o){us2.appendChild(o)});us2.value=uv;
   var pe=$("#pl-"+c+"u"+i),pk=upk(uv);if(pe){pe.textContent=pk;pe.hidden=!pk}}
  Object.keys(uc).forEach(function(k){if(uc[k]>1&&!mpf(k))p.push(k+" can only be chosen once because it isn’t Mass Produced.")});
@@ -113,12 +114,13 @@ function deck(c){var f=$(c==="sq"?"#sf":"#gf");if(!f||!f.elements[c+"u0"])return
  if(ps){pn.hidden=ps.value!=="__new";if(!(ps.value==="__new"?pn.value.trim():ps.value))p.push("Choose a player or enter a new name.")}
  var cnt={};for(i=0;i<9;i++){var v0=f.elements[c+"t"+i].value;if(v0)cnt[v0]=(cnt[v0]||0)+1}
  for(i=0;i<9;i++){var s=f.elements[c+"t"+i];
-  for(j=1;j<s.options.length;j++){var o=s.options[j],r=o.dataset.r,b=!!r&&!has(r),d=!!cnt[o.value]&&o.value!==s.value;o.disabled=b||d;o.textContent=b?"⬜ "+o.dataset.n+" (needs "+r+")":d?"⬜ "+o.dataset.n+" (already chosen)":o.dataset.l}
+  for(j=1;j<s.options.length;j++){var o=s.options[j],r=o.dataset.r,b=!!r&&!has(r),d=!!cnt[o.value]&&o.value!==s.value;var cw2=c==="sq"&&!b&&!d&&o.value!==s.value?colWhy(o.value,0):"";o.disabled=b||d||!!cw2;o.textContent=b?"⬜ "+o.dataset.n+" (needs "+r+")":d?"⬜ "+o.dataset.n+" (already chosen)":cw2?"⬜ "+o.dataset.n+" ("+cw2+")":o.dataset.l}
   var cur=s.value;[].slice.call(s.options,1).sort(function(a,b){return(a.disabled-b.disabled)||(a.dataset.i-b.dataset.i)}).forEach(function(o){s.appendChild(o)});s.value=cur;
   s.className=ty(cur)?"ty-"+ty(cur):"";
   if(s.value){n++;var r2=s.options[s.selectedIndex].dataset.r,bad=!!r2&&!has(r2);s.setAttribute("aria-invalid",bad);if(bad)p.push(s.value+" needs the trait "+r2+" from one of your units.")}else s.removeAttribute("aria-invalid")}
  Object.keys(cnt).forEach(function(k){if(cnt[k]>1)p.push(k+" is chosen more than once.")});
  if(n<9)p.push("Choose 9 tactics cards ("+n+" so far).");
+ if(c==="sq")p=p.concat(colProbs(us,pick(f,c,9,"t")));
  if(c!=="sq")return gameChk(c,p,pick(f,c,9,"t"));
  var e=$("#chk-"+c);e.textContent=p.length?p.join("\n"):"Squad is valid.";e.className="chk"+(p.length?"":" ok");
  return p}
@@ -163,7 +165,7 @@ function vSq(){
  var h='<h2>Squads</h2><p class="mute">Build a squad of 3 units and 9 tactics cards once, then pick it when you log a game. Each squad keeps its own win/loss record.</p><p class="acts"><button class="go" data-a="sqnew">New squad</button>'+(S.squads.length?' <button class="sm" data-a="pdfall">Export all to PDF</button>':'')+'</p>';
  if(!S.squads.length)return h+'<p class="empty">No squads yet.</p>';
  return h+S.squads.map(function(q){var r=sqRec(q.id),tc={A:0,C:0,R:0};q.t.forEach(function(n){if(tc[ty(n)]!=null)tc[ty(n)]++});var mix=[["A","Attack"],["C","Command"],["R","Response"]].filter(function(x){return tc[x[0]]}).map(function(x){return tc[x[0]]+" "+x[1]}).join(" · ");
-  return '<article class="sqc"><button class="sqo" data-a="sqview" data-i="'+esc(q.id)+'"><span class="sqt"><span><b>'+esc(q.name)+'</b><span class="mute">'+q.t.length+' tactics'+(mix?": "+mix:"")+'</span></span><span class="sqr"><b>'+r.w+'–'+r.l+(r.d?'–'+r.d:'')+'</b><span>'+(r.n?"W–L":"Not played")+'</span></span></span><span class="sqi">'+q.u.map(function(n){return UI.thumb(n,"tu")}).join("")+'</span></button><div class="sqa"><button class="sm" data-a="sqedit" data-i="'+esc(q.id)+'">Edit</button><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button><button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure?":"Delete")+'</button></div>'+(q.note?'<p class="gnote">'+esc(q.note)+"</p>":"")+"</article>"}).join("")}
+  return '<article class="sqc"><button class="sqo" data-a="sqview" data-i="'+esc(q.id)+'"><span class="sqt"><span><b>'+esc(q.name)+colBadge(q.u,q.t)+'</b><span class="mute">'+q.t.length+' tactics'+(mix?": "+mix:"")+'</span></span><span class="sqr"><b>'+r.w+'–'+r.l+(r.d?'–'+r.d:'')+'</b><span>'+(r.n?"W–L":"Not played")+'</span></span></span><span class="sqi">'+q.u.map(function(n){return UI.thumb(n,"tu")}).join("")+'</span></button><div class="sqa"><button class="sm" data-a="sqedit" data-i="'+esc(q.id)+'">Edit</button><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button><button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure?":"Delete")+'</button></div>'+(q.note?'<p class="gnote">'+esc(q.note)+"</p>":"")+"</article>"}).join("")}
 function fillSq(){var q=sqBy(sqe),f=$("#sf");if(!q||!f)return;f.elements.sqn.value=q.name;f.elements.sqnote.value=q.note||"";fillSide(f,"sq",q.u,q.t)}
 
 function stG(g){return(!sft||gfmt(g)===sft)&&(!spf||g.red.p===spf||g.blue.p===spf)}
@@ -182,6 +184,7 @@ function clean(x){var str=function(v){return typeof v==="string"||typeof v==="nu
  x.games=x.games.filter(function(g){if(!obj(g)||!side(g.red)||!side(g.blue))return false;g.id=str(g.id)||ago()+Math.random().toString(36).slice(2,6);["d","s","note","rd","fmt","mode"].forEach(function(k){if(g[k]!=null)g[k]=str(g[k])});["last","sec"].forEach(function(k){if(g[k]!=null)g[k]=wn(g[k])});if(g.w!=null)g.w=str(g.w);return true});
  x.squads=(Array.isArray(x.squads)?x.squads:[]).filter(function(q){if(!obj(q))return false;q.id=str(q.id);q.name=str(q.name);q.u=arr(q.u);q.t=arr(q.t);if(q.note!=null)q.note=str(q.note);return!!q.id});
  x.tsq=(Array.isArray(x.tsq)?x.tsq:[]).filter(function(r){if(!obj(r)||!Array.isArray(r.regs))return false;r.id=str(r.id);r.name=str(r.name);r.regs=r.regs.filter(obj);r.regs.forEach(function(q){q.u=arr(q.u);q.t=arr(q.t);if(q.n!=null)q.n=str(q.n)});return!!r.id});
+ if(x.col!=null){if(!obj(x.col))delete x.col;else{var cs={};if(obj(x.col.s))Object.keys(x.col.s).forEach(function(k){var n=Math.floor(+x.col.s[k]);if(/^[A-Z]+\d+$/.test(k)&&n>0)cs[k]=Math.min(9,n)});x.col={s:cs,on:x.col.on===true,m:typeof x.col.m==="number"?x.col.m:0}}}
  ["p","u","t","s"].forEach(function(k){x.lib[k]=arr(x.lib[k])});if(!obj(x.del))x.del={};return x}
 function load(txt){var x;try{x=clean(JSON.parse(txt))}catch(e){x=null}
  if(!x)return say("That isn’t a valid backup. Use a file from Download backup file, or the full text from Show backup.");
@@ -219,7 +222,7 @@ function scr(){var f=$("#gf"),e=$("#scr");if(!f||!e)return;var z=scnBy(f.element
  e.hidden=false;e.innerHTML='<span><b>Scoring:</b> '+z.vp.map(function(v){return esc(v[0])+" "+esc(v[1])}).join(" · ")+'</span><button type="button" class="sm" data-a="scni">Scenario details</button>'}
 
 function R(){
- $("#app").innerHTML=({home:UI.home,log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,rules:function(){return RV.view()},lib:vLib})[tab]();
+ $("#app").innerHTML=({home:UI.home,log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,rules:function(){return RV.view()},lib:vLib,col:vCol})[tab]();
  if(tab==="rules")RV.after();
  if(tab==="log"){fmtUI();if(ge)fillLog();deck("red");deck("blue");vp();scr();scnErr();UI.paint()}
  if(tab==="sq"&&sqe!==null){fillSq();deck("sq")}
