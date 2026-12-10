@@ -85,7 +85,7 @@ function vTour(){
   +'<p class="mute">Register 3 squads of 4 units and 12 tactics cards. Give each squad one Swiss round and one top-cut game. No unit or tactics card can be in more than one squad, and a named Mass Produced unit can be in only one squad. Every trait card needs a unit with that trait in its squad. Cards you can’t add are listed under Unavailable in the picker.</p><p class="chk" id="tchk-all"></p><div class="tsqs">'+pan+'</div><label>Notes<textarea name="tnote" class="note" placeholder="Meta notes, matchups, plans for each round"></textarea></label><div class="acts"><button class="go">Save registration</button> <button type="button" class="sm" data-a="tscancel">Cancel</button></div></form>'}
  var h='<h2>Tournament squads</h2><p class="mute">Register your 3 Challenger Cup squads here (4 units and 12 tactics cards each), then pick the registration when you log a Challenger Cup game. You can save a registration before it’s finished, but it can’t be used in Log game until it’s valid.</p><button class="go" data-a="tsnew">New registration</button>';
  var L=S.tsq||[];if(!L.length)return h+'<p class="empty">No registrations yet.</p>';
- return h+L.map(function(r){var ok=tsOk(r);return '<article class="sqc"><button class="sqo" data-a="tsview" data-i="'+esc(r.id)+'"><span class="sqt"><span><b>'+esc(r.name)+'</b><span class="'+(ok?"rec":"bad")+'">'+(ok?"Valid":"Not valid")+'</span><span class="mute"> · '+recTxt(tsRec(r.id))+'</span></span></span>'
+ return h+L.map(function(r){var ok=tsOk(r);return '<article class="sqc"><button class="sqo" data-a="tsview" data-i="'+esc(r.id)+'"><span class="sqt"><span><b>'+esc(r.name)+'</b><span class="'+(ok?"rec":"bad")+'">'+(ok?"Valid":"Not valid")+'</span><span class="mute"> · '+recTxt(tsRec(r.id))+'</span>'+colBadge([].concat.apply([],r.regs.map(function(q){return q.u})),[].concat.apply([],r.regs.map(function(q){return q.t})))+'</span></span>'
   +'<span class="tsn">'+r.regs.map(function(q,i){return '<span><b>'+esc(qn(q,i))+'</b> <span class="mute">'+RDN[q.r]+' · '+RDN[q.c]+'</span></span>'}).join("")+'</span></button>'
   +'<div class="sqa"><button class="sm" data-a="tsedit" data-i="'+esc(r.id)+'">Edit</button><button class="sm" data-a="tscopy" data-i="'+esc(r.id)+'">Copy</button><button class="sm" data-a="pdfts" data-i="'+esc(r.id)+'">PDF</button><button class="sm" data-a="tsdel" data-i="'+esc(r.id)+'">'+(arm==="t"+r.id?"Sure?":"Delete")+'</button></div></article>'}).join("")}
 function readTf(f){var e=f.elements,g=function(n){return e[n]?e[n].value.trim():""};
@@ -101,12 +101,13 @@ function tOpts(f){var e=f.elements,i,k,j,us=[],ts=[];
  for(i=0;i<3;i++){var tr={},open=false;us[i].forEach(function(u){if(!u)return;if(!UT[u])open=true;else UT[u].forEach(function(x){tr[x]=1})});
   for(k=0;k<4;k++){var s=e["q"+i+"u"+k];for(j=1;j<s.options.length;j++){var o=s.options[j],a=o.value===s.value?-1:where(us,cname(o.value),i,k);
     if(a===i&&isMP(o.value))a=-1; // a Mass Produced unit can repeat inside its own squad
-    o.disabled=a>=0;o.textContent=a>=0?"⬜ "+o.dataset.n+" ("+why(a,i)+")":o.dataset.n}order(s)}
+    var cw=a<0&&o.value!==s.value?colWhy(o.value,us[i].filter(function(x,j){return j!==k&&x&&cname(x)===cname(o.value)}).length):""; // collection switch (squad building only)
+    o.disabled=a>=0||!!cw;o.textContent=a>=0?"⬜ "+o.dataset.n+" ("+why(a,i)+")":cw?"⬜ "+o.dataset.n+" ("+cw+")":o.dataset.n}order(s)}
   for(k=0;k<12;k++){var t=e["q"+i+"t"+k];for(j=1;j<t.options.length;j++){var p=t.options[j],r=p.dataset.r,need=!!r&&!open&&!tr[r],b=p.value===t.value?-1:where(ts,cname(p.value),i,k);
-    var sx=!inPool(p.value);p.disabled=sx||need||b>=0;p.textContent=sx?"⬜ "+p.dataset.n+" ("+tscn(p.value)+" only)":need?"⬜ "+p.dataset.n+" (needs "+r+")":b>=0?"⬜ "+p.dataset.n+" ("+why(b,i)+")":p.dataset.l}order(t)}}}
+    var sx=!inPool(p.value),cw2=!sx&&!need&&b<0&&p.value!==t.value?colWhy(p.value,0):"";p.disabled=sx||need||b>=0||!!cw2;p.textContent=sx?"⬜ "+p.dataset.n+" ("+tscn(p.value)+" only)":need?"⬜ "+p.dataset.n+" (needs "+r+")":b>=0?"⬜ "+p.dataset.n+" ("+why(b,i)+")":cw2?"⬜ "+p.dataset.n+" ("+cw2+")":p.dataset.l}order(t)}}}
 function tChk(){var f=$("#tf");if(!f)return null;tOpts(f);var c=regCheck(readTf(f));
  f.querySelectorAll("select[data-k=t]").forEach(function(s){s.className=ty(s.value)?"ty-"+ty(s.value):""});
- c.sq.forEach(function(p,i){var e=$("#tchk-"+i);e.textContent=p.length?p.join("\n"):"Squad is valid.";e.className="chk"+(p.length?"":" ok")});
+ var rd=readTf(f);c.sq.forEach(function(p,i){var cp=colProbs(rd.regs[i].u,rd.regs[i].t);p=p.concat(cp);var e=$("#tchk-"+i);e.textContent=p.length?p.join("\n"):"Squad is valid.";e.className="chk"+(p.length?"":" ok")});
  var a=$("#tchk-all");a.textContent=c.all.length?c.all.join("\n"):(c.ok?"Registration is valid.":"");a.className="chk"+(c.all.length?"":" ok");return c}
 
 // Log game: Challenger Cup pool (the round's 4 + 12, untick 1 unit and 3 tactics)

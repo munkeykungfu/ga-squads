@@ -68,7 +68,7 @@ function grid(list,cls,cols){var keys=list.map(key).filter(Boolean);return '<div
 function mix(t){var c={A:0,C:0,R:0};t.forEach(function(n){if(c[ty(n)]!=null)c[ty(n)]++});return["A","C","R"].filter(function(k){return c[k]}).map(function(k){return '<span class="mx ty-'+k+'"><i></i>'+c[k]+" "+TN[k]+'</span>'}).join("")}
 function sqView(id){var q=sqBy(id);if(!q){sqv="";return null}var r=sqRec(q.id);
  return '<p class="bk"><button class="sm" data-a="sqback">'+ic("back")+' Squads</button></p><div class="vh"><h2>'+esc(q.name)+'</h2><button class="go" data-a="sqedit" data-i="'+esc(q.id)+'">'+ic("edit")+' Edit</button></div>'
- +'<p class="rec">'+recTxt(r)+'</p>'
+ +'<p class="rec">'+recTxt(r)+'</p>'+colNote(q.u,q.t)
  +'<h3>Units</h3>'+grid(q.u,"tu",3)+'<div class="hrow"><h3>Tactics cards</h3><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t,"tt",3)
  +(function(){var L=q.t.filter(tscn);return L.length?'<p class="scnote">'+L.map(function(t){return '<b>'+esc(cname(t))+'</b>'}).join(", ")+(L.length>1?" need ":" needs ")+esc(tscn(L[0]))+'. Fine for Friendly games on that scenario, but not allowed in Challenger Cup.</p>':""})()
  +(q.note?'<p class="gnote">'+esc(q.note)+'</p>':"")
@@ -92,7 +92,7 @@ function tsView(id){var r=tsBy(id);if(!r){tsv="";return null}var ok=tsOk(r);
  return '<p class="bk"><button class="sm" data-a="tsback">'+ic("back")+' Tournament</button></p><div class="vh"><h2>'+esc(r.name)+'</h2><button class="go" data-a="tsedit" data-i="'+esc(r.id)+'">'+ic("edit")+' Edit</button></div>'
  +'<p><span class="'+(ok?"rec":"bad")+'">'+(ok?"Valid":"Not valid yet: tap Edit to fix it")+'</span> · <span class="rec">'+recTxt(tsRec(r.id))+'</span></p>'
  +r.regs.map(function(q,i){var lo=leftOut(r,q);return '<section class="card tv"><div class="vh"><h3>'+esc(qn(q,i))+'</h3><span><span class="pill">'+RDN[q.r]+'</span> <span class="pill">'+RDN[q.c]+'</span></span></div><p class="rec">'+recTxt(tsRec(r.id,q))+'</p>'
-  +'<p class="vl">Units</p>'+grid(q.u.filter(Boolean),"tu",4)+'<div class="hrow"><p class="vl">Tactics cards</p><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t.filter(Boolean),"tt",4)
+  +colNote(q.u.filter(Boolean),q.t.filter(Boolean))+'<p class="vl">Units</p>'+grid(q.u.filter(Boolean),"tu",4)+'<div class="hrow"><p class="vl">Tactics cards</p><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t.filter(Boolean),"tt",4)
   +(lo.n&&lo.top.length?'<p class="mute">Left out most: '+lo.top.map(esc).join(", ")+'</p>':'')+'<p><button class="sm" data-a="ts2sq" data-v="ts|'+esc(r.id)+'|'+i+'">Save as squad</button></p></section>'}).join("")
  +(r.note?'<p class="gnote">'+esc(r.note)+'</p>':'')
  +'<div class="acts"><button class="sm" data-a="tscopy" data-i="'+esc(r.id)+'">Copy</button><button class="sm" data-a="pdfts" data-i="'+esc(r.id)+'">PDF</button><button class="sm" data-a="tsdel" data-i="'+esc(r.id)+'">'+(arm==="t"+r.id?"Sure? Delete it":"Delete")+'</button></div>'}
@@ -144,13 +144,14 @@ function renderPick(){var E=els();if(!E.length){close();return""}
  var q=P.q.toLowerCase().split(/[\s,]+/).filter(Boolean),av=[],un=[];
  [].slice.call(ref.options,1).sort(function(a,b){return a.dataset.i-b.dataset.i}).forEach(function(o){var v=o.value,y=ty(v);if(P.ty&&y!==P.ty)return;
   var hay=(o.dataset.n+" "+key(v)+" "+(o.dataset.r||"")+" "+(UT[v]||[]).join(" ")).toLowerCase();if(q.some(function(w){return hay.indexOf(w)<0}))return;
-  var c=cnt[v]||0;if(c)av.push({v:v,c:c,mp:P.k==="u"&&isMP(v)&&!o.disabled});else if(o.disabled)un.push({v:v,w:why(o)});else av.push({v:v,c:0})});
+  var c=cnt[v]||0;if(c)av.push({v:v,c:c,mp:P.k==="u"&&isMP(v)&&!o.disabled,own:P.k==="u"&&isMP(v)&&o.disabled&&/\(you own \d+\)$/.test(o.textContent)?why(o):""});else if(o.disabled)un.push({v:v,w:why(o)});else av.push({v:v,c:0})});
  var tile=function(e){var on=e.c>0,dim=!on&&full,cls=P.k==="u"?"tu":"tt";
-  return '<div class="pt'+(on?" on":"")+(dim?" dim":"")+'"><button data-a="pkt" data-v="'+esc(e.v)+'" aria-pressed="'+on+'"'+(dim?' disabled aria-label="'+esc(cname(e.v))+', squad full"':' aria-label="'+esc(cname(e.v))+'"')+'>'+thumb(e.v,cls)+(on?'<span class="tick">'+ic("check")+'</span>':"")+(e.c>1?'<span class="cnt">×'+e.c+'</span>':"")+'</button><span class="ptn">'+esc(cname(e.v))+'</span>'+(e.mp&&!full?'<button class="sm add" data-a="pkadd" data-v="'+esc(e.v)+'">+ Another</button>':"")+'</div>'};
+  return '<div class="pt'+(on?" on":"")+(dim?" dim":"")+'"><button data-a="pkt" data-v="'+esc(e.v)+'" aria-pressed="'+on+'"'+(dim?' disabled aria-label="'+esc(cname(e.v))+', squad full"':' aria-label="'+esc(cname(e.v))+'"')+'>'+thumb(e.v,cls)+(on?'<span class="tick">'+ic("check")+'</span>':"")+(e.c>1?'<span class="cnt">×'+e.c+'</span>':"")+'</button><span class="ptn">'+esc(cname(e.v))+'</span>'+(e.mp&&!full?'<button class="sm add" data-a="pkadd" data-v="'+esc(e.v)+'">+ Another</button>':e.own&&!full?'<span class="pkown">'+esc(e.own)+'</span>':"")+'</div>'};
  var ut=function(e){var u=/^In /.test(e.w);return '<div class="pu'+(u?" used":"")+'"><span class="pui">'+thumb(e.v,P.k==="u"?"tu":"tt")+(u?'<span class="tick">'+ic("check")+'</span>':"")+'</span><b>'+esc(cname(e.v))+'</b><span>'+(u?"Chosen: ":"")+esc(e.w)+'</span></div>'};
  un.sort(function(a,b){return(/^In /.test(b.w)?1:0)-(/^In /.test(a.w)?1:0)});
  var filt=P.k==="t"?'<div class="pkty">'+[["","All"],["A","Attack"],["C","Command"],["R","Response"]].map(function(x){return '<button class="sm seg'+(x[0]?" ty-"+x[0]:"")+'" data-a="pkty" data-v="'+x[0]+'" aria-pressed="'+(P.ty===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>':"";
- return head()+'<div class="pkc"><input type="search" id="pkq" aria-label="Search cards" placeholder="Search by name, pack number or trait" value="'+esc(P.q)+'" autocomplete="off">'+filt
+ var cchip=P.f==="sf"||P.f==="tf"?'<div class="cchip"><div><b>My collection only</b><span>'+esc(colSum())+' · set them in Collection</span></div>'+swBtn(colOn(),"colpk","My collection only")+'</div>':"";
+ return head()+'<div class="pkc"><input type="search" id="pkq" aria-label="Search cards" placeholder="Search by name, pack number or trait" value="'+esc(P.q)+'" autocomplete="off">'+cchip+filt
  +'<p class="pkn"><b>Available <span class="mute">('+av.length+')</span></b><span><b class="'+(full?"okc":"cr")+'">'+chosen+' of '+E.length+'</b> chosen</span></p>'
  +(av.length?'<div class="pg '+P.k+'">'+av.map(tile).join("")+'</div>':'<p class="empty">No cards match.</p>')
  +(un.length?'<button class="unh" data-a="pkun" aria-expanded="'+P.un+'"><span><b>Unavailable <span class="mute">('+un.length+')</span></b><span>'+(P.un?"Tap to hide":"Cards you can’t add right now. Tap to see why.")+'</span></span>'+ic(P.un?"up":"down")+'</button>'+(P.un?'<div class="ugr '+P.k+'">'+un.map(ut).join("")+'</div>':""):"")
@@ -189,6 +190,7 @@ document.addEventListener("click",function(e){
  if(a==="pkadd")return tap(b.dataset.v,true);
  if(a==="pkty"){P.ty=b.dataset.v;return render()}
  if(a==="pkun"){P.un=!P.un;return render()}
+ if(a==="colpk"){colToggle();colRecheck();return render()}
  if(a==="plt"){var c=$("#gf").elements[P.p+"pl"+b.dataset.i];if(c){c.checked=!c.checked;fire(c)}return render()}
 });
 document.addEventListener("input",function(e){if(e.target.id==="pkq"&&P){P.q=e.target.value;render();var q=$("#pkq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
