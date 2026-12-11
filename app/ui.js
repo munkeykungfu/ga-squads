@@ -43,7 +43,8 @@ function home(){var G=S.games.slice().sort(byDate);
  +'<p class="intro">Build squads for the Gundam Assemble tabletop game, log every game you play and see who is winning. Works offline on your phone, and syncs when you sign in with Google.</p>'
  +'<button class="cta" data-t="log"><span class="ci">'+ic("plus")+'</span><span class="ct"><b>Log a game</b><span>'+(G.length?"Last game: "+fd(G[0].d):"Record your first game")+'</span></span></button>'
  +seg([["recent","Recent games"],["stats","Stats"]],homeT,"homet")
- +(homeT==="recent"?(G.length?'<div class="rl">'+G.slice(0,5).map(row).join("")+'</div><p class="more"><button class="lnk" data-t="hist">See all history</button></p>':'<p class="empty">No games yet. Tap Log a game to record your first one.</p>'):homeStats())}
+ +(homeT==="recent"?(G.length?'<div class="rl">'+G.slice(0,5).map(row).join("")+'</div><p class="more"><button class="lnk" data-t="hist">See all history</button></p>':'<p class="empty">No games yet. Tap Log a game to record your first one.</p>'):homeStats())
+ +'<p class="disc">This is a fan-made app. It is not made by, endorsed by or affiliated with Bandai Namco or BANDAI SPIRITS. Gundam Assemble, its card art and its card text belong to their owners. Sharp card images are loaded from Bandai’s official card list website.</p>'}
 
 // ---------- History: game details ----------
 function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g){hv="";return null}
