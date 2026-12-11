@@ -11,7 +11,7 @@
 // Updates: sw.js serves the app from the phone, so a new version waits in the background;
 // when it is ready a bar offers to reload.
 (function(){
-var stack=[],cur=0,skip=false,timer=0,ready=false;
+var stack=[],cur=0,skip=false,timer=0,ready=false,warn=false;
 function toast(m,btn,fn){var t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}
  t.innerHTML="<span></span>";t.firstChild.textContent=m;
  if(btn){var b=document.createElement("button");b.type="button";b.textContent=btn;b.addEventListener("click",fn);t.appendChild(b)}
@@ -24,17 +24,20 @@ function $q(s){return document.querySelector(s)}
 var SUB='#app [data-a="hback"],#app [data-a="sqback"],#app [data-a="tsback"],#app [data-a="scback"],#app [data-rv="back"],#app .rup';
 function overlay(){var d=document.getElementById("drawer");return d&&!d.hidden||!!$q(".sheet")||!!document.getElementById("lb")}
 // how many presses of back the app can use right now, plus one for the Home warning
-function need(){return (overlay()?1:0)+($q(SUB)?1:0)+stack.length+(tab!=="home"&&!stack.length?1:0)+1}
+// guard: on Log game with a game in progress, the first back press only says the game is saved
+function guard(){return tab==="log"&&!warn&&!!(window.HD&&HD.keeping())}
+function need(){return (guard()?1:0)+(overlay()?1:0)+($q(SUB)?1:0)+stack.length+(tab!=="home"&&!stack.length?1:0)+1}
 function ours(){var s=history.state;return !s||!!s.ga}
 function fill(){if(!ours())return;var n=Math.min(need(),40);try{while(cur<n){cur++;history.pushState({ga:cur},"")}}catch(e){}}
 // after every tap, once the app has reacted to it
-document.addEventListener("click",function(){setTimeout(fill,0)},true);
+document.addEventListener("click",function(){warn=false;setTimeout(fill,0)},true);
 document.addEventListener("change",function(){setTimeout(fill,0)},true);
 function back(){
  var d=document.getElementById("drawer");if(d&&!d.hidden){$q("#dclose").click();return}
  var sh=$q(".sheet");if(sh){sh.remove();return}
  if(document.getElementById("lb")){lbx();return}
  var b=$q(SUB);if(b){b.click();return}
+ if(guard()){warn=true;if(window.HD)HD.keep();toast("Your game in progress is saved. Press back again to leave Log game.");return}
  var t=stack.pop();
  if(!t&&tab!=="home")t="home";
  if(t){ge="";sqe=null;scv="";hv="";sqv="";tsv="";if(t==="rules"&&window.RV)RV.reset();busy=1;go(t);busy=0;return}

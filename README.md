@@ -13,6 +13,7 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 <img src="docs/screenshots/stats.jpg" width="200" alt="Stats screen">
 <img src="docs/screenshots/rules.jpg" width="200" alt="Rules tab">
 <img src="docs/screenshots/hand-draw.jpg" width="200" alt="Drawing a tactics hand">
+<img src="docs/screenshots/score-tracker.jpg" width="200" alt="Score tracker">
 <img src="docs/screenshots/collection.jpg" width="200" alt="Collection page">
 <img src="docs/screenshots/card-workshop.jpg" width="200" alt="Card workshop">
 </p>
@@ -52,7 +53,7 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 ## What it does
 
 - **Build squads** of 3 units and 9 tactics cards, with the deck rules checked for you as you pick.
-- **Log games**: date, scenario, both players, their squads, which tactics cards were actually played, VP and notes. The app works out the winner, including tie-breaks. You can also let the app **deal each player's tactics hand** as you play.
+- **Log games**: date, scenario, both players, their squads, which tactics cards were actually played, VP and notes. The app works out the winner, including tie-breaks. You can also let the app **deal each player's tactics hand** and **keep the score** as you play, and a game in progress is saved on your phone as you go.
 - **Test draw** a saved squad's tactics deck to see what a starting hand looks like.
 - **History** of every game, which you can filter, open for the full details with card pictures, edit or delete.
 - **Stats**: win rates by player and squad, most-used units and cards, the tactics cards that get played most, and scenario averages. Filter by game type or by one player.
@@ -156,7 +157,7 @@ Record a game as you play or straight after.
 2. **Date** (today is filled in) and **Scenario** (you must pick one). Once you pick a scenario, its scoring appears underneath, and **Scenario details** opens the full map and rules. **How the winner is decided** opens to show the tie-break rule for this game type.
 3. For each side, **Red player** and **Blue player**:
    - **Player**: pick a name, or **Add new player…** to type a new one. New names are remembered for next time.
-   - **VP**: next to the player's colour. Type the score (numbers only) or use the **−** and **+** buttons.
+   - **VP**: next to the player's colour. Type the score (numbers only) or use the **−** and **+** buttons. Or switch **VP** to **Score tracker** and the app adds up the score as you play (see below).
    - **The squad**: pick a **Saved squad** to fill in all 3 units and 9 cards in one tap, or tap **Units** and **Tactics** to choose them in the card picker. The rows show the cards you've chosen as small pictures. Tactics cards are colour-coded: red for Attack, blue for Command, orange for Response. Cards you can't add are under **Unavailable**, with the reason, such as "Already chosen" or "Needs Zeon".
    - The **Saved squad** list also has your **tournament squads**. Pick one and untick 1 unit and 3 tactics cards to leave the 3 + 9 you played.
    - **Played**: tap to open the section under the squad, then tap each tactics card that was actually played. Played cards turn gold with a tick, and the heading counts them (for example "2 of 9 played"). Tap the heading again to close it. Stats use this to show which cards earn their place. (If you use **Draw a hand**, the hand does this for you: see below.)
@@ -187,7 +188,32 @@ Once a player's squad is chosen, tap **Draw starting hand (3)**, then **Show my 
 - **Hide** covers the cards so your opponent can't see them when you pass the phone over. Tap **Show** on your turn.
 - **New hand** reshuffles and starts again.
 
-Saving works the same either way, so Stats still count played cards. The game also remembers which cards were drawn: its History details show **Drawn, not played** and **Not drawn**. The switch remembers your last choice, and a game with a hand in progress is kept on your phone until you save it (or tap **Start again**), so closing the app mid-game doesn't lose it.
+Saving works the same either way, so Stats still count played cards. The game also remembers which cards were drawn: its History details show **Drawn, not played** and **Not drawn**. The switch remembers your last choice, and the game in progress is kept on your phone until you save it (see below).
+
+#### Keeping the score with the Score tracker
+
+<img src="docs/screenshots/score-tracker.jpg" width="240" alt="The Score tracker during Phase 1"> <img src="docs/screenshots/score-tracker-over.jpg" width="240" alt="Game over with the VP breakdown">
+
+The **VP** switch, under Tactics cards, picks how you record the score:
+
+- **Type in VP** (as before): type each player's VP or use **−** and **+**.
+- **Score tracker**: keep the score as you play. The totals fill in both VP boxes (they're locked while the tracker is on) and the winner is worked out as usual.
+
+Pick both squads, then tap **Start score tracker**. The tracker fits on one phone screen. Each player has a column, and **everything in your column adds to your score**:
+
+- **Enemy units defeated**: tap an enemy unit each time you defeat it. You get its VP, and because defeated units come back, you can tap it again (the badge counts them, for example "×2 · 7"). A **Carrier** counts once and then shows **Disabled**, as the rulebook says. Pieces with their own VP, such as Zeong Head and the EX02 RWS tokens, have their own small rows.
+- **Garrisons**: **Rescued** (yours) and **Destroyed** (the enemy's), 2 VP each. They stop at the number of Garrisons the scenario gives each player (7, or 8 on Azure Fang), and a bar shows how many of yours are left.
+- **Other VP**: **−** and **+** for anything else, such as card effects or a special scenario goal.
+- **Objectives**: tap a hex to set who controls it (neutral, Red, Blue). When a Phase ends, tap **End Phase 1 and score objectives**, check who holds each one and tap **Score Phase 1**. Control carries into Phase 2, as in the rulebook. Each scenario's Objective values come from its sheet (on Azure Fang you count the supply crates each side carries instead). A scenario with no sheet in the app has no hexes: use Other VP. If you use **Draw a hand**, scoring Phase 1 can also deal each hand its 3 new cards.
+- After Phase 2, **Game over** shows the final score and where it came from. Tap **Use these VP in Log game**, then save the game as usual.
+
+Fixing a mistake: **Undo** steps back one tap at a time (including a Phase score). After each unit tap a bar says what you tapped, with its own **Undo**. **Press and hold** a unit to take one defeat off just that unit. The scoreboard at the top shows each total with its Units, Garrisons, Objectives and Other parts.
+
+A game saved with the tracker shows a **VP breakdown** in its History details, with who defeated which units. **Edit game** reopens the tracker where it ended.
+
+#### Games in progress are saved as you go
+
+Once you start filling in a game (a player, a squad, a hand or the tracker), the whole form is saved on your phone after every tap. Going to another tab, closing the app or the phone restarting doesn't lose it: open **Log game** again, or tap **Game in progress · Resume** on Home. On Log game, the first press of the phone's **back** button only says "Your game in progress is saved. Press back again to leave", and the game stays saved even if you do leave. It's cleared when you tap **Save game** or **Discard game** (on the Tactics cards panel). The game in progress is only on that phone until you save it.
 
 **Challenger Cup games:** pick the player's **Registered squads** entry. The app shows that round's 4 units and 12 tactics cards from the registration, and you untick the 1 unit and 3 tactics cards that weren't played, leaving the 3 + 9 that were. You only need a registration for your own side. For an opponent, choose **Not registered** and enter the 3 units and 9 cards they played.
 
@@ -197,7 +223,7 @@ Saving works the same either way, so Stats still count played cards. The game al
 
 Every game, newest first, one row each: the players, who won, the game type, scenario, date and score.
 
-**Tap a game** for its details: the score, both players and squads, your notes, and a **Red / Blue** switch that shows that player's units and tactics cards as pictures. Cards that were played have a **Played** badge. If the game was logged with **Draw a hand**, the others say **Drawn, not played** or **Not drawn**. Games with custom cards are marked **Non-official content**.
+**Tap a game** for its details: the score, both players and squads, your notes, and a **Red / Blue** switch that shows that player's units and tactics cards as pictures. Cards that were played have a **Played** badge. If the game was logged with **Draw a hand**, the others say **Drawn, not played** or **Not drawn**. Games kept with the **Score tracker** show a **VP breakdown** (Units, Garrisons, Objectives per Phase, Other) and which units each player defeated. Games with custom cards are marked **Non-official content**.
 
 - **Filters** at the top: **Game type** (Friendly or Challenger Cup), **Player**, and **Squad**. Picking a player shows their won/lost/drawn record; picking a squad shows its record.
 - On the game details, **Edit** opens the game in the Log game form so you can fix anything. **Delete** asks "Sure?" before it removes the game.
@@ -413,7 +439,7 @@ PDFs are made on the phone itself, so this works offline too.
 
 ## Using it offline
 
-After you've opened the app once with internet, it works fully offline: logging games (including drawing hands), squads, registrations, stats, the card library, scenarios, rules, your collection, the Card workshop and PDF export. It opens straight from your phone, so a weak signal doesn't leave you with a blank screen.
+After you've opened the app once with internet, it works fully offline: logging games (including drawing hands and the score tracker), squads, registrations, stats, the card library, scenarios, rules, your collection, the Card workshop and PDF export. It opens straight from your phone, so a weak signal doesn't leave you with a blank screen.
 
 Things that need internet:
 
@@ -456,14 +482,15 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       app.js             main app
       nav.js             back button handling, update bar and app version
       ui.js              side menu, theme, Home, game details, squad and registration views, card picker, test draw
-      hand.js            Draw a hand in Log game
+      hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
+      score.js           Score tracker in Log game
       collection.js      Collection page and "build from my collection" checks
       custom.js          Card workshop: card renderer, editor, pictures, PNG/PDF export
       cards.css, fonts/  styles and fonts for custom cards
       tour.js            Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker
       cardview.js        card viewer
       carddata.js        card text
-      scenarios.js       scenario data
+      scenarios.js       scenario data (sc: Garrisons and Objective values for the Score tracker)
       pdf.js             PDF export (uses jsPDF in lib/, MIT licence)
       rules.js, qa.js    rulebook text and Bandai's Q&A (built by tools/, don't edit by hand)
       rules-extra.js     hand-written official rule updates added to the Rules tab (kept by rebuilds)
@@ -482,7 +509,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
 - The card picker fills in the hidden form fields so the rule checks in `app.js` and `tour.js` still apply.
 - Sharp card images are loaded from Bandai's site and cached by the service worker.
 - `sw.js` caches the app for offline use and serves it from the phone first. Bump `V` in it whenever you change files in `app/`; the `Publish app` workflow also stamps the cache name with the commit so every publish reaches phones.
-- Data lives in `localStorage` (key `gat1`): the collection in `S.col`, custom cards in `S.cc`. Custom card pictures are in IndexedDB (`ga-cc`) and are never synced. A Log game with a hand in progress is kept in `ga-hand`.
+- Data lives in `localStorage` (key `gat1`): the collection in `S.col`, custom cards in `S.cc`. Custom card pictures are in IndexedDB (`ga-cc`) and are never synced. A Log game in progress (form, hands and score tracker) is kept in `ga-hand`. Score tracker games save the tracker's event log as `g.tk` and each side's breakdown as `side.sc` ({u, g, o:[phase 1, phase 2], x, k:[[unit, times defeated]]}).
 - Run the scripts in `tools/` from the repo root.
 
 ### Updating the rules and Q&A
