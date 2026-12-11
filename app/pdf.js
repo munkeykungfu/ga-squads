@@ -23,7 +23,7 @@ function head(d,title,meta){d.setTextColor.apply(d,INK);d.setFont("helvetica","b
  d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor.apply(d,MUTE);d.text(t(meta),M,M+14);
  d.setDrawColor(196,22,28);d.setLineWidth(1.2);d.line(M,M+17,M+CW/3,M+17);d.setDrawColor(10,88,173);d.line(M+CW/3,M+17,M+2*CW/3,M+17);d.setDrawColor(232,169,0);d.line(M+2*CW/3,M+17,M+CW,M+17);return M+25}
 function meta(o){return [o.player,o.date].filter(Boolean).join("   ·   ")}
-function foot(d){var n=d.getNumberOfPages();for(var i=1;i<=n;i++){d.setPage(i);d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor.apply(d,MUTE);d.text("Gundam Assemble squads",M,H-7);d.text("Page "+i+" of "+n,W-M,H-7,{align:"right"})}}
+function foot(d){var n=d.getNumberOfPages();for(var i=1;i<=n;i++){d.setPage(i);d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor.apply(d,MUTE);d.text("GA SQUADS",M,H-7);d.text("Page "+i+" of "+n,W-M,H-7,{align:"right"})}}
 function para(d,s,x,y,w,sz,col){d.setFontSize(sz);d.setTextColor.apply(d,col||INK);var L=d.splitTextToSize(t(s),w);d.text(L,x,y);return y+L.length*sz*0.42}
 function probs(d,a,y){if(!a||!a.length)return y;d.setFont("helvetica","bold");y=para(d,"Not valid yet:",M,y,CW,9,[196,22,28]);d.setFont("helvetica","normal");a.forEach(function(p){y=para(d,"- "+p,M+2,y,CW-2,9,[196,22,28])});return y+5}
 
@@ -65,7 +65,7 @@ function box(d,src,x,y,w,h,n){if(src){try{d.addImage(src,"JPEG",x,y,w,h);return}
  d.setDrawColor.apply(d,LINE);d.setLineWidth(.4);d.rect(x,y,w,h);d.setFontSize(8);d.setTextColor.apply(d,MUTE);d.text(d.splitTextToSize(t(n),w-4),x+2,y+6)}
 
 function build(spec,lay,o){return lib().then(function(js){var d=new js.jsPDF({unit:"mm",format:"a4"}),L=spec.list;
- d.setProperties({title:t(spec.title),creator:"Gundam Assemble squads"});
+ d.setProperties({title:t(spec.title),creator:"GA SQUADS"});
  if(lay==="text"){var y=head(d,spec.title,meta(o));y=probs(d,spec.probs,y);L.forEach(function(q){y=textSq(d,q,y,L.length===1&&!q.sub)});
   if(spec.note){d.setFont("helvetica","italic");para(d,spec.note,M,Math.min(y,H-24),CW,9.5,MUTE)}foot(d);return d}
  var keys={};L.forEach(function(q){q.u.forEach(function(n){var k=upk(n);if(k)keys[k]=1});q.t.forEach(function(n){var k=tKey(n);if(k)keys[k]=1})});

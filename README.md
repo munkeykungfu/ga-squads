@@ -1,4 +1,6 @@
-# Gundam Assemble Squad Builder
+# GA SQUADS
+
+Unofficial Gundam Assemble resource hub.
 
 A free phone app for **Gundam Assemble** players. Use it to build squads, record your games, see who's winning, and look up every card and scenario. It's handy at the table, and it works without an internet connection.
 
@@ -128,7 +130,7 @@ Good to know:
 
 The app opens on **Home**: the title banner, a short description, a big **Log a game** button, and a switch between your **Recent games** (tap one for its details) and a quick **Stats** summary.
 
-Every page has a slim bar at the top with the Gundam Assemble logo. Tap **☰** (top left) to open the side menu:
+Every page has a slim bar at the top with the GA SQUADS logo. Tap **☰** (top left) to open the side menu:
 
 - **Home**
 - **Play:** Log game · History · Tournament

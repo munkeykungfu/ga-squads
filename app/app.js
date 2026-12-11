@@ -192,7 +192,7 @@ function load(txt){var x;try{x=clean(JSON.parse(txt))}catch(e){x=null}
  if(!x)return say("That isn’t a valid backup. Use a file from Download backup file, or the full text from Show backup.");
  x.squads=x.squads||[];x.tsq=x.tsq||[];x.lib.p=x.lib.p||[];x.lib.u=x.lib.u||[];x.lib.t=x.lib.t||[];x.lib.s=x.lib.s||[];delete x.models;x.del=x.del||{};var pics=x.ccpics;delete x.ccpics;S=x;if(window.CW){CW.reg();if(pics)CW.picsIn(pics)}if(window.GAsync)GAsync.replaced();save();go("hist","Backup loaded: "+S.games.length+" games, "+S.squads.length+" squads.")}
 function dl(){var inc=$("#bkpics");if(inc&&inc.checked&&window.CW)return CW.picsOut().then(function(p){dl2(p?Object.assign({},S,{ccpics:p}):S)});dl2(S)}
-function dl2(o){var b=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="gundam-assemble-backup-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);say("Backup file downloaded.")}
+function dl2(o){var b=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ga-squads-backup-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);say("Backup file downloaded.")}
 
 // Scenario overviews (data in scenarios.js)
 var scv="";

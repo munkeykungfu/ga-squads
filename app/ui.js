@@ -39,8 +39,8 @@ function homeStats(){var GS=window.CW?S.games.filter(CW.stOk):S.games;if(!GS.len
  +(sq.length?'<section class="card"><h3>Top squads</h3>'+sq.map(function(e){var r=e[1];return '<div class="tsr"><span><b>'+esc(e[0].name)+'</b><span>'+r.n+(r.n===1?" game":" games")+'</span></span><b>'+r.w+'–'+r.l+(r.d?'–'+r.d:"")+'</b></div>'}).join("")+'</section>':"")
  +'<p class="more"><button class="lnk" data-t="stats">See all stats</button></p>'}
 function home(){var G=S.games.slice().sort(byDate);
- return '<div class="hero"><img src="icons/head.png" alt="" width="72" height="72"><h1>Gundam Assemble</h1><p class="sub">Squads &amp; game log</p><div class="pips" aria-hidden="true"><i></i><i></i><i></i></div></div>'
- +'<p class="intro">Build squads for the Gundam Assemble tabletop game, log every game you play and see who is winning. Works offline on your phone, and syncs when you sign in with Google.</p>'
+ return '<div class="hero"><img src="icons/head.png" alt="" width="72" height="72"><h1>GA SQUADS</h1><p class="sub">Unofficial Gundam Assemble resource hub</p><div class="pips" aria-hidden="true"><i></i><i></i><i></i></div></div>'
+ +'<p class="intro">Everything for your games: build squads from your collection, keep score as you play, look up rules and scenarios, and see who’s winning. Works offline; sign in to sync.</p>'
  +(window.HD&&HD.pending()?'<button class="cta resume" data-a="hdresume"><span class="ci">'+ic("chev")+'</span><span class="ct"><b>Game in progress · Resume</b><span>Carry on where you left off</span></span></button>':'')+'<button class="cta" data-t="log"><span class="ci">'+ic("plus")+'</span><span class="ct"><b>Log a game</b><span>'+(G.length?"Last game: "+fd(G[0].d):"Record your first game")+'</span></span></button>'
  +seg([["recent","Recent games"],["stats","Stats"]],homeT,"homet")
  +(homeT==="recent"?(G.length?'<div class="rl">'+G.slice(0,5).map(row).join("")+'</div><p class="more"><button class="lnk" data-t="hist">See all history</button></p>':'<p class="empty">No games yet. Tap Log a game to record your first one.</p>'):homeStats())
