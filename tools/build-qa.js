@@ -21,7 +21,7 @@ for (const k in CD) {
   (c.w || []).forEach(w => add('"' + w.n + '"', k));
 }
 // spellings used on Bandai's Q&A that differ from card names
-const ALIAS = { "Zaku II: Minelayer": ["DX01-U10"], "Zeong Head": ["DX01-U09A"], "Lupus Rex": ["ST01-U03"], "Unicorn": ["EX01-U01"], "Aerial": ["EX02-U01"], "Torohachi": ["EX01-U02"] };
+const ALIAS = { "Zaku II: Minelayer": ["DX01-U10"], "Zaku Minelayer": ["DX01-U10"], "Zeong Head": ["DX01-U09A"], "Lupus Rex": ["ST01-U03"], "Unicorn": ["EX01-U01"], "Aerial": ["EX02-U01"], "Torohachi": ["EX01-U02"] };
 for (const a in ALIAS) ALIAS[a].forEach(k => add(a, k));
 // names that are too generic to link on their own
 const SKIP = new Set(["Focus", "Interference", "Interception", "All In", "Dig In", "Counter Attack", "Guncannon", "Guntank"]);
@@ -45,7 +45,7 @@ const CAT = {
   "Deck Building": ["building-your-deck"], "Defeated Units": ["defeated-units"], "Deployment": ["deploying-your-units"],
   "Energy": ["abilities-requiring-energy"], "Engagement": ["engagement"], "Garrisons": ["garrisons"], "Line of Sight": ["choose-a-target"],
   "Movement": ["moving"], "Multi hex units": ["carriers"], "Objectives": ["controlling-objectives"], "Push Pull": ["push", "pull"],
-  "Range": ["choose-a-target"], "Reinforcements": ["units-with-unique-components"], "Remote Weapon Systems": ["units-with-unique-components"],
+  "Range": ["choose-a-target"], "Reinforcements": ["units-with-unique-components"], "Remote Weapon Systems": ["remote-weapon-system-rws"],
   "Scenarios": ["scenarios-goals-and-victory-points"], "Squad Building": ["building-your-squad"], "Status Effects": ["status-effects"],
   "Tactics Cards": ["play-a-tactics-card"], "Timeline": ["timeline-costs"], "Timing": ["attack-timing-and-responses"],
   "Tokens": ["units-with-unique-components"], "Transform": ["units-with-unique-components"], "Upgrades": ["upgrades"],

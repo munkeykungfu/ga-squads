@@ -38,7 +38,7 @@ function ver(){return '<div class="rver"><b>Official Core Rulebook v'+esc(RB.v)+
 function crumb(s){var a=[],p=s.par;while(p){a.unshift(SEC[p].t);p=SEC[p].par}return a}
 function cardName(k){var c=(window.CD||{})[k];return c?c.name:k}
 function qaItem(x,w,open){w=w||[];var o=open||st.open[x.n];
- var badge=x.new?'<span class="rnew">New</span>':(x.upd?'<span class="rnew">Updated</span>':"");
+ var badge=x.new?'<span class="rchg">New</span>':(x.upd?'<span class="rnew">Updated</span>':"");
  var h='<div class="rqa'+(o?" open":"")+'"><button class="rqq" data-rv="qt" data-v="'+x.n+'" aria-expanded="'+!!o+'"><span class="rqn">Q'+x.n+'</span><span>'+mark(x.qt,w).replace(/\n/g,"<br>")+badge+'</span></button>';
  if(o){h+='<div class="rqb"><p class="rqa-a"><b>A</b> '+mark(x.at,w).replace(/\n+/g,"<br>")+'</p><div class="rtags">'
   +x.k.map(function(k){return '<button class="rtag c" data-rv="card" data-v="'+esc(k)+'">🃏 '+esc(cardName(k))+'</button>'}).join("")
@@ -50,11 +50,15 @@ function qaItem(x,w,open){w=w||[];var o=open||st.open[x.n];
  return h+'</div>'}
 function seg(){return '<div class="rseg" role="tablist"><button data-rv="toc" aria-pressed="'+(st.v!=="qa")+'">Contents</button><button data-rv="qa" aria-pressed="'+(st.v==="qa")+'">All Q&amp;A ('+QA.list.length+')</button></div>'}
 function srch(){return '<div class="rsrch"><input id="rq" type="search" placeholder="Search rules, Q&amp;A and glossary" autocomplete="off" value="'+esc(st.q)+'" aria-label="Search rules, Q&amp;A and glossary"></div>'}
-function row(id,deep){var s=SEC[id],n=qaCount(id);return '<button class="rrow l'+(deep?s.l:1)+'" data-rv="sec" data-v="'+id+'"><span>'+esc(s.t)+(n?'<span class="rcnt">'+n+' Q&amp;A</span>':"")+'</span><span class="rpg">'+pg(s)+'</span></button>'}
+// text Bandai highlighted as changed in this rulebook version (build-rules.py wraps it in <mark class="rbn">)
+function chg(h){return (h||"").indexOf('class="rbn"')>=0}
+function upd(id){return chg(SEC[id].h)||desc(id).some(function(k){return chg(SEC[k].h)})}
+var UPD='<span class="rupd">Updated</span>';
+function row(id,deep){var s=SEC[id],n=qaCount(id);return '<button class="rrow l'+(deep?s.l:1)+'" data-rv="sec" data-v="'+id+'"><span>'+esc(s.t)+(chg(s.h)?UPD:"")+(n?'<span class="rcnt">'+n+' Q&amp;A</span>':"")+'</span><span class="rpg">'+pg(s)+'</span></button>'}
 // ---- views ----
 function vToc(){var top=RB.secs.filter(function(s){return s.l===1});
  return top.map(function(s){var k=KIDS[s.id]||[];
-  return '<button class="rrow ch" data-rv="'+(s.id==="glossary"?"gl":(k.length?"ch":"sec"))+'" data-v="'+s.id+'"><span>'+esc(s.t)+(s.id==="glossary"?'<span class="rcnt">'+RB.gl.length+' terms</span>':"")+'</span><span class="rpg">p.'+s.p+' ›</span></button>'}).join("")}
+  return '<button class="rrow ch" data-rv="'+(s.id==="glossary"?"gl":(k.length?"ch":"sec"))+'" data-v="'+s.id+'"><span>'+esc(s.t)+(s.id==="glossary"?'<span class="rcnt">'+RB.gl.length+' terms</span>':"")+((s.id==="glossary"?RB.gl.some(function(g){return chg(g.h)}):s.id!=="change-log"&&upd(s.id))?UPD:"")+'</span><span class="rpg">p.'+s.p+' ›</span></button>'}).join("")}
 function desc(id){var o=[];(KIDS[id]||[]).forEach(function(k){o.push(k);o=o.concat(desc(k))});return o}
 function vCh(){var s=SEC[st.ch];return '<button class="rup" data-rv="toc">‹ All chapters</button><h3 class="rcht">'+esc(s.t)+'<span class="rpg">p.'+s.p+'</span></h3>'
  +(s.h?row(s.id).replace(esc(s.t),"Introduction"):"")+desc(s.id).map(function(k){return row(k,true)}).join("")}
@@ -64,15 +68,16 @@ function vQa(){var c=cats();return '<h3 class="rgrp">By topic</h3><div class="rl
 function vList(){var l=st.cat?QA.list.filter(function(x){return x.c.indexOf(st.cat)>=0}):QA.list.filter(function(x){return x.s.indexOf(st.set)>=0});
  return '<button class="rup" data-rv="back">‹ Back</button><h3 class="rcht">'+esc(st.cat||("Set "+st.set))+'<span class="rpg">'+l.length+' answers</span></h3>'+l.map(function(x){return qaItem(x)}).join("")}
 function vSec(){var s=SEC[st.id],i=ORDER.indexOf(s.id),pv=SEC[ORDER[i-1]],nx=SEC[ORDER[i+1]],q=qaFor(s.id),k=KIDS[s.id]||[];
- if(nx&&nx.id==="glossary")nx=null;
+ if(nx&&nx.id==="glossary")nx=null;if(pv&&pv.id==="glossary")pv=null;
  return '<button class="rup" data-rv="back">‹ Back</button><p class="rcr">'+crumb(s).map(esc).join(" › ")+(crumb(s).length?" · ":"")+pg(s)+'</p><h2>'+esc(s.t)+'</h2>'
+  +(chg(s.h)&&SEC["change-log"]?'<p class="rchg">Highlighted text is new or changed in v'+esc(RB.v)+'. <button class="lnk" data-rv="sec" data-v="change-log">Change log</button></p>':"")
   +(s.h?'<div class="rtxt">'+s.h+'</div>':"")+xtra(s)
   +(k.length?'<div class="rlist">'+k.map(function(id){return row(id)}).join("")+'</div>':"")
   +(q.length?'<h3 class="rgrp">Q&amp;A on this rule ('+q.length+')</h3>'+q.map(function(x){return qaItem(x)}).join(""):"")
   +'<p class="mute rsrc">'+(s.p?'From the Official Core Rulebook v'+esc(RB.v)+', page '+s.p+'.':'Not in the Official Core Rulebook v'+esc(RB.v)+'.')+'</p>'
   +'<div class="rpn">'+(pv?'<button data-rv="sec" data-v="'+pv.id+'" data-nb="1">‹ '+esc(pv.t)+'</button>':'<span></span>')+'<button class="m" data-rv="toc">Contents</button>'+(nx?'<button data-rv="sec" data-v="'+nx.id+'" data-nb="1">'+esc(nx.t)+' ›</button>':'<span></span>')+'</div>'}
 function vGl(){return '<button class="rup" data-rv="back">‹ Back</button><p class="rcr">p.'+SEC.glossary.p+'</p><h2>Glossary</h2><dl class="rgl">'
- +RB.gl.map(function(g){return '<dt id="'+g.id+'">'+esc(g.t)+'</dt><dd>'+g.h+'</dd>'}).join("")+'</dl>'}
+ +RB.gl.map(function(g){return '<dt id="'+g.id+'">'+esc(g.t)+(chg(g.h)?UPD:"")+'</dt><dd>'+g.h+'</dd>'}).join("")+'</dl>'}
 function results(){var w=words(st.q);if(!w.length)return"";
  var s=RB.secs.filter(function(x){return x.id!=="glossary"&&hit(x.lc,w)}),g=RB.gl.filter(function(x){return hit(x.lc,w)}),q=QA.list.filter(function(x){return hit(x.lc,w)});
  if(!s.length&&!g.length&&!q.length)return '<p class="empty">Nothing matches “'+esc(st.q)+'”.</p>';
