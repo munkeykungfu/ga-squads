@@ -83,7 +83,7 @@ function vToc(){var l=lastRead(),h="";
    +(chips.length?'<div class="rchips">'+chips.map(function(id){var q=qaDeep(id).length;return '<button class="rcp'+(q>4?" hot":"")+'" data-rv="topic" data-v="'+(split?id:c.id)+'"'+(split?"":' data-at="'+id+'"')+'>'+esc(short(id))+(q?'<i>'+q+'</i>':"")+'</button>'}).join("")+'</div>'
     :'<p class="rone">One page'+(n?" · "+n+" Q&amp;A":"")+'</p>')+'</div>'});
  return h}
-function vQa(){var c=cats();return qaGaps()+'<h3 class="rgrp">By topic</h3><div class="rlist">'+c.map(function(x){return '<button class="rrow" data-rv="cat" data-v="'+esc(x[0])+'"><span>'+esc(x[0])+'</span><span class="rpg">'+x[1]+' ›</span></button>'}).join("")+'</div>'
+function vQa(){var c=cats();return qaGaps()+'<h3 class="rgrp"><label for="rcat">By topic</label></h3><div class="rsel"><select id="rcat"><option value="">Choose a topic ('+c.length+')</option>'+c.map(function(x){return '<option value="'+esc(x[0])+'">'+esc(x[0])+' · '+x[1]+'</option>'}).join("")+'</select></div>'
  +'<h3 class="rgrp">By set (card rulings)</h3><div class="rchips">'+sets().map(function(x){return '<button class="rtag s" data-rv="set" data-v="'+esc(x[0])+'">'+esc(x[0])+' · '+x[1]+'</button>'}).join("")+'</div>'
  +'<h3 class="rgrp">Every answer</h3>'+QA.list.map(function(x){return qaItem(x)}).join("")}
 function vList(){var l=st.cat?QA.list.filter(function(x){return x.c.indexOf(st.cat)>=0}):QA.list.filter(function(x){return x.s.indexOf(st.set)>=0});
@@ -199,6 +199,8 @@ document.addEventListener("click",function(e){var sh=document.getElementById("rs
  if(a==="qmore"){st.open["s"+v]=1;var blk=b.parentNode,y=window.scrollY;paint();window.scrollTo(0,y);return}
  if(a==="qt"){var n=+v,wrap=b.parentNode,open=!wrap.classList.contains("open");st.open[n]=open;
   var x=QA.list.find(function(y){return y.n===n}),t=document.createElement("div");t.innerHTML=qaItem(x,words(st.q));wrap.replaceWith(t.firstChild);return}});
+// By topic dropdown on All Q&A: picking a topic opens its answers
+document.addEventListener("change",function(e){if(e.target.id!=="rcat"||!e.target.value)return;goTo({v:"list",cat:e.target.value,set:""})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")return closeSheet();var t=e.target;if((e.key==="Enter"||e.key===" ")&&t.classList&&t.classList.contains("rgt")){e.preventDefault();termSheet(t.dataset.v)}});
 var tmr;document.addEventListener("input",function(e){if(e.target.id!=="rq")return;clearTimeout(tmr);var val=e.target.value;tmr=setTimeout(function(){
  var had=!!st.q.trim();st.q=val;st.open={};if(!!st.q.trim()!==had){st.focus=1;paint()}else{var r=document.getElementById("rres");if(r){r.innerHTML=results();after(1)}}},150)});
