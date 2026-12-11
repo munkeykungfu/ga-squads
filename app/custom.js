@@ -369,7 +369,7 @@ function onePng(c){deliver(null,"","Making the picture…");png(c).then(function
 function jsp(){if(window.jspdf)return Promise.resolve(window.jspdf);return new Promise(function(ok,no){var s=document.createElement("script");s.src="lib/jspdf.umd.min.js";s.onload=function(){ok(window.jspdf)};s.onerror=function(){no(new Error("The PDF tool didn’t load. Open the app once with a connection so it can save it for offline use."))};document.head.appendChild(s)})}
 // real size: units 88 x 63 mm (2 x 4 on A4), tactics 63 x 88 mm (3 x 3), with thin cut lines
 function pdf(L,title){deliver(null,"","Making the PDF…");jsp().then(function(js){var d=new js.jsPDF({unit:"mm",format:"a4"}),first=true,i=0,all=L.slice().sort(function(a,b){return kOf(a)<kOf(b)?1:kOf(a)>kOf(b)?-1:a.no.localeCompare(b.no)}),slot=0,lastK="";
- d.setProperties({title:title,creator:"Gundam Assemble squads"});
+ d.setProperties({title:title,creator:"GA SQUADS"});
  var next=function(){if(i>=all.length)return Promise.resolve();var c=all[i++],k=kOf(c),z=pngSize(k);stat("Adding card "+i+" of "+all.length+"…");
   return raster(c,k,z[0],z[1],true).then(function(cv){var w=k==="u"?88:63,h=k==="u"?63:88,cols=k==="u"?2:3,rows=k==="u"?4:3,per=cols*rows;
    if(k!==lastK){slot=0;lastK=k;if(!first)d.addPage()}else if(slot>=per){slot=0;d.addPage()}first=false;

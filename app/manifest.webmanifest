@@ -1,7 +1,7 @@
 {
-  "name": "Gundam Assemble Squads",
+  "name": "GA SQUADS",
   "short_name": "GA Squads",
-  "description": "Build squads and record games of Gundam Assemble.",
+  "description": "Unofficial Gundam Assemble resource hub: build squads from your collection, keep score as you play, look up rules and scenarios, and see who's winning.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
