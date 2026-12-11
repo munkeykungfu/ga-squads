@@ -630,3 +630,35 @@ svg.ccv{display:block;width:100%;height:auto;overflow:visible}
 .cw-step .sm{width:44px;height:44px;justify-content:center;padding:0}
 .cw-step svg,.cw-form .sm svg,body[data-tab=cw] .acts .go svg,body[data-tab=cw] .bk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .gr .ccb{margin:0 4px 0 0;font-size:.66rem}
+/* ---------- Rules tab: topic pages (rulesview.js) ---------- */
+.rver2{margin:0 0 10px;font-size:.82rem;color:var(--mute)}
+.rver2 summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;min-height:32px}.rver2 summary::-webkit-details-marker{display:none}
+.rver2 summary b{color:var(--ink)}.rver2 summary span{margin-left:auto;color:var(--blue);font-weight:600}.rver2 summary span::before{content:"ⓘ ";}
+.rver2[open] summary span::before{content:"▾ "}.rver2 .rver{margin:4px 0 0}
+.rcont{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:9px 12px;margin:0 0 12px;color:var(--ink);font:inherit;cursor:pointer;min-height:52px}
+.rcont small{display:block;color:var(--mute);font-size:.78rem}.rcont b{font-weight:600}.rcont .rgo{margin-left:auto;color:var(--blue);font-weight:700;font-size:1.2rem}
+.rchap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin:0 0 8px}
+.rchh{display:flex;width:100%;align-items:baseline;gap:6px;flex-wrap:wrap;background:none;border:0;padding:8px 0 6px;color:var(--ink);text-align:left;font:700 1.15rem "Barlow Condensed",Impact,sans-serif;cursor:pointer;min-height:44px}
+.rchh .rpg{margin-left:auto}.rchap:has(.rchh:only-child){padding-bottom:4px}
+.rcp{display:inline-flex;align-items:center;gap:6px;font:600 .85rem Barlow,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--ink);min-height:36px;cursor:pointer;white-space:nowrap}
+.rcp i{font-style:normal;background:var(--bluebg);color:var(--blue);font-size:.7rem;border-radius:999px;padding:0 6px}
+.rcp.hot{border-color:var(--gold)}
+.rone{margin:0;color:var(--mute);font-size:.85rem}
+.rtb{position:sticky;top:var(--toph,57px);z-index:6;background:var(--bg);margin:0 -16px;padding:4px 16px 8px;border-bottom:1px solid var(--line)}
+.rtb1{display:flex;align-items:center;gap:8px}.rtb1 .rup{padding:4px 0;min-height:40px}.rtb1 small{margin-left:auto;color:var(--mute);font-size:.8rem;text-align:right}
+.rtb h2{margin:0 0 6px}
+.rjump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.rjump::-webkit-scrollbar{display:none}
+.rjump .rcp{flex:none;min-height:32px;padding:4px 10px;font-size:.8rem}.rjump .rcp.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rsub{margin:14px 0 0;scroll-margin-top:calc(var(--toph,57px) + 110px)}
+.rsh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px;font:700 1.2rem "Barlow Condensed",Impact,sans-serif}.rsh .rpg{margin-left:auto}
+h4.rsh{font-size:1.05rem;color:var(--mute)}.rsub.d2,.rsub.d3{margin-left:10px}
+.rqah{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font:700 .85rem "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.rqah::after{content:"";flex:1;height:1px;background:var(--line)}
+.rgt{text-decoration:underline dotted var(--blue);text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
+.rgt:hover,.rgt:focus-visible{background:var(--bluebg);outline:none}
+.rshs{font:600 .75rem Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.rshb{line-height:1.5}.rshb p{margin:0 0 8px}
+#rsheet>div{max-height:70vh;overflow:auto}
+.rres .rrt{display:block;background:none;border:0;padding:2px 0;margin:0;color:var(--ink);font:600 1rem/1.3 Barlow,sans-serif;text-align:left;cursor:pointer;min-height:32px}
+.rres .rin{border:0;padding:4px 0 0;background:none;font-size:.92rem}.rres .rin p:last-child{margin-bottom:0}
+.rgres{border-left:4px solid var(--gold)}.rgres span{color:var(--ink)}
