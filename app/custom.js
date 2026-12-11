@@ -76,7 +76,7 @@ function txt(w){return (w.e?'<p>'+T(w.e)+'</p>':'')+(w.c?'<p>'+tx('[Crit] ')+T(w
 function hxb(w,R){return w.rng==='SP'&&w.hx&&w.hx.length?'<div class="hxb">'+aoe(w.hx,R||6)+'</div>':''}
 function wpn(w){return '<div class="wt"><div class="wn">'+esc(w.n||"Weapon")+'</div>'+wsb(w)+'<div class="wbx"><div>'+txt(w)+'</div>'+hxb(w)+'</div></div>'}
 function abil(a){var k=a.k||"";if(!a.n&&!a.e&&!k&&!a.en)return '<div class="abx fz"></div>';return '<div class="abx fz">'+(a.n?'<h4>'+esc(a.n)+'</h4>':'')+(k?'<span class="ab '+k+'">'+I(k==='command'?'cmd':k==='response'?'rsp':'ong')+k+'</span>':'')+(a.en?' <span class="k en">'+I('en')+'Energy '+(+a.en)+'</span>':'')+(a.e?'<p>'+T(a.e)+'</p>':'')+'</div>'}
-function tags(u){return (u.sig?'<span class="tg sig">'+esc(u.sig)+'</span>':'')+(u.tr||[]).map(function(t){return '<span class="tg">'+esc(t)+'</span>'}).join('')}
+function tags(u){return (u.sig?'<span class="tg sig"><i>'+esc(u.sig)+'</i></span>':'')+(u.tr||[]).map(function(t){return '<span class="tg"><i>'+esc(t)+'</i></span>'}).join('')}
 function nm(c,cls){return '<div class="nm"><small>'+esc(c.model||"")+'</small><b>'+esc(c.name||"Untitled")+'</b></div>'}
 function foot(c){return 'CUSTOM CARD · '+esc(c.no||"HB-U??")}
 function unit(c,x){var w=c.w||[],a=c.a||[],t=c.tpl||"1",cls="cc u"+t+(x?" x":"");
