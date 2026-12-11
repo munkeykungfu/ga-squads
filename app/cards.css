@@ -47,8 +47,8 @@
 .cc .wt p{margin:0 0 4px;font-size:10.5px}
 .cc .wn{font:700 15px/1.1 "CC Barlow Condensed",sans-serif;display:flex;align-items:center;gap:5px}
 .cc .aoe{display:block}
-.cc .wb{display:flex;gap:8px;align-items:flex-start}
-.cc .wb>div:first-child{flex:1;min-width:0}
+.cc .wbx{display:flex;gap:8px;align-items:flex-start}
+.cc .wbx>div:first-child{flex:1;min-width:0}
 .cc .hxb{flex:none;background:#fff;border:1.5px solid #c9ced3;border-radius:3px;padding:4px;display:flex;align-items:center;justify-content:center;min-width:58px;min-height:62px}
 .cc .aoe polygon{stroke:#fff;stroke-width:1}
 .cc .aoe .o{fill:#9aa0a6}
@@ -224,8 +224,20 @@
 .cc.t1 .box,.cc.t2 .txt{overflow:hidden}
 .cc .wn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cc .nm b,.cc.t1 .nm,.cc.t2 .nmb,.cc.t3 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.cc.t3 .nm{white-space:normal;max-height:62px}
+.cc.t3 .nm{white-space:normal;max-height:72px}
 .cc.u1 .nm{right:14px}.cc.u2 .nm{right:16px}
 .cc .pic img{position:absolute;max-width:none;display:block;user-select:none;-webkit-user-drag:none}
 .cc .ft,.cc .ft2,.cc .no,.cc .bot span{white-space:nowrap}
 .cc .tg{white-space:nowrap}
+/* names and weapon names clip at their box (long text ends in …): room below the baseline so g, j, p, q and y
+   aren't cut off, with a matching negative margin so the layout doesn't move */
+.cc .nm b,.cc.t1 .nm,.cc.t3 .nm,.cc .wn{padding-bottom:.16em;margin-bottom:-.16em}
+.cc.t2 .nmb{line-height:1.3;padding-top:3px}
+.cc .abx h4{padding-bottom:.08em}
+/* Datasheet: fixed rows so long weapon or ability text shrinks instead of running into the next box */
+.cc.u2 .wr{height:88px;overflow:hidden}
+.cc.u2 .abs{height:104px}
+.cc.u2 .abx{min-height:0}
+/* signature trait on the dark band: white outline drawn around the whole hex shape (an inset shadow is cut off at the points) */
+.cc.u1 .tg.sig,.cc.u2 .tg.sig{box-shadow:none}
+.cc.u1 .trs,.cc.u2 .trs{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
