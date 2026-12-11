@@ -240,7 +240,7 @@ function go(t,m){tab=t;arm="";say(m||"");R();window.scrollTo(0,0)}
 document.addEventListener("click",function(e){
  if(e.target.id==="lb")return lbx();
  var b=e.target.closest("button");if(!b)return;
- if(b.dataset.t){ge="";sqe=null;scv="";if(window.CW)CW.leave();if(b.dataset.t==="rules"&&tab==="rules"&&window.RV)RV.reset();return go(b.dataset.t)}
+ if(b.dataset.t){ge="";sqe=null;scv="";if(window.CW)CW.leave();if(b.dataset.t==="rules"&&window.RV)RV.reset();return go(b.dataset.t)}
  var a=b.dataset.a,i=b.dataset.i;
  if(a==="gdel"||a==="sqdel"){var k=(a==="gdel"?"g":"s")+i;if(arm!==k){arm=k;return R()}
   S.del[i]=now();if(a==="gdel")S.games=S.games.filter(function(g){return g.id!==i});else{S.squads=S.squads.filter(function(q){return q.id!==i});if(hfs===i)hfs=""}
