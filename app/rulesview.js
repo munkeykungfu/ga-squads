@@ -14,7 +14,7 @@ RBX.list.forEach(function(e){var i=-1;RB.secs.some(function(s,j){if(s.id===(e.af
  if(e.after)RB.secs.splice(i+1,0,{id:e.id,t:e.t,l:e.l,p:0,h:"",x:e.x,xs:[e]});
  else{var s=RB.secs[i];(s.xs=s.xs||[]).push(e);s.x+=" "+e.x}});
 function pg(s){return s.p?"p."+s.p:"Extra"}
-function xtra(s){return(s.xs||[]).map(function(e){var c=xsrc(e);return '<p class="rxsrc">'+(s.p?"Also in the ":"From the ")+esc(c.t)+(c.d?" · added "+fmtDate(c.d):"")+'</p><div class="rtxt rx">'+e.h+'</div>'}).join("")}
+function xtra(s){return(s.xs||[]).map(function(e){var c=xsrc(e);return '<p class="rxsrc">'+(s.p?"Also in the ":"From the ")+(c.u?'<a href="'+esc(c.u)+'" target="_blank" rel="noopener">'+esc(c.t)+'</a>':esc(c.t))+(c.d?" · added "+fmtDate(c.d):"")+'</p><div class="rtxt rx">'+e.h+'</div>'}).join("")}
 var SEC={},KIDS={},ORDER=[];
 (function(){var stack=[];RB.secs.forEach(function(s){SEC[s.id]=s;ORDER.push(s.id);
  while(stack.length&&stack[stack.length-1].l>=s.l)stack.pop();s.par=stack.length?stack[stack.length-1].id:"";s.ch=stack.length?stack[0].id:s.id;
@@ -38,7 +38,7 @@ function ver(){return '<div class="rver"><b>Official Core Rulebook v'+esc(RB.v)+
 function crumb(s){var a=[],p=s.par;while(p){a.unshift(SEC[p].t);p=SEC[p].par}return a}
 function cardName(k){var c=(window.CD||{})[k];return c?c.name:k}
 function qaItem(x,w,open){w=w||[];var o=open||st.open[x.n];
- var badge=x.new?'<span class="rchg">New</span>':(x.upd?'<span class="rnew">Updated</span>':"");
+ var badge=x.new?'<span class="rnew">New</span>':(x.upd?'<span class="rnew">Updated</span>':"");
  var h='<div class="rqa'+(o?" open":"")+'"><button class="rqq" data-rv="qt" data-v="'+x.n+'" aria-expanded="'+!!o+'"><span class="rqn">Q'+x.n+'</span><span>'+mark(x.qt,w).replace(/\n/g,"<br>")+badge+'</span></button>';
  if(o){h+='<div class="rqb"><p class="rqa-a"><b>A</b> '+mark(x.at,w).replace(/\n+/g,"<br>")+'</p><div class="rtags">'
   +x.k.map(function(k){return '<button class="rtag c" data-rv="card" data-v="'+esc(k)+'">🃏 '+esc(cardName(k))+'</button>'}).join("")

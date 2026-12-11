@@ -48,7 +48,7 @@ const CAT = {
   "Range": ["choose-a-target"], "Reinforcements": ["units-with-unique-components"], "Remote Weapon Systems": ["remote-weapon-system-rws"],
   "Scenarios": ["scenarios-goals-and-victory-points"], "Squad Building": ["building-your-squad"], "Status Effects": ["status-effects"],
   "Tactics Cards": ["play-a-tactics-card"], "Timeline": ["timeline-costs"], "Timing": ["attack-timing-and-responses"],
-  "Tokens": ["units-with-unique-components"], "Transform": ["units-with-unique-components"], "Upgrades": ["upgrades"],
+  "Tokens": ["units-with-unique-components"], "Transform": ["units-with-unique-components"], "Upgrades": ["upgrades"], "Terrain": ["special-terrain"],
   "Victory": ["victory-points-vp"], "Weapon Cards": ["units-with-unique-components"], "Abilities": ["cards-and-abilities"]
 };
 const ids = new Set(RB.secs.map(s => s.id));
