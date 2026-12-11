@@ -205,7 +205,7 @@ function list(){var L=cc()[seg].slice().sort(function(a,b){return a.no.localeCom
   :'<p class="empty">No custom '+(seg==="u"?"unit":"tactics")+' cards yet.</p>')
  +meter()}
 function cardPage(c){var k=kOf(c),n=use(c,k);
- return '<p class="bk"><button class="sm" data-a="cwback">'+UI.ic("back")+' Card workshop</button></p><div class="vh"><h2>'+esc(c.name||"Untitled")+' <span class="pill">'+esc(c.no)+'</span></h2><button class="go" data-a="cwedit" data-i="'+esc(c.id)+'">'+UI.ic("edit")+' Edit</button></div>'
+ return '<p class="bk"><button class="sm" data-a="cwback">'+UI.ic("back")+' '+esc(fromLbl("cw","Card workshop"))+'</button></p><div class="vh"><h2>'+esc(c.name||"Untitled")+' <span class="pill">'+esc(c.no)+'</span></h2><button class="go" data-a="cwedit" data-i="'+esc(c.id)+'">'+UI.ic("edit")+' Edit</button></div>'
  +'<div class="cw-big '+k+'">'+svg(c,k)+'</div>'
  +'<p class="mute">'+(k==="u"?"Unit card":TYN[c.ty][0]+" tactics card")+' · '+esc(TPL[k][+c.tpl-1][1])+' template'+(n.q?' · in '+n.q+(n.q===1?" squad":" squads"):"")+(n.g?' · in '+n.g+(n.g===1?" game":" games"):"")+'</p>'
  +'<div class="acts"><button class="go" data-a="cwpng" data-i="'+esc(c.id)+'">Save as image</button><button class="sm" data-a="cwpdf" data-i="'+esc(c.id)+'">Print PDF</button><button class="sm" data-a="cwcopy" data-i="'+esc(c.id)+'">Copy</button>'
@@ -423,8 +423,8 @@ document.addEventListener("click",function(e){var hx=e.target.closest&&e.target.
  if(a==="cwnew"){arm2="";return start(b.dataset.v,blank(b.dataset.v),true)}
  if(a==="cwdraft"){E=draft();arm2="";if(E&&E.pk)picGet(E.pk).then(function(x){if(x&&!PU[E.pk])PU[E.pk]=URL.createObjectURL(x);R()});return R()}
  if(a==="cwdraftx"){if(arm2!=="dx"){arm2="dx";return R()}var d=draft();if(d&&d.pk&&d.pk!==d.c.id)picDel(d.pk);else if(d&&d.isNew)picDel(d.c.id);drop();arm2="";return R()}
- if(a==="cwopen"||a==="cwgo"){lbx();view="card";cur=i;arm2="";var c0=byId(i);if(c0)seg=kOf(c0);return go("cw")}
- if(a==="cwback"){view="list";arm2="";return go("cw")}
+ if(a==="cwopen"||a==="cwgo"){if(a==="cwgo"&&tab!=="cw")FROM.cw=fromSnap();else delete FROM.cw;lbx();view="card";cur=i;arm2="";var c0=byId(i);if(c0)seg=kOf(c0);return go("cw")}
+ if(a==="cwback"){view="list";arm2="";if(fromBack("cw"))return;arm2="";return go("cw")}
  if(a==="cwedit"){var c1=byId(i);if(c1){arm2="";start(kOf(c1),c1,false)}return}
  if(a==="cwcopy"){var c2=byId(i);if(!c2)return;var k2=kOf(c2),n=JSON.parse(JSON.stringify(c2));n.id=newId();n.no=nextNo(k2);n.name=(c2.name+" (copy)").slice(0,60);n.m=now();cc()[k2].push(n);reg();save();
   picGet(c2.id).then(function(x){return x?picPut(n.id,x):null}).catch(function(){}).then(function(){cur=n.id;go("cw","Copied as "+n.no+".")});return}

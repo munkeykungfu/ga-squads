@@ -213,7 +213,7 @@ function scnBody(z){var r=scnRec(z),f1=function(x){return Math.round(x*10)/10},l
  +(z.rec?'<details><summary>Recommended starter squads</summary>'+z.rec.map(function(q){return "<p><b>"+esc(q.s)+":</b> "+esc(q.u.join(", "))+'</p><p class="mute">Tactics: '+esc(q.t)+"</p>"}).join("")+'</details>':'')
  +'<h3>Your games</h3>'+(r.n?'<div class="tiles"><div class="tile"><b>'+r.n+'</b><span>Games logged</span></div><div class="tile"><b>'+r.r+' / '+r.b+(r.d?' / '+r.d:'')+'</b><span>Red / Blue wins'+(r.d?' / draws':'')+'</span></div><div class="tile"><b>'+(r.vn?f1(r.v/r.vn):"n/a")+'</b><span>Avg VP per player</span></div><div class="tile"><b>'+(r.mn?f1(r.m/r.mn):"n/a")+'</b><span>Avg winning margin</span></div></div>':'<p class="empty">No games logged on this scenario yet.</p>')+'</div>'}
 function vScn(){var z=scv&&scnBy(scv);
- if(z)return '<p><button class="sm" data-a="scback">← All scenarios</button></p><h2>'+esc(z.n)+'</h2>'+scnBody(z);
+ if(z)return '<p><button class="sm" data-a="scback">← '+esc(fromLbl("scn","All scenarios"))+'</button></p><h2>'+esc(z.n)+'</h2>'+scnBody(z);
  var more=S.lib.s.filter(function(n){return!scnBy(n)});
  return '<h2>Scenarios</h2><p class="mute">Tap a scenario for its map, setup, scoring and special rules.</p><div class="scg">'+SCN.map(function(x){var r=scnRec(x),vs=[];x.vp.forEach(function(v){var t=v[1].replace(" each","");if(vs.indexOf(t)<0)vs.push(t)});
   return '<button class="scc" data-a="sco" data-v="'+x.k+'"><img alt="" loading="lazy" decoding="async" src="img/scn/'+x.k+'-map.jpg"><span class="sct"><b>'+esc(x.n)+'</b><span class="mute">'+esc(x.set)+'</span><span>'+esc(x.mission)+' · '+vs.join(" / ")+' · '+x.min+' min</span><span class="rec">'+(r.n?r.n+(r.n===1?" game":" games")+" logged":"Not played yet")+'</span></span></button>'}).join("")+'</div>'
@@ -240,7 +240,7 @@ function go(t,m){tab=t;arm="";say(m||"");R();window.scrollTo(0,0)}
 document.addEventListener("click",function(e){
  if(e.target.id==="lb")return lbx();
  var b=e.target.closest("button");if(!b)return;
- if(b.dataset.t){ge="";sqe=null;scv="";if(window.CW)CW.leave();if(b.dataset.t==="rules"&&window.RV)RV.reset();return go(b.dataset.t)}
+ if(b.dataset.t){FROM={};ge="";sqe=null;scv="";if(window.CW)CW.leave();if(b.dataset.t==="rules"&&window.RV)RV.reset();return go(b.dataset.t)}
  var a=b.dataset.a,i=b.dataset.i;
  if(a==="gdel"||a==="sqdel"){var k=(a==="gdel"?"g":"s")+i;if(arm!==k){arm=k;return R()}
   S.del[i]=now();if(a==="gdel")S.games=S.games.filter(function(g){return g.id!==i});else{S.squads=S.squads.filter(function(q){return q.id!==i});if(hfs===i)hfs=""}
@@ -261,10 +261,10 @@ document.addEventListener("click",function(e){
  if(a==="dbc"){dbq="";dbk="all";dbt="";dbs="";R()}
  if(a==="dbo"){if(window.CV)CV.open(b.dataset.k,dbL);else lb(b.dataset.k)}
  if(a==="lbx")lbx();
- if(a==="sco"){scv=b.dataset.v;go("scn")}
- if(a==="scback"){scv="";go("scn")}
+ if(a==="sco"){delete FROM.scn;scv=b.dataset.v;go("scn")}
+ if(a==="scback"){if(!fromBack("scn")){scv="";go("scn")}}
  if(a==="plno"||a==="plyes"){var ps=$("#plsh");if(ps)ps.remove();var pf=$("#gf");if(a==="plyes"&&pf){pf.dataset.np="1";if(pf.requestSubmit)pf.requestSubmit();else pf.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))}return}
- if(a==="scgo"){var sz=scnBy(b.dataset.v);if(sz){lbx();scv=sz.k;go("scn")}}
+ if(a==="scgo"){var sz=scnBy(b.dataset.v);if(sz){lbx();FROM.scn=tab==="scn"?null:fromSnap();if(!FROM.scn)delete FROM.scn;scv=sz.k;go("scn")}}
  if(a==="scni"){var gz=scnBy($("#gf").elements.s.value);if(gz)scnModal(gz)}
  if(a==="scimg")lbImg(b.dataset.v,b.dataset.n);
  if(a==="vpm"||a==="vpp"){var vi=$("#gf").elements[b.dataset.c+"v"],vn=parseInt(vi.value,10);vn=isNaN(vn)?(a==="vpp"?1:0):vn+(a==="vpp"?1:-1);vi.value=String(Math.max(0,Math.min(999,vn)));vp()}
