@@ -263,7 +263,7 @@ body.dopen,body.pko{overflow:hidden}
 /* Home */
 .hero{text-align:center;padding:10px 0 0}.hero img{display:block;margin:0 auto 6px}
 .hero h1{font:700 2.1rem/1 "Barlow Condensed",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0}
-.hero .sub{font:600 .78rem/1.2 Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:5px 0 0}
+.hero .sub{text-wrap:balance;font:600 .78rem/1.2 Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:5px 0 0}
 .disc{font-size:.72rem;line-height:1.4;color:var(--mute);text-align:center;max-width:520px;margin:18px auto 8px;padding-top:12px;border-top:1px solid var(--line)}
 .intro{text-align:center;color:var(--mute);margin:14px auto;max-width:560px}
 .cta{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);padding:0 18px;text-align:left;cursor:pointer;font:inherit}
