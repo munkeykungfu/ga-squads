@@ -56,6 +56,9 @@ for (const c in CAT) CAT[c].forEach(i => { if (!ids.has(i)) throw new Error("No 
 const gl = new Map(RB.gl.map(g => [g.t.toLowerCase(), g.id]));
 
 const prev = new Map((old ? old.list : []).map(x => [x.n, x]));
+// Bandai sometimes renumbers (e.g. a glossary term inserted mid-list), so an answer whose question text
+// matches an old answer under another number counts as that answer, not as new.
+const byQ = new Map((old ? old.list : []).map(x => [x.q, x]));
 const out = list.map(x => {
   const e = { n: x.n, q: x.q.trim(), a: x.a.trim(), c: x.c, s: x.p };
   const ft = x.c.includes("Fundamental Terminology");
@@ -63,11 +66,15 @@ const out = list.map(x => {
   if (m && gl.has(m[1].toLowerCase())) e.g = gl.get(m[1].toLowerCase());
   e.r = ft ? [] : [...new Set(x.c.flatMap(c => CAT[c] || []))];
   e.k = ft ? [] : cards(x.q + " " + x.a);
-  const p = prev.get(x.n);
-  if (old) { if (!p) e.new = CHECKED; else if (p.q !== e.q || p.a !== e.a) e.upd = CHECKED; else { if (p.new) e.new = p.new; if (p.upd) e.upd = p.upd; } }
+  // same number and question, else the same question under another number, else the same number only
+  // if that old question is not still asked elsewhere (a reworded question)
+  const pn = prev.get(x.n), qs = new Set(list.map(y => y.q.trim()));
+  const p = pn && pn.q === e.q ? pn : (byQ.get(e.q) || (pn && !qs.has(pn.q) ? pn : null));
+  // "was" keeps the wording before the latest change, for the Change Log in the Rules tab
+  if (old) { if (!p) e.new = CHECKED; else if (p.q !== e.q || p.a !== e.a) { e.upd = CHECKED; e.was = { n: p.n, q: p.q, a: p.a }; } else { if (p.new) e.new = p.new; if (p.upd) e.upd = p.upd; if (p.was) e.was = p.was; } }
   return e;
 });
-const gone = old ? old.list.filter(x => !list.some(y => y.n === x.n)).map(x => x.n) : [];
+const gone = old ? old.list.filter(x => !list.some(y => y.n === x.n || y.q.trim() === x.q)).map(x => x.n) : [];
 const QA = { checked: CHECKED, url: "https://global.bandai-hobby.net/en-others/site/gundam-assemble/rules-qa/qa/", list: out };
 fs.writeFileSync("app/qa.js", "// Bandai's official Gundam Assemble Q&A, built by tools/build-qa.js. Do not edit by hand.\nvar QA=" + JSON.stringify(QA) + ";\n");
 console.log(out.length + " answers; new " + out.filter(x => x.new === CHECKED).length + "; updated " + out.filter(x => x.upd === CHECKED).length + "; removed " + gone.join(",") );
