@@ -60,21 +60,65 @@ def merge_rects(rs, pad=8):
         rs = out
     return rs
 
+HL = []  # yellow highlight rectangles on the current page: Bandai marks text changed in this version
 def span_html(sp):
     t = html.escape(sp["text"])
+    r = pymupdf.Rect(sp["bbox"])
+    marked = t.strip() and any(h.contains(pymupdf.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)) for h in HL)
     bold = "Bold" in sp["font"] or sp["flags"] & 16
     ital = "Italic" in sp["font"] or sp["flags"] & 2
     if t.strip() and bold:
         t = "<b>" + t + "</b>"
     if t.strip() and ital:
         t = "<i>" + t + "</i>"
+    if marked:
+        t = '<mark class="rbn">' + t + "</mark>"
     return t
+
+def is_hl(dr):
+    f = dr.get("fill")
+    return f is not None and f[0] > .9 and f[1] > .9 and f[2] < .2
+
+# the Change Log at the end is a table: Date, Section, Revision Type, Summary
+def changelog_rows(pages):
+    rows = []
+    for pn in pages:
+        page = doc[pn]
+        cols = sorted({round(dr["rect"].x0) for dr in page.get_drawings() if dr.get("fill") and dr["fill"][2] > .9 and dr["fill"][0] < .9 and dr["rect"].height > 15}) or [73, 135, 233, 318]
+        for b in page.get_text("dict")["blocks"]:
+            for l in b.get("lines", []):
+                t = "".join(x["text"] for x in l["spans"]).strip()
+                y = l["bbox"][1]
+                if not t or y < 60 or y > page.rect.height - 60 or t == "Change Log":
+                    continue
+                if t in ("Date", "Section", "Revision Type", "Summary"):
+                    continue
+                # column = the table cell (blue header boxes) the line starts in
+                c = max([i for i, v in enumerate(cols) if l["bbox"][0] >= v - 2] or [0])
+                if c == 0 and re.fullmatch(r"\d{1,2}/\d{1,2}/\d{2}", t):
+                    rows.append(["", "", "", ""])
+                if not rows:
+                    continue
+                prev = rows[-1][c]
+                rows[-1][c] = prev + t if prev.endswith("-") and not prev.endswith(" -") else (prev + " " + t).strip()
+    return rows
 
 items = []  # sequence of ("h", tocentry) / ("p"|"li1"|"li2"|"ol", html, text) / ("fig", src, text) / ("box", html, text)
 figno = 0
 ti = 0  # next index entry expected
+CL = next((e for e in toc if e["t"].lower() == "change log"), None)
 for pn in range(4, len(doc)):
     page = doc[pn]
+    if CL and pn + 1 >= CL["p"]:
+        if ti < len(toc) and toc[ti] is CL:
+            items.append(("h", CL, pn + 1))
+            ti += 1
+            rows = changelog_rows(range(pn, len(doc)))
+            th = "".join("<th>%s</th>" % c for c in ("Date", "Section", "Revision type", "Summary"))
+            tr = "".join("<tr>" + "".join("<td>%s</td>" % html.escape(c).replace(" ● ", "<br>● ") for c in r) + "</tr>" for r in rows)
+            items.append(("tbl", '<table class="rbcl"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (th, tr), " ".join(" ".join(r) for r in rows), pn + 1))
+        continue
+    HL = [pymupdf.Rect(dr["rect"]) for dr in page.get_drawings() if is_hl(dr)]
     H = page.rect.height
     d = page.get_text("dict")
     lines = []
@@ -105,6 +149,8 @@ for pn in range(4, len(doc)):
     rects = [r for r in rects if r not in boxes]
     pics = [pymupdf.Rect(r) for r in rects]
     for dr in page.get_drawings():
+        if is_hl(dr):
+            continue  # change highlight, not a diagram
         r = dr["rect"]
         if r.width < 1 and r.height < 1:
             continue
@@ -296,6 +342,10 @@ for it in items:
     if k == "gap":
         close_par()
         continue
+    if k == "tbl":
+        close_par(); close_list()
+        blocks.append(it[1]); txts.append(it[2])
+        continue
     if k == "fig":
         close_par(); close_list()
         blocks.append('<figure><img src="%s" alt="Diagram from rulebook page %d" loading="lazy" width="%d" height="%d"></figure>' % (it[1], it[3], it[4], it[5]))
@@ -328,6 +378,7 @@ for s in secs:
     h = s["h"]
     h = re.sub(r"</b>(\s*)<b>", r"\1", h)
     h = re.sub(r"</i>(\s*)<i>", r"\1", h)
+    h = re.sub(r'</mark>(\s*)<mark class="rbn">', r"\1", h)
     h = re.sub(r"\s+", " ", h)
     h = h.replace("<p> </p>", "").replace("<p></p>", "")
     s["h"] = h
@@ -336,8 +387,8 @@ for s in secs:
 gl = []
 g = next((s for s in secs if s["t"].lower() == "glossary"), None)
 if g:
-    for m in re.finditer(r"<p><b>([^<]{1,60}?):\s*</b>(.*?)</p>", g["h"]):
-        gl.append({"id": "g-" + slug(m.group(1)), "t": m.group(1).strip(), "h": m.group(2).strip()})
+    for m in re.finditer(r'<p>(<mark class="rbn">)?<b>([^<]{1,60}?):\s*</b>(</mark>)?(.*?)</p>', g["h"]):
+        gl.append({"id": "g-" + slug(m.group(2)), "t": m.group(2).strip(), "h": ('<mark class="rbn">' if m.group(1) and not m.group(3) else "") + m.group(4).strip()})
     g["h"] = ""
     g["x"] = ""
 
