@@ -2,12 +2,15 @@
 // To add a scenario: add an entry here, put its map at img/scn/<k>-map.jpg (about 1100px tall)
 // and the full sheet at img/scn/<k>-sheet.jpg, add the map to CORE in sw.js and bump V.
 // n must match the scenario name used in the Log game dropdown (S.lib.s).
+// sc: values for the Score tracker (score.js): g = Garrisons per player, o = VP of Objectives 1, 2, ... (scored at the end of each Phase),
+// or cr = carried objectives {n: how many, v: VP each} (Azure Fang supply crates).
 var SCN=[
 {k:"sleeping-leviathan",n:"Sleeping Leviathan",set:"Entry Set (ST01) · Scenario 01",pl:2,u:3,min:60,
  mission:"Urgent! Seize Coastal Objectives!",
  brief:"Enemy Mobile Suits are advancing on an abandoned coastal fortress that still holds a superweapon. Capture the objectives in and around the fortress, working with your garrisons, and halt the enemy advance.",
  goal:"Secure key positions (Objective tokens) in and around the fortress.",
  vp:[["Objectives 1 and 2","5 VP each"],["Objectives 3 and 4","8 VP each"]],
+ sc:{g:7,o:[5,5,8,8]},
  when:"At the end of each Phase, for each Objective you control.",
  tokens:["Base × 1 each","Garrisons × 7 each","Upgrades × 9","Neutral Objectives × 4","Energy × 2"],
  setup:["Place the game board in the center of the play space.","Place both players’ Bases in the indicated positions.","Place both players’ Garrisons in the indicated positions.","Place the neutral Objectives in the indicated positions.","Randomly place the Upgrades face down in the indicated positions.","Place the scenario goal card within sight of both players."],
@@ -21,6 +24,7 @@ var SCN=[
  brief:"A supply pod has been shot down, scattering its cargo into a lake and along its shores. An enemy squad is already on its way. Recover the supplies first.",
  goal:"Pick up the supply crates (Objective tokens) in and around the lake and carry them.",
  vp:[["Each supply crate your units carry","5 VP"]],
+ sc:{g:8,cr:{n:4,v:5}},
  when:"At the end of each Phase. Crates ignore the normal contest and control rules: a crate counts for whoever carries it, regardless of enemy units nearby.",
  tokens:["Base × 1 each","Garrisons × 8 each","Upgrades × 9","Neutral Objectives (supply crates) × 4","Energy × 2"],
  setup:["Place the game board in the center of the play space.","Place both players’ Bases in the indicated positions.","Place both players’ Garrisons in the indicated positions.","Place the neutral Objectives in the indicated positions.","Randomly place the Upgrades face down in the indicated positions.","Place the scenario goal card within sight of both players."],
@@ -32,6 +36,7 @@ var SCN=[
  brief:"Fighting has broken out in a city center. Transport hubs, power relays and fortified plazas must be held, and enemy forces are closing in fast through tight streets.",
  goal:"Secure the critical positions (Objective tokens) in the city center and on its outskirts.",
  vp:[["Objective 1 (city center)","8 VP"],["Objectives 2, 3 and 4 (outskirts)","5 VP each"]],
+ sc:{g:7,o:[8,5,5,5]},
  when:"At the end of each Phase, for each position you control.",
  tokens:["Base × 1 each","Garrisons × 7 each","Upgrades × 9","Objective tokens × 4 each (neutral, blue, red)","Energy × 2","Impassable Terrain × 9"],
  setup:["Place the game board in the center of the play space.","Place both players’ Bases in the indicated positions.","Place both players’ Garrisons in the indicated positions.","Place the neutral Objectives in the indicated positions.","Randomly place the Upgrades face down in the indicated positions.","Place the Energy tokens in the indicated positions.","Place the Impassable Terrain tokens in the indicated positions.","Place the scenario goal card within sight of both players."],
@@ -43,6 +48,7 @@ var SCN=[
  brief:"Dormant ship reactors drift in a space salvage zone among wrecked ships. Secure them for resource extraction before enemy Mobile Suits arrive.",
  goal:"Secure the destroyed ships (Objective tokens) scattered through the salvage zone.",
  vp:[["Ship 1 (center of the Minovsky Particles)","5 VP"],["Ships 2 and 3 (edges of the salvage zone)","8 VP each"]],
+ sc:{g:7,o:[5,8,8]},
  when:"At the end of each Phase, for each ship you control.",
  tokens:["Base × 1 each","Garrisons × 7 each","Upgrades × 8","Objective tokens × 3 each (neutral, blue, red)","Energy × 2","Impassable Terrain × 6","Interaction Points × 2","Fusion Charge tokens (red and blue)"],
  setup:["Place the game board in the center of the play space.","Place both players’ Bases in the indicated positions.","Place both players’ Garrisons in the indicated positions.","Place the neutral Objectives in the indicated positions.","Randomly place the Upgrades face down in the indicated positions.","Place the Interaction Point tokens in the indicated positions.","Place the Energy tokens in the indicated positions.","Place the Impassable Terrain tokens in the indicated positions.","Place the scenario goal card and the Fusion Charges card within sight of both players."],

@@ -3,8 +3,10 @@
 // 3 more when Phase 1 ends, single draws for card effects). Playing a card ticks the same hidden
 // Played boxes the form always used, so saving, stats and sync don't change; the cards drawn are
 // also saved as side.dw (draw order) for History.
-// While a hand is in progress the whole form is kept on the phone (ga-hand), so a reload or
-// leaving the tab doesn't lose the game. It is cleared when the game is saved or cancelled.
+// While a game is in progress (a hand drawn, the score tracker started, or anything changed on the form)
+// the whole form is kept on the phone (ga-hand), so a reload, the back button or closing the app doesn't
+// lose the game. It is cleared when the game is saved, cancelled or discarded. score.js (ST) keeps its
+// tracker in the same draft.
 // Loaded after ui.js and before app.js; app.js calls HD.form() after it draws the Log game form.
 var HD=(function(){
 var PK="ga-tmode",DK="ga-hand";
@@ -14,7 +16,7 @@ function sv(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+SV[k]+'</sv
 var TN={A:"Attack",C:"Command",R:"Response"};
 // FM: this form's mode ("mark" or "draw"). H: hands for the form of game H.ge ("" = new game).
 // A hand is {sig, order: the 9 cards shuffled, log: [{d:n,ph:2?} draws | {p:index} plays]}; everything else is worked out from the log.
-var FM=pref(),H={ge:null,red:null,blue:null},OPEN="",HIDE=false,ARM="";
+var FM=pref(),H={ge:null,red:null,blue:null},OPEN="",HIDE=false,ARM="",BASE="";
 function pref(){try{return localStorage.getItem(PK)==="draw"?"draw":"mark"}catch(e){return"mark"}}
 function setPref(m){try{localStorage.setItem(PK,m)}catch(e){}}
 function form(){return document.getElementById("gf")}
@@ -28,16 +30,18 @@ function get(c){var l=tactics(c);if(l.length!==9)return null;var s=sig(l),h=H[c]
  if(!h)h=H[c]={sig:s,order:UI.shuffle(l),log:[]};return h}
 function live(c){var h=H[c];return h&&!h.stale&&h.log.length&&h.sig===sig(tactics(c))?h:null}
 function active(){return FM==="draw"&&!!(live("red")||live("blue"))}
+// a game in progress worth keeping: a hand drawn, the score tracker started, or the form changed since it opened
+function keeping(){return !!form()&&(active()||!!(window.ST&&ST.started())||JSON.stringify(snap())!==BASE)}
 // ticks the Played boxes (manual rows or tournament pool rows) to match the hand; all: even a hand with nothing drawn yet (after New hand or Undo)
 function sync(c,all){var h=all?H[c]:live(c);if(!h||h.sig!==sig(tactics(c)))return;var f=form(),rest=st(h).pl.map(function(i){return h.order[i]});
  if(poolReg(c)){document.querySelectorAll("#pool-"+c+" input[name^=pt-]").forEach(function(x,j){var p=f.elements["pp-"+c+"-"+j];if(!p)return;var k=x.checked?rest.indexOf(x.value):-1;p.checked=k>=0;if(k>=0)rest.splice(k,1)})}
  else setPlayed(c,rest)}
 // ---------- keeping the game in progress on the phone ----------
 function snap(){var f=form(),a=[];if(!f)return a;[].forEach.call(f.elements,function(e){if(!e.name)return;a.push([e.name,e.type==="checkbox"?e.checked:e.value])});return a}
-function store(){try{if(active())localStorage.setItem(DK,JSON.stringify({ge:H.ge||"",H:{red:H.red,blue:H.blue},f:snap()}));else localStorage.removeItem(DK)}catch(e){}}
+function store(){if(!form())return;try{if(keeping())localStorage.setItem(DK,JSON.stringify({ge:H.ge||"",fm:FM,H:{red:H.red,blue:H.blue},f:snap(),tk:window.ST?ST.dump():null}));else{var d=draft();if(!d||(d.ge||"")===(H.ge||""))localStorage.removeItem(DK)}}catch(e){}}
 function draft(){try{var d=JSON.parse(localStorage.getItem(DK)||"null");return d&&d.f&&d.H?d:null}catch(e){return null}}
 function put(f,a){a.forEach(function(x){var e=f.elements[x[0]];if(!e||e.length&&!e.tagName)return;if(e.type==="checkbox")e.checked=!!x[1];else e.value=x[1]})}
-function restore(d){var f=form();put(f,d.f);fmtUI();refreshPool("red");refreshPool("blue");put(f,d.f);H.red=d.H.red;H.blue=d.H.blue;FM="draw";
+function restore(d){var f=form();put(f,d.f);fmtUI();refreshPool("red");refreshPool("blue");put(f,d.f);H.red=d.H.red;H.blue=d.H.blue;FM=d.fm==="mark"||d.fm==="draw"?d.fm:"draw";if(window.ST&&d.tk)ST.load(d.tk);
  deck("red");deck("blue");svUI("red");svUI("blue");vp();scr();scnErr()}
 // an edited hand-draw game: rebuild the hands from the cards drawn (dw) and played (pl)
 function rebuild(x){var dw=(x.dw||[]).filter(function(n){return x.t.indexOf(n)>=0}),rest=x.t.filter(function(n){return dw.indexOf(n)<0}),o=dw.concat(UI.shuffle(rest)),n=dw.length,log=[];
@@ -47,10 +51,10 @@ function rebuild(x){var dw=(x.dw||[]).filter(function(n){return x.t.indexOf(n)>=
 function onForm(){var f=form();if(!f)return;var cur=ge||"";
  if(H.ge!==cur){H={ge:cur,red:null,blue:null};FM=pref();
   var g=cur&&S.games.filter(function(x){return x.id===cur})[0];if(g){FM=g.red.dw||g.blue.dw?"draw":"mark";["red","blue"].forEach(function(c){if(g[c].dw)H[c]=rebuild(g[c])})}}
- var d=draft();if(d&&(d.ge||"")===cur){restore(d);say("Your game in progress is back where you left it.")}
+ BASE=JSON.stringify(snap());var d=draft();if(d&&(d.ge||"")===cur){restore(d);say("Your game in progress is back where you left it.")}
  else if(FM==="draw")["red","blue"].forEach(sync);
  paint()}
-function clear(){H={ge:null,red:null,blue:null};OPEN="";HIDE=false;try{localStorage.removeItem(DK)}catch(e){}}
+function clear(){H={ge:null,red:null,blue:null};OPEN="";HIDE=false;BASE="";try{localStorage.removeItem(DK)}catch(e){}if(window.ST)ST.clear()}
 // ---------- Log game form: the switch and each side's Hand panel ----------
 function back(n){return '<span class="hdmini" aria-hidden="true"><i></i><i></i><i></i><em>'+n+'</em></span>'}
 function panel(c){var h=get(c);
@@ -64,7 +68,7 @@ function panel(c){var h=get(c);
 function sw(){var dr=FM==="draw";
  return '<div class="tmode"><b id="tml">Tactics cards</b><div class="sgw" role="group" aria-labelledby="tml"><button type="button" data-a="hdmode" data-v="mark" aria-pressed="'+!dr+'">'+sv("list")+'Mark played</button><button type="button" data-a="hdmode" data-v="draw" aria-pressed="'+dr+'">'+sv("cards")+'Draw a hand</button></div>'
   +'<p class="mute">'+(dr?"The app shuffles each squad’s 9 tactics and deals the hand: 3 at the start, 3 more after Phase 1. Cards you play are logged as played.":"Tick the tactics cards each player played.")+'</p>'
-  +(active()?'<p class="hdkeep"><span>This game is kept on your phone until you save it.</span><button type="button" class="sm" data-a="hdreset">'+(ARM==="reset"?"Sure? Clear the form":"Start again")+'</button></p>':"")+'</div>'}
+  +(keeping()?'<p class="hdkeep"><span>This game is saved on your phone until you tap Save game.</span><button type="button" class="sm" data-a="hdreset">'+(ARM==="reset"?"Sure? Discard it":"Discard game")+'</button></p>':"")+'</div>'}
 function paint(){var f=form();if(!f)return;f.classList.toggle("hdm",FM==="draw");var w=document.getElementById("tmw");if(w)w.innerHTML=sw();
  ["red","blue"].forEach(function(c){var e=document.getElementById("hnd-"+c);if(!e)return;e.hidden=FM!=="draw";if(FM==="draw")e.innerHTML=panel(c)});
  if(OPEN)render()}
@@ -97,7 +101,8 @@ function changed(c){sync(c,true);store();UI.paint();paint()}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a||b.dataset.a.slice(0,2)!=="hd")return;var a=b.dataset.a,c=b.dataset.c||OPEN,h;
  if(a!=="hdreset"&&a!=="hdnew"&&ARM){ARM=""}
  if(a==="hdmode"){FM=b.dataset.v;setPref(FM);if(FM==="draw")["red","blue"].forEach(sync);store();return paint()}
- if(a==="hdreset"){if(ARM!=="reset"){ARM="reset";return paint()}ARM="";clear();return go("log","Form cleared.")}
+ if(a==="hdreset"){if(ARM!=="reset"){ARM="reset";return paint()}ARM="";clear();ge="";return go("log","Game in progress discarded.")}
+ if(a==="hdresume"){var dr=draft();ge=dr&&dr.ge||"";return go("log")}
  if(a==="hdo")return open(c);
  if(a==="hdx")return done();
  if(a==="hdhide"){HIDE=!HIDE;return render()}
@@ -112,8 +117,13 @@ window.addEventListener("popstate",function(){if(OPEN&&!(history.state&&history.
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&OPEN&&!document.getElementById("lb"))done()});
 // edits to the form while a hand is in progress are kept too
 function keep(e){var t=e.target;if(t&&t.form&&t.form.id==="gf"){setTimeout(function(){store();paint()},0)}}
-document.addEventListener("change",keep);document.addEventListener("input",function(e){var t=e.target;if(t&&t.form&&t.form.id==="gf"&&active())setTimeout(store,0)});
-return{form:onForm,paint:paint,clear:clear,
+document.addEventListener("change",keep);document.addEventListener("input",function(e){var t=e.target;if(t&&t.form&&t.form.id==="gf")setTimeout(store,0)});
+// the app being closed or put in the background: keep the latest form
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")store()});window.addEventListener("pagehide",store);
+// end of Phase 1 from the score tracker: deal the 3 new cards to each hand that hasn't had them
+function p2(){["red","blue"].forEach(function(c){var h=live(c);if(!h)return;var s=st(h);if(s.p2||!s.left)return;h.log.push({d:Math.min(3,s.left),ph:2});sync(c,true)});store();UI.paint();paint()}
+function canP2(){return FM==="draw"&&["red","blue"].some(function(c){var h=live(c),s=h&&st(h);return s&&!s.p2&&s.left>0})}
+return{form:onForm,paint:paint,clear:clear,keep:store,keeping:keeping,pending:function(){return!!draft()},p2:p2,canP2:canP2,
  // cards drawn by side c, in draw order, for saving with the game (null in Mark played mode)
  drawn:function(c){var h=FM==="draw"&&live(c);return h?h.order.slice(0,st(h).n):null},
  on:function(){return FM==="draw"}};
