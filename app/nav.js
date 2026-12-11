@@ -21,7 +21,7 @@ var go0=window.go;
 window.go=function(t,m){if(t!==tab&&!busy){stack.push(tab);if(stack.length>30)stack.shift()}return go0(t,m)};
 var busy=0;
 function $q(s){return document.querySelector(s)}
-var SUB='#app [data-a="hback"],#app [data-a="sqback"],#app [data-a="tsback"],#app [data-a="scback"],#app [data-rv="back"]';
+var SUB='#app [data-a="hback"],#app [data-a="sqback"],#app [data-a="tsback"],#app [data-a="scback"],#app [data-rv="back"],#app .rup';
 function overlay(){var d=document.getElementById("drawer");return d&&!d.hidden||!!$q(".sheet")||!!document.getElementById("lb")}
 // how many presses of back the app can use right now, plus one for the Home warning
 function need(){return (overlay()?1:0)+($q(SUB)?1:0)+stack.length+(tab!=="home"&&!stack.length?1:0)+1}
