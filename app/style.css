@@ -767,3 +767,7 @@ h4.rsh{font-size:1.05rem;color:var(--mute)}.rsub.d2,.rsub.d3{margin-left:10px}
 @media (max-height:700px){.tkr .tkl small,.tkgl{display:none}.tku{min-height:34px}.tku .tkim{width:34px;height:26px}.tkr{margin-bottom:3px}.tkh span{width:40px;height:34px}
  .tksb{padding:5px 10px}.tksc b{font-size:26px}#tk .pkf{padding-top:7px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}.tkbody{gap:6px;padding-top:6px}}
 #gf.tkm .vps input::placeholder{font-size:.7em;font-weight:600}
+/* By topic dropdown on All Q&A */
+.rgrp label{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;margin:0;display:inline}
+.rsel{position:relative}.rsel select{appearance:none;-webkit-appearance:none;margin:0;min-height:48px;padding:10px 40px 10px 12px;font:600 1rem Barlow,sans-serif;border-radius:10px;cursor:pointer}
+.rsel::after{content:"▾";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
