@@ -1,0 +1,16 @@
+const L=require('./lib.js'),J=require('./j-log-a.js');(async()=>{const {b,p}=await L.open();
+const sc=async(sel,off=0)=>{await p.evaluate(([s,o])=>{const e=document.querySelector(s);e.scrollIntoView({block:'start'});scrollBy(0,o)},[sel,off])};
+await J(p,L);await p.evaluate(()=>scrollTo(0,0));await L.shot(p,'log-1-form');
+await sc('[name=redp]',-150);await L.shot(p,'log-2-red-player');
+await J.hand(p,L);await L.shot(p,'log-3-hand');await J.hand2(p,L);
+await J.track(p,L);await L.shot(p,'log-5-tracker');await J.finish(p,L,1);
+await p.click("[data-a=tkx]:has-text('Use these VP')");await p.waitForTimeout(400);
+await p.fill('[name=note]','Took the centre objectives early. White Base never got hit.');
+await sc('[name=redv]',-120);await L.shot(p,'log-8-vp-filled');
+await p.click('text=Save game');await p.waitForTimeout(500);
+const pa=await p.isVisible('text=Save anyway');if(pa)await p.click('text=Save anyway');await p.waitForTimeout(400);
+await L.shot(p,'history-1-list');
+await p.click('[data-a=hopen] >> nth=0');await p.waitForTimeout(500);await L.shot(p,'history-2-details');
+await p.evaluate(()=>{const e=[...document.querySelectorAll('h2,h3,h4,b,strong,div')].find(x=>/VP breakdown/i.test(x.textContent)&&x.children.length<3);if(e)e.scrollIntoView({block:'start'});scrollBy(0,-70)});
+await L.shot(p,'history-3-breakdown');
+await b.close()})();

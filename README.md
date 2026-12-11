@@ -10,15 +10,14 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 
 <p>
 <img src="docs/screenshots/home.jpg" width="200" alt="Home screen">
-<img src="docs/screenshots/log-game-squads.jpg" width="200" alt="Log game screen">
-<img src="docs/screenshots/squads.jpg" width="200" alt="Squads screen">
-<img src="docs/screenshots/stats.jpg" width="200" alt="Stats screen">
-<img src="docs/screenshots/rules.jpg" width="200" alt="Rules tab">
-<img src="docs/screenshots/hand-draw.jpg" width="200" alt="Drawing a tactics hand">
-<img src="docs/screenshots/score-tracker.jpg" width="200" alt="Score tracker">
-<img src="docs/screenshots/collection.jpg" width="200" alt="Collection page">
-<img src="docs/screenshots/card-workshop.jpg" width="200" alt="Card workshop">
+<img src="docs/screenshots/log-5-tracker.jpg" width="200" alt="Score tracker">
+<img src="docs/screenshots/log-3-hand.jpg" width="200" alt="Drawing a tactics hand">
+<img src="docs/screenshots/squads-7-view.jpg" width="200" alt="A saved squad">
+<img src="docs/screenshots/cw-8-saved.jpg" width="200" alt="A custom card from the Card workshop">
+<img src="docs/screenshots/rules-2-topic.jpg" width="200" alt="Rules topic page">
 </p>
+
+Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step).
 
 *(Screenshots use made-up players and games.)*
 
@@ -30,6 +29,7 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 - [Installing it on your phone](#installing-it-on-your-phone)
 - [Signing in to sync and back up](#signing-in-to-sync-and-back-up)
 - [Getting around](#getting-around)
+- [Step by step](#step-by-step): build a squad, log a game, make a custom card and more
 - [The tabs](#the-tabs)
   - [Log game](#log-game)
   - [History](#history)
@@ -130,6 +130,8 @@ Good to know:
 
 The app opens on **Home**: the title banner, a short description, a big **Log a game** button, and a switch between your **Recent games** (tap one for its details) and a quick **Stats** summary.
 
+<img src="docs/screenshots/menu.jpg" width="240" alt="The side menu">
+
 Every page has a slim bar at the top with the GA SQUADS logo. Tap **☰** (top left) to open the side menu:
 
 - **Home**
@@ -143,7 +145,76 @@ At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto fo
 
 **Look first, then edit.** Tapping a saved squad, a tournament registration or a game in History opens it to look at, with the card pictures. Nothing changes until you tap **Edit**. The back button returns you to the list.
 
-**The phone's back button** (or swipe back on Android) works inside the app: it closes the menu or a popup, leaves a screen that has its own Back button, or goes to the page you were on before. On Home it says **Press back again to close the app** first, so you don't leave by accident.
+**The phone's back button** (or swipe back on Android) works inside the app: it closes the menu or a popup, leaves a screen that has its own Back button, or goes to the page you were on before. That includes links between pages: open a scenario from Stats or a game's details, a game from Home, or **Open in Card workshop** on a custom card, and the page's back button (which names where it goes) and the phone's back both return you to where you tapped the link. On Home it says **Press back again to close the app** first, so you don't leave by accident.
+
+---
+
+## Step by step
+
+Each walkthrough below follows one job from start to finish, a screen at a time. *(Made-up players and games.)*
+
+- [Build a squad](#build-a-squad)
+- [Log a game with a tactics hand and the Score tracker](#log-a-game-with-a-tactics-hand-and-the-score-tracker)
+- [Make a custom card](#make-a-custom-card)
+- [Build from your collection](#build-from-your-collection)
+- [Look up a rule or a Q&A answer](#look-up-a-rule-or-a-qa-answer)
+- [See who's winning](#see-whos-winning)
+- [Register for a Challenger Cup](#register-for-a-challenger-cup)
+- [Browse cards and scenarios](#browse-cards-and-scenarios)
+
+### Build a squad
+
+<table>
+<tr><td width="210" valign="top"><img src="docs/screenshots/squads-1-list.jpg" width="200" alt="Open Squads from the menu and tap New squad."><br><sub><b>1.</b> Open <b>Squads</b> from the menu and tap <b>New squad</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/squads-2-new.jpg" width="200" alt="Name the squad. Pick the units first, because the trait rule depends on them."><br><sub><b>2.</b> Name the squad. Pick the units first, because the trait rule depends on them.</sub></td><td width="210" valign="top"><img src="docs/screenshots/squads-3-units.jpg" width="200" alt="Tap Units and tap 3 cards. Chosen cards get a gold tick."><br><sub><b>3.</b> Tap <b>Units</b> and tap 3 cards. Chosen cards get a gold tick.</sub></td><td width="210" valign="top"><img src="docs/screenshots/squads-4-tactics.jpg" width="200" alt="Tap Tactics and pick 9 cards. The bar at the bottom counts what's left."><br><sub><b>4.</b> Tap <b>Tactics</b> and pick 9 cards. The bar at the bottom counts what's left.</sub></td></tr>
+<tr><td width="210" valign="top"><img src="docs/screenshots/squads-5-unavailable.jpg" width="200" alt="Cards that can't go in this squad are under Unavailable, with the reason."><br><sub><b>5.</b> Cards that can't go in this squad are under <b>Unavailable</b>, with the reason.</sub></td><td width="210" valign="top"><img src="docs/screenshots/squads-6-filled.jpg" width="200" alt="Add notes and tap Save squad."><br><sub><b>6.</b> Add notes and tap <b>Save squad</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/squads-7-view.jpg" width="200" alt="Tap a squad to view it: record, units and tactics cards."><br><sub><b>7.</b> Tap a squad to view it: record, units and tactics cards.</sub></td><td width="210" valign="top"><img src="docs/screenshots/squads-8-testdraw.jpg" width="200" alt="Test draw at the bottom deals practice hands from its deck."><br><sub><b>8.</b> <b>Test draw</b> at the bottom deals practice hands from its deck.</sub></td></tr>
+</table>
+
+### Log a game with a tactics hand and the Score tracker
+
+<table>
+<tr><td width="210" valign="top"><img src="docs/screenshots/log-1-form.jpg" width="200" alt="Log game: pick the game type, date and scenario, then Draw a hand and Score tracker if you want them."><br><sub><b>1.</b> <b>Log game</b>: pick the game type, date and scenario, then <b>Draw a hand</b> and <b>Score tracker</b> if you want them.</sub></td><td width="210" valign="top"><img src="docs/screenshots/log-2-red-player.jpg" width="200" alt="For each player pick a name and a Saved squad, then tap Draw starting hand (3)."><br><sub><b>2.</b> For each player pick a name and a <b>Saved squad</b>, then tap <b>Draw starting hand (3)</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/log-3-hand.jpg" width="200" alt="The hand opens on its own screen. Tap Hide before you pass the phone over."><br><sub><b>3.</b> The hand opens on its own screen. Tap <b>Hide</b> before you pass the phone over.</sub></td><td width="210" valign="top"><img src="docs/screenshots/log-4-hand-played.jpg" width="200" alt="Tap Play on a card. It moves to Played and is ticked in the log."><br><sub><b>4.</b> Tap <b>Play</b> on a card. It moves to <b>Played</b> and is ticked in the log.</sub></td></tr>
+<tr><td width="210" valign="top"><img src="docs/screenshots/log-5-tracker.jpg" width="200" alt="Start score tracker: tap enemy units you defeat, Garrisons and Objectives."><br><sub><b>5.</b> <b>Start score tracker</b>: tap enemy units you defeat, Garrisons and Objectives.</sub></td><td width="210" valign="top"><img src="docs/screenshots/log-6-score-phase.jpg" width="200" alt="End Phase 1: check who holds each Objective, then Score Phase 1 (and draw 3 more)."><br><sub><b>6.</b> <b>End Phase 1</b>: check who holds each Objective, then <b>Score Phase 1</b> (and draw 3 more).</sub></td><td width="210" valign="top"><img src="docs/screenshots/log-7-game-over.jpg" width="200" alt="After Phase 2, Game over shows where the points came from."><br><sub><b>7.</b> After Phase 2, <b>Game over</b> shows where the points came from.</sub></td><td width="210" valign="top"><img src="docs/screenshots/log-8-vp-filled.jpg" width="200" alt="Use these VP in Log game fills the score and the winner. Add notes and tap Save game."><br><sub><b>8.</b> <b>Use these VP in Log game</b> fills the score and the winner. Add notes and tap <b>Save game</b>.</sub></td></tr>
+<tr><td width="210" valign="top"><img src="docs/screenshots/history-1-list.jpg" width="200" alt="The game is at the top of History."><br><sub><b>9.</b> The game is at the top of <b>History</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/history-2-details.jpg" width="200" alt="Tap it for the details: score, notes and VP breakdown."><br><sub><b>10.</b> Tap it for the details: score, notes and VP breakdown.</sub></td><td width="210" valign="top"><img src="docs/screenshots/history-3-breakdown.jpg" width="200" alt="Below, each player's cards show Played, Drawn, not played or Not drawn."><br><sub><b>11.</b> Below, each player's cards show <b>Played</b>, <b>Drawn, not played</b> or <b>Not drawn</b>.</sub></td></tr>
+</table>
+
+### Make a custom card
+
+<table>
+<tr><td width="210" valign="top"><img src="docs/screenshots/cw-1-start.jpg" width="200" alt="Open Card workshop and tap New unit card (or switch to Tactics)."><br><sub><b>1.</b> Open <b>Card workshop</b> and tap <b>New unit card</b> (or switch to Tactics).</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-2-basics.jpg" width="200" alt="Basics: the name and model number. The card preview updates as you type."><br><sub><b>2.</b> <b>Basics</b>: the name and model number. The card preview updates as you type.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-3-stats.jpg" width="200" alt="Stats & traits: HP, VP, TL, the signature trait and shared traits."><br><sub><b>3.</b> <b>Stats & traits</b>: HP, VP, TL, the signature trait and shared traits.</sub></td></tr>
+<tr><td width="210" valign="top"><img src="docs/screenshots/cw-4-weapons.jpg" width="200" alt="Weapons: Timeline, Range, Strength and text. For Special range, tap hexes to mark the attack area."><br><sub><b>4.</b> <b>Weapons</b>: Timeline, Range, Strength and text. For Special range, tap hexes to mark the attack area.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-5-abilities.jpg" width="200" alt="Abilities: a type (Command, Response or Ongoing) and an Energy cost."><br><sub><b>5.</b> <b>Abilities</b>: a type (Command, Response or Ongoing) and an Energy cost.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-6-adjust.jpg" width="200" alt="Look: add a picture, then Adjust picture to frame it."><br><sub><b>6.</b> <b>Look</b>: add a picture, then <b>Adjust picture</b> to frame it.</sub></td></tr>
+<tr><td width="210" valign="top"><img src="docs/screenshots/cw-7-look.jpg" width="200" alt="Pick a template (Standard, Datasheet or Print) and tap Save card."><br><sub><b>7.</b> Pick a template (Standard, Datasheet or Print) and tap <b>Save card</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-8-saved.jpg" width="200" alt="The saved card: Save as image, Print PDF, Copy or Edit."><br><sub><b>8.</b> The saved card: <b>Save as image</b>, <b>Print PDF</b>, <b>Copy</b> or <b>Edit</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-9-list.jpg" width="200" alt="Your cards are listed in the workshop, with Export all and Print all."><br><sub><b>9.</b> Your cards are listed in the workshop, with <b>Export all</b> and <b>Print all</b>.</sub></td></tr>
+</table>
+
+### Build from your collection
+
+<table>
+<tr><td width="210" valign="top"><img src="docs/screenshots/col-2-on.jpg" width="200" alt="Open Collection, set how many of each set you own, and turn on Build squads from my collection."><br><sub><b>1.</b> Open <b>Collection</b>, set how many of each set you own, and turn on <b>Build squads from my collection</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/col-3-picker.jpg" width="200" alt="In the squad picker, cards you don't own move to Unavailable: Not in your collection."><br><sub><b>2.</b> In the squad picker, cards you don't own move to <b>Unavailable</b>: "Not in your collection".</sub></td></tr>
+</table>
+
+### Look up a rule or a Q&A answer
+
+<table>
+<tr><td width="210" valign="top"><img src="docs/screenshots/rules-1-contents.jpg" width="200" alt="Rules opens on Contents. Chips show how many Q&A answers each section has."><br><sub><b>1.</b> <b>Rules</b> opens on <b>Contents</b>. Chips show how many Q&A answers each section has.</sub></td><td width="210" valign="top"><img src="docs/screenshots/rules-2-topic.jpg" width="200" alt="A topic page: the rules with the Q&A answers open under them. Highlights mark what changed in v1.3."><br><sub><b>2.</b> A topic page: the rules with the Q&A answers open under them. Highlights mark what changed in v1.3.</sub></td><td width="210" valign="top"><img src="docs/screenshots/rules-6-search.jpg" width="200" alt="Search looks through the rulebook, glossary and Q&A at once."><br><sub><b>3.</b> <b>Search</b> looks through the rulebook, glossary and Q&A at once.</sub></td></tr>
+<tr><td width="210" valign="top"><img src="docs/screenshots/rules-4-allqa.jpg" width="200" alt="All Q&A: pick a topic from the By topic dropdown, or a set for card rulings."><br><sub><b>4.</b> <b>All Q&A</b>: pick a topic from the <b>By topic</b> dropdown, or a set for card rulings.</sub></td><td width="210" valign="top"><img src="docs/screenshots/rules-5-topic-pick.jpg" width="200" alt="Every answer on that topic, with tags that open the card or rule."><br><sub><b>5.</b> Every answer on that topic, with tags that open the card or rule.</sub></td></tr>
+</table>
+
+### See who's winning
+
+<table>
+<tr><td width="210" valign="top"><img src="docs/screenshots/stats-1.jpg" width="200" alt="Stats: totals, Red v Blue wins and each scenario's averages."><br><sub><b>1.</b> <b>Stats</b>: totals, Red v Blue wins and each scenario's averages.</sub></td><td width="210" valign="top"><img src="docs/screenshots/stats-2-player.jpg" width="200" alt="Pick a Player to see only their record."><br><sub><b>2.</b> Pick a <b>Player</b> to see only their record.</sub></td><td width="210" valign="top"><img src="docs/screenshots/stats-3-cards.jpg" width="200" alt="Further down: Opponents, Squads, Units and tactics cards."><br><sub><b>3.</b> Further down: <b>Opponents</b>, <b>Squads</b>, <b>Units</b> and tactics cards.</sub></td></tr>
+</table>
+
+### Register for a Challenger Cup
+
+<table>
+<tr><td width="210" valign="top"><img src="docs/screenshots/tour-1-list.jpg" width="200" alt="Tournament: tap New registration and fill in 3 squads of 4 units and 12 tactics cards."><br><sub><b>1.</b> <b>Tournament</b>: tap <b>New registration</b> and fill in 3 squads of 4 units and 12 tactics cards.</sub></td><td width="210" valign="top"><img src="docs/screenshots/tour-2-view.jpg" width="200" alt="Tap a registration to view it: Valid or Not valid, rounds, record and cards."><br><sub><b>2.</b> Tap a registration to view it: Valid or Not valid, rounds, record and cards.</sub></td><td width="210" valign="top"><img src="docs/screenshots/tour-3-log.jpg" width="200" alt="In Log game, choose Challenger Cup and the round, pick the registration and untick the 1 unit and 3 cards you didn't play."><br><sub><b>3.</b> In <b>Log game</b>, choose <b>Challenger Cup</b> and the round, pick the registration and untick the 1 unit and 3 cards you didn't play.</sub></td></tr>
+</table>
+
+### Browse cards and scenarios
+
+<table>
+<tr><td width="210" valign="top"><img src="docs/screenshots/cards-2-search.jpg" width="200" alt="Cards: search by name, pack number or trait, or filter by set and type."><br><sub><b>1.</b> <b>Cards</b>: search by name, pack number or trait, or filter by set and type.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cards-3-viewer.jpg" width="200" alt="Tap a card for the viewer: Card, Rules and Model sides, zoom, the card text and attack area."><br><sub><b>2.</b> Tap a card for the viewer: Card, Rules and Model sides, zoom, the card text and attack area.</sub></td><td width="210" valign="top"><img src="docs/screenshots/scn-1.jpg" width="200" alt="Scenarios: every scenario with its map."><br><sub><b>3.</b> <b>Scenarios</b>: every scenario with its map.</sub></td><td width="210" valign="top"><img src="docs/screenshots/scn-2.jpg" width="200" alt="Tap one for the mission, map, scoring and setup."><br><sub><b>4.</b> Tap one for the mission, map, scoring and setup.</sub></td></tr>
+</table>
 
 ---
 
@@ -153,7 +224,9 @@ At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto fo
 
 Record a game as you play or straight after.
 
-<img src="docs/screenshots/log-game.jpg" width="240" alt="New game form"> <img src="docs/screenshots/log-game-squads.jpg" width="240" alt="A player's squad with the Played section open">
+<img src="docs/screenshots/log-1-form.jpg" width="240" alt="New game form"> <img src="docs/screenshots/log-2-red-player.jpg" width="240" alt="A player's squad">
+
+Step by step: [Log a game](#log-a-game-with-a-tactics-hand-and-the-score-tracker).
 
 1. **Game type**: **Friendly** for casual games, or **Challenger Cup** for a tournament game. For a Challenger Cup game, also choose the **Round** (Round 1, 2 or 3, Top 8, Top 4 or Final).
 2. **Date** (today is filled in) and **Scenario** (you must pick one). Once you pick a scenario, its scoring appears underneath, and **Scenario details** opens the full map and rules. **How the winner is decided** opens to show the tie-break rule for this game type.
@@ -175,7 +248,7 @@ As you fill in a squad, any rule problems show in red under that player, for exa
 
 #### Drawing a tactics hand
 
-<img src="docs/screenshots/hand-draw.jpg" width="240" alt="A player's tactics hand">
+<img src="docs/screenshots/log-3-hand.jpg" width="240" alt="A player's tactics hand"> <img src="docs/screenshots/log-4-hand-played.jpg" width="240" alt="A card played from the hand">
 
 The **Tactics cards** switch near the top of the form picks how you record tactics:
 
@@ -194,7 +267,7 @@ Saving works the same either way, so Stats still count played cards. The game al
 
 #### Keeping the score with the Score tracker
 
-<img src="docs/screenshots/score-tracker.jpg" width="240" alt="The Score tracker during Phase 1"> <img src="docs/screenshots/score-tracker-over.jpg" width="240" alt="Game over with the VP breakdown">
+<img src="docs/screenshots/log-5-tracker.jpg" width="240" alt="The Score tracker during Phase 1"> <img src="docs/screenshots/log-7-game-over.jpg" width="240" alt="Game over with the VP breakdown">
 
 The **VP** switch, under Tactics cards, picks how you record the score:
 
@@ -221,7 +294,7 @@ Once you start filling in a game (a player, a squad, a hand or the tracker), the
 
 ### History
 
-<img src="docs/screenshots/history.jpg" width="240" alt="History tab"> <img src="docs/screenshots/game-details.jpg" width="240" alt="Game details">
+<img src="docs/screenshots/history-1-list.jpg" width="240" alt="History tab"> <img src="docs/screenshots/history-2-details.jpg" width="240" alt="Game details">
 
 Every game, newest first, one row each: the players, who won, the game type, scenario, date and score.
 
@@ -234,7 +307,9 @@ Every game, newest first, one row each: the players, who won, the game type, sce
 
 ### Squads
 
-<img src="docs/screenshots/squads.jpg" width="240" alt="Squads tab"> <img src="docs/screenshots/squad-view.jpg" width="240" alt="Viewing a squad">
+<img src="docs/screenshots/squads-1-list.jpg" width="240" alt="Squads tab"> <img src="docs/screenshots/squads-7-view.jpg" width="240" alt="Viewing a squad">
+
+Step by step: [Build a squad](#build-a-squad).
 
 Build a squad once, then pick it whenever you log a game.
 
@@ -255,6 +330,8 @@ A game only counts towards a squad's record if the squad was picked from **Saved
 
 For **Challenger Cup** events, where you register 3 squads up front.
 
+<img src="docs/screenshots/tour-2-view.jpg" width="240" alt="A registration"> <img src="docs/screenshots/tour-3-log.jpg" width="240" alt="Logging a Challenger Cup game from a registration">
+
 - **Tap a registration** to view it: whether it's valid, its record, and each squad's rounds, unit and tactics card pictures. Tap **Edit** to change it.
 - **New registration**: name it (for example "Challenger Cup, March"), then fill in **3 squads of 4 units and 12 tactics cards** using the card picker. Each can **Start from a saved squad** to save typing.
 - Give each squad a **Swiss round** (1, 2 or 3) and a **Top cut** game (Top 8, Top 4 or Final). Each round and each top-cut game needs exactly one squad.
@@ -266,7 +343,7 @@ For **Challenger Cup** events, where you register 3 squads up front.
 
 ### Stats
 
-<img src="docs/screenshots/stats.jpg" width="240" alt="Stats tab">
+<img src="docs/screenshots/stats-1.jpg" width="240" alt="Stats tab"> <img src="docs/screenshots/stats-2-player.jpg" width="240" alt="Stats for one player">
 
 Filter by **Game type** and by **Player**, then see:
 
@@ -284,7 +361,7 @@ Games with custom cards are left out unless you turn on **Include games with cus
 
 ### Scenarios
 
-<img src="docs/screenshots/scenarios.jpg" width="240" alt="Scenarios list"> <img src="docs/screenshots/scenario-overview.jpg" width="240" alt="Scenario overview">
+<img src="docs/screenshots/scn-1.jpg" width="240" alt="Scenarios list"> <img src="docs/screenshots/scn-2.jpg" width="240" alt="Scenario overview">
 
 All four official scenarios: **Sleeping Leviathan** and **Azure Fang** (Entry Set ST01), **Operation Lockdown** and **Operation Gravedigger** (DX01). Each card shows how many times you've played it.
 
@@ -300,7 +377,7 @@ Tap one to see:
 
 ### Cards
 
-<img src="docs/screenshots/cards.jpg" width="240" alt="Cards tab"> <img src="docs/screenshots/card-viewer.jpg" width="240" alt="Card viewer">
+<img src="docs/screenshots/cards-2-search.jpg" width="240" alt="Cards tab"> <img src="docs/screenshots/cards-3-viewer.jpg" width="240" alt="Card viewer">
 
 The full card library: every unit, tactics card and token.
 
@@ -322,7 +399,7 @@ The full card library: every unit, tactics card and token.
 
 ### Collection
 
-<img src="docs/screenshots/collection.jpg" width="240" alt="Collection page">
+<img src="docs/screenshots/col-2-on.jpg" width="240" alt="Collection page"> <img src="docs/screenshots/col-3-picker.jpg" width="240" alt="Cards you don't own under Unavailable">
 
 Tell the app which Gundam Assemble products you own, so you can build squads you can actually put on the table. It's in the side menu under **Build**.
 
@@ -336,7 +413,9 @@ Tell the app which Gundam Assemble products you own, so you can build squads you
 
 ### Card workshop
 
-<img src="docs/screenshots/card-workshop.jpg" width="240" alt="Card workshop">
+<img src="docs/screenshots/cw-4-weapons.jpg" width="240" alt="Card workshop editor"> <img src="docs/screenshots/cw-8-saved.jpg" width="240" alt="A saved custom card">
+
+Step by step: [Make a custom card](#make-a-custom-card).
 
 Make your own homebrew **unit** and **tactics** cards. They use the official symbols and colours, but they're always labelled **CUSTOM CARD** so nobody mistakes them for real ones. It's in the side menu under **Build**.
 
@@ -360,7 +439,7 @@ Custom cards are saved on your phone and sync if you're signed in. Backup files 
 
 ### Rules
 
-<img src="docs/screenshots/rules.jpg" width="240" alt="Rules tab">
+<img src="docs/screenshots/rules-1-contents.jpg" width="240" alt="Rules contents"> <img src="docs/screenshots/rules-4-allqa.jpg" width="240" alt="All Q&A with the By topic dropdown">
 
 The Official Core Rulebook (currently **v1.3, 11 Dec 2026**) and Bandai's official Q&A, built into the app so they work without internet. The top of the tab shows the rulebook version and the date the Q&A was last checked, and **Sources** links to Bandai's PDF and Q&A page.
 
@@ -369,7 +448,7 @@ The Official Core Rulebook (currently **v1.3, 11 Dec 2026**) and Bandai's offici
 - **Glossary words** in the rule text are underlined: tap one for its definition in a pop-up.
 - **What's changed**: text that's new or changed in v1.3 is highlighted, and changed topics, sections and glossary terms have an **Updated** tag. The **Change log** topic lists Bandai's changes, and ends with **Q&A changes**: the new Q&A answers from each check, and the updated ones with their earlier wording.
 - **Official rule updates** that aren't in the rulebook PDF are added under the rules they belong to, with a link to their source: the DX01 terrain rules (Minovsky Particles, Impassable Terrain, Interaction Points) and the Carrier movement tips.
-- **All Q&A**: every answer, by topic (Bandai's categories) or by set for card rulings, with the answers open. Tags under an answer open the card, the rulebook section or the topic it's about. Bandai skips a few question numbers (Q68, Q105, Q131); the app says so.
+- **All Q&A**: every answer with the answers open. **By topic** is a dropdown of Bandai's categories (with how many answers each has): pick one to see just those answers, and **Back** returns to All Q&A. **By set** chips show the card rulings for each set. Tags under an answer open the card, the rulebook section or the topic it's about. Bandai skips a few question numbers (Q68, Q105, Q131); the app says so.
 - **Search** looks through the rulebook, the glossary and the Q&A at once. It shows definitions, short sections and Q&A answers right in the results, and opening a rulebook result highlights the words on that page.
 - **Carry on where you left off**: Contents takes you back to the topic you were last reading. The back button takes you from a topic back to Contents.
 - Q&A answers that are new or changed since the last check are marked **New** or **Updated**.
@@ -507,6 +586,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
     tools/               scripts that rebuild app/rules.js, app/qa.js and app/img/rules/
     firestore.rules      Firestore security rules (pasted into the Firebase console)
     docs/screenshots/    pictures for this README
+    tools/readme-shots/  scripts that retake them with made-up demo data: sh tools/readme-shots/run.sh
 
 - The card picker fills in the hidden form fields so the rule checks in `app.js` and `tour.js` still apply.
 - Sharp card images are loaded from Bandai's site and cached by the service worker.

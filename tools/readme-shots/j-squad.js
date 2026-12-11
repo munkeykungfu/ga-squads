@@ -1,0 +1,25 @@
+const L=require('./lib.js');(async()=>{const {b,p}=await L.open();const pk=v=>p.click(`[data-a=pkt][data-v="${v}"]`);
+await p.evaluate(()=>go("sq"));await L.shot(p,'squads-1-list');
+await p.click("text=New squad");await p.fill("[name=sqn]","Gundam Spearhead");await L.shot(p,'squads-2-new');
+await p.click("[data-a=pko] >> nth=0");await p.waitForTimeout(300);
+for(const u of ["Gundam (RX-78-2) [ST01-U01]","GM (RGM-79) [DX01-U04]","Guntank (RX-75) [PA01-U03]"])await pk(u);
+await p.evaluate(()=>document.querySelector('[data-a=pkt][aria-pressed=true]').scrollIntoView({block:'center'}));
+await L.shot(p,'squads-3-units');
+await p.click("[data-a=pkx]:has-text('Done')");await p.waitForTimeout(300);
+await p.click("[data-a=pko] >> nth=1");await p.waitForTimeout(300);
+for(const t of ["Epic Shot (ST01-T01)","Bulwark Siege (PA01-T03)","Bold Stand (DX01-T04)","Sayla’s Encouragement (PA01-T05)","Formative Strength (PA01-T04)","Federation Advance (DX01-T06)"])await pk(t);
+await p.evaluate(()=>scrollTo(0,0));await L.shot(p,'squads-4-tactics');
+await p.click("[data-a=pkun]");await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('[data-a=pkun]').scrollIntoView({block:'start'}));await L.shot(p,'squads-5-unavailable');
+for(const t of ["Pin Down (DX01-T07)","Focus (DX01-T28)","Counter Attack (PA01-T08)"])await pk(t);
+await p.click("[data-a=pkx]:has-text('Done')");await p.waitForTimeout(300);
+await p.fill("[name=sqnote]","Gundam leads, Guntank shells from the back.");
+await p.evaluate(()=>scrollTo(0,0));await L.shot(p,'squads-6-filled');
+await p.click("text=Save squad");await p.waitForTimeout(400);
+// open the new squad
+await p.click("text=Gundam Spearhead");await L.shot(p,'squads-7-view');
+await p.evaluate(()=>document.querySelector('[data-a=tdraw]').scrollIntoView({block:'center'}));
+await p.click("[data-a=tdraw] >> nth=1");await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('[data-a=tdraw]').scrollIntoView({block:'start'}));await p.evaluate(()=>scrollBy(0,-80));
+await L.shot(p,'squads-8-testdraw');
+await b.close()})();
