@@ -74,9 +74,9 @@ function v(x){return x==null||x===""?"–":esc(x)}
 function wsb(w){return '<div class="wsb"><span>'+I('tl')+v(w.tl)+'</span><span>'+I('rng')+(w.rng==='SP'?'<b class="sp">SP</b>':v(w.rng))+'</span><span>'+I('str')+v(w.str)+'</span></div>'}
 function txt(w){return (w.e?'<p>'+T(w.e)+'</p>':'')+(w.c?'<p>'+tx('[Crit] ')+T(w.c)+'</p>':'')}
 function hxb(w,R){return w.rng==='SP'&&w.hx&&w.hx.length?'<div class="hxb">'+aoe(w.hx,R||6)+'</div>':''}
-function wpn(w){return '<div class="wt"><div class="wn">'+esc(w.n||"Weapon")+'</div>'+wsb(w)+'<div class="wb"><div>'+txt(w)+'</div>'+hxb(w)+'</div></div>'}
-function abil(a){var k=a.k||"command";return '<div class="abx fz"><h4>'+esc(a.n||"Ability")+'</h4><span class="ab '+k+'">'+I(k==='command'?'cmd':k==='response'?'rsp':'ong')+k+'</span>'+(a.en?' <span class="k en">'+I('en')+'Energy '+(+a.en)+'</span>':'')+(a.e?'<p>'+T(a.e)+'</p>':'')+'</div>'}
-function tags(u){return (u.sig?'<span class="tg sig">'+esc(u.sig)+'</span>':'')+(u.tr||[]).map(function(t){return '<span class="tg">'+esc(t)+'</span>'}).join('')}
+function wpn(w){return '<div class="wt"><div class="wn">'+esc(w.n||"Weapon")+'</div>'+wsb(w)+'<div class="wbx"><div>'+txt(w)+'</div>'+hxb(w)+'</div></div>'}
+function abil(a){var k=a.k||"";if(!a.n&&!a.e&&!k&&!a.en)return '<div class="abx fz"></div>';return '<div class="abx fz">'+(a.n?'<h4>'+esc(a.n)+'</h4>':'')+(k?'<span class="ab '+k+'">'+I(k==='command'?'cmd':k==='response'?'rsp':'ong')+k+'</span>':'')+(a.en?' <span class="k en">'+I('en')+'Energy '+(+a.en)+'</span>':'')+(a.e?'<p>'+T(a.e)+'</p>':'')+'</div>'}
+function tags(u){return (u.sig?'<span class="tg sig"><i>'+esc(u.sig)+'</i></span>':'')+(u.tr||[]).map(function(t){return '<span class="tg"><i>'+esc(t)+'</i></span>'}).join('')}
 function nm(c,cls){return '<div class="nm"><small>'+esc(c.model||"")+'</small><b>'+esc(c.name||"Untitled")+'</b></div>'}
 function foot(c){return 'CUSTOM CARD · '+esc(c.no||"HB-U??")}
 function unit(c,x){var w=c.w||[],a=c.a||[],t=c.tpl||"1",cls="cc u"+t+(x?" x":"");
@@ -132,7 +132,7 @@ function reg(){cc();Object.keys(REG).forEach(function(s){if(REG[s]==="u")delete 
  cc().t.forEach(function(c){var s=sOf(c,"t");TY[s]=c.ty||"A";REG[s]="t";if(c.rq!=="none"&&c.tr){CT[c.no]=c.tr;REG[c.no]="c"}})}
 function nextNo(k){var n=0;cc()[k].forEach(function(c){var m=/(\d+)$/.exec(c.no||"");if(m)n=Math.max(n,+m[1])});n++;return "HB-"+(k==="u"?"U":"T")+(n<10?"0":"")+n}
 function newId(){return ago()+Math.random().toString(36).slice(2,6)}
-function blank(k){return k==="u"?{id:newId(),name:"",model:"",hp:"",vp:"",tl:"",sig:"",tr:[],w:[{n:"",tl:"",rng:"",str:"",e:"",c:""}],a:[{n:"",k:"command",en:0,e:""}],tpl:"1",pic:null}
+function blank(k){return k==="u"?{id:newId(),name:"",model:"",hp:"",vp:"",tl:"",sig:"",tr:[],w:[{n:"",tl:"",rng:"",str:"",e:"",c:""}],a:[{n:"",k:"",en:0,e:""}],tpl:"1",pic:null}
  :{id:newId(),name:"",ty:"A",rq:"none",tr:"",w:null,e:"",c:"",tpl:"1",pic:null}}
 // a renamed card keeps working in saved squads and games: their card names are rewritten
 function rename(a,b){if(!a||a===b)return;var f=function(x){return x===a?b:x},t=now();
@@ -150,7 +150,7 @@ function clean(x){var o={u:[],t:[]};if(!x||typeof x!=="object")return o;var s=fu
  base=function(c,k){if(!c||typeof c!=="object"||!s(c.id)||!/^HB-[UT]\d+$/.test(s(c.no)))return null;return{id:s(c.id,40),m:typeof c.m==="number"?c.m:0,no:s(c.no),name:s(c.name,60),tpl:/^[123]$/.test(c.tpl)?String(c.tpl):"1",pic:pic(c.pic)}};
  (Array.isArray(x.u)?x.u:[]).forEach(function(c){var b=base(c);if(!b||!/^HB-U/.test(b.no))return;b.model=s(c.model,40);b.hp=num(c.hp);b.vp=num(c.vp);b.tl=num(c.tl);b.sig=s(c.sig,40);
   b.tr=(Array.isArray(c.tr)?c.tr:[]).map(function(t){return s(t,40)}).filter(Boolean).slice(0,6);b.w=(Array.isArray(c.w)?c.w:[]).map(wp).filter(Boolean).slice(0,2);
-  b.a=(Array.isArray(c.a)?c.a:[]).filter(function(a){return a&&typeof a==="object"}).slice(0,3).map(function(a){return{n:s(a.n,60),k:["command","response","ongoing"].indexOf(a.k)>=0?a.k:"command",en:Math.max(0,Math.min(3,+a.en||0)),e:s(a.e)}});o.u.push(b)});
+  b.a=(Array.isArray(c.a)?c.a:[]).filter(function(a){return a&&typeof a==="object"}).slice(0,3).map(function(a){return{n:s(a.n,60),k:["command","response","ongoing"].indexOf(a.k)>=0?a.k:"",en:Math.max(0,Math.min(3,+a.en||0)),e:s(a.e)}});o.u.push(b)});
  (Array.isArray(x.t)?x.t:[]).forEach(function(c){var b=base(c);if(!b||!/^HB-T/.test(b.no))return;b.ty=/^[ACR]$/.test(c.ty)?c.ty:"A";b.rq=["none","sig","shared"].indexOf(c.rq)>=0?c.rq:"none";b.tr=s(c.tr,40);b.w=wp(c.w);b.e=s(c.e);b.c=s(c.c);o.t.push(b)});
  return o}
 
@@ -283,7 +283,7 @@ function check(){var c=E.c,p=[];if(!String(c.name||"").trim())p.push("Give the c
  var dup=cc()[E.k].filter(function(x){return x.id!==c.id&&sOf(x,E.k).replace(/ [\[(]HB-[UT]\d+[\])]$/,"")===sOf(c,E.k).replace(/ [\[(]HB-[UT]\d+[\])]$/,"")});if(dup.length)p.push("You already have a custom card called "+cname(sOf(dup[0],E.k))+". Use a different name.");
  return p}
 function saveE(){var p=check(),er=$("#cwerr");if(p.length){if(er)er.textContent=p.join(" ");if(E.k==="u"&&!String(E.c.name||"").trim()){E.step=0;R();var e2=$("#cwerr");if(e2)e2.textContent=p.join(" ")}return}
- var c=E.c,k=E.k,L=cc()[k],t=now();c.name=String(c.name).trim();if(k==="u"){c.model=String(c.model||"").trim();c.sig=String(c.sig||"").trim();c.w=(c.w||[]).filter(function(w){return w.n||w.e||w.tl||w.str||w.rng});c.a=(c.a||[]).filter(function(a){return a.n||a.e})}
+ var c=E.c,k=E.k,L=cc()[k],t=now();c.name=String(c.name).trim();if(k==="u"){c.model=String(c.model||"").trim();c.sig=String(c.sig||"").trim();c.w=(c.w||[]).filter(function(w){return w.n||w.e||w.tl||w.str||w.rng});c.a=(c.a||[]).filter(function(a){return a.n||a.e||a.k||a.en})}
  if(k==="t"&&c.rq==="none")c.tr="";if(!c.no)c.no=nextNo(k);c.m=t;
  var fin=function(){var nw=sOf(c,k);if(E.was)rename(E.was,nw);var i=L.map(function(x){return x.id}).indexOf(c.id);if(i>=0)L[i]=c;else L.push(c);
   reg();save();E=null;drop();view="card";cur=c.id;seg=k;go("cw","Card saved.")};
@@ -447,7 +447,7 @@ document.addEventListener("click",function(e){var hx=e.target.closest&&e.target.
  if(a==="cwstep"){E.step=+b.dataset.v;arm2="";keep();R();var ed=document.querySelector(".cw-steps");if(ed)ed.scrollIntoView({block:"nearest"});return}
  if(a==="cwset"){setP(c,b.dataset.f,b.dataset.v);keep();return R()}
  if(a==="cwsetn"){setP(c,b.dataset.f,+b.dataset.v);keep();return R()}
- if(a==="cwadd"){if(b.dataset.f==="w")c.w.push({n:"",tl:"",rng:"",str:"",e:"",c:""});else c.a.push({n:"",k:"command",en:0,e:""});keep();return R()}
+ if(a==="cwadd"){if(b.dataset.f==="w")c.w.push({n:"",tl:"",rng:"",str:"",e:"",c:""});else c.a.push({n:"",k:"",en:0,e:""});keep();return R()}
  if(a==="cwrm"){var pr=b.dataset.f.split(".");c[pr[0]].splice(+pr[1],1);keep();return R()}
  if(a==="cwtra"){var ti=$("#cwtr"),tv=ti&&ti.value.trim();if(tv&&c.tr.indexOf(tv)<0&&tv!==c.sig){c.tr.push(tv.slice(0,40));keep();R();var t2=$("#cwtr");if(t2)t2.focus()}return}
  if(a==="cwtrx"){c.tr.splice(+b.dataset.v,1);keep();return R()}

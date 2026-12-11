@@ -47,25 +47,25 @@
 .cc .wt p{margin:0 0 4px;font-size:10.5px}
 .cc .wn{font:700 15px/1.1 "CC Barlow Condensed",sans-serif;display:flex;align-items:center;gap:5px}
 .cc .aoe{display:block}
-.cc .wb{display:flex;gap:8px;align-items:flex-start}
-.cc .wb>div:first-child{flex:1;min-width:0}
+.cc .wbx{display:flex;gap:8px;align-items:flex-start}
+.cc .wbx>div:first-child{flex:1;min-width:0}
 .cc .hxb{flex:none;background:#fff;border:1.5px solid #c9ced3;border-radius:3px;padding:4px;display:flex;align-items:center;justify-content:center;min-width:58px;min-height:62px}
 .cc .aoe polygon{stroke:#fff;stroke-width:1}
 .cc .aoe .o{fill:#9aa0a6}
 .cc .aoe .t{fill:#d42032}
 .cc.u1{width:560px;height:400px;border-radius:14px;background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .cc.u1 .hex{position:absolute;inset:0;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08z' fill='none' stroke='%23d6dade' stroke-width='1'/%3E%3C/svg%3E")}
-.cc.u1 .band{position:absolute;left:0;right:0;top:0;height:124px;background:#14161b}
-.cc.u1 .pic{right:0;top:0;width:62%;height:124px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 34%);mask:linear-gradient(90deg,transparent 0,#000 34%)}
+.cc.u1 .band{position:absolute;left:0;right:0;top:0;height:124px;background:#14161b;clip-path:polygon(0 0,100% 0,100% 124px,276px 124px,248px 100px,0 100px)}
+.cc.u1 .pic{right:0;top:0;width:62%;height:124px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 34%);mask:linear-gradient(90deg,transparent 0,#000 34%);clip-path:polygon(0 0,100% 0,100% 124px,63px 124px,35px 100px,0 100px)}
 .cc.u1 .stat{position:absolute;left:0;top:0;height:44px;padding:0 34px 0 14px;display:flex;align-items:flex-end;gap:12px;background:var(--atk);color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%)}
 .cc.u1 .stat b{font:700 34px/1 "CC Barlow Condensed",sans-serif;padding-bottom:3px}
 .cc.u1 .stat i{font:700 13px "CC Barlow Condensed",sans-serif;font-style:normal;margin-right:3px;vertical-align:4px}
 .cc.u1 .stat em{width:2px;align-self:stretch;margin:7px 0;background:rgba(255,255,255,.35)}
-.cc.u1 .redge{position:absolute;left:0;top:44px;width:6px;height:80px;background:var(--atk)}
+.cc.u1 .redge{display:none}
 .cc.u1 .nm{position:absolute;left:18px;top:50px;color:#fff}
 .cc.u1 .nm small{display:block;font:600 10px "CC Barlow";letter-spacing:.08em;opacity:.85}
 .cc.u1 .nm b{font:700 30px/1 "CC Barlow Condensed",sans-serif;letter-spacing:.01em}
-.cc.u1 .trs{position:absolute;left:14px;top:103px;display:flex;gap:3px}
+.cc.u1 .trs{position:absolute;left:14px;top:105px;display:flex}
 .cc .tg{font:700 9.5px/1 "CC Barlow",sans-serif;padding:4px 11px;background:#fff;color:#15171c;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%)}
 .cc .tg.sig{background:#15171c;color:#fff;box-shadow:inset 0 0 0 1px #fff}
 .cc.u1 .ws{position:absolute;left:14px;right:14px;top:132px;height:142px;display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
@@ -224,8 +224,28 @@
 .cc.t1 .box,.cc.t2 .txt{overflow:hidden}
 .cc .wn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cc .nm b,.cc.t1 .nm,.cc.t2 .nmb,.cc.t3 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.cc.t3 .nm{white-space:normal;max-height:62px}
+.cc.t3 .nm{white-space:normal;max-height:72px}
 .cc.u1 .nm{right:14px}.cc.u2 .nm{right:16px}
 .cc .pic img{position:absolute;max-width:none;display:block;user-select:none;-webkit-user-drag:none}
 .cc .ft,.cc .ft2,.cc .no,.cc .bot span{white-space:nowrap}
 .cc .tg{white-space:nowrap}
+/* names and weapon names clip at their box (long text ends in …): room below the baseline so g, j, p, q and y
+   aren't cut off, with a matching negative margin so the layout doesn't move */
+.cc .nm b,.cc.t1 .nm,.cc.t3 .nm,.cc .wn{padding-bottom:.16em;margin-bottom:-.16em}
+.cc.t2 .nmb{line-height:1.3;padding-top:3px}
+.cc .abx h4{padding-bottom:.08em}
+/* Datasheet: fixed rows so long weapon or ability text shrinks instead of running into the next box */
+.cc.u2 .wr{height:88px;overflow:hidden}
+.cc.u2 .abs{height:104px}
+.cc.u2 .abx{min-height:0}
+/* signature trait on the dark band: white outline drawn around the whole hex shape (an inset shadow is cut off at the points) */
+.cc.u1 .tg.sig,.cc.u2 .tg.sig{box-shadow:none}
+.cc.u2 .trs{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+/* Standard unit: traits sit on the hex paper as a chevron chain. Signature trait = flat left + point; others = notch + point.
+   Fixed 18px height so the outline can be drawn as an inner polygon 1px in from every edge (slant 8 over 9 => 1.338px across). */
+.cc .tg>i{font-style:normal;display:inline-block}
+.cc.u1 .tg{position:relative;isolation:isolate;box-sizing:border-box;height:18px;line-height:10px;padding:4px 13px 4px 9px;background:#15171c;color:#fff;box-shadow:none;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%)}
+.cc.u1 .tg:not(.sig){padding-left:13px;color:#15171c;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,8px 50%)}
+.cc.u1 .tg:not(.sig)::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;clip-path:polygon(2.227px 1px,calc(100% - 8.449px) 1px,calc(100% - 1.338px) 9px,calc(100% - 8.449px) 17px,2.227px 17px,9.338px 9px)}
+.cc.u1 .tg+.tg{margin-left:-2px}
+.cc.u1 .tg>i{transform:translateY(-.75px)}
