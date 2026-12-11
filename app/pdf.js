@@ -14,7 +14,9 @@ function fname(s){return (t(s).replace(/[^A-Za-z0-9 _-]+/g,"").trim().replace(/\
 function img(src){return fetch(src).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(ok){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=function(){ok(null)};f.readAsDataURL(b)})}).catch(function(){return null})}
 // squads to print: {name, sub, u:[], t:[], note, probs:[]}
 function tyo(n){var i="ACR".indexOf(ty(n));return i<0?3:i}
-function fromSquad(q){return{name:q.name,u:q.u.filter(Boolean),t:q.t.filter(Boolean),note:q.note||""}}
+function fromSquad(q){return{name:q.name,u:q.u.filter(Boolean),t:q.t.filter(Boolean),note:q.note||"",cc:!!(window.CW&&window.CW.has(q.u,q.t))}}
+// squads with custom cards say so on the sheet
+function ccMark(d,q,y){if(!q.cc)return y;d.setFont("helvetica","bold");y=para(d,"NON-OFFICIAL CONTENT: this squad uses custom cards (not allowed in the Challenger Cup).",M,y,CW,9,[142,47,181]);d.setFont("helvetica","normal");return y+3}
 function fromReg(r){var c=regCheck(r);return{title:r.name,note:r.note||"",probs:c.all,list:r.regs.map(function(q,i){return{name:qn(q,i),sub:RDN[q.r]+" · "+RDN[q.c],u:q.u.filter(Boolean),t:q.t.filter(Boolean),probs:c.sq[i]}})}}
 
 function head(d,title,meta){d.setTextColor.apply(d,INK);d.setFont("helvetica","bold");d.setFontSize(20);d.text(d.splitTextToSize(t(title),CW)[0],M,M+8);
@@ -29,7 +31,7 @@ function probs(d,a,y){if(!a||!a.length)return y;d.setFont("helvetica","bold");y=
 function textSq(d,q,y,solo){var need=20+q.u.length*5+(q.t.length>9?Math.ceil(q.t.length/2)*5+3:q.t.length*5)+8+(q.note?12:0);if(y+need>H-16){d.addPage();y=M+4}
  if(!solo){d.setFont("helvetica","bold");d.setTextColor.apply(d,INK);d.setFontSize(14);d.text(t(q.name),M,y);
  if(q.sub){d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor.apply(d,MUTE);d.text(t(q.sub),W-M,y,{align:"right"})}
- y+=3;d.setDrawColor.apply(d,LINE);d.setLineWidth(.3);d.line(M,y,W-M,y);y+=6}y=probs(d,q.probs,y);
+ y+=3;d.setDrawColor.apply(d,LINE);d.setLineWidth(.3);d.line(M,y,W-M,y);y+=6}y=ccMark(d,q,probs(d,q.probs,y));
  d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor.apply(d,MUTE);d.text("UNITS ("+q.u.length+")",M,y);y+=5.5;
  q.u.forEach(function(n){var k=upk(n),tr=UT[n]||[];d.setFont("helvetica","bold");d.setFontSize(10.5);d.setTextColor.apply(d,INK);d.text(t(uName(n)),M+2,y);
   d.setFont("helvetica","normal");d.setFontSize(9);d.setTextColor.apply(d,MUTE);if(k)d.text(k,M+92,y);d.text(d.splitTextToSize(t(tr.join(", ")),CW-112)[0]||"",M+112,y);y+=5});
@@ -49,7 +51,7 @@ function textSq(d,q,y,solo){var need=20+q.u.length*5+(q.t.length>9?Math.ceil(q.t
  return y+8}
 
 // card images: unit cards across the top, tactics cards in two rows
-function cardSq(d,q,pics,first,o,set){if(!first)d.addPage();var y=head(d,q.name,[set,q.sub,meta(o)].filter(Boolean).join("   ·   "));y=probs(d,q.probs,y);
+function cardSq(d,q,pics,first,o,set){if(!first)d.addPage();var y=head(d,q.name,[set,q.sub,meta(o)].filter(Boolean).join("   ·   "));y=ccMark(d,q,probs(d,q.probs,y));
  var g=4,nu=Math.max(3,q.u.length),uw=Math.min(60,(CW-(nu-1)*g)/nu),uh=uw*207/281,x0=M+(CW-(q.u.length*uw+(q.u.length-1)*g))/2;
  q.u.forEach(function(n,i){box(d,pics[upk(n)],x0+i*(uw+g),y,uw,uh,uName(n))});y+=uh+7;
  var cols=Math.max(5,Math.ceil(q.t.length/2)),tw=(CW-(cols-1)*g)/cols,th=tw*393/281,ts=q.t.slice().sort(function(a,b){return tyo(a)-tyo(b)||a.localeCompare(b)});
@@ -67,7 +69,7 @@ function build(spec,lay,o){return lib().then(function(js){var d=new js.jsPDF({un
  if(lay==="text"){var y=head(d,spec.title,meta(o));y=probs(d,spec.probs,y);L.forEach(function(q){y=textSq(d,q,y,L.length===1&&!q.sub)});
   if(spec.note){d.setFont("helvetica","italic");para(d,spec.note,M,Math.min(y,H-24),CW,9.5,MUTE)}foot(d);return d}
  var keys={};L.forEach(function(q){q.u.forEach(function(n){var k=upk(n);if(k)keys[k]=1});q.t.forEach(function(n){var k=tKey(n);if(k)keys[k]=1})});
- var pics={};return Promise.all(Object.keys(keys).map(function(k){return img("img/"+k+".jpg").then(function(s){pics[k]=s})})).then(function(){
+ var pics={};return Promise.all(Object.keys(keys).map(function(k){return(window.CW&&window.CW.isK(k)?window.CW.jpeg(k):img("img/"+k+".jpg")).then(function(s){pics[k]=s})})).then(function(){
   if(spec.probs&&spec.probs.length){var y=head(d,spec.title,meta(o));probs(d,spec.probs,y)}
   L.forEach(function(q,i){cardSq(d,q,pics,i===0&&!(spec.probs&&spec.probs.length),o,L.length>1?spec.title:"")});foot(d);return d})})}
 
