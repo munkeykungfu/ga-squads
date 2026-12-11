@@ -12,6 +12,9 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 <img src="docs/screenshots/squads.jpg" width="200" alt="Squads screen">
 <img src="docs/screenshots/stats.jpg" width="200" alt="Stats screen">
 <img src="docs/screenshots/rules.jpg" width="200" alt="Rules tab">
+<img src="docs/screenshots/hand-draw.jpg" width="200" alt="Drawing a tactics hand">
+<img src="docs/screenshots/collection.jpg" width="200" alt="Collection page">
+<img src="docs/screenshots/card-workshop.jpg" width="200" alt="Card workshop">
 </p>
 
 *(Screenshots use made-up players and games.)*
@@ -32,6 +35,8 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
   - [Stats](#stats)
   - [Scenarios](#scenarios)
   - [Cards](#cards)
+  - [Collection](#collection)
+  - [Card workshop](#card-workshop)
   - [Rules](#rules)
   - [Sync and backup](#sync-and-backup)
 - [Squad rules the app checks](#squad-rules-the-app-checks)
@@ -47,13 +52,16 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 ## What it does
 
 - **Build squads** of 3 units and 9 tactics cards, with the deck rules checked for you as you pick.
-- **Log games**: date, scenario, both players, their squads, which tactics cards were actually played, VP and notes. The app works out the winner, including tie-breaks.
+- **Log games**: date, scenario, both players, their squads, which tactics cards were actually played, VP and notes. The app works out the winner, including tie-breaks. You can also let the app **deal each player's tactics hand** as you play.
+- **Test draw** a saved squad's tactics deck to see what a starting hand looks like.
 - **History** of every game, which you can filter, open for the full details with card pictures, edit or delete.
 - **Stats**: win rates by player and squad, most-used units and cards, the tactics cards that get played most, and scenario averages. Filter by game type or by one player.
 - **Challenger Cup registrations**: register 3 tournament squads (4 units and 12 tactics each), with all the cross-squad rules checked. Any tournament squad can also be cut down to a 3 + 9 squad for Friendly games.
-- **Card library**: every unit, tactics card and token, with sharp images you can zoom, the unit's rules side and model photo, and the full card text.
+- **Card library**: every unit, tactics card and token, with sharp images you can zoom, the unit's rules side and model photo, the full card text and the attack area of Special range weapons.
+- **Collection**: tick off which sets you own and, if you like, build squads only from cards you have.
+- **Card workshop**: make your own homebrew unit and tactics cards with the official symbols and colours, save them as images or print them, and use them in Friendly squads.
 - **Scenario guides**: maps, setup, scoring and special rules for each scenario.
-- **Rules**: the Official Core Rulebook split into pages you can search, with Bandai's official Q&A under each rule and on each card.
+- **Rules**: the Official Core Rulebook (v1.3) as easy-to-read topic pages with what's changed highlighted, Bandai's official Q&A under each rule and on each card, the official rule updates, a glossary and a search that shows the answers.
 - **PDF export** of your squads or tournament registration, as a tidy list or as card images.
 - **Works offline**, and with an optional **Google sign-in** your data syncs between devices and is backed up online.
 
@@ -84,7 +92,7 @@ It also works in any modern browser on a laptop or desktop. In Chrome or Edge yo
 
 ### Updates
 
-The app updates itself. When a new version is out, you get it the next time you open the app with an internet connection (sometimes it takes one extra close and reopen).
+The app updates itself. It always opens straight away from what's saved on your phone, even on a weak signal, and checks for a new version in the background. When one is ready, a bar says **A new version of the app is ready**: tap **Reload** to use it (or it's used next time you open the app). Pictures you've already saved are carried over, so updates stay small. The current **App version** is shown at the bottom of the side menu.
 
 ---
 
@@ -123,14 +131,16 @@ Every page has a slim bar at the top with the Gundam Assemble logo. Tap **☰** 
 
 - **Home**
 - **Play:** Log game · History · Tournament
-- **Build:** Squads · Cards
+- **Build:** Squads · Cards · Collection · Card workshop
 - **Learn:** Scenarios · Rules · Stats
 
-At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto follows your phone), and **Sync and backup** opens sign-in, backup files and card images. The cloud button at the top right goes there too. Short messages, such as "Deleted." or a reminder of what still needs filling in, appear in a bar under the top bar.
+At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto follows your phone), **Sync and backup** opens sign-in, backup files and card images, and the app version is shown. The cloud button at the top right goes there too. Short messages, such as "Deleted." or a reminder of what still needs filling in, appear in a bar under the top bar.
 
 **Choosing cards.** In Log game, Squads and Tournament, tap **Units** or **Tactics** to open a full-screen picker with the card pictures. Tap a card to add it and tap it again to remove it. Filter by Attack, Command or Response, or search by name, pack number or trait. Cards you can't add (a trait none of your units have, already chosen, or used in another tournament squad) are listed under **Unavailable**, which is closed until you tap it and says why for each card. Cards already in another tournament squad come first there, with a gold border and a tick. Tap **Done** to go back.
 
 **Look first, then edit.** Tapping a saved squad, a tournament registration or a game in History opens it to look at, with the card pictures. Nothing changes until you tap **Edit**. The back button returns you to the list.
+
+**The phone's back button** (or swipe back on Android) works inside the app: it closes the menu or a popup, leaves a screen that has its own Back button, or goes to the page you were on before. On Home it says **Press back again to close the app** first, so you don't leave by accident.
 
 ---
 
@@ -143,18 +153,41 @@ Record a game as you play or straight after.
 <img src="docs/screenshots/log-game.jpg" width="240" alt="New game form"> <img src="docs/screenshots/log-game-squads.jpg" width="240" alt="A player's squad with the Played section open">
 
 1. **Game type**: **Friendly** for casual games, or **Challenger Cup** for a tournament game. For a Challenger Cup game, also choose the **Round** (Round 1, 2 or 3, Top 8, Top 4 or Final).
-2. **Date** (today is filled in) and **Scenario**. Once you pick a scenario, its scoring appears underneath, and **Scenario details** opens the full map and rules. **How the winner is decided** opens to show the tie-break rule for this game type.
+2. **Date** (today is filled in) and **Scenario** (you must pick one). Once you pick a scenario, its scoring appears underneath, and **Scenario details** opens the full map and rules. **How the winner is decided** opens to show the tie-break rule for this game type.
 3. For each side, **Red player** and **Blue player**:
    - **Player**: pick a name, or **Add new player…** to type a new one. New names are remembered for next time.
    - **VP**: next to the player's colour. Type the score (numbers only) or use the **−** and **+** buttons.
    - **The squad**: pick a **Saved squad** to fill in all 3 units and 9 cards in one tap, or tap **Units** and **Tactics** to choose them in the card picker. The rows show the cards you've chosen as small pictures. Tactics cards are colour-coded: red for Attack, blue for Command, orange for Response. Cards you can't add are under **Unavailable**, with the reason, such as "Already chosen" or "Needs Zeon".
    - The **Saved squad** list also has your **tournament squads**. Pick one and untick 1 unit and 3 tactics cards to leave the 3 + 9 you played.
-   - **Played**: tap to open the section under the squad, then tap each tactics card that was actually played. Played cards turn gold with a tick, and the heading counts them (for example "2 of 9 played"). Tap the heading again to close it. Stats use this to show which cards earn their place.
+   - **Played**: tap to open the section under the squad, then tap each tactics card that was actually played. Played cards turn gold with a tick, and the heading counts them (for example "2 of 9 played"). Tap the heading again to close it. Stats use this to show which cards earn their place. (If you use **Draw a hand**, the hand does this for you: see below.)
    - If you entered a squad by hand, tick **Save this squad to my Squads list** and give it a name to keep it for next time.
 4. If the VP are tied, the app asks the tie-break question (see [Who wins](#who-wins-vp-and-ties)).
 5. Add **Notes** if you like (key moments, house rules, what to try next time) and tap **Save game**.
 
-As you fill in a squad, any rule problems show in red under that player, for example a trait card without a unit that has the trait. Fix them before saving.
+As you fill in a squad, any rule problems show in red under that player, for example a trait card without a unit that has the trait. Fix them before saving. A game also needs a scenario, both player names and both VP scores. If no tactics cards were marked as played, Save asks first: **Go back** or **Save anyway**.
+
+**Scenario-locked tactics cards.** A few DX01 cards are printed "Scenario : Operation Star One" (Hyperspeed, Amuro's Guidance, N Field Assault, Casval's Vengeance, Kycilia's Final Stand and N Field Defense). They get a flag in the squad, and a game that uses one on a different scenario can't be saved. You can still keep them in saved squads, and older games that already had them stay as they were when you edit them.
+
+**Custom cards.** If a squad has cards from the [Card workshop](#card-workshop), a note under the player says it contains **non-official content**. Custom cards can't be used in Challenger Cup games.
+
+#### Drawing a tactics hand
+
+<img src="docs/screenshots/hand-draw.jpg" width="240" alt="A player's tactics hand">
+
+The **Tactics cards** switch near the top of the form picks how you record tactics:
+
+- **Mark played** (as before): tick the cards each player played.
+- **Draw a hand**: the app shuffles each squad's 9 tactics cards and deals the hand for you, following the rulebook: **3 at the start** and **3 more when Phase 1 ends**.
+
+Once a player's squad is chosen, tap **Draw starting hand (3)**, then **Show my hand** to open that player's hand on its own screen:
+
+- The **Phase 1 / Phase 2** strip shows where you are. Tap **Phase 1 over: draw 3** when Phase 1 ends.
+- **Draw 1 (card effect)** draws a single extra card when a card tells you to.
+- Tap a card to read it, and **Play** to play it. It moves to the **Played** pile and is ticked as played in the game log. **Undo last draw**, or undo on a played card, fixes a mis-tap.
+- **Hide** covers the cards so your opponent can't see them when you pass the phone over. Tap **Show** on your turn.
+- **New hand** reshuffles and starts again.
+
+Saving works the same either way, so Stats still count played cards. The game also remembers which cards were drawn: its History details show **Drawn, not played** and **Not drawn**. The switch remembers your last choice, and a game with a hand in progress is kept on your phone until you save it (or tap **Start again**), so closing the app mid-game doesn't lose it.
 
 **Challenger Cup games:** pick the player's **Registered squads** entry. The app shows that round's 4 units and 12 tactics cards from the registration, and you untick the 1 unit and 3 tactics cards that weren't played, leaving the 3 + 9 that were. You only need a registration for your own side. For an opponent, choose **Not registered** and enter the 3 units and 9 cards they played.
 
@@ -164,7 +197,7 @@ As you fill in a squad, any rule problems show in red under that player, for exa
 
 Every game, newest first, one row each: the players, who won, the game type, scenario, date and score.
 
-**Tap a game** for its details: the score, both players and squads, your notes, and a **Red / Blue** switch that shows that player's units and tactics cards as pictures. Cards that were played have a **Played** badge.
+**Tap a game** for its details: the score, both players and squads, your notes, and a **Red / Blue** switch that shows that player's units and tactics cards as pictures. Cards that were played have a **Played** badge. If the game was logged with **Draw a hand**, the others say **Drawn, not played** or **Not drawn**. Games with custom cards are marked **Non-official content**.
 
 - **Filters** at the top: **Game type** (Friendly or Challenger Cup), **Player**, and **Squad**. Picking a player shows their won/lost/drawn record; picking a squad shows its record.
 - On the game details, **Edit** opens the game in the Log game form so you can fix anything. **Delete** asks "Sure?" before it removes the game.
@@ -183,6 +216,9 @@ Build a squad once, then pick it whenever you log a game.
 - Units and tactics cards in each saved squad are listed alphabetically.
 - Each squad shows its **win/loss record** from the games it was used in.
 - **Edit**, **Copy** (handy for trying a variation), **PDF** and **Delete** on each squad, in the list and on the squad's page.
+- **Test draw**, at the bottom of a squad's page: a shuffled deck of its 9 tactics cards. Tap **Draw 1**, **Draw 3** or **Draw all** (then **Draw the rest**). Cards stay in your hand, numbered in the order drawn, until you tap **Reshuffle**. Tap **Play** on a card to grey it out with a tick. Nothing is saved; it's just for practice.
+- **My collection only**: if you've turned on [Build squads from my collection](#collection), cards you don't own are moved to **Unavailable** in the picker ("Not in your collection"), and you can switch it off right there in the picker. Saved squads with cards you don't own get a badge and a note.
+- **Allow custom cards**: turn this on in the squad editor to add your own cards from the [Card workshop](#card-workshop). Squads with them show a **Non-official content** badge.
 - **Export all to PDF** puts every squad in one file.
 
 A game only counts towards a squad's record if the squad was picked from **Saved squad** and the units and cards weren't changed.
@@ -195,6 +231,7 @@ For **Challenger Cup** events, where you register 3 squads up front.
 - **New registration**: name it (for example "Challenger Cup, March"), then fill in **3 squads of 4 units and 12 tactics cards** using the card picker. Each can **Start from a saved squad** to save typing.
 - Give each squad a **Swiss round** (1, 2 or 3) and a **Top cut** game (Top 8, Top 4 or Final). Each round and each top-cut game needs exactly one squad.
 - While you pick, units and tactics cards already used in another of the 3 squads, and tactics cards whose trait no unit in that squad has, are moved to **Unavailable**. Cards used in another squad come first there, with a gold border, a tick and the squad they're in. Mass Produced units can still repeat inside their own squad.
+- The scenario-locked Operation Star One cards can't be registered, because Star One isn't in the Challenger Cup scenario pool (Sleeping Leviathan, Operation Lockdown and Operation Shattered Vortex). Custom cards can't be registered either. If **Build squads from my collection** is on, cards you don't own are listed under **Unavailable** too.
 - The app checks all the registration rules as you go (see [Squad rules](#squad-rules-the-app-checks)) and marks it **Valid** or **Not valid**. You can save an unfinished one and come back later, but only valid ones can be used when logging a game.
 - Each registration shows its record overall and per squad, plus which cards you **left out most** in your games, to help you tune it.
 - **Edit**, **Copy**, **PDF** and **Delete** on each registration, and **Save as squad** on each of its squads to turn it into a 3 + 9 squad on the Squads tab.
@@ -213,6 +250,8 @@ Filter by **Game type** and by **Player**, then see:
 - **Tactics cards**: how often each card was in a deck, and how often it was actually played.
 - **Most played tactics cards**: the cards ticked as Played most often, with the win rate in games where they were played.
 
+Games with custom cards are left out unless you turn on **Include games with custom cards**.
+
 **Picking a player** shows only their games. The top shows their record (won, lost, drawn) and win percentage, **Opponents** replaces Players and shows how they've done against each person, and units, cards, squads and VP count only that player's side of each game.
 
 ### Scenarios
@@ -221,11 +260,13 @@ Filter by **Game type** and by **Player**, then see:
 
 All four official scenarios: **Sleeping Leviathan** and **Azure Fang** (Entry Set ST01), **Operation Lockdown** and **Operation Gravedigger** (DX01). Each card shows how many times you've played it.
 
+**Operation Shattered Vortex** is in the Log game scenario list too, ready for games, though its guide isn't in the app yet.
+
 Tap one to see:
 
 - Set, number of players, units each and roughly how long it takes.
 - The mission story.
-- The **game board map** with token positions. Tap it or **Enlarge map** to zoom in; **Full scenario sheet** opens the whole official page.
+- The **game board map** with token positions and **elevation** markers. Tap it or **Enlarge map** to zoom in; **Full scenario sheet** opens the whole official page.
 - **Scoring** (what scores VP and when), **Victory**, **Table setup**, **Squad setup** and any special rules.
 - **Your games** on that scenario.
 
@@ -236,7 +277,7 @@ Tap one to see:
 The full card library: every unit, tactics card and token.
 
 - **Search** by name, pack number (like "ST01" or "EX02-T05") or trait (like "Zeon" or "Asticassia"). The search also looks inside weapon, ability and effect text.
-- **Set** dropdown to show one set only.
+- **Set** dropdown to show one set only, or **My collection** for the cards you own (see [Collection](#collection)).
 - Filter buttons: **Units**, **Tactics cards**, **Tokens**, and **Attack / Command / Response**. **Clear** resets everything.
 - Tap a trait tag on any card to show every card with that trait.
 
@@ -247,19 +288,62 @@ The full card library: every unit, tactics card and token.
 - **Zoom**: pinch or double-tap to zoom in on small text, and drag to look around.
 - Swipe left or right, or use the **‹ ›** arrows, to go to the next card.
 - Below the image is the card's text written out: HP, VP and TL for units, traits, each **weapon** with its Timeline, Range and Strength, effects and Critical effects, and **abilities** with their type and Energy cost.
+- **Attack area**: weapons with Special range show a hex diagram of the hexes they hit, next to the unit.
 - **Tokens**: units that place tokens on the board (such as Gundam Aerial's BIT Stave or the Zaku Minelayer's Space Mines) list their tokens, and token cards link back to the unit that places them.
 - **Rulings**: any of Bandai's official Q&A answers about the card are listed at the bottom.
+
+### Collection
+
+<img src="docs/screenshots/collection.jpg" width="240" alt="Collection page">
+
+Tell the app which Gundam Assemble products you own, so you can build squads you can actually put on the table. It's in the side menu under **Build**.
+
+- **Released sets**: each set (Starter Set 01, Deluxe Set 01, Expansion Packs 01 and 02, Paint Pack 01) with its unit and tactics counts and a few unit pictures. Use **−** and **+** to set how many copies you own.
+- The totals at the top show how many sets, units and tactics cards you own.
+- **Build squads from my collection** (off until you turn it on): when it's on, the card picker in **Squads** and **Tournament** moves cards you don't own to **Unavailable**, saying which set they're in. You can also flip it with the **My collection only** switch at the top of those pickers.
+- Cards count as owned by name, so a reprint in any set you own counts. The number of copies only matters for **Mass Produced** units you want more than once: the picker shows "You own N".
+- **Log game**, **Test draw** and **Stats** are never limited, because your opponent's cards aren't yours. Squads you saved before switching it on stay as they are, with a badge and a note if they use cards you don't own.
+- The Cards tab's **Set** dropdown has a **My collection** option.
+- Your collection syncs with the rest of your data and is included in backup files.
+
+### Card workshop
+
+<img src="docs/screenshots/card-workshop.jpg" width="240" alt="Card workshop">
+
+Make your own homebrew **unit** and **tactics** cards. They use the official symbols and colours, but they're always labelled **CUSTOM CARD** so nobody mistakes them for real ones. It's in the side menu under **Build**.
+
+- **New unit card** or **New tactics card** opens the editor, with a live preview of the card at the top. Fill it in step by step (for units: Basics, Stats and traits, Weapons, Abilities). Custom cards are numbered HB-U01, HB-T01 and so on.
+- **Templates**: three for each kind. Units: **Standard**, **Datasheet** and **Print**. Tactics: **Standard**, **Frame** and **Text card**.
+- **Symbols**: tap **+ Symbol** to add keywords such as [After Attack Roll] or [Strength +1]. Values and boosts take any plus or minus number.
+- **Weapons** have Timeline, Range and Strength, effect and Critical text, and a hex attack area you mark by tapping hexes. Each **ability** has a type (Command, Response or Ongoing) and an Energy cost.
+- **Tactics cards** can need a trait: **No trait required**, **Signature trait required** (black box) or **Shared trait required** (white box).
+- **Pictures**: **Upload**, **Camera** or an **Image URL**, then **Adjust picture** (drag, pinch to zoom, Fit, Fill or Reset) to frame it. Pictures are shrunk to a small copy kept on your phone, and aren't uploaded when you sync.
+- **Export**: **Save as image** (a 300 dpi PNG), **Export all as PNG (.zip)**, and **Print PDF** or **Print all (PDF)** at real card size (print at 100%).
+- **Storage** shows how much of the cloud sync limit your data uses, and warns you when it gets close.
+
+**Playing with custom cards.** Custom cards are only for Friendly games:
+
+- In the squad editor, turn on **Allow custom cards** to add them. These squads show a **Non-official content** badge, in the list, in History and on PDFs.
+- **Log game** shows a note when a squad contains non-official content.
+- They can't be used in **Challenger Cup** registrations or games.
+- **Stats** leaves out games with custom cards unless you turn on **Include games with custom cards**.
+
+Custom cards are saved on your phone and sync if you're signed in. Backup files include them, and can include their pictures too if you tick **Include custom card pictures**.
 
 ### Rules
 
 <img src="docs/screenshots/rules.jpg" width="240" alt="Rules tab">
 
-The Official Core Rulebook and Bandai's official Q&A, built into the app so they work without internet. The top of the tab shows which rulebook version is used (for example **Official Core Rulebook v1.2 · updated 6 Nov 2026**) and the date the Q&A was last checked, with links to Bandai's PDF and Q&A page.
+The Official Core Rulebook (currently **v1.3, 11 Dec 2026**) and Bandai's official Q&A, built into the app so they work without internet. The top of the tab shows the rulebook version and the date the Q&A was last checked, and **Sources** links to Bandai's PDF and Q&A page.
 
-- **Contents**: the rulebook's chapters. Tap a chapter for its sections, then a section to read it, with its diagrams. Each section shows its page number, the Q&A answers about it, and buttons to go to the previous or next section.
-- **All Q&A**: every answer, by topic (Bandai's categories) or by set for card rulings. Tap a question to show the answer. Tags under an answer open the card, the rulebook section or the topic it's about.
-- **Search** looks through the rulebook, the glossary and the Q&A at once and highlights what it found. Opening a rulebook result highlights the words on that page.
-- **Glossary**: all the rulebook's terms, A to Z.
+- **Contents** lists the rulebook's topics, each with chips for its sections. A number on a chip says how many Q&A answers are about it. Tap a topic or chip to open it.
+- **Topic pages** show a whole chapter on one page (Gameplay is split into its sections), with the diagrams, page numbers and Q&A answers already open under each rule. A row at the top follows the section you're reading; tap it to jump to another section.
+- **Glossary words** in the rule text are underlined: tap one for its definition in a pop-up.
+- **What's changed**: text that's new or changed in v1.3 is highlighted, and changed topics, sections and glossary terms have an **Updated** tag. The **Change log** topic lists Bandai's changes, and ends with **Q&A changes**: the new Q&A answers from each check, and the updated ones with their earlier wording.
+- **Official rule updates** that aren't in the rulebook PDF are added under the rules they belong to, with a link to their source: the DX01 terrain rules (Minovsky Particles, Impassable Terrain, Interaction Points) and the Carrier movement tips.
+- **All Q&A**: every answer, by topic (Bandai's categories) or by set for card rulings, with the answers open. Tags under an answer open the card, the rulebook section or the topic it's about. Bandai skips a few question numbers (Q68, Q105, Q131); the app says so.
+- **Search** looks through the rulebook, the glossary and the Q&A at once. It shows definitions, short sections and Q&A answers right in the results, and opening a rulebook result highlights the words on that page.
+- **Carry on where you left off**: Contents takes you back to the topic you were last reading. The back button takes you from a topic back to Contents.
 - Q&A answers that are new or changed since the last check are marked **New** or **Updated**.
 
 ### Sync and backup
@@ -267,9 +351,10 @@ The Official Core Rulebook and Bandai's official Q&A, built into the app so they
 Open it from **Sync and backup** at the bottom of the side menu, or the cloud button at the top right.
 
 - **Cloud sync**: sign in with Google, see the sync status, **Sync now**, **Sign out**. See [Signing in](#signing-in-to-sync-and-back-up).
-- **Card images**: **Save all sharp card images** downloads them all at once (about 11 MB) so they're ready without internet. It shows how many are saved.
+- **Storage**: how much of the cloud sync limit your data uses (custom card pictures don't count).
+- **Card images**: **Save all card images** downloads them all at once (about 11 MB) so they're ready without internet. It shows how many are saved.
 - **Backup**:
-  - **Download backup file** saves a `.json` file with everything in it. Keep it somewhere safe, or send it to yourself.
+  - **Download backup file** saves a `.json` file with everything in it, including your collection and custom cards. Tick **Include custom card pictures** to put their pictures in too (it makes the file bigger). Keep it somewhere safe, or send it to yourself.
   - **Load backup file** restores from one. This **replaces** everything on the phone (and in your online copy, if you're signed in), so be sure first.
   - **Copy and paste backup instead** is for moving data from the old web version of the game log.
 
@@ -283,6 +368,9 @@ Open it from **Sync and backup** at the bottom of the side menu, or the cloud bu
 - A unit can only be in a squad once, **unless it's Mass Produced**. Mass Produced units can be repeated.
 - Each tactics card can only be in a squad once (by name, so a reprint in another set counts as the same card).
 - A tactics card with a **trait** needs at least one unit in the squad with that trait.
+- **Operation Star One** tactics cards can only be used in games on that scenario.
+- **Custom cards** only when **Allow custom cards** is on, and the squad is marked non-official.
+- With **Build squads from my collection** on, only cards you own (this doesn't apply in Log game).
 
 **Challenger Cup registrations (Tournament tab)**
 
@@ -291,6 +379,7 @@ Open it from **Sync and backup** at the bottom of the side menu, or the cloud bu
 - **No unit or tactics card can appear in more than one of the 3 squads.**
 - A named Mass Produced unit can only be in **one** of the squads, but it can repeat inside that squad.
 - The trait rule applies to each squad.
+- No **Operation Star One** cards (Star One isn't a Challenger Cup scenario) and no **custom cards**.
 - In each game you play **3 units and 9 tactics cards** from that round's squad, leaving out 1 unit and 3 cards.
 
 ---
@@ -324,18 +413,19 @@ PDFs are made on the phone itself, so this works offline too.
 
 ## Using it offline
 
-After you've opened the app once with internet, it works fully offline: logging games, squads, registrations, stats, the card library, scenarios and PDF export.
+After you've opened the app once with internet, it works fully offline: logging games (including drawing hands), squads, registrations, stats, the card library, scenarios, rules, your collection, the Card workshop and PDF export. It opens straight from your phone, so a weak signal doesn't leave you with a blank screen.
 
 Things that need internet:
 
 - **Signing in** and **syncing** (changes made offline sync automatically when you're back online).
-- **Sharp card images** the first time you view each one. Use **Save all sharp card images** on the Sync and backup page before a tournament or anywhere with bad signal. Without them, the smaller built-in images still show.
+- **Sharp card images** the first time you view each one. Use **Save all card images** on the Sync and backup page before a tournament or anywhere with bad signal. Without them, the smaller built-in images still show.
 
 ---
 
 ## Your data and privacy
 
 - Everything is stored **on your phone** in the app's storage.
+- Pictures you add to custom cards stay on your phone. They're never uploaded, even when you're signed in.
 - If you sign in, a copy is stored in a private online database linked to your Google account, which only you can read or change. The app only uses your Google account to identify you; it doesn't read your email or anything else.
 - No ads, no tracking.
 - Clearing your browser's site data, or uninstalling the app, deletes the copy on the phone. If you're signed in, sign in again to get it back. If not, keep a **backup file**.
@@ -346,9 +436,11 @@ Things that need internet:
 
 - **I don't see "Add to Home screen"**: make sure you're in Chrome (Android) or Safari (iPhone), not inside another app's built-in browser (like opening the link from WhatsApp or Instagram). Open the link in the browser itself.
 - **My data is gone on a new phone**: sign in with the same Google account on the Sync and backup page, or load your backup file.
-- **A card image is blurry**: that's the small built-in image. Open it with internet once to get the sharp version, or use Save all sharp card images.
+- **A card image is blurry**: that's the small built-in image. Open it with internet once to get the sharp version, or use Save all card images.
 - **I can't save a game**: look for red messages under each player; a squad rule isn't met, or the VP are tied and the tie-break question needs answering.
 - **New cards are missing**: they get added in app updates. Ask Liam.
+- **The app says a new version is ready**: tap **Reload**, or just carry on and it's used next time you open the app.
+- **I can't save a game with a Star One card**: those cards only work on Operation Star One. Change the scenario, or untick the card.
 
 ---
 
@@ -362,19 +454,25 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       index.html         top bar and side menu
       style.css
       app.js             main app
-      ui.js              side menu, theme, Home, game details, squad and registration views, card picker
+      nav.js             back button handling, update bar and app version
+      ui.js              side menu, theme, Home, game details, squad and registration views, card picker, test draw
+      hand.js            Draw a hand in Log game
+      collection.js      Collection page and "build from my collection" checks
+      custom.js          Card workshop: card renderer, editor, pictures, PNG/PDF export
+      cards.css, fonts/  styles and fonts for custom cards
       tour.js            Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker
       cardview.js        card viewer
       carddata.js        card text
       scenarios.js       scenario data
       pdf.js             PDF export (uses jsPDF in lib/, MIT licence)
       rules.js, qa.js    rulebook text and Bandai's Q&A (built by tools/, don't edit by hand)
+      rules-extra.js     hand-written official rule updates added to the Rules tab (kept by rebuilds)
       rulesview.js       Rules tab
       sync.js            Google sign-in and cloud sync (built from src/sync-src.js)
       firebase-config.js Firebase web config and Google client id
       sw.js              service worker: offline cache
       manifest.webmanifest, icons/
-      img/               small card images, scenario maps and sheets, rulebook diagrams (img/rules/)
+      img/               small card images, scenario maps and sheets, rulebook diagrams (img/rules/, img/rules-extra/)
       lib/               jsPDF
     src/sync-src.js      source for app/sync.js
     tools/               scripts that rebuild app/rules.js, app/qa.js and app/img/rules/
@@ -383,8 +481,8 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
 
 - The card picker fills in the hidden form fields so the rule checks in `app.js` and `tour.js` still apply.
 - Sharp card images are loaded from Bandai's site and cached by the service worker.
-- `sw.js` caches the app for offline use. Bump `V` in it whenever you change files in `app/`.
-- Data lives in `localStorage` (key `gat1`).
+- `sw.js` caches the app for offline use and serves it from the phone first. Bump `V` in it whenever you change files in `app/`; the `Publish app` workflow also stamps the cache name with the commit so every publish reaches phones.
+- Data lives in `localStorage` (key `gat1`): the collection in `S.col`, custom cards in `S.cc`. Custom card pictures are in IndexedDB (`ga-cc`) and are never synced. A Log game with a hand in progress is kept in `ga-hand`.
 - Run the scripts in `tools/` from the repo root.
 
 ### Updating the rules and Q&A
@@ -395,7 +493,11 @@ When Bandai publishes a new rulebook:
     python3 tools/build-rules.py "<rulebook.pdf>" <version> <updated YYYY-MM-DD> "<PDF url>"
     node tools/build-qa.js <qa.json> <Q&A check date>   # re-links the Q&A to the new sections
 
-When Bandai adds Q&A: open their Q&A page in a browser, run `tools/scrape-qa.js` in the console, save the result as `qa.json`, then run `node tools/build-qa.js qa.json <today>`. Answers are matched by Bandai's question number; new and changed ones are marked with that date. Then bump `V` in `app/sw.js`.
+`build-rules.py` turns Bandai's yellow change highlights into highlighted text with Updated tags, and builds the Change Log table.
+
+When Bandai adds Q&A: open their Q&A page in a browser, run `tools/scrape-qa.js` in the console, save the result as `qa.json`, then run `node tools/build-qa.js qa.json <today>`. Answers are matched to the last build by question text first (Bandai renumbers some), then by number; new and changed ones are marked with that date, and the earlier wording of changed answers is kept for the Change log. Then bump `V` in `app/sw.js`.
+
+Official rule updates that aren't in the rulebook PDF go in `app/rules-extra.js` (pictures in `app/img/rules-extra/`). It's merged into the Rules tab when the app runs, so rebuilding the rulebook keeps it.
 
 ### Cloud sync
 
