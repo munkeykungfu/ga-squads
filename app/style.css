@@ -78,7 +78,9 @@ textarea{min-height:200px}
 .seg[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg.ty-A[aria-pressed="true"],.seg.ty-C[aria-pressed="true"],.seg.ty-R[aria-pressed="true"]{background:var(--tc);border-color:var(--tc);color:var(--bg)}
 .gg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
-.gc{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--tc,var(--red));border-radius:8px;padding:8px}
+.gc{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--tc,var(--red));border-radius:8px;padding:8px;display:flex;flex-direction:column}
+/* keep stats, type and trait on the bottom edge so tiles in a row line up when names wrap */
+.gc>.gn{margin-bottom:auto}.gc>.gn+*{margin-top:4px}
 .gi{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}.gi img{width:100%;height:auto;display:block;border-radius:5px}
 .gn{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;margin:8px 0 4px}.gn b{font:700 1.05rem/1.15 "Barlow Condensed",Impact,sans-serif}
 .gc .pill{background:var(--tc,var(--red));margin:0;flex:none}
