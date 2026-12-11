@@ -68,8 +68,10 @@ function panel(c){var h=get(c);
 function sw(){var dr=FM==="draw";
  return '<div class="tmode"><b id="tml">Tactics cards</b><div class="sgw" role="group" aria-labelledby="tml"><button type="button" data-a="hdmode" data-v="mark" aria-pressed="'+!dr+'">'+sv("list")+'Mark played</button><button type="button" data-a="hdmode" data-v="draw" aria-pressed="'+dr+'">'+sv("cards")+'Draw a hand</button></div>'
   +'<p class="mute">'+(dr?"The app shuffles each squad’s 9 tactics and deals the hand: 3 at the start, 3 more after Phase 1. Cards you play are logged as played.":"Tick the tactics cards each player played.")+'</p>'
-  +(keeping()?'<p class="hdkeep"><span>This game is saved on your phone until you tap Save game.</span><button type="button" class="sm" data-a="hdreset">'+(ARM==="reset"?"Sure? Discard it":"Discard game")+'</button></p>':"")+'</div>'}
+  +'</div>'}
 function paint(){var f=form();if(!f)return;f.classList.toggle("hdm",FM==="draw");var w=document.getElementById("tmw");if(w)w.innerHTML=sw();
+ // Discard game sits next to Save game while a game in progress is being kept
+ var k=keeping(),kw=document.getElementById("hdkw"),kn=document.getElementById("hdkn");if(kw)kw.innerHTML=k?'<button type="button" class="sm hdx" data-a="hdreset">'+(ARM==="reset"?"Sure? Discard it":"Discard game")+'</button>':"";if(kn)kn.hidden=!k;
  ["red","blue"].forEach(function(c){var e=document.getElementById("hnd-"+c);if(!e)return;e.hidden=FM!=="draw";if(FM==="draw")e.innerHTML=panel(c)});
  if(OPEN)render()}
 // ---------- the full-screen Hand screen ----------
