@@ -3,6 +3,19 @@
 // at the end of every render. The pickers fill the same hidden dropdowns the forms always used,
 // so the existing checks (deck, tChk) still decide which cards are allowed.
 var hv="",hside="red",homeT="recent",sqv="",tsv="";
+// "Came from": a link that jumps to another page's detail view (Stats or Game details to a scenario,
+// Home to a game, a custom card to Card workshop) notes the page it left in FROM[view]. That detail
+// page's back button then names the page and goes back to it, and so does the phone's Back (nav.js
+// presses that button). Opening the detail from its own list, or choosing a tab, forgets it.
+var FROM={};
+function fromSnap(){var l={home:"Home",log:"Log game",hist:hv?"Game details":"History",sq:sqv?"Squad":"Squads",tour:tsv?"Registration":"Tournament",stats:"Stats",
+ scn:scv?"Scenario":"Scenarios",db:"Cards",rules:"Rules",col:"Collection",cw:"Card workshop",lib:"Backup and lists"}[tab]||"Back";
+ return{t:tab,l:l,hv:hv,hside:hside,sqv:sqv,tsv:tsv,scv:scv,y:window.scrollY||0}}
+function fromLbl(k,def){return FROM[k]?FROM[k].l:def}
+// returns true when it went back to the page noted for view k
+function fromBack(k){var s=FROM[k];if(!s)return false;delete FROM[k];
+ hv=s.hv;hside=s.hside;sqv=s.sqv;tsv=s.tsv;scv=s.scv;if(s.t!=="log")ge="";sqe=null;if(window.CW&&k==="cw"&&s.t!=="cw")CW.leave();
+ if(window.NAV)NAV.to(s.t);else go(s.t);window.scrollTo(0,s.y);return true}
 var UI=(function(){
 var ICON={shuf:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',chev:'<path d="M9 5l7 7-7 7"/>',back:'<path d="M15 5l-7 7 7 7"/>',
  down:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',check:'<path d="M5 12l5 5 9-10"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
@@ -51,7 +64,7 @@ function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g
  var z=win(g),tie=z&&z!=="draw"&&g.red.v===g.blue.v,c=hside==="blue"?"blue":"red",x=g[c],sv=function(v){return v==null?"–":v};
  var lab=function(k){var w=z===k?' · Winner':"";return '<span class="dl '+k+'">'+(k==="red"?"Red":"Blue")+w+'</span>'};
  var sqn=function(s){var q=s.sq&&sqBy(s.sq),r=s.ts&&tsBy(s.ts);return q?esc(q.name):r?esc(r.name):""};
- var h='<p class="bk"><button class="sm" data-a="hback">'+ic("back")+' History</button></p><h2>Game details</h2>'
+ var h='<p class="bk"><button class="sm" data-a="hback">'+ic("back")+' '+esc(fromLbl("hist","History"))+'</button></p><h2>Game details</h2>'
  +'<section class="card gd"><p class="mute">'+esc([g.d?fd(g.d):"",gtype(g)].filter(Boolean).join(" · "))+(g.s?' · '+scLink(g.s):"")+'</p>'
  +'<div class="gdh"><div>'+lab("red")+'<b>'+esc(g.red.p)+'</b><span>'+sqn(g.red)+'</span></div><div class="gdv"><span class="cr">'+sv(g.red.v)+'</span><span class="mute"> – </span><span class="cb">'+sv(g.blue.v)+'</span></div><div class="rt">'+lab("blue")+'<b>'+esc(g.blue.p)+'</b><span>'+sqn(g.blue)+'</span></div></div>'
  +(window.CW&&CW.gHas(g)?'<p class="ccnote">'+WARN+'<span><b>Non-official content:</b> this game used custom cards. It’s left out of Stats unless you include those games there.</span></p>':'')+(z==="draw"?'<p class="mute">Draw</p>':tie?'<p class="mute">Won on the tie-break</p>':"")+(g.note?'<p class="gnote">'+esc(g.note)+'</p>':"")+'</section>'+(window.ST?ST.hist(g):"")
@@ -172,8 +185,8 @@ document.addEventListener("click",function(e){
  var a=b.dataset.a;
  if(a==="theme")return theme(b.dataset.v);
  if(a==="homet"){homeT=b.dataset.v;return R()}
- if(a==="hopen"){hv=b.dataset.i;hside="red";ge="";sqe=null;return go("hist")}
- if(a==="hback"){hv="";return go("hist")}
+ if(a==="hopen"){if(tab==="home")FROM.hist=fromSnap();else delete FROM.hist;hv=b.dataset.i;hside="red";ge="";sqe=null;return go("hist")}
+ if(a==="hback"){if(fromBack("hist"))return;hv="";return go("hist")}
  if(a==="hside"){hside=b.dataset.v;return R()}
  if(a==="sqview"){sqv=b.dataset.i;sqe=null;return go("sq")}
  if(a==="sqback"){sqv="";return go("sq")}

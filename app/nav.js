@@ -21,7 +21,10 @@ var go0=window.go;
 window.go=function(t,m){if(t!==tab&&!busy){stack.push(tab);if(stack.length>30)stack.shift()}return go0(t,m)};
 var busy=0;
 function $q(s){return document.querySelector(s)}
-var SUB='#app [data-a="hback"],#app [data-a="sqback"],#app [data-a="tsback"],#app [data-a="scback"],#app [data-rv="back"],#app .rup';
+// going back to a page a link was opened from (ui.js fromBack): drop that page from the tab list
+// instead of adding the page we are leaving, so the next Back carries on from there
+window.NAV={to:function(t){if(t!==tab&&stack[stack.length-1]===t)stack.pop();busy=1;go(t);busy=0}};
+var SUB='#app [data-a="hback"],#app [data-a="sqback"],#app [data-a="tsback"],#app [data-a="scback"],#app [data-a="cwback"],#app [data-rv="back"],#app .rup';
 function overlay(){var d=document.getElementById("drawer");return d&&!d.hidden||!!$q(".sheet")||!!document.getElementById("lb")}
 // how many presses of back the app can use right now, plus one for the Home warning
 // guard: on Log game with a game in progress, the first back press only says the game is saved
@@ -40,7 +43,7 @@ function back(){
  if(guard()){warn=true;if(window.HD)HD.keep();toast("Your game in progress is saved. Press back again to leave Log game.");return}
  var t=stack.pop();
  if(!t&&tab!=="home")t="home";
- if(t){ge="";sqe=null;scv="";hv="";sqv="";tsv="";if(t==="rules"&&window.RV)RV.reset();busy=1;go(t);busy=0;return}
+ if(t){FROM={};ge="";sqe=null;scv="";hv="";sqv="";tsv="";if(t==="rules"&&window.RV)RV.reset();busy=1;go(t);busy=0;return}
  return "exit"}
 window.addEventListener("popstate",function(e){
  var s=e.state;if(s&&!s.ga)return; // forward into a picker entry
