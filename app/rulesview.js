@@ -83,12 +83,37 @@ function vToc(){var l=lastRead(),h="";
    +(chips.length?'<div class="rchips">'+chips.map(function(id){var q=qaDeep(id).length;return '<button class="rcp'+(q>4?" hot":"")+'" data-rv="topic" data-v="'+(split?id:c.id)+'"'+(split?"":' data-at="'+id+'"')+'>'+esc(short(id))+(q?'<i>'+q+'</i>':"")+'</button>'}).join("")+'</div>'
     :'<p class="rone">One page'+(n?" · "+n+" Q&amp;A":"")+'</p>')+'</div>'});
  return h}
-function vQa(){var c=cats();return '<h3 class="rgrp">By topic</h3><div class="rlist">'+c.map(function(x){return '<button class="rrow" data-rv="cat" data-v="'+esc(x[0])+'"><span>'+esc(x[0])+'</span><span class="rpg">'+x[1]+' ›</span></button>'}).join("")+'</div>'
+function vQa(){var c=cats();return qaGaps()+'<h3 class="rgrp">By topic</h3><div class="rlist">'+c.map(function(x){return '<button class="rrow" data-rv="cat" data-v="'+esc(x[0])+'"><span>'+esc(x[0])+'</span><span class="rpg">'+x[1]+' ›</span></button>'}).join("")+'</div>'
  +'<h3 class="rgrp">By set (card rulings)</h3><div class="rchips">'+sets().map(function(x){return '<button class="rtag s" data-rv="set" data-v="'+esc(x[0])+'">'+esc(x[0])+' · '+x[1]+'</button>'}).join("")+'</div>'
  +'<h3 class="rgrp">Every answer</h3>'+QA.list.map(function(x){return qaItem(x)}).join("")}
 function vList(){var l=st.cat?QA.list.filter(function(x){return x.c.indexOf(st.cat)>=0}):QA.list.filter(function(x){return x.s.indexOf(st.set)>=0});
  return '<button class="rup" data-rv="back">‹ Back</button><h3 class="rcht">'+esc(st.cat||("Set "+st.set))+'<span class="rpg">'+l.length+' answers</span></h3>'+l.map(function(x){return qaItem(x)}).join("")}
-function secBody(s){return(s.h?'<div class="rtxt'+(s.id==="change-log"?" rnog":"")+'">'+s.h+'</div>':"")+xtra(s)+qaBlock(s.id)}
+function secBody(s){return(s.h?'<div class="rtxt'+(s.id==="change-log"?" rnog":"")+'">'+s.h+'</div>':"")+xtra(s)+qaBlock(s.id)+(s.id==="change-log"?qaLog():"")}
+// ---- Q&A changes, shown at the end of the Change Log ----
+// word diff: removed words struck through, added words highlighted
+function wdiff(a,b){a=a.split(/\s+/).filter(Boolean);b=b.split(/\s+/).filter(Boolean);var n=a.length,m=b.length,L=[],i,j;
+ for(i=0;i<=n;i++){L.push(new Array(m+1).fill(0))}
+ for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ var o=[],n0=[];i=0;j=0;
+ while(i<n||j<m){if(i<n&&j<m&&a[i]===b[j]){o.push(esc(a[i]));n0.push(esc(b[j]));i++;j++}
+  else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){n0.push('<ins>'+esc(b[j])+'</ins>');j++}
+  else{o.push('<del>'+esc(a[i])+'</del>');i++}}
+ return [o.join(" ").replace(/<\/del> <del>/g," "),n0.join(" ").replace(/<\/ins> <ins>/g," ")]}
+function qaLog(){var d={};QA.list.forEach(function(x){[x.new,x.upd].forEach(function(t){if(t)d[t]=1})});
+ var ds=Object.keys(d).sort().reverse();if(!ds.length)return"";
+ return '<h3 class="rgrp" id="qa-changes">Q&amp;A changes</h3>'+ds.map(function(t){
+  var nw=QA.list.filter(function(x){return x.new===t}),up=QA.list.filter(function(x){return x.upd===t});
+  return '<p class="mute rqlh">Bandai Q&amp;A checked '+fmtDate(t)+': '+nw.length+' new, '+up.length+' updated</p>'
+   +nw.map(function(x){return '<details class="rqlog"><summary><span class="rnew">New</span> <b>Q'+x.n+'</b> '+esc(x.qt)+'</summary><p class="rqa-a"><b>A</b> '+esc(x.at).replace(/\n+/g,"<br>")+'</p></details>'}).join("")
+   +up.map(function(x){var w=x.was,h='<details class="rqlog"><summary><span class="rnew">Updated</span> <b>Q'+x.n+'</b> '+esc(x.qt)+(w&&w.n!==x.n?' <span class="mute">(was Q'+w.n+')</span>':"")+'</summary>';
+    if(!w)return h+'<p class="mute">Earlier wording not kept.</p></details>';
+    var q=wdiff(txt(w.q),x.qt),a=wdiff(txt(w.a),x.at);
+    if(q[0]!==q[1])h+='<p class="rqd"><span>Question before</span>'+q[0]+'</p><p class="rqd"><span>Question after</span>'+q[1]+'</p>';
+    h+=a[0]===a[1]?'<p class="mute">Answer unchanged.</p>':'<p class="rqd"><span>Before</span>'+a[0]+'</p><p class="rqd"><span>After</span>'+a[1]+'</p>';
+    return h+'</details>'}).join("")}).join("")}
+// Bandai's numbering skips some Q numbers; say so, so the count doesn't look short
+function qaGaps(){var ns={},mx=0;QA.list.forEach(function(x){ns[x.n]=1;if(x.n>mx)mx=x.n});var g=[];for(var i=1;i<mx;i++)if(!ns[i])g.push("Q"+i);
+ return '<p class="rchg">'+QA.list.length+' answers, numbered Q1 to Q'+mx+'.'+(g.length?' Bandai\u2019s numbering skips '+g.join(", ").replace(/, ([^,]*)$/," and $1")+': those questions are not on Bandai\u2019s site either.':"")+'</p>'}
 function vTopic(){var t=SEC[st.id],i=TOPICS.indexOf(t.id),pv=SEC[TOPICS[i-1]],nx=SEC[TOPICS[i+1]],k=desc(t.id),jump=KIDS[t.id]||[];
  var pp=[t].concat(k.map(function(x){return SEC[x]})).filter(function(x){return x.p}).map(function(x){return x.p}),n=qaDeep(t.id).length;
  var meta=(t.par?esc(SEC[t.par].t)+" · ":"")+(pp.length?"p."+Math.min.apply(0,pp)+(Math.max.apply(0,pp)>Math.min.apply(0,pp)?"–"+Math.max.apply(0,pp):""):"Extra")+(n?" · "+n+" Q&amp;A":"");

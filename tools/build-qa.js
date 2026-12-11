@@ -70,7 +70,8 @@ const out = list.map(x => {
   // if that old question is not still asked elsewhere (a reworded question)
   const pn = prev.get(x.n), qs = new Set(list.map(y => y.q.trim()));
   const p = pn && pn.q === e.q ? pn : (byQ.get(e.q) || (pn && !qs.has(pn.q) ? pn : null));
-  if (old) { if (!p) e.new = CHECKED; else if (p.q !== e.q || p.a !== e.a) e.upd = CHECKED; else { if (p.new) e.new = p.new; if (p.upd) e.upd = p.upd; } }
+  // "was" keeps the wording before the latest change, for the Change Log in the Rules tab
+  if (old) { if (!p) e.new = CHECKED; else if (p.q !== e.q || p.a !== e.a) { e.upd = CHECKED; e.was = { n: p.n, q: p.q, a: p.a }; } else { if (p.new) e.new = p.new; if (p.upd) e.upd = p.upd; if (p.was) e.was = p.was; } }
   return e;
 });
 const gone = old ? old.list.filter(x => !list.some(y => y.n === x.n || y.q.trim() === x.q)).map(x => x.n) : [];

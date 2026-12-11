@@ -662,3 +662,8 @@ h4.rsh{font-size:1.05rem;color:var(--mute)}.rsub.d2,.rsub.d3{margin-left:10px}
 .rres .rrt{display:block;background:none;border:0;padding:2px 0;margin:0;color:var(--ink);font:600 1rem/1.3 Barlow,sans-serif;text-align:left;cursor:pointer;min-height:32px}
 .rres .rin{border:0;padding:4px 0 0;background:none;font-size:.92rem}.rres .rin p:last-child{margin-bottom:0}
 .rgres{border-left:4px solid var(--gold)}.rgres span{color:var(--ink)}
+.rqlh{margin:6px 0 8px;font-size:.85rem}
+.rqlog{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;margin:0 0 8px;padding:8px 12px}
+.rqlog summary{display:block;cursor:pointer;line-height:1.35;font-weight:600}.rqlog summary b{color:var(--blue);margin-right:4px}.rqlog summary .rnew{margin:0 4px 0 0}
+.rqlog p{margin:8px 0 0}.rqd span{display:block;font:700 .75rem Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.rqd del{background:var(--redbg);color:var(--red);text-decoration:line-through}.rqd ins{background:var(--goldbg);box-shadow:inset 0 -2px 0 var(--gold);text-decoration:none}
