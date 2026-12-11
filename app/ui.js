@@ -57,9 +57,10 @@ function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g
  +seg([["red","Red: "+first(g.red.p),"red"],["blue","Blue: "+first(g.blue.p),"blue"]],c,"hside");
  var keys=x.u.concat(x.t).map(key).filter(Boolean);
  h+='<h3>Units</h3><div class="ug3">'+(x.u.length?x.u.map(function(n){return '<button class="uc" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'">'+thumb(n,"tu")+'<span>'+esc(cname(n))+'</span></button>'}).join(""):'<p class="empty">No units recorded.</p>')+'</div>';
- var rp=(x.pl||[]).slice(),np=0,rows=x.t.map(function(n){var j=rp.indexOf(n),p=j>=0;if(p){rp.splice(j,1);np++}var t=ty(n);
-  return '<div class="tr2'+(x.pl&&!p?" np":"")+'"><button class="tx" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'" aria-label="Enlarge '+esc(cname(n))+'">'+thumb(n,"tt")+'</button><span class="tn"><b>'+esc(cname(n))+'</b><span class="ty-'+t+'">'+(TN[t]||"")+'</span></span>'+(x.pl?(p?'<span class="pb">'+ic("check")+'Played</span>':'<span class="mute">Not played</span>'):"")+'</div>'}).join("");
- h+='<div class="hrow"><h3>Tactics cards</h3>'+(x.pl?'<span class="mute">'+np+' of '+x.t.length+' played</span>':"")+'</div>'+(x.t.length?'<div class="card tl2">'+rows+'</div>':'<p class="empty">No tactics cards recorded.</p>')
+ // hand-draw games (dw = cards drawn) also say which cards were drawn but not played, and which never came out
+ var dw=x.dw&&x.dw.length?x.dw:null,rp=(x.pl||[]).slice(),np=0,rows=x.t.map(function(n){var j=rp.indexOf(n),p=j>=0;if(p){rp.splice(j,1);np++}var t=ty(n);
+  return '<div class="tr2'+((x.pl||dw)&&!p?" np":"")+(dw&&!p&&dw.indexOf(n)<0?" nd":"")+'"><button class="tx" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'" aria-label="Enlarge '+esc(cname(n))+'">'+thumb(n,"tt")+'</button><span class="tn"><b>'+esc(cname(n))+'</b><span class="ty-'+t+'">'+(TN[t]||"")+'</span></span>'+(p?'<span class="pb">'+ic("check")+'Played</span>':dw?'<span class="hst'+(dw.indexOf(n)<0?' nd">Not drawn':'">Drawn, not played')+'</span>':x.pl?'<span class="mute">Not played</span>':"")+'</div>'}).join("");
+ h+='<div class="hrow"><h3>Tactics cards'+(dw?' <span class="dtag">Hand draw</span>':"")+'</h3>'+(dw?'<span class="mute">'+np+' played · '+dw.length+' drawn of '+x.t.length+'</span>':x.pl?'<span class="mute">'+np+' of '+x.t.length+' played</span>':"")+'</div>'+(x.t.length?'<div class="card tl2">'+rows+'</div>':'<p class="empty">No tactics cards recorded.</p>')
  +'<div class="acts"><button class="go" data-a="gedit" data-i="'+esc(g.id)+'">'+ic("edit")+' Edit game</button><button class="sm" data-a="gdel" data-i="'+esc(g.id)+'">'+(arm==="g"+g.id?"Sure? Delete it":"Delete")+'</button></div>';
  return h}
 
@@ -199,6 +200,6 @@ document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(P)
 window.addEventListener("popstate",function(){if(P)close()});
 if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintTheme)}catch(e){}
 
-return{home:home,detail:detail,sqView:sqView,tsView:tsView,row:row,prow:prow,plrow:plrow,thumb:thumb,key:key,ic:ic,paint:paint,fd:fd,
+return{shuffle:shuffle,home:home,detail:detail,sqView:sqView,tsView:tsView,row:row,prow:prow,plrow:plrow,thumb:thumb,key:key,ic:ic,paint:paint,fd:fd,
  after:function(){paint();paintTheme();document.body.dataset.tab=tab;if(P&&!$("#pk"))P=null}};
 })();
