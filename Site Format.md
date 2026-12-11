@@ -9,7 +9,7 @@ All of the app's design choices in one place. Values are taken from `app/style.c
 | Item | Value |
 |---|---|
 | Name on banners | **GA SQUADS** (uppercase, Barlow Condensed 700) |
-| Strapline (Home only) | SQUADS & GAME LOG |
+| Strapline (Home only) | UNOFFICIAL GUNDAM ASSEMBLE RESOURCE HUB (wraps to two lines on phones) |
 | Logo | `app/icons/head.png`: pixel-style robot head in red, gold, blue and navy |
 | Colour pips | Three short bars under the name: red `#c4161c`, gold `#e8a900`, blue `#0a58ad` (fixed, they do not change in dark mode) |
 | Browser bar / status bar colour | `#16202e` (navy) |
