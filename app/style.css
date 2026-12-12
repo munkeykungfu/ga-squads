@@ -852,3 +852,16 @@ h4.rsh{font-size:1.05rem;color:var(--mute)}.rsub.d2,.rsub.d3{margin-left:10px}
 .ibp button{border:1px solid var(--line);border-radius:6px;padding:0;background:var(--bg);cursor:pointer;overflow:hidden}
 .ibp img{display:block;width:96px;height:170px;object-fit:cover;object-position:top}
 label.lk{opacity:.5}
+
+/* 3v3 / 5v5 squads and Carriers (five.js) */
+.szt{display:inline-block;font:700 .72rem Barlow,sans-serif;font-style:normal;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:2px;background:var(--line);color:var(--ink);white-space:nowrap}
+.szt.s5{background:var(--gold);color:#16202e}.szt.rc{background:var(--bluebg);color:var(--blue)}
+h2 .szt{font-size:.8rem;vertical-align:5px}
+.szw{margin:6px 0 4px}.szl{font:600 .95rem Barlow,sans-serif;margin:8px 0 -8px}.szh{margin:-4px 0 10px}
+.segc.sqf{margin:4px 0 14px}
+.crf{margin-top:8px}
+.sqreq{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--goldbg);color:var(--ink);font:400 .92rem/1.5 Barlow,sans-serif}.sqreq b{font-weight:700}.sqreq[hidden]{display:none}.sqreq .chip{margin:2px 4px 2px 0}
+.gszh{display:block;font-size:.82rem;margin-top:3px}
+.rech{margin-top:22px}
+.pth.cr{grid-template-columns:repeat(4,minmax(0,1fr))}.pkrow.big .pth.cr{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pg.cr{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.ugr.cr{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}

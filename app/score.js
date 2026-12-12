@@ -19,7 +19,7 @@ function setPref(m){try{localStorage.setItem(PK,m)}catch(e){}}
 function form(){return document.getElementById("gf")}
 function other(c){return c==="red"?"blue":"red"}
 function cfg(){var f=form(),z=f&&f.elements.s?scnBy(f.elements.s.value):null;return{z:z,g:z&&z.sc&&z.sc.g||0,o:z&&z.sc&&z.sc.o||[],cr:z&&z.sc&&z.sc.cr||null}}
-function units(c){var f=form();if(!f)return[];return poolReg(c)?poolPick(c,"u"):pick(f,c,3,"u")}
+function units(c){var f=form();if(!f)return[];if(poolReg(c))return poolPick(c,"u");var cr=crOf(f,c);return pick(f,c,MAXU,"u").concat(cr?[cr]:[])}
 function pname(c){var f=form(),e=f&&f.elements,p=e&&e[c+"p"]&&(e[c+"p"].value==="__new"?e[c+"pn"].value.trim():e[c+"p"].value);return p||(c==="red"?"Red":"Blue")}
 function card(n){var k=UI.key(n);if(!k)return null;if(window.CW&&CW.isK(k)){var w=CW.byNo(k);return w?{vp:parseInt(w.vp,10),tr:w.tr||[]}:null}return window.CD&&CD[k]||null}
 function short(n){return cname(n).replace(/ \([^()]*\)$/,"")}
