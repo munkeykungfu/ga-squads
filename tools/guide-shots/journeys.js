@@ -102,5 +102,16 @@ module.exports=[
  ['g-pdf-0-list','From Squads','Export all to PDF, or PDF on any squad.'],
  ['g-pdf-1-view','Or from a squad','The PDF button sits under its cards.'],
  ['g-pdf-2-dialog','Choose a style','Text list or card images. Add your name if you like.'],
- ['g-pdf-3-ready','Ready','Open it, or share or save it to your phone.']]}
+ ['g-pdf-3-ready','Ready','Open it, or share or save it to your phone.']]},
+{id:'16-report-a-bug',area:'Report a bug',title:'Report a bug with a screenshot',lead:'Anyone can send a bug report or a feature idea from any page, no sign-in needed, and later see when it\'s looked at or fixed. Steps 9 and 10 are you, the app\'s owner.',steps:[
+ ['g-fb-1-footer','Spot a problem','Every page ends with Report a bug and Suggest a feature.','Player'],
+ ['g-fb-2-menu','Or use the menu','Help: Report a bug, Suggest a feature and My reports.','Player'],
+ ['g-fb-3-form','Say what happened','The page is filled in from where you came from.','Player'],
+ ['g-fb-4-pics','Add a screenshot','Up to 3 pictures, made smaller before sending. App details are on unless you switch them off.','Player'],
+ ['g-fb-5-send','Send report','Leave an email or Discord name for a reply if you like.','Player'],
+ ['g-fb-6-sent','Get a reference','A BUG number, and one tap back to the page you were on.','Player'],
+ ['g-fb-7-mine','My reports','Status and your replies for everything sent from this phone.','Player'],
+ ['g-fb-8-idea','Suggest a feature','A few words, which part of the app, and how often they\'d use it.','Player'],
+ ['g-fb-9-inbox','Your Inbox','Every report, newest first. Filter by new, bugs or ideas.','You'],
+ ['g-fb-10-inbox-open','Read, mark and reply','See the picture, set Seen, Planned or Fixed, and write a reply.','You']],note:'The reports, statuses and replies here are made up, and sending is shown without the server. The Inbox shows only for the owner\'s Google account.'}
 ];

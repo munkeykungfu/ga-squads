@@ -18,14 +18,14 @@ h1::before{content:"";width:7px;height:1em;border-radius:2px;background:linear-g
 .ph{border-radius:26px;border:7px solid ${D?'#2c3947':'#16202e'};overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18);background:#000;margin:0 auto}
 .ph img{width:100%;display:block}
 h3{font:700 1.3rem/1.1 BC;margin:12px 0 3px;text-align:center}p.c{margin:0;text-align:center;color:var(--mute);font-size:.92rem;padding:0 8px}
-.note{color:var(--mute);font-size:.85rem;margin:30px 0 0;text-align:center}
+.who{display:block;width:max-content;margin:10px auto 0;font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 9px;background:${D?'#16253a':'#e6f0fb'};color:${D?'#6aaef5':'#0a58ad'}}.who.y{background:${D?'#2b2716':'#fdf3d4'};color:var(--ink)}.note{color:var(--mute);font-size:.85rem;margin:30px 0 0;text-align:center}
 .ft{margin-top:26px;color:var(--mute);font-size:.8rem;text-align:center}`;
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1240,height:800},deviceScaleFactor:2});
 for(const j of J){if(process.argv[4]&&!j.id.startsWith(process.argv[4]))continue;
- const n=j.steps.length,cols=n<=3?n:(n===4||n>=7&&n!==9)?4:3,cw=cols===4?260:330,pw=cols===4?230:270;
+ const n=j.steps.length,cols=n<=3?n:n===10?5:(n===4||n>=7&&n!==9)?4:3,cw=cols===5?210:cols===4?260:330,pw=cols===5?195:cols===4?230:270;
  const miss=j.steps.filter(s=>!fs.existsSync(SH+s[0]+'.png'));if(miss.length)console.log('MISSING',j.id,miss.map(s=>s[0]));
  const h=`<div class="ov">GA SQUADS · User guide · ${j.area}</div><h1>${j.title}</h1><p class="lead">${j.lead}</p><div class="jr" style="grid-template-columns:repeat(${cols},${cw}px)">`
- +j.steps.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div class="ph" style="width:${pw}px"><img src="file://${SH}${s[0]}.png"></div><h3>${s[1]}</h3><p class="c">${s[2]}</p></div>`).join('')+'</div>'
+ +j.steps.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><div class="ph" style="width:${pw}px"><img src="file://${SH}${s[0]}.png"></div>${s[3]?`<span class="who${s[3]==='You'?' y':''}">${s[3]}</span>`:''}<h3>${s[1]}</h3><p class="c">${s[2]}</p></div>`).join('')+'</div>'
  +(j.note?`<p class="note">${j.note}</p>`:'')+'<p class="ft">Made-up players and games. Screens from the real app.</p>';
  fs.writeFileSync(__dirname+'/.b.html','<!doctype html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body><div class="bd">'+h+'</div></body></html>');
  await p.goto('file://'+__dirname+'/.b.html',{waitUntil:'load'});await p.waitForTimeout(300);

@@ -1,5 +1,5 @@
 const J=require("./journeys.js"),fs=require("fs");const out=process.argv[2];
-const old=[["old-feedback-board-3-journey","Report a bug","A bug report with a screenshot","The journey drawn while planning Report a bug and Suggest a feature.",1],
+const old=[["old-feedback-board-3-journey","Report a bug","Report a bug (planning board)","The journey drawn while planning Report a bug and Suggest a feature."],
 ["old-score-tracker-flow","Score tracker","Score tracker planning flow","The flow drawn while planning the Score tracker."],
 ["old-custom-cards-4-unit-flow","Card workshop","Making a unit card (planning flow)","Drawn while planning the Card workshop."],
 ["old-custom-cards-5-tactics-flow","Card workshop","Making a tactics card (planning flow)","Drawn while planning the Card workshop."]];
