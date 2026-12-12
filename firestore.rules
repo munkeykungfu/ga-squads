@@ -5,5 +5,52 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+
+    // The app's owner: a document admins/{uid} made by hand in the Firebase console.
+    // Apps can only check their own entry (to show the Inbox); nobody can write here from the app.
+    function isAdmin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Bug reports and feature ideas (app/feedback.js). Anyone can send one, signed in or not.
+    // The id is long and random and only the sender's phone knows it, so the sender can read
+    // their report back (status and reply) by id. Listing, editing and deleting are owner-only.
+    function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+    match /reports/{rid} {
+      allow create: if rid.size() == 20
+        && request.resource.data.keys().hasOnly(['k', 'page', 'title', 'what', 'expect', 'area', 'often', 'contact', 'info', 'n', 'st', 'reply', 't'])
+        && request.resource.data.keys().hasAll(['k', 'what', 'n', 'st', 'reply', 't'])
+        && request.resource.data.k in ['bug', 'idea']
+        && request.resource.data.st == 'new' && request.resource.data.reply == ''
+        && request.resource.data.t == request.time
+        && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 3
+        && str(request.resource.data.what, request.resource.data.k == 'bug' ? 1 : 0, 3000)
+        && str(request.resource.data.get('title', ''), request.resource.data.k == 'idea' ? 1 : 0, 120)
+        && str(request.resource.data.get('page', ''), 0, 60)
+        && str(request.resource.data.get('expect', ''), 0, 1500)
+        && str(request.resource.data.get('area', ''), 0, 40)
+        && str(request.resource.data.get('often', ''), 0, 10)
+        && str(request.resource.data.get('contact', ''), 0, 120)
+        && request.resource.data.get('info', {}) is map && request.resource.data.get('info', {}).size() <= 6;
+      allow get: if true;
+      allow list, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'reply', 'rt'])
+        && request.resource.data.st in ['new', 'seen', 'planned', 'fixed', 'no']
+        && str(request.resource.data.reply, 0, 1000);
+
+      // One shrunk JPEG picture per document, sent in the same batch as the report.
+      match /pics/{i} {
+        allow create: if i in ['0', '1', '2']
+          && existsAfter(/databases/$(database)/documents/reports/$(rid))
+          && int(i) < getAfter(/databases/$(database)/documents/reports/$(rid)).data.n
+          && request.resource.data.keys().hasOnly(['d'])
+          && str(request.resource.data.d, 30, 700000);
+        allow read, delete: if isAdmin();
+      }
+    }
   }
 }

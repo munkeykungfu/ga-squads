@@ -1,8 +1,9 @@
 // Cloud sync: Google sign-in + one Firestore document per user (users/{uid}).
+// Also bug reports and ideas (window.GArep, used by app/feedback.js): reports/{id} + reports/{id}/pics/{n}.
 // Build: npx esbuild src/sync-src.js --bundle --minify --format=esm --outfile=app/sync.js
 import { initializeApp } from "firebase/app";
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithCredential, onAuthStateChanged, signOut } from "firebase/auth";
-import { getFirestore, doc, runTransaction, serverTimestamp } from "firebase/firestore/lite";
+import { getFirestore, doc, runTransaction, serverTimestamp, writeBatch, getDoc, getDocs, updateDoc, collection, query, orderBy, limit } from "firebase/firestore/lite";
 
 const cfg = window.FIREBASE_CONFIG;
 const LS = "gat1sync";
@@ -127,6 +128,31 @@ if (!cfg) {
     paint,
   };
 
+  // Bug reports and ideas. Anyone can send (no sign-in); only an owner listed in admins/{uid} reads the Inbox.
+  window.GArep = {
+    async send(id, r, pics) {
+      const b = writeBatch(db);
+      b.set(doc(db, "reports", id), Object.assign({}, r, { n: pics.length, st: "new", reply: "", t: serverTimestamp() }));
+      pics.forEach((d, i) => b.set(doc(db, "reports", id, "pics", String(i)), { d }));
+      await b.commit();
+    },
+    async get(id) { const s = await getDoc(doc(db, "reports", id)); return s.exists() ? s.data() : null; },
+    async inbox() {
+      const q = await getDocs(query(collection(db, "reports"), orderBy("t", "desc"), limit(100)));
+      return q.docs.map((s) => { const x = s.data(); x.id = s.id; x.t = x.t && x.t.toMillis ? x.t.toMillis() : 0; return x; });
+    },
+    async pics(id) {
+      const q = await getDocs(collection(db, "reports", id, "pics"));
+      return q.docs.sort((a, b) => a.id < b.id ? -1 : 1).map((s) => s.data().d);
+    },
+    async set(id, patch) { await updateDoc(doc(db, "reports", id), Object.assign({}, patch, { rt: serverTimestamp() })); },
+  };
+  const owner = async (u) => {
+    let ok = false;
+    if (u) { try { ok = (await getDoc(doc(db, "admins", u.uid))).exists(); } catch (e) {} }
+    if (window.FB) window.FB.auth(ok);
+  };
+
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -155,6 +181,7 @@ if (!cfg) {
     const changedUser = u && meta.uid && meta.uid !== u.uid;
     user = u;
     paint();
+    owner(u);
     if (u) {
       if (changedUser && hasData(window.S)) {
         // different account and this phone holds data: ask before merging it into that account
