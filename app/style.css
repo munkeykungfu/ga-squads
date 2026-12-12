@@ -680,7 +680,16 @@ h4.rsh{font-size:1.05rem;color:var(--mute)}.rsub.d2,.rsub.d3{margin-left:10px}
 .tkbig{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:700 1rem Barlow,sans-serif;cursor:pointer;padding:8px 12px}
 .tkbig.gold{background:var(--gold);color:#10161f}
 .tkbig svg,.tkundo svg,.sgw svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.cta.resume{background:var(--gold);color:#10161f;margin-bottom:10px}.cta.resume .ci{background:rgba(16,22,31,.12)}
+.cta.resume{background:var(--gold);color:#10161f;margin-bottom:10px}
+/* Home Resume card: bin button and the Discard pop-up */
+.resw{position:relative;margin-bottom:10px}.resw .cta.resume{margin:0;padding-right:58px;gap:12px}
+.rx{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:20px;border:0;padding:0;background:rgba(16,22,31,.12);color:#10161f;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sheet.mid{align-items:center;padding:18px}.sheet.mid>div{border-radius:16px;max-width:380px;padding:20px}
+.sheet.mid h3{font:700 1.5rem/1.1 "Barlow Condensed",Impact,sans-serif}.sheet.mid p{color:var(--mute);font-size:.92rem}
+.hdsum{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.92rem}.hdsum b{display:block}.hdsum span{color:var(--mute);font-size:.85rem}.hdsum b span{font-size:inherit}
+.hdsum .cr{color:var(--red)}.hdsum .cb{color:var(--blue)}
+.sheet .bt2 .dz{background:#b3121a;color:#fff;border:0}.cta.resume .ci{background:rgba(16,22,31,.12)}
 #tk{position:fixed;inset:0;z-index:45;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
 #tk .pkh{padding-bottom:6px}#tk .pkh b{font-size:1.35rem}
 .tkundo{display:flex;align-items:center;gap:5px;min-height:38px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 .9rem Barlow,sans-serif;cursor:pointer}
