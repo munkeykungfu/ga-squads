@@ -58,6 +58,7 @@ function clear(){H={ge:null,red:null,blue:null};OPEN="";HIDE=false;BASE="";try{l
 // ---------- Log game form: the switch and each side's Hand panel ----------
 function back(n){return '<span class="hdmini" aria-hidden="true"><i></i><i></i><i></i><em>'+n+'</em></span>'}
 function panel(c){var h=get(c);
+ if(h&&sideBad(c).length)return '<p class="ferr hdneed">'+WARN+'<span>'+esc((c==="red"?"Red":"Blue")+"’s squad has problems (shown under it). Fix them to draw a hand.")+'</span></p>';
  if(!h)return '<p class="mute hdneed">'+sv("cards")+'Choose 9 tactics cards to draw a hand.</p>';
  if(h.stale)return '<div class="hdbox"><p class="hdwarn"><b>Tactics changed after you drew.</b> Start a new hand to use the new cards.</p><button type="button" class="hdbtn" data-a="hdnew" data-c="'+c+'">'+UI.ic("shuf")+' Shuffle a new hand</button></div>';
  var s=st(h);
@@ -108,10 +109,12 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="hdask")return ask();
  if(a==="hdkeep"){var sh=document.getElementById("hdsh");if(sh)sh.remove();var rx=document.querySelector("[data-a=hdask]");if(rx)rx.focus();return}
  if(a==="hdkill"){var d0=draft(),sh2=document.getElementById("hdsh");if(sh2)sh2.remove();clear();ge="";return go("home",d0&&d0.ge?"Changes discarded.":"Game in progress discarded.")}
+ if(a==="hdo"&&sideBad(c).length)return say((c==="red"?"Red":"Blue")+"’s squad has problems. Fix them to draw a hand.");
  if(a==="hdo")return open(c);
  if(a==="hdx")return done();
  if(a==="hdhide"){HIDE=!HIDE;return render()}
  if(a==="hdnew"){h=H[c];if(OPEN&&ARM!=="new"){ARM="new";return render()}ARM="";H[c]=null;get(c);changed(c);if(OPEN)render();return}
+ if(sideBad(c).length&&/^hd(o|start|draw|play)$/.test(a))return say((c==="red"?"Red":"Blue")+"’s squad has problems. Fix them to draw a hand.");
  h=get(c);if(!h||h.stale)return;var s=st(h);
  if(a==="hdstart"){if(!s.n)h.log.push({d:Math.min(3,s.left)});changed(c);return open(c)}
  if(a==="hddraw"){var n=Math.min(+b.dataset.n||1,s.left);if(n<1)return;if(!s.n)h.log.push({d:n});else h.log.push(b.dataset.ph&&!s.p2?{d:n,ph:2}:{d:n});return changed(c)}

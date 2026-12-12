@@ -52,7 +52,7 @@ function sw(){var t=on(),C=calc(T.log),h='<div class="tmode"><b id="vml">VP</b><
 function ready(){return units("red").length>0&&units("blue").length>0}
 function paint(){var f=form();if(!f)return;var t=on(),C=calc(T.log);f.classList.toggle("tkm",t);
  var w=document.getElementById("vmw");if(w)w.innerHTML=sw();
- var g=document.getElementById("tkgo");if(g){g.hidden=!t;g.innerHTML=t?(started()?'<button type="button" class="tkbig" data-a="tkopen">'+ic("bars")+'Open score tracker</button>':ready()?'<button type="button" class="tkbig gold" data-a="tkopen">'+ic("play")+'Start score tracker</button>':'<p class="mute">Choose both squads, then start the score tracker.</p>'):""}
+ var g=document.getElementById("tkgo");if(g){g.hidden=!t;g.innerHTML=t?(started()&&!gameBad()?'<button type="button" class="tkbig" data-a="tkopen">'+ic("bars")+'Open score tracker</button>':ready()&&gameBad()?'<p class="ferr">'+WARN+'<span>Fix the squad problems shown above to use the score tracker.</span></p>':ready()?'<button type="button" class="tkbig gold" data-a="tkopen">'+ic("play")+'Start score tracker</button>':'<p class="mute">Choose both squads, then start the score tracker.</p>'):""}
  var ch=false;["red","blue"].forEach(function(c){var i=f.elements[c+"v"];if(!i)return;i.readOnly=t;i.placeholder=t?"Tracker":"VP";
   if(t){var v=started()?String(C[c].tot):"";if(i.value!==v){i.value=v;ch=true}}
   var b=document.getElementById("tkb-"+c);if(b){b.hidden=!(t&&started());if(t&&started())b.innerHTML='<span class="tktag">From score tracker</span><span>'+esc(brk(C[c],true))+'</span>'}});
@@ -115,7 +115,7 @@ function bar(m,u){BAR={m:m,u:u,i:T.log.length};clearTimeout(BT);BT=setTimeout(fu
 function tile(c,id){var L=foes(c);for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!b.dataset.a||b.dataset.a.slice(0,2)!=="tk")return;var a=b.dataset.a,c=b.dataset.c,C,K;
  if(a==="tkmode"){MODE=b.dataset.v;setPref(MODE);if(MODE==="type"){var f=form();["red","blue"].forEach(function(x){var i=f&&f.elements[x+"v"];if(i)i.readOnly=false})}return changed()}
- if(a==="tkopen"){if(!ready())return say("Choose both squads first.");if(!on()){MODE="trk";setPref(MODE);changed()}return open()}
+ if(a==="tkopen"){if(!ready())return say("Choose both squads first.");if(gameBad())return say("Fix the squad problems shown on Log game to use the score tracker.");if(!on()){MODE="trk";setPref(MODE);changed()}return open()}
  if(a==="tkx")return done();
  if(a==="tkover"){OVER=false;return render()}
  if(a==="tkundo"){if(!T.log.length)return;var last=T.log.pop();BAR=null;if(last.t==="ph")END=true;OVER=false;changed();return}

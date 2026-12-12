@@ -851,3 +851,4 @@ h4.rsh{font-size:1.05rem;color:var(--mute)}.rsub.d2,.rsub.d3{margin-left:10px}
 .ibp{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .ibp button{border:1px solid var(--line);border-radius:6px;padding:0;background:var(--bg);cursor:pointer;overflow:hidden}
 .ibp img{display:block;width:96px;height:170px;object-fit:cover;object-position:top}
+label.lk{opacity:.5}
