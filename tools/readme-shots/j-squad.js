@@ -1,12 +1,12 @@
 const L=require('./lib.js');(async()=>{const {b,p}=await L.open();const pk=v=>p.click(`[data-a=pkt][data-v="${v}"]`);
 await p.evaluate(()=>go("sq"));await L.shot(p,'squads-1-list');
 await p.click("text=New squad");await p.fill("[name=sqn]","Gundam Spearhead");await L.shot(p,'squads-2-new');
-await p.click("[data-a=pko] >> nth=0");await p.waitForTimeout(300);
+await p.click("[data-a=pko]:visible >> nth=0");await p.waitForTimeout(300);
 for(const u of ["Gundam (RX-78-2) [ST01-U01]","GM (RGM-79) [DX01-U04]","Guntank (RX-75) [PA01-U03]"])await pk(u);
 await p.evaluate(()=>document.querySelector('[data-a=pkt][aria-pressed=true]').scrollIntoView({block:'center'}));
 await L.shot(p,'squads-3-units');
 await p.click("[data-a=pkx]:has-text('Done')");await p.waitForTimeout(300);
-await p.click("[data-a=pko] >> nth=1");await p.waitForTimeout(300);
+await p.click("[data-a=pko]:visible >> nth=1");await p.waitForTimeout(300);
 for(const t of ["Epic Shot (ST01-T01)","Bulwark Siege (PA01-T03)","Bold Stand (DX01-T04)","Sayla’s Encouragement (PA01-T05)","Formative Strength (PA01-T04)","Federation Advance (DX01-T06)"])await pk(t);
 await p.evaluate(()=>scrollTo(0,0));await L.shot(p,'squads-4-tactics');
 await p.click("[data-a=pkun]");await p.waitForTimeout(300);

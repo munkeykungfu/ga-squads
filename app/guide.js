@@ -25,8 +25,8 @@ function forget(){if(!window.caches)return;caches.delete(GC).then(function(){sav
 
 function list(){var n=all().length;
  var h='<h2>User guide</h2><p class="mute">Step-by-step pictures for every part of the app. Pick a topic, then swipe through the steps.</p>';
- var st=busy?'<span id="gdst">'+esc(msg)+'</span>':saved>=n?'<span>Pictures saved for offline · about 4 MB</span><button class="sm" data-a="gdforget">Remove</button>'
-  :'<span>'+(msg?esc(msg):saved>0?saved+' of '+n+' pictures saved. Save the rest to use the guide offline (about 4 MB).':'Pictures load as you view them. Save them all to use the guide offline (about 4 MB).')+'</span><button class="sm" data-a="gdsave">Save pictures</button>';
+ var st=busy?'<span id="gdst">'+esc(msg)+'</span>':saved>=n?'<span>Pictures saved for offline · about 4.5 MB</span><button class="sm" data-a="gdforget">Remove</button>'
+  :'<span>'+(msg?esc(msg):saved>0?saved+' of '+n+' pictures saved. Save the rest to use the guide offline (about 4.5 MB).':'Pictures load as you view them. Save them all to use the guide offline (about 4.5 MB).')+'</span><button class="sm" data-a="gdsave">Save pictures</button>';
  h+='<div class="gdsv">'+st+'</div><div class="gdl">';
  GUIDE.forEach(function(t,i){h+='<button class="gdc" data-a="gdopen" data-v="'+esc(t.id)+'"><img src="'+src(t.steps[0][0])+'" alt="" loading="lazy"><span class="t"><b>'+esc(t.area)+'</b><span>'+esc(t.title)+'</span></span><span class="n">'+t.steps.length+' steps</span></button>'});
  return h+'</div>'}

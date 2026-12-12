@@ -42,4 +42,14 @@ await sec('scn',async()=>{await p.evaluate(()=>go("scn"));await W();await shot('
  const btn=await p.$$('#app button');let hit=null;for(const x of btn){const t=await x.innerText();if(/Sleeping Leviathan/.test(t)){hit=x;break}}await hit.click();await W(800);await top();await shot('scn-detail');
  await p.evaluate(()=>scrollBy(0,700));await W();await shot('scn-detail-2');await p.evaluate(()=>scrollBy(0,700));await W();await shot('scn-detail-3');});
 await sec('col',async()=>{await p.evaluate(()=>go("col"));await W();await p.click('[data-a=colsw]');await W();await p.evaluate(()=>go("sq"));await W();await shot('col-4-squads');await p.click('[data-a=sqview] >> nth=0');await W();await shot('col-5-view');});
+await sec('five',async()=>{await p.evaluate(()=>go("sq"));await W();await p.click("text=New squad");await W();await p.click('[data-a=sqsz][data-v="5"]');await W();await p.fill("[name=sqn]","Zeon Strike Group");await top();await shot('five-1-editor');
+ const cr=p.locator('[data-a=pko]:visible',{hasText:'Carrier'}).first();await cr.click();await W(500);await shot('five-2-carrier');
+ await p.click("[data-a=pkx]:has-text('Done')").catch(()=>{});await W();await p.click('[data-a=sqcancel]').catch(()=>{});await W();
+ await p.evaluate(()=>go("sq"));await W();await p.click('[data-a=sqf][data-v="5"]');await W();await top();await shot('five-3-list');
+ await p.click('[data-a=sqview] >> text=OSO Recommended Blue');await W(500);await top();await shot('five-4-oso');
+ await p.click('[data-a=sqf][data-v="0"]').catch(()=>{});
+ await p.evaluate(()=>go("log"));await W();const o=await p.$$eval('[name=s] option',a=>a.map(x=>x.textContent));console.log(o.join('|'));
+ await p.selectOption('[name=s]',{label:'Operation Star One'});await W();await top();await shot('five-5-log');
+ await p.selectOption("[name=redp]","Alex");await p.selectOption("[name=redsq]",{label:"OSO Recommended Red"}).catch(e=>console.log('nored'));await p.selectOption("[name=bluep]","Sam");await p.selectOption("[name=bluesq]",{label:"OSO Recommended Blue"}).catch(e=>console.log('noblue'));await W();
+ await p.evaluate(()=>{const e=document.querySelector('[name=redp]');e.scrollIntoView({block:'start'});scrollBy(0,-140)});await shot('five-6-red');});
 await b.close()})();

@@ -5,7 +5,7 @@ if(!only||only=='home'){await p.evaluate(()=>go("home"));await L.shot(p,'home');
  await p.click('#mbtn');await W();await L.shot(p,'menu');await p.keyboard.press('Escape');await p.evaluate(()=>go("home"));}
 if(!only||only=='col'){await p.evaluate(()=>go("col"));await L.shot(p,'col-1-sets');
  await p.click('[data-a=colsw]');await W();await L.shot(p,'col-2-on');
- await p.evaluate(()=>go("sq"));await p.click("text=New squad");await p.click("[data-a=pko] >> nth=0");await W();
+ await p.evaluate(()=>go("sq"));await p.click("text=New squad");await p.click("[data-a=pko]:visible >> nth=0");await W();
  await p.click("[data-a=pkun]");await W();await sc('[data-a=pkun]',-20);await L.shot(p,'col-3-picker');
  await p.click("[data-a=pkx]:has-text('Done')");await p.click('[data-a=sqcancel]').catch(()=>{});
  await p.evaluate(()=>go("col"));await p.click('[data-a=colsw]');await W();}
