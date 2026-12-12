@@ -118,13 +118,14 @@ function prow(f,p,k,n,l,big){return '<button type="button" class="pkrow'+(big?" 
 function plrow(c){return '<details class="pld" data-p="'+c+'"><summary></summary><div class="pldb"></div></details>'}
 function vals(f,p,k,n){var a=[];for(var i=0;i<n;i++){var s=f.elements[p+k+i];if(s&&s.value)a.push(s.value)}return a}
 function paintPl(){var f=$("#gf");if(!f)return;document.querySelectorAll(".pld").forEach(function(d){var p=d.dataset.p,rows="",n=0,t=0;
+ var lk=sideBad(p).length>0;
  for(var i=0;i<9;i++){var s=f.elements[p+"t"+i],c=f.elements[p+"pl"+i];if(!s||!s.value||!c)continue;t++;if(c.checked)n++;var v=s.value,y=ty(v);
   rows+='<button type="button" class="plr'+(c.checked?" on":"")+'" data-a="plt2" data-p="'+p+'" data-i="'+i+'" aria-pressed="'+c.checked+'">'+thumb(v,"tt")+'<span class="tn"><b>'+esc(cname(v))+'</b><span class="ty-'+y+'">'+(TN[y]||"")+'</span></span><span class="tick">'+(c.checked?ic("check"):"")+'</span></button>'}
- d.querySelector("summary").innerHTML='<span class="pkl"><b>Played</b><span>'+(t?(n?n+" of "+t+" played":"Tap to mark the cards you play"):"Choose tactics first")+'</span></span>'+ic("down");
- d.querySelector(".pldb").innerHTML=rows||'<p class="mute">Choose tactics cards first.</p>'})}
+ d.querySelector("summary").innerHTML='<span class="pkl"><b>Played</b><span>'+(t?(lk?"Fix the squad problems first":n?n+" of "+t+" played":"Tap to mark the cards you play"):"Choose tactics first")+'</span></span>'+ic("down");
+ d.querySelector(".pldb").innerHTML=lk&&t?'<p class="ferr">'+WARN+'<span>'+esc(lockTxt(p))+'</span></p>':rows||'<p class="mute">Choose tactics cards first.</p>'})}
 function paint(){paintPl();document.querySelectorAll(".pkrow").forEach(function(b){var f=document.getElementById(b.dataset.f||"gf");if(!f)return;var p=b.dataset.p,k=b.dataset.k;
  if(b.classList.contains("pl")){var t=vals(f,p,"t",9),n=0;for(var i=0;i<9;i++){var s=f.elements[p+"t"+i],c=f.elements[p+"pl"+i];if(s&&s.value&&c&&c.checked)n++}
-  b.innerHTML='<span class="pkl"><b>Played</b><span>'+(t.length?(n?n+(n===1?" card":" cards")+" played":"Tap to mark the cards you played"):"Choose tactics first")+'</span></span>'+ic("chev");b.disabled=!t.length;return}
+  b.innerHTML='<span class="pkl"><b>Played</b><span>'+(t.length?(sideBad(p).length?"Fix the squad problems first":n?n+(n===1?" card":" cards")+" played":"Tap to mark the cards you played"):"Choose tactics first")+'</span></span>'+ic("chev");b.disabled=!t.length||sideBad(p).length>0;return}
  var N=+b.dataset.n,v=vals(f,p,k,N),cls=k==="u"?"tu":"tt",th="";
 // a tactic that can't be used here (wrong scenario in Log game, outside the Challenger Cup pool in a registration) gets a red ! flag
  var flag=function(x){var t0=thumb(x,cls),bad=k==="t"&&(f.id==="gf"?scnClash(x):f.id==="tf"&&!inPool(x));return bad?'<span class="cw" title="Needs '+esc(tscn(x))+'">'+t0+'<b class="bd" aria-hidden="true">!</b></span>':t0};
@@ -141,7 +142,7 @@ function subOf(f,p){var e=f.elements,g=function(n){var x=e[n];if(!x)return"";if(
 function open(b){var f=document.getElementById(b.dataset.f);if(!f)return;
  var c=b.dataset.p,k=b.dataset.k,m=/^q(\d)$/.exec(c),side=c==="red"?"Red ":c==="blue"?"Blue ":m?"Squad "+(+m[1]+1)+" ":"Squad ";
  P={m:"pick",f:b.dataset.f,p:c,k:k,n:+b.dataset.n,title:side+(k==="u"?"units":"tactics"),sub:subOf(f,c),q:"",ty:"",un:false};show()}
-function openPl(c){P={m:"pl",f:"gf",p:c,title:(c==="red"?"Red":"Blue")+" tactics played",sub:subOf($("#gf"),c)};show()}
+function openPl(c){if(sideBad(c).length)return say(lockTxt(c));P={m:"pl",f:"gf",p:c,title:(c==="red"?"Red":"Blue")+" tactics played",sub:subOf($("#gf"),c)};show()}
 function show(){var d=$("#pk");if(!d){d=document.createElement("div");d.id="pk";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.appendChild(d)}
  d.setAttribute("aria-label",P.title);document.body.classList.add("pko");try{if(!(history.state&&history.state.pk))history.pushState({pk:1},"")}catch(e){}render();var x=d.querySelector(".pkh button");if(x)x.focus()}
 function close(){var d=$("#pk");if(d)d.remove();P=null;document.body.classList.remove("pko");paint()}
@@ -192,6 +193,7 @@ document.addEventListener("click",function(e){
  if(a==="sqback"){sqv="";return go("sq")}
  if(a==="tsview"){tsv=b.dataset.i;tse=null;return go("tour")}
  if(a==="tsback"){tsv="";return go("tour")}
+ if((a==="plt2"||a==="plt")&&sideBad(a==="plt"?P&&P.p:b.dataset.p).length)return say(lockTxt(a==="plt"?P.p:b.dataset.p));
  if(a==="plt2"){var cb=$("#gf").elements[b.dataset.p+"pl"+b.dataset.i];if(cb){cb.checked=!cb.checked;fire(cb)}return paintPl()}
  if(a==="tdraw"&&TD){TD.hand=TD.hand.concat(TD.deck.splice(0,+b.dataset.n));return tdPaint()}
  if(a==="tdplay"&&TD){var k=+b.dataset.i;TD.pl[k]=!TD.pl[k];return tdPaint()}
