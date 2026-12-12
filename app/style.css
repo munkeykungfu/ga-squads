@@ -810,9 +810,9 @@ h4.rsh{font-size:1.05rem;color:var(--mute)}.rsub.d2,.rsub.d3{margin-left:10px}
 .fbinfo{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:4px 12px 10px}
 .fbinfo .row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;color:var(--ink);font:inherit;padding:0;text-align:left;cursor:pointer}
 .fbinfo .row b{flex:1}
-.tg{width:46px;height:28px;border-radius:14px;background:var(--ink);position:relative;flex:none}
-.tg::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:11px;background:var(--gold)}
-.tg.off{background:var(--line)}.tg.off::after{left:3px;right:auto;background:var(--panel)}
+.fbinfo .tg{width:46px;height:28px;border-radius:14px;background:var(--ink);position:relative;flex:none}
+.fbinfo .tg::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:11px;background:var(--gold)}
+.fbinfo .tg.off{background:var(--line)}.fbinfo .tg.off::after{left:3px;right:auto;background:var(--panel)}
 .fbinfo dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:2px 0 0;font-size:.85rem}
 .fbinfo dt{color:var(--mute)}.fbinfo dd{margin:0}
 .fbsend{width:100%;min-height:52px}
@@ -865,3 +865,12 @@ h2 .szt{font-size:.8rem;vertical-align:5px}
 .rech{margin-top:22px}
 .pth.cr{grid-template-columns:repeat(4,minmax(0,1fr))}.pkrow.big .pth.cr{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pg.cr{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.ugr.cr{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+/* Bandai card errata (errata.js): gold tag on tiles and the viewer title, box at the top of card details */
+.erT{display:inline-flex;align-items:center;gap:4px;font:700 .72rem Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:#16202e;border-radius:3px;padding:1px 7px;white-space:nowrap;vertical-align:middle}
+.erT svg{width:12px;height:12px;flex:none}
+.erBox{border:1px solid var(--gold);border-left:5px solid var(--gold);background:var(--goldbg);border-radius:8px;padding:10px 12px;margin:10px 0 12px}
+.erBox h4{margin:0 0 6px;font:700 1.1rem "Barlow Condensed",Impact,sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.erBox ol{margin:0 0 6px;padding-left:20px}.erBox li{margin:0 0 4px}
+.erBox .erAct{margin:6px 0 0}.erBox .erAct button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.erBox .mute{font-size:.8rem;margin:6px 0 0}
+.erFix{font:700 .7rem Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);border:1px dashed var(--gold);border-radius:3px;padding:0 5px}

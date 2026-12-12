@@ -60,6 +60,7 @@ Used as a left stripe on chips, dropdowns, table cells and card thumbnails (`.ty
 | `#c9d1db` | Close icon in the sidebar header |
 | `#ffe58a` / `#7a6000` | Search match highlight (`mark`), light / dark |
 | `#8e2fb5`, `#efe3f6`, `#f6eefb`, `#5b1d78` (dark: `#2a1a33`, `#e3c3f3`) | Purple "custom card" badge and notes, so homebrew cards are never mistaken for official ones |
+| `--gold` / `--goldbg` with `#16202e` text | Card errata (`errata.js`): gold ERRATA tag with a warning icon on Cards tiles and the card viewer title, gold-edged box at the top of card details, dashed gold CORRECTED tag on changed weapons and abilities |
 | `rgba(16,22,31,.55)` | Dimmed veil behind the open sidebar |
 
 ### 2.4 Custom card colours (Card workshop, `cards.css`)
