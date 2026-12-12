@@ -5,7 +5,7 @@
 // also saved as side.dw (draw order) for History.
 // While a game is in progress (a hand drawn, the score tracker started, or anything changed on the form)
 // the whole form is kept on the phone (ga-hand), so a reload, the back button or closing the app doesn't
-// lose the game. It is cleared when the game is saved, cancelled or discarded. score.js (ST) keeps its
+// lose the game. It is cleared when the game is saved, cancelled or discarded (on Log game, or with the bin on Home's Resume card). score.js (ST) keeps its
 // tracker in the same draft.
 // Loaded after ui.js and before app.js; app.js calls HD.form() after it draws the Log game form.
 var HD=(function(){
@@ -105,6 +105,9 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="hdmode"){FM=b.dataset.v;setPref(FM);if(FM==="draw")["red","blue"].forEach(sync);store();return paint()}
  if(a==="hdreset"){if(ARM!=="reset"){ARM="reset";return paint()}ARM="";clear();ge="";return go("log","Game in progress discarded.")}
  if(a==="hdresume"){var dr=draft();ge=dr&&dr.ge||"";return go("log")}
+ if(a==="hdask")return ask();
+ if(a==="hdkeep"){var sh=document.getElementById("hdsh");if(sh)sh.remove();var rx=document.querySelector("[data-a=hdask]");if(rx)rx.focus();return}
+ if(a==="hdkill"){var d0=draft(),sh2=document.getElementById("hdsh");if(sh2)sh2.remove();clear();ge="";return go("home",d0&&d0.ge?"Changes discarded.":"Game in progress discarded.")}
  if(a==="hdo")return open(c);
  if(a==="hdx")return done();
  if(a==="hdhide"){HIDE=!HIDE;return render()}
@@ -114,6 +117,27 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="hddraw"){var n=Math.min(+b.dataset.n||1,s.left);if(n<1)return;if(!s.n)h.log.push({d:n});else h.log.push(b.dataset.ph&&!s.p2?{d:n,ph:2}:{d:n});return changed(c)}
  if(a==="hdplay"){var i=+b.dataset.i;if(s.hand.indexOf(i)<0)return;h.log.push({p:i});return changed(c)}
  if(a==="hdundo"){h.log.pop();return changed(c)}});
+// ---------- Home: which game is in progress, and discarding it ----------
+// info(): what the saved draft holds, read from the form snapshot (player names, scenario, score, played ticks) and the tracker log
+function info(){var d=draft();if(!d)return null;var v={};d.f.forEach(function(e){v[e[0]]=e[1]});
+ var nm=function(c){return (v[c+"p"]==="__new"?String(v[c+"pn"]||""):String(v[c+"p"]||"")).trim()};
+ var pl=0;Object.keys(v).forEach(function(k){if(v[k]===true&&/^((red|blue)pl\d+|pp-(red|blue)-\d+)$/.test(k))pl++});
+ var lg=d.tk&&Array.isArray(d.tk.log)?d.tk.log:[];
+ return{ge:d.ge||"",red:nm("red"),blue:nm("blue"),s:String(v.s||""),fmt:window.FMT&&FMT[v.fmt]?FMT[v.fmt].n:"",rv:String(v.redv==null?"":v.redv),bv:String(v.bluev==null?"":v.bluev),pl:pl,tk:lg.length>0,ph:lg.filter(function(e){return e&&e.t==="ph"}).length}}
+function who(i,html){var r=html?'<span class="cr">'+esc(i.red)+'</span>':i.red,b=html?'<span class="cb">'+esc(i.blue)+'</span>':i.blue;return i.red&&i.blue?r+" v "+b:i.red?r:i.blue?b:""}
+// the Home card's second line: "Tom v Liam · Operation Gravedigger"
+function line(){var i=info();if(!i)return"";var t=[who(i),i.s].filter(Boolean).join(" · ");return t||"Carry on where you left off"}
+// the confirmation: a .sheet, so the phone's back button closes it (nav.js)
+function ask(){var i=info();if(!i)return;var o=document.getElementById("hdsh");if(o)o.remove();
+ var sc=i.rv!==""||i.bv!==""?"score so far "+(i.rv||0)+"–"+(i.bv||0):"";
+ var det=[i.fmt,i.s,i.tk?(i.ph>=2?"both Phases scored":"Phase "+(i.ph+1)):"",sc,i.pl?i.pl+(i.pl===1?" tactic":" tactics")+" played":""].filter(Boolean).join(" · ");
+ var d=document.createElement("div");d.className="sheet mid";d.id="hdsh";d.addEventListener("click",function(ev){if(ev.target===d)d.remove()});
+ d.addEventListener("keydown",function(ev){if(ev.key==="Escape")d.remove()});
+ d.innerHTML='<div role="alertdialog" aria-modal="true" aria-labelledby="hdsht" aria-describedby="hdshd"><h3 id="hdsht">'+(i.ge?"Discard your changes?":"Discard game in progress?")+'</h3>'
+  +'<p id="hdshd">'+(i.ge?"Your edits to this game haven’t been saved. The game in History stays as it was.":"This game hasn’t been saved. Discarding it can’t be undone.")+'</p>'
+  +'<div class="hdsum"><b>'+(who(i,true)||"No players picked yet")+'</b>'+(det?'<span>'+esc(det)+'</span>':"")+'</div>'
+  +'<div class="bt2"><button type="button" class="sm" data-a="hdkeep">Keep playing</button><button type="button" class="go dz" data-a="hdkill">'+(i.ge?"Discard changes":"Discard game")+'</button></div></div>';
+ document.body.appendChild(d);d.querySelector("button[data-a=hdkeep]").focus()}
 // a back press closes the Hand screen; one that only closes the card viewer on top of it doesn't
 window.addEventListener("popstate",function(){if(OPEN&&!(history.state&&history.state.pk))shut()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&OPEN&&!document.getElementById("lb"))done()});
@@ -125,7 +149,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 // end of Phase 1 from the score tracker: deal the 3 new cards to each hand that hasn't had them
 function p2(){["red","blue"].forEach(function(c){var h=live(c);if(!h)return;var s=st(h);if(s.p2||!s.left)return;h.log.push({d:Math.min(3,s.left),ph:2});sync(c,true)});store();UI.paint();paint()}
 function canP2(){return FM==="draw"&&["red","blue"].some(function(c){var h=live(c),s=h&&st(h);return s&&!s.p2&&s.left>0})}
-return{form:onForm,paint:paint,clear:clear,keep:store,keeping:keeping,pending:function(){return!!draft()},p2:p2,canP2:canP2,
+return{form:onForm,paint:paint,clear:clear,keep:store,keeping:keeping,pending:function(){return!!draft()},line:line,p2:p2,canP2:canP2,
  // cards drawn by side c, in draw order, for saving with the game (null in Mark played mode)
  drawn:function(c){var h=FM==="draw"&&live(c);return h?h.order.slice(0,st(h).n):null},
  on:function(){return FM==="draw"}};
