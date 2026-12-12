@@ -810,9 +810,9 @@ h4.rsh{font-size:1.05rem;color:var(--mute)}.rsub.d2,.rsub.d3{margin-left:10px}
 .fbinfo{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:4px 12px 10px}
 .fbinfo .row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;color:var(--ink);font:inherit;padding:0;text-align:left;cursor:pointer}
 .fbinfo .row b{flex:1}
-.tg{width:46px;height:28px;border-radius:14px;background:var(--ink);position:relative;flex:none}
-.tg::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:11px;background:var(--gold)}
-.tg.off{background:var(--line)}.tg.off::after{left:3px;right:auto;background:var(--panel)}
+.fbinfo .tg{width:46px;height:28px;border-radius:14px;background:var(--ink);position:relative;flex:none}
+.fbinfo .tg::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:11px;background:var(--gold)}
+.fbinfo .tg.off{background:var(--line)}.fbinfo .tg.off::after{left:3px;right:auto;background:var(--panel)}
 .fbinfo dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:2px 0 0;font-size:.85rem}
 .fbinfo dt{color:var(--mute)}.fbinfo dd{margin:0}
 .fbsend{width:100%;min-height:52px}
