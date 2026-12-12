@@ -4,7 +4,7 @@ Unofficial Gundam Assemble resource hub.
 
 A free phone app for **Gundam Assemble** players. Use it to build squads, record your games, see who's winning, and look up every card and scenario. It's handy at the table, and it works without an internet connection.
 
-**Open the app:** https://munkeykungfu.github.io/gundam-assemble-squad-app/
+**Open the app:** https://munkeykungfu.github.io/ga-squads/
 
 > This is a fan-made app. It is not made by, endorsed by or affiliated with Bandai Namco or BANDAI SPIRITS. Gundam Assemble, its card art and its card text belong to their owners. Sharp card images are loaded from Bandai's official card list website.
 
@@ -78,7 +78,7 @@ It's a web app, so there's nothing to download from an app store. Once added to 
 
 ### Android (Chrome)
 
-1. Open **Chrome** and go to https://munkeykungfu.github.io/gundam-assemble-squad-app/
+1. Open **Chrome** and go to https://munkeykungfu.github.io/ga-squads/
 2. Tap the **⋮** menu (top right).
 3. Tap **Add to Home screen** (on some phones it says **Install app**), then **Install** or **Add**.
 4. The **GA** icon appears on your home screen. Open it from there from now on.
@@ -557,7 +557,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
 
 ### What's where
 
-    app/                 the app itself, served at https://munkeykungfu.github.io/gundam-assemble-squad-app/
+    app/                 the app itself, served at https://munkeykungfu.github.io/ga-squads/
       index.html         top bar and side menu
       style.css
       app.js             main app
