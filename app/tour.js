@@ -46,9 +46,17 @@ function gameChk(c,p,ts,note){var f=$("#gf");if(!f)return p;DK[c]={p:p,ts:ts,not
  cl.forEach(function(t){all.push(cname(t)+" only works in "+tscn(t)+". This game is "+s+".")});
  if(e){e.hidden=!(cl.length&&man);e.innerHTML=cl.length?'<span class="ic">'+WARN+'</span><span>'+cl.map(function(t){return '<b>'+esc(cname(t))+'</b> only works in <b>'+esc(tscn(t))+'</b>.'}).join(" ")+' This game is '+esc(s)+'. Change the scenario or swap the card to save.</span>':""}
  document.querySelectorAll("#pool-"+c+" input[name^=pt-]").forEach(function(x){x.closest("label").classList.toggle("scx",scnClash(x.value)&&!scnOld(c,x.value))});
+ DK[c].bad=all.filter(function(x){return!/^Choose a player or enter a new name\./.test(x)}); // unit and card problems only: these lock Played, the hand draw and the score tracker
  if(f.elements[c+"v"].value.trim()==="")all.push("Enter a VP score.");
  var shown=man?all.filter(function(x){return!/ only works in .+\. This game is /.test(x)}):all,ce=$("#chk-"+c);
  ce.textContent=(shown.length?shown.join("\n"):all.length?"Can’t save yet: see the scenario warning above.":"Deck is valid.")+(note||"");ce.className="chk"+(all.length?"":" ok");return all}
+// a side with invalid units or cards can't mark played cards, draw a hand or use the score tracker
+function sideBad(c){var d=DK[c];return $("#gf")&&d&&d.bad?d.bad:[]}
+function gameBad(){return sideBad("red").length>0||sideBad("blue").length>0}
+function lockTxt(c){return(c==="red"?"Red":"Blue")+"’s squad has problems (shown under it). Fix them to mark played cards."}
+function lockPaint(){var f=$("#gf");if(!f)return;["red","blue"].forEach(function(c){var b=sideBad(c).length>0;document.querySelectorAll("#pool-"+c+" input[name^=pp-]").forEach(function(x){x.disabled=b;x.closest("label").classList.toggle("lk",b)})});
+ UI.paint();if(window.ST)ST.paint();if(window.HD)HD.paint()}
+document.addEventListener("change",function(e){var t=e.target;if(t&&t.form&&t.form.id==="gf")setTimeout(lockPaint,0)});
 function gameChkAgain(c){var d=DK[c];return d?gameChk(c,d.p,d.ts,d.note):[]}
 function scnErr(){var f=$("#gf"),e=$("#scnerr");if(!f||!e)return;var bad=!f.elements.s.value;e.hidden=!bad;f.elements.s.classList.toggle("bad",bad)}
 function regCheck(reg){var F=FMT[reg.fmt||"cc"].reg,out={sq:[],all:[]},U={},T={};
