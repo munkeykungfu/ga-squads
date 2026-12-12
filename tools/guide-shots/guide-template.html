@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GA SQUADS user guide</title>
+<meta name="claude:search" content="A visual user guide for the GA SQUADS Gundam Assemble companion app. Each area of the app has a numbered board of phone screens with short captions, from building a squad and logging a game to sync, PDF export and rules lookup. Like a picture walkthrough or illustrated manual.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceff3,#10161f);--pn:light-dark(#fff,#19222e);--ink:light-dark(#16202e,#e8edf3);--mu:light-dark(#5d6b7c,#98a6b7);--ln:light-dark(#cfd6df,#2c3947);--gold:#e8a900;--red:#c4161c;--blue:#0a58ad;--hd:#16202e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:64px;scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+header{background:var(--hd);color:#fff;padding:44px 20px 40px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header .w{padding:0}
+h1{font:700 clamp(40px,7vw,64px)/1.02 "Barlow Condensed",Impact,sans-serif;margin:0 0 8px}
+.pips{display:flex;gap:8px;margin:0 0 18px}.pips i{width:42px;height:6px;border-radius:3px;background:var(--red)}.pips i:nth-child(2){background:var(--gold)}.pips i:nth-child(3){background:#3d8ae0}
+header p{max-width:720px;margin:0;color:#c7d0dc;font-size:1.08rem}
+nav{position:sticky;top:0;z-index:5;background:var(--pn);border-bottom:1px solid var(--ln)}
+nav .w{display:flex;gap:6px;overflow-x:auto;padding:10px 20px;scrollbar-width:thin}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem;padding:6px 12px;border-radius:999px;border:1px solid var(--ln)}
+nav a:hover,nav a:focus-visible{border-color:var(--gold);outline:none;background:color-mix(in srgb,var(--gold) 15%,transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:28px auto 8px}
+.cd{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.cd:hover,.cd:focus-visible{border-color:var(--gold);outline:none}
+.cd b{grid-row:span 2;width:40px;height:40px;border-radius:20px;background:var(--gold);color:#16202e;font:700 1.25rem "Barlow Condensed";display:flex;align-items:center;justify-content:center}
+.cd span{font-weight:700}.cd small{color:var(--mu);font-size:.85rem;line-height:1.3}
+section{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:24px;margin:24px auto}
+.ar{margin:0;color:var(--mu);font-weight:600;font-size:.9rem}.ar em{font-style:normal;background:var(--gold);color:#16202e;border-radius:4px;padding:1px 8px;font-size:.8rem;margin-left:6px}
+h2{font:700 clamp(28px,4vw,40px)/1.05 "Barlow Condensed",Impact,sans-serif;margin:2px 0 6px}
+.ld{margin:0 0 12px;color:var(--mu);max-width:70ch}
+.st{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 16px;font-size:.9rem}.st b{display:inline-flex;width:22px;height:22px;border-radius:11px;background:var(--gold);color:#16202e;align-items:center;justify-content:center;font-size:.78rem;margin-right:2px}
+section img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--ln)}
+h3.sep{font:700 2rem/1.1 "Barlow Condensed";margin:48px 0 0}.sep+p{color:var(--mu);margin:4px 0 0}
+footer{color:var(--mu);font-size:.85rem;padding:30px 20px 50px;text-align:center}
+</style></head><body>
+<header><div class="w"><h1>GA SQUADS user guide</h1><div class="pips" aria-hidden="true"><i></i><i></i><i></i></div><p>A picture walkthrough for every part of the app. Each board follows one job from start to finish, a screen at a time. Tap a board to open it full size.</p></div></header>
+<nav aria-label="Guide sections"><div class="w">%NAV%</div></nav>
+<main class="w">
+<div class="grid">%CARDS%</div>
+%SECTIONS%
+<h3 class="sep" id="earlier">Earlier boards</h3><p>Journey boards made while planning features. The real versions are above.</p>
+%OLD%
+</main>
+<footer>Made-up players and games. Screens from the real app, December 2026. GA SQUADS is a fan-made app, not affiliated with Bandai Namco or BANDAI SPIRITS.</footer>
+</body></html>

@@ -162,6 +162,8 @@ At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto fo
 
 Each walkthrough below follows one job from start to finish, a screen at a time. *(Made-up players and games.)*
 
+The app has the same walkthroughs, and more, under **Help > User guide**: pick a topic and swipe through the steps. Each page also has a *See how it works* link at the bottom.
+
 - [Build a squad](#build-a-squad)
 - [Log a game with a tactics hand and the Score tracker](#log-a-game-with-a-tactics-hand-and-the-score-tracker)
 - [Make a custom card](#make-a-custom-card)
