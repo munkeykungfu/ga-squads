@@ -31,7 +31,7 @@ function dev(ua){ua=ua||"";var a=/Android [\d.]+/.exec(ua),i=/(iPhone|iPad)[^;)]
  var os=a?a[0]:i?i[0].replace(/_/g,".").replace(/ CPU.*OS/," iOS"):/Windows/.test(ua)?"Windows":/Mac OS X/.test(ua)?"Mac":"";
  var br=c?({CriOS:"Chrome",FxiOS:"Firefox",Edg:"Edge",Version:"Safari"}[c[1]]||c[1])+" "+c[2]:"";return [os,br].filter(Boolean).join(" · ")}
 function info(){var inst=false;try{inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){}
- return{v:ver().replace("App version ",""),ua:String(navigator.userAgent||"").slice(0,300),inst:inst,th:typeof curTheme==="function"?curTheme():"",scr:innerWidth+"x"+innerHeight}}
+ return{v:ver().replace("App version ",""),ua:String(navigator.userAgent||"").slice(0,300),inst:inst,th:document.documentElement.dataset.theme||"auto",scr:innerWidth+"x"+innerHeight}}
 
 // ---------- pictures: shrink on the phone before sending ----------
 function shrink(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();
@@ -71,7 +71,7 @@ function send(){var r=build(),e=check(r);if(e){say(e);return}
 function seg(list,cur,a){return '<div class="segc" role="group">'+list.map(function(x){return '<button type="button" data-a="'+a+'" data-v="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+esc(x[1])+'</button>'}).join("")+'</div>'}
 function opt(l){return ' <span class="fbo2">(optional)</span>'+(l||"")}
 function picsHTML(lbl){return '<div><span class="lbl">'+lbl+'</span><div class="fbup">'+pics.map(function(s,i){return '<div class="fbt"><img alt="Picture '+(i+1)+'" src="'+s+'"><button type="button" class="x" data-a="fbpx" data-i="'+i+'" aria-label="Remove picture '+(i+1)+'">'+sv("x")+'</button><span class="sz">'+kb(s)+' KB</span></div>'}).join("")
- +(pics.length<MAXP?'<label class="fbadd">'+sv("plus")+'<span>Add picture</span><input type="file" accept="image/*" multiple data-fb="file"></label>':'')+'</div>'}
+ +(pics.length<MAXP?'<label class="fbadd">'+sv("plus")+'<span>Add picture</span><input type="file" accept="image/*" multiple data-fb="file"></label>':'')+'</div></div>'}
 function page(){
  if(sent){var s=sent,b=s.back&&s.back.t&&s.back.t!=="fb"?s.back:null;
   return '<div class="fbok"><div class="big">'+sv("check")+'</div><h2>'+(s.wait?"Saved, it’ll send soon":"Thanks, "+(s.k==="idea"?"idea":"report")+" sent")+'</h2>'

@@ -120,7 +120,7 @@ Inputs are always 16px so Android and iOS do not zoom on focus.
 | Top bar | Sticky, `--panel` background, 1px `--line` bottom border; menu button left, GA SQUADS banner centre (hidden on Home), cloud button right |
 | Sidebar (drawer) | Slides in from the left, width `min(304px, 86vw)`, shadow `8px 0 24px rgba(0,0,0,.25)`, 160ms slide, no motion if reduced motion is on |
 | Sidebar header | Navy strip (`#16202e` light, `#0b1018` dark) with logo, GA SQUADS and pips |
-| Navigation groups | Home, then **Play** (Log game, History, Tournament), **Build** (Squads, Cards, Collection, Card workshop), **Learn** (Scenarios, Rules, Stats) |
+| Navigation groups | Home, then **Play** (Log game, History, Tournament), **Build** (Squads, Cards, Collection, Card workshop), **Learn** (Scenarios, Rules, Stats), **Help** (Report a bug, Suggest a feature, My reports, plus Inbox for the owner with a red count) |
 | Sidebar foot | Light / Dark / Auto switch, Sync and backup card |
 | Home | Full banner, short intro, big "Log a game" button, Recent games / Stats switch, disclaimer |
 | Grids | Auto-fit columns: stat tiles min 150px, form rows min 200px, cards min 260px; Red/Blue sides in 2 columns |
@@ -179,6 +179,13 @@ Accent borders: stat tiles and the test draw panel have a 4px gold top border; R
 | **Card picker** | Grid of card images with type filters; cards that can't be used are greyed out (`grayscale(1)`, opacity .45) with a reason, and sit in a collapsed "Unavailable (N)" section |
 | **Played tick** | Small gold circle with a navy check |
 | **Status message** (`#msg`) | Sticky under the top bar, muted text |
+| **Page footer link** (`.fbfoot`) | Every page except Home and the report pages: hairline above, speech-bubble icon, "Something not right on this page?" with blue Report a bug · Suggest a feature links |
+| **Picture tiles** (`.fbup`) | 3 columns of 9:16 tiles, radius 8px; a picture has a round dark remove button top right and its size bottom left; the add tile is a dashed 2px `--line` border with a plus |
+| **Choice chips** (`.fbchips`) | Pill buttons, `--panel` with 1px border; selected is `--ink` with `--bg` text |
+| **Switch** (`.tg`) | 46 x 28px track, `--ink` with a gold knob when on, `--line` with a `--panel` knob when off |
+| **Report rows** (`.fbl`, `.ibx`) | `--panel` rows with a 6px side bar: red for bugs, blue for ideas; small uppercase type + reference above the title |
+| **Status pill** (`.st`) | New red, Seen blue tint, Planned gold tint, Fixed green `#2f9446`, Sent / Not planned grey outline |
+| **Count badge** (`.nb`) | Red pill with white bold number (Inbox count) |
 
 ### Icons
 
