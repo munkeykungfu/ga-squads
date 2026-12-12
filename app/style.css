@@ -852,3 +852,12 @@ h4.rsh{font-size:1.05rem;color:var(--mute)}.rsub.d2,.rsub.d3{margin-left:10px}
 .ibp button{border:1px solid var(--line);border-radius:6px;padding:0;background:var(--bg);cursor:pointer;overflow:hidden}
 .ibp img{display:block;width:96px;height:170px;object-fit:cover;object-position:top}
 label.lk{opacity:.5}
+/* Bandai card errata (errata.js): gold tag on tiles and the viewer title, box at the top of card details */
+.erT{display:inline-flex;align-items:center;gap:4px;font:700 .72rem Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:#16202e;border-radius:3px;padding:1px 7px;white-space:nowrap;vertical-align:middle}
+.erT svg{width:12px;height:12px;flex:none}
+.erBox{border:1px solid var(--gold);border-left:5px solid var(--gold);background:var(--goldbg);border-radius:8px;padding:10px 12px;margin:10px 0 12px}
+.erBox h4{margin:0 0 6px;font:700 1.1rem "Barlow Condensed",Impact,sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.erBox ol{margin:0 0 6px;padding-left:20px}.erBox li{margin:0 0 4px}
+.erBox .erAct{margin:6px 0 0}.erBox .erAct button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.erBox .mute{font-size:.8rem;margin:6px 0 0}
+.erFix{font:700 .7rem Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);border:1px dashed var(--gold);border-radius:3px;padding:0 5px}
