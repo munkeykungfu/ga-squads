@@ -16,6 +16,10 @@ function win(g){var a=g.red.v,b=g.blue.v;
 // a card's name without its pack number, so reprints count as the same card
 function cname(n){return String(n||"").replace(/ \[[A-Z0-9]+-U\d+A?\]$/,"").replace(/ \([A-Z0-9]+-T\d+\)$/,"")}
 function isMP(u){return!!UT[u]&&UT[u].indexOf("Mass Produced")>=0}
+// Carriers (units with the Carrier trait, e.g. White Base, Musai) are only for 5v5 games, on top of the 5 units. Every squad and scenario is 3v3 for now, so they are always blocked.
+function isCar(u){return!!UT[u]&&UT[u].indexOf("Carrier")>=0}
+function carWhy(){var s=gscn();return"Carrier: "+(s?"not eligible for "+s:"5v5 only")}
+function carProbs(us){var seen={};return us.filter(function(u){if(!isCar(u)||seen[cname(u)])return false;return seen[cname(u)]=1}).map(function(u){return cname(u)+" is a Carrier. Carriers are only used in 5v5 games"+(gscn()?", and "+gscn()+" is a 3v3 scenario":"")+". Remove it."})}
 function tsBy(id){var L=S.tsq||[];for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null}
 function regFor(ts,rd){var r=typeof ts==="string"?tsBy(ts):ts;if(!r||!rd)return null;var k=isCut(rd)?"c":"r";
  for(var i=0;i<r.regs.length;i++)if(r.regs[i][k]===rd)return r.regs[i];return null}
@@ -53,6 +57,7 @@ function regCheck(reg){var F=FMT[reg.fmt||"cc"].reg,out={sq:[],all:[]},U={},T={}
   if(ts.length!==F.t)p.push("Choose "+F.t+" tactics cards ("+ts.length+" so far).");
   us.forEach(function(u){var k=cname(u);uc[k]=(uc[k]||0)+1;if(uc[k]===2&&!isMP(u))p.push(k+" can only be in a squad once because it isn’t Mass Produced.");(U[k]=U[k]||{mp:isMP(u),q:[]});if(U[k].q.indexOf(i)<0)U[k].q.push(i)});
   ts.forEach(function(t){var k=cname(t);tc[k]=(tc[k]||0)+1;if(tc[k]===2)p.push(k+" is chosen more than once.");(T[k]=T[k]||[]);if(T[k].indexOf(i)<0)T[k].push(i)});
+  us.forEach(function(u,j){if(isCar(u)&&us.map(cname).indexOf(cname(u))===j)p.push(cname(u)+" is a Carrier. Carriers are only used in 5v5 games, and the Challenger Cup is 3v3.")});
   ts.forEach(function(t){if(!inPool(t))p.push(cname(t)+" can’t be registered: it only works in "+tscn(t)+", which isn’t in the Challenger Cup scenario pool ("+poolTxt()+").")});
   out.sq.push(p.concat(traitProbs(us,ts,"this squad’s")))});
  var nm=function(a){return a.map(function(i){return qn(reg.regs[i],i)}).join(" and ")};
@@ -102,6 +107,7 @@ function tOpts(f){var e=f.elements,i,k,j,us=[],ts=[];
   for(k=0;k<4;k++){var s=e["q"+i+"u"+k];for(j=1;j<s.options.length;j++){var o=s.options[j],a=o.value===s.value?-1:where(us,cname(o.value),i,k);
     if(a===i&&isMP(o.value))a=-1; // a Mass Produced unit can repeat inside its own squad
     var cw=a<0&&o.value!==s.value?colWhy(o.value,us[i].filter(function(x,j){return j!==k&&x&&cname(x)===cname(o.value)}).length):""; // collection switch (squad building only)
+    if(a<0&&!cw&&o.value!==s.value&&isCar(o.value))cw="Carrier: 5v5 only"; // Challenger Cup is 3v3
     o.disabled=a>=0||!!cw;o.textContent=a>=0?"⬜ "+o.dataset.n+" ("+why(a,i)+")":cw?"⬜ "+o.dataset.n+" ("+cw+")":o.dataset.n}order(s)}
   for(k=0;k<12;k++){var t=e["q"+i+"t"+k];for(j=1;j<t.options.length;j++){var p=t.options[j],r=p.dataset.r,need=!!r&&!open&&!tr[r],b=p.value===t.value?-1:where(ts,cname(p.value),i,k);
     var sx=!inPool(p.value),cw2=!sx&&!need&&b<0&&p.value!==t.value?colWhy(p.value,0):"";p.disabled=sx||need||b>=0||!!cw2;p.textContent=sx?"⬜ "+p.dataset.n+" ("+tscn(p.value)+" only)":need?"⬜ "+p.dataset.n+" (needs "+r+")":b>=0?"⬜ "+p.dataset.n+" ("+why(b,i)+")":cw2?"⬜ "+p.dataset.n+" ("+cw2+")":p.dataset.l}order(t)}}}
@@ -135,7 +141,7 @@ function setPlayed(c,pl){var f=$("#gf"),rest=(pl||[]).slice();for(var i=0;i<9;i+
 function poolDeck(c){var f=pform(c),p=[],us=poolPick(c,"u"),ts=poolPick(c,"t"),dup=null,rd="";
  if(c!=="sq"){var ps=f.elements[c+"p"],pn=f.elements[c+"pn"];pn.hidden=ps.value!=="__new";if(!(ps.value==="__new"?pn.value.trim():ps.value))p.push("Choose a player or enter a new name.")}
  if(us.length!==3)p.push("Tick 3 units ("+us.length+" ticked).");if(ts.length!==9)p.push("Tick 9 tactics cards ("+ts.length+" ticked).");
- p=p.concat(traitProbs(us,ts,"your chosen"));
+ p=p.concat(traitProbs(us,ts,"your chosen"));p=p.concat(carProbs(us));
  if(c!=="sq"&&f.elements.fmt.value==="cc"){var id=f.elements[c+"ts"].value;rd=f.elements.rd.value;dup=S.games.filter(function(g){return g.id!==ge&&g.rd===rd&&(g.red.ts===id||g.blue.ts===id)})[0]}
  var dn=dup?"\nNote: "+RDN[rd]+" for this registration is already logged ("+dup.d+").":"";if(c!=="sq")return gameChk(c,p,ts,dn);
  var e=$("#chk-"+c);e.textContent=(p.length?p.join("\n"):"Squad is valid.")+dn;e.className="chk"+(p.length?"":" ok");return p}
