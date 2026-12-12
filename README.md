@@ -19,6 +19,12 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 
 Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step).
 
+### What's new (12 December 2026)
+
+- **Report a bug or suggest a feature** from the side menu or the link at the foot of any page, with up to 3 screenshots. No sign-in needed. **My reports** shows what you sent and Liam's replies. [More below](#report-a-bug-or-suggest-a-feature).
+- **Discard a game in progress from Home**: the bin button on the **Game in progress** card shows the game's details, then **Keep playing** or **Discard game**.
+- **New address**: the app now lives at https://munkeykungfu.github.io/ga-squads/. The old link still takes you there.
+
 *(Screenshots use made-up players and games.)*
 
 ---
@@ -42,6 +48,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
   - [Card workshop](#card-workshop)
   - [Rules](#rules)
   - [Sync and backup](#sync-and-backup)
+- [Report a bug or suggest a feature](#report-a-bug-or-suggest-a-feature)
 - [Squad rules the app checks](#squad-rules-the-app-checks)
 - [Who wins: VP and ties](#who-wins-vp-and-ties)
 - [Exporting squads to PDF](#exporting-squads-to-pdf)
@@ -66,6 +73,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **Scenario guides**: maps, setup, scoring and special rules for each scenario.
 - **Rules**: the Official Core Rulebook (v1.3) as easy-to-read topic pages with what's changed highlighted, Bandai's official Q&A under each rule and on each card, the official rule updates, a glossary and a search that shows the answers.
 - **PDF export** of your squads or tournament registration, as a tidy list or as card images.
+- **Report a bug or suggest a feature** with screenshots, and see the replies under **My reports**.
 - **Works offline**, and with an optional **Google sign-in** your data syncs between devices and is backed up online.
 
 Cards included: Entry Set ST01, DX01, PA01, EX01 and EX02.
@@ -138,6 +146,7 @@ Every page has a slim bar at the top with the GA SQUADS logo. Tap **☰** (top l
 - **Play:** Log game · History · Tournament
 - **Build:** Squads · Cards · Collection · Card workshop
 - **Learn:** Scenarios · Rules · Stats
+- **Help:** Report a bug · Suggest a feature · My reports
 
 At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto follows your phone), **Sync and backup** opens sign-in, backup files and card images, and the app version is shown. The cloud button at the top right goes there too. Short messages, such as "Deleted." or a reminder of what still needs filling in, appear in a bar under the top bar.
 
@@ -467,6 +476,28 @@ Open it from **Sync and backup** at the bottom of the side menu, or the cloud bu
 
 ---
 
+## Report a bug or suggest a feature
+
+<p>
+<img src="docs/screenshots/report-1-bug.jpg" width="200" alt="Report a bug">
+<img src="docs/screenshots/report-2-idea.jpg" width="200" alt="Suggest a feature">
+<img src="docs/screenshots/report-3-mine.jpg" width="200" alt="My reports with a reply">
+</p>
+
+Open the side menu and tap **Report a bug** or **Suggest a feature** under **Help**, or tap the link at the foot of any page ("Something not right on this page?"). Anyone can send one; you don't need to sign in.
+
+- **Report a bug:** the page you came from is already filled in (change it if needed). Say what happened and, if you like, what you expected.
+- **Screenshots:** take a screenshot the usual way (on most Android phones, Power + Volume down), then tap **Add picture** and pick it. You can add up to 3, and the camera works too. The app makes each picture smaller (about 250 KB at most) before sending.
+- **Suggest a feature:** give your idea a few words, tell us more, pick which part of the app it's about and how often you'd use it. Pictures or sketches are optional.
+- **Include app details** (on unless you switch it off) adds the app version, phone and browser, whether the app is installed and the colour mode. No squads, games or names are sent.
+- **Can Liam reply to you?** is optional: an email address or Discord name.
+- After sending you get a reference like **BUG-7K2QF**. No signal? The report waits on your phone and sends by itself next time you're online.
+- **My reports** (in the menu) lists what you've sent from this phone, with its status (**Sent**, **Seen**, **Planned**, **Fixed** or **Not planned**) and any reply from Liam.
+
+For the app's owner, an **Inbox** appears in the menu (with a count of new reports) when signed in with the owner's Google account. Tap a report to see its text, pictures and app details, mark it Seen, Planned, Fixed or Not planned, and write a reply that shows under the player's My reports.
+
+---
+
 ## Squad rules the app checks
 
 **Friendly squads (Squads tab and Friendly games)**
@@ -534,6 +565,7 @@ Things that need internet:
 - Everything is stored **on your phone** in the app's storage.
 - Pictures you add to custom cards stay on your phone. They're never uploaded, even when you're signed in.
 - If you sign in, a copy is stored in a private online database linked to your Google account, which only you can read or change. The app only uses your Google account to identify you; it doesn't read your email or anything else.
+- **Bug reports and ideas** you send (the text, any pictures, the optional contact and app details) are stored in the app's online database, where only the app's owner can read them. Your phone keeps each report's private reference so it can show you the status and reply.
 - No ads, no tracking.
 - Clearing your browser's site data, or uninstalling the app, deletes the copy on the phone. If you're signed in, sign in again to get it back. If not, keep a **backup file**.
 
@@ -545,7 +577,8 @@ Things that need internet:
 - **My data is gone on a new phone**: sign in with the same Google account on the Sync and backup page, or load your backup file.
 - **A card image is blurry**: that's the small built-in image. Open it with internet once to get the sharp version, or use Save all card images.
 - **I can't save a game**: look for red messages under each player; a squad rule isn't met, or the VP are tied and the tie-break question needs answering.
-- **New cards are missing**: they get added in app updates. Ask Liam.
+- **New cards are missing**: they get added in app updates. Ask Liam, or use **Suggest a feature**.
+- **Something's broken**: tap **Report a bug** in the menu, or the link at the bottom of the page, and add a screenshot.
 - **The app says a new version is ready**: tap **Reload**, or just carry on and it's used next time you open the app.
 - **I can't save a game with a Star One card**: those cards only work on Operation Star One. Change the scenario, or untick the card.
 
@@ -563,6 +596,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       app.js             main app
       nav.js             back button handling, update bar and app version
       ui.js              side menu, theme, Home, game details, squad and registration views, card picker, test draw
+      feedback.js        Report a bug / Suggest a feature, My reports, the owner's Inbox and the page footer link
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
       collection.js      Collection page and "build from my collection" checks
@@ -576,7 +610,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       rules.js, qa.js    rulebook text and Bandai's Q&A (built by tools/, don't edit by hand)
       rules-extra.js     hand-written official rule updates added to the Rules tab (kept by rebuilds)
       rulesview.js       Rules tab
-      sync.js            Google sign-in and cloud sync (built from src/sync-src.js)
+      sync.js            Google sign-in, cloud sync and sending reports (built from src/sync-src.js)
       firebase-config.js Firebase web config and Google client id
       sw.js              service worker: offline cache
       manifest.webmanifest, icons/
@@ -592,6 +626,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
 - Sharp card images are loaded from Bandai's site and cached by the service worker.
 - `sw.js` caches the app for offline use and serves it from the phone first. Bump `V` in it whenever you change files in `app/`; the `Publish app` workflow also stamps the cache name with the commit so every publish reaches phones.
 - Data lives in `localStorage` (key `gat1`): the collection in `S.col`, custom cards in `S.cc`. Custom card pictures are in IndexedDB (`ga-cc`) and are never synced. A Log game in progress (form, hands and score tracker) is kept in `ga-hand`. Score tracker games save the tracker's event log as `g.tk` and each side's breakdown as `side.sc` ({u, g, o:[phase 1, phase 2], x, k:[[unit, times defeated]]}).
+- Reports this phone has sent are listed in `ga-reps` (id, status, reply); reports waiting for a connection, pictures included, are in `ga-rq`.
 - Run the scripts in `tools/` from the repo root.
 
 ### Updating the rules and Q&A
@@ -614,3 +649,9 @@ Google sign-in keeps a copy of everything in Firebase (Firestore, free plan), on
 
     npm i firebase@13.4.0 esbuild
     npx esbuild src/sync-src.js --bundle --minify --format=esm --outfile=app/sync.js
+
+### Bug reports and ideas
+
+Reports go to Firestore too (no sign-in needed): `reports/{id}` holds the text and app details, and each shrunk JPEG picture is its own document at `reports/{id}/pics/{0-2}`, so everything stays on the free Spark plan (Firebase Storage needs the paid Blaze plan). The id is 20 random characters made on the phone; the sender reads their report back by id, while listing, status changes and replies are only for owners. The rules in `firestore.rules` check every field and size.
+
+To make yourself the owner (shows the Inbox): sign in to the app once with your Google account, find your **User UID** in the Firebase console under Authentication > Users, then in Firestore create a collection `admins` with a document whose id is that UID (no fields needed). Publish the rules from `firestore.rules` first.
