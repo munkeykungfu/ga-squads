@@ -19,7 +19,7 @@ function cd(k){return(window.CD||{})[k]}
 // all searchable words for a card (weapon, ability and effect text)
 function words(k){var c=cd(k);if(!c)return"";var a=[c.sig,c.type,c.e,c.c,c.tok&&c.tok.n,c.tok&&"token"];
  (c.w||[]).forEach(function(w){a.push(w.n,w.e,w.c,(w.tags||[]).join(" "))});(c.a||[]).forEach(function(x){a.push(x.n,x.k,x.e)});
- return a.filter(Boolean).join(" ")}
+ if(window.ERR)a.push(ERR.words(k));return a.filter(Boolean).join(" ")}
 // Special range area: grey origin hex (this unit) and red target hexes, flat-top, from weapon hx
 function hexSvg(t,R){var h=Math.sqrt(3)/2*R,pts=[[0,0,1]].concat(t.map(function(p){return[p[0],p[1],0]}));
  var xs=pts.map(function(p){return p[0]*1.5*R}),ys=pts.map(function(p){return p[1]*h}),
@@ -30,11 +30,12 @@ function hexSvg(t,R){var h=Math.sqrt(3)/2*R,pts=[[0,0,1]].concat(t.map(function(
 function area(w){var t=w.hx;if(!t||!t.length)return"";
  return '<div class="cvhx" role="img" aria-label="Attack area: '+t.length+' target hexes">'+hexSvg(t,13)
   +'<div><p><b>Attack area</b> · '+t.length+' hexes</p><p class="lg"><i class="o"></i>This unit <i class="t"></i>Targets</p></div></div>'}
+var fixed=[];function fx(n){return fixed.indexOf(n)>=0?'<span class="erFix">Corrected</span>':""}
 function weap(w){var s=w.s||[];
- return '<div class="cvw"><div class="cvwh"><b>'+esc(w.n)+'</b>'+(w.tags||[]).map(function(t){return '<span class="kw">'+esc(t)+'</span>'}).join("")+'</div>'
+ return '<div class="cvw"><div class="cvwh"><b>'+esc(w.n)+'</b>'+fx(w.n)+(w.tags||[]).map(function(t){return '<span class="kw">'+esc(t)+'</span>'}).join("")+'</div>'
   +(s.length?'<div class="cvst"><span><i>Timeline</i>'+esc(s[0])+'</span><span><i>Range</i>'+esc(s[1]==="SP"?"Special":s[1])+'</span><span><i>Strength</i>'+esc(s[2])+'</span></div>':"")+area(w)
   +(w.e?'<p><em>Effect</em> '+tx(w.e)+'</p>':"")+(w.c?'<p><em class="crit">Critical</em> '+tx(w.c)+'</p>':"")+'</div>'}
-function info(k){var c=cd(k);if(!c)return'<p class="mute">No details for this card yet.</p>';var h="";
+function info(k){var c=cd(k);if(!c)return'<p class="mute">No details for this card yet.</p>';var h=window.ERR?ERR.box(k):"";fixed=window.ERR?ERR.marks(k):[];
  if(isTok(k)){h+='<p class="cvty">Token</p>';if(c.of&&cd(c.of))h+='<p><em>Placed by</em> <button class="tg" data-cv="go" data-v="'+esc(c.of)+'">'+esc(cd(c.of).name)+'</button></p>';if(c.hp!=null)h+='<div class="cvhp"><span><i>HP</i>'+esc(c.hp)+'</span><span><i>VP</i>'+esc(c.vp)+'</span></div>'}
  else if(isU(k))h+='<div class="cvhp"><span><i>HP</i>'+esc(c.hp)+'</span><span><i>VP</i>'+esc(c.vp)+'</span>'+(c.tl!=null?'<span><i>TL</i>'+esc(c.tl)+'</span>':"")+'</div>';
  else if(c.type)h+='<p class="cvty ty-'+c.type.charAt(0).toUpperCase()+'">'+esc(KIND[c.type]||c.type)+'</p>';
@@ -44,7 +45,7 @@ function info(k){var c=cd(k);if(!c)return'<p class="mute">No details for this ca
  if(c.tok)h+='<p class="cvtok"><em>Tokens</em> '+(c.tok.k&&cd(c.tok.k)?'<button class="tg" data-cv="go" data-v="'+esc(c.tok.k)+'">'+esc(c.tok.n)+'</button>':esc(c.tok.n))+' ×'+esc(c.tok.q)+' <span class="mute">(placed on the board)</span></p>';
  if(c.e)h+='<p><em>Effect</em> '+tx(c.e)+'</p>';if(c.c)h+='<p><em class="crit">Critical</em> '+tx(c.c)+'</p>';
  if(c.w&&c.w.length)h+='<h3>'+(c.w.length>1?"Weapons":"Weapon")+'</h3>'+c.w.map(weap).join("");
- if(c.a&&c.a.length)h+='<h3>Abilities</h3>'+c.a.map(function(x){return '<div class="cvw"><div class="cvwh"><b>'+esc(x.n)+'</b>'+(x.k?'<span class="ab ab-'+esc(x.k)+'">'+esc(KIND[x.k]||x.k)+'</span>':"")+(x.cost?'<span class="kw en">'+esc(x.cost)+'</span>':"")+'</div>'+(x.e?'<p>'+tx(x.e)+'</p>':"")+'</div>'}).join("");
+ if(c.a&&c.a.length)h+='<h3>Abilities</h3>'+c.a.map(function(x){return '<div class="cvw"><div class="cvwh"><b>'+esc(x.n)+'</b>'+fx(x.n)+(x.k?'<span class="ab ab-'+esc(x.k)+'">'+esc(KIND[x.k]||x.k)+'</span>':"")+(x.cost?'<span class="kw en">'+esc(x.cost)+'</span>':"")+'</div>'+(x.e?'<p>'+tx(x.e)+'</p>':"")+'</div>'}).join("");
  h+='<p class="mute">'+esc(c.set)+' · details from the official card list</p>';
  if(window.RV)h+=RV.cardRulings(k);return h}
 function hasHD(){return typeof caches!=="undefined"}
@@ -52,12 +53,19 @@ function setImg(){var k=st.list[st.i],F=faces(k),f=F[st.f],box=document.querySel
  var im=box.querySelector("img"),msg=box.querySelector(".cvmsg"),want=f.src;st.z=1;zoom(1);
  im.classList.add("lo");im.alt=(cd(k)||{}).name||k;
  if(f.th){im.src=f.th;msg.textContent=""}else{im.removeAttribute("src");msg.textContent="Loading the sharp image…"}
- var hi=new Image();hi.onload=function(){if(st.list[st.i]!==k||faces(k)[st.f].src!==want)return;im.src=want;im.classList.remove("lo");msg.textContent=""};
- hi.onerror=function(){if(st.list[st.i]!==k)return;msg.textContent=f.th?"Showing the small image. The sharp one needs internet the first time.":"This side needs internet the first time you open it."};hi.src=want;
- document.querySelectorAll("#lb .cvf button").forEach(function(b,j){b.setAttribute("aria-pressed",j===st.f)})}
+ var hi=new Image();function erOn(){return!!document.querySelector("#lb [data-er=img][aria-pressed=true]")}
+ hi.onload=function(){if(st.list[st.i]!==k||faces(k)[st.f].src!==want||erOn())return;im.src=want;im.classList.remove("lo");msg.textContent=""};
+ hi.onerror=function(){if(st.list[st.i]!==k||erOn())return;msg.textContent=f.th?"Showing the small image. The sharp one needs internet the first time.":"This side needs internet the first time you open it."};hi.src=want;
+ document.querySelectorAll("#lb .cvf button").forEach(function(b,j){b.setAttribute("aria-pressed",j===st.f)});erBtn(false)}
+// errata button: show Bandai's errata picture in the image area (zoom still works), press again for the card
+function erBtn(on){var b=document.querySelector("#lb [data-er=img]");if(!b)return;b.setAttribute("aria-pressed",String(on));b.textContent=on?"Back to the card":"See Bandai’s errata image"}
+function erImg(){var k=st.list[st.i],e=window.ERR&&ERR.get(k),d=document.getElementById("lb");if(!e||!d)return;
+ var b=d.querySelector("[data-er=img]");if(b&&b.getAttribute("aria-pressed")==="true"){setImg();return}
+ var box=d.querySelector(".cvimg"),im=box.querySelector("img");st.z=1;zoom(1);im.src=e.img;im.alt="Bandai errata for "+((cd(k)||{}).name||k);im.classList.remove("lo");box.querySelector(".cvmsg").textContent="";
+ d.querySelectorAll(".cvf .seg").forEach(function(x){x.setAttribute("aria-pressed","false")});erBtn(true);d.querySelector(".cvwrap").scrollTop=0}
 function paint(){var k=st.list[st.i],c=cd(k)||{},F=faces(k),n=st.list.length,d=document.getElementById("lb");
  d.setAttribute("aria-label",c.name||k);
- d.querySelector(".cvt").innerHTML='<b>'+esc(c.name||k)+'</b> <span class="pill">'+esc(k)+'</span>'+(n>1?'<span class="mute cvn">'+(st.i+1)+' of '+n+'</span>':"");
+ d.querySelector(".cvt").innerHTML='<b>'+esc(c.name||k)+'</b> <span class="pill">'+esc(k)+'</span>'+(window.ERR?ERR.tag(k):"")+(n>1?'<span class="mute cvn">'+(st.i+1)+' of '+n+'</span>':"");
  d.querySelector(".cvf").innerHTML=(F.length>1?F.map(function(f,j){return '<button class="sm seg" data-cv="f" data-v="'+j+'">'+f.n+'</button>'}).join(""):"")+'<button class="sm" data-cv="z">Zoom</button>';
  d.querySelector(".cvinfo").innerHTML=info(k);
  d.querySelector("[data-cv=p]").disabled=st.i<=0;d.querySelector("[data-cv=n]").disabled=st.i>=n-1;
@@ -86,7 +94,7 @@ function wire(box){var P={},d0=0,z0=1,sx=0,sy=0,t0=0,lastTap=0,pinched=false;
   if(Math.abs(dx)<10&&Math.abs(dy)<10&&dt<300){var n=Date.now();if(n-lastTap<350){var r=box.getBoundingClientRect(),fx=(e.clientX-r.left+box.scrollLeft)/box.scrollWidth,fy=(e.clientY-r.top+box.scrollTop)/box.scrollHeight;
    zoom(st.z>1?1:2.5);box.scrollLeft=fx*box.scrollWidth-(e.clientX-r.left);box.scrollTop=fy*box.scrollHeight-(e.clientY-r.top);lastTap=0}else lastTap=n}}
  box.addEventListener("pointerup",up);box.addEventListener("pointercancel",function(e){delete P[e.pointerId];d0=0})}
-document.addEventListener("click",function(e){var b=e.target.closest("[data-cv]");if(!b||!document.getElementById("lb"))return;var a=b.dataset.cv;
+document.addEventListener("click",function(e){if(e.target.closest("#lb [data-er=img]")){erImg();return}var b=e.target.closest("[data-cv]");if(!b||!document.getElementById("lb"))return;var a=b.dataset.cv;
  if(a==="p")step(-1);if(a==="n")step(1);if(a==="f"){st.f=+b.dataset.v;setImg()}if(a==="z")zoom(st.z>1?1:2.5);
  if(a==="go"){var g=b.dataset.v,j=st.list.indexOf(g);if(j<0){st.list=st.list.slice(0,st.i+1).concat([g],st.list.slice(st.i+1));j=st.i+1}st.i=j;st.f=0;paint()}});
 document.addEventListener("keydown",function(e){var d=document.getElementById("lb");if(!d||!d.classList.contains("cv"))return;
