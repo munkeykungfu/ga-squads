@@ -1,0 +1,11 @@
+const L=require('../readme-shots/lib.js');(async()=>{const theme=process.argv[2]||'light';const {b,p}=await L.open({ls:{'ga-theme':theme}});const W=t=>p.waitForTimeout(t||400);const shot=n=>L.shot(p,'t-'+theme+'-'+n);
+await p.click('#mbtn');await W();await p.evaluate(()=>document.querySelector('#nav [data-t=guide]').scrollIntoView({block:'center'}));await shot('1-menu');
+await p.click('#nav [data-t=guide]');await W(800);await shot('2-list');
+await p.click('[data-a=gdopen][data-v=squads]');await W(800);await shot('3-step1');
+await p.click('[data-a=gdgo][data-v="1"]');await W(900);await shot('4-step2');
+await p.evaluate(()=>{const c=document.getElementById('gdcar');c.scrollTo({left:c.clientWidth*4})});await W(900);await shot('5-swipe5');
+await p.click('[data-a=gdall]');await W();await p.click('[data-a=gdsave]');await W(4000);await shot('6-saved');
+await p.click('[data-a=gdopen][data-v=report-a-bug]');await W(800);await p.click('[data-a=gdgo][data-v="1"]');await W(700);for(let i=0;i<7;i++){await p.click('[data-a=gdgo][data-v="1"]');await W(500)}await shot('7-bug9');
+await p.evaluate(()=>go('sq'));await W();await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await W();await shot('8-link');
+await p.click('.gdfoot [data-t=guide]');await W(800);await shot('9-fromlink');
+await b.close()})();
