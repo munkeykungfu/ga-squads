@@ -14,7 +14,7 @@ function fname(s){return (t(s).replace(/[^A-Za-z0-9 _-]+/g,"").trim().replace(/\
 function img(src){return fetch(src).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(ok){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=function(){ok(null)};f.readAsDataURL(b)})}).catch(function(){return null})}
 // squads to print: {name, sub, u:[], t:[], note, probs:[]}
 function tyo(n){var i="ACR".indexOf(ty(n));return i<0?3:i}
-function fromSquad(q){return{name:q.name,u:q.u.filter(Boolean),t:q.t.filter(Boolean),note:q.note||"",cc:!!(window.CW&&window.CW.has(q.u,q.t))}}
+function fromSquad(q){return{name:q.name+(qsz(q)===5?" (5v5)":""),u:q.u.concat(q.cr?[q.cr]:[]).filter(Boolean),t:q.t.filter(Boolean),note:q.note||"",cc:!!(window.CW&&window.CW.has(q.u,q.t))}}
 // squads with custom cards say so on the sheet
 function ccMark(d,q,y){if(!q.cc)return y;d.setFont("helvetica","bold");y=para(d,"NON-OFFICIAL CONTENT: this squad uses custom cards (not allowed in the Challenger Cup).",M,y,CW,9,[142,47,181]);d.setFont("helvetica","normal");return y+3}
 function fromReg(r){var c=regCheck(r);return{title:r.name,note:r.note||"",probs:c.all,list:r.regs.map(function(q,i){return{name:qn(q,i),sub:RDN[q.r]+" · "+RDN[q.c],u:q.u.filter(Boolean),t:q.t.filter(Boolean),probs:c.sq[i]}})}}

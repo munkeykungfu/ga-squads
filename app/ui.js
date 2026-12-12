@@ -69,8 +69,8 @@ function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g
  +'<div class="gdh"><div>'+lab("red")+'<b>'+esc(g.red.p)+'</b><span>'+sqn(g.red)+'</span></div><div class="gdv"><span class="cr">'+sv(g.red.v)+'</span><span class="mute"> – </span><span class="cb">'+sv(g.blue.v)+'</span></div><div class="rt">'+lab("blue")+'<b>'+esc(g.blue.p)+'</b><span>'+sqn(g.blue)+'</span></div></div>'
  +(window.CW&&CW.gHas(g)?'<p class="ccnote">'+WARN+'<span><b>Non-official content:</b> this game used custom cards. It’s left out of Stats unless you include those games there.</span></p>':'')+(z==="draw"?'<p class="mute">Draw</p>':tie?'<p class="mute">Won on the tie-break</p>':"")+(g.note?'<p class="gnote">'+esc(g.note)+'</p>':"")+'</section>'+(window.ST?ST.hist(g):"")
  +seg([["red","Red: "+first(g.red.p),"red"],["blue","Blue: "+first(g.blue.p),"blue"]],c,"hside");
- var keys=x.u.concat(x.t).map(key).filter(Boolean);
- h+='<h3>Units</h3><div class="ug3">'+(x.u.length?x.u.map(function(n){return '<button class="uc" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'">'+thumb(n,"tu")+'<span>'+esc(cname(n))+'</span></button>'}).join(""):'<p class="empty">No units recorded.</p>')+'</div>';
+ var keys=x.u.concat(x.cr?[x.cr]:[],x.t).map(key).filter(Boolean);
+ h+='<h3>Units</h3><div class="ug3">'+(x.u.length?x.u.concat(x.cr?[x.cr]:[]).map(function(n){return '<button class="uc" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'">'+thumb(n,"tu")+'<span>'+esc(cname(n))+'</span></button>'}).join(""):'<p class="empty">No units recorded.</p>')+'</div>';
  // hand-draw games (dw = cards drawn) also say which cards were drawn but not played, and which never came out
  var dw=x.dw&&x.dw.length?x.dw:null,rp=(x.pl||[]).slice(),np=0,rows=x.t.map(function(n){var j=rp.indexOf(n),p=j>=0;if(p){rp.splice(j,1);np++}var t=ty(n);
   return '<div class="tr2'+((x.pl||dw)&&!p?" np":"")+(dw&&!p&&dw.indexOf(n)<0?" nd":"")+'"><button class="tx" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'" aria-label="Enlarge '+esc(cname(n))+'">'+thumb(n,"tt")+'</button><span class="tn"><b>'+esc(cname(n))+'</b><span class="ty-'+t+'">'+(TN[t]||"")+'</span></span>'+(p?'<span class="pb">'+ic("check")+'Played</span>':dw?'<span class="hst'+(dw.indexOf(n)<0?' nd">Not drawn':'">Drawn, not played')+'</span>':x.pl?'<span class="mute">Not played</span>':"")+'</div>'}).join("");
@@ -82,12 +82,12 @@ function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g
 function grid(list,cls,cols){var keys=list.map(key).filter(Boolean);return '<div class="vg c'+cols+'">'+list.map(function(n){return '<button class="uc" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'">'+thumb(n,cls)+'<span>'+esc(cname(n))+'</span></button>'}).join("")+'</div>'}
 function mix(t){var c={A:0,C:0,R:0};t.forEach(function(n){if(c[ty(n)]!=null)c[ty(n)]++});return["A","C","R"].filter(function(k){return c[k]}).map(function(k){return '<span class="mx ty-'+k+'"><i></i>'+c[k]+" "+TN[k]+'</span>'}).join("")}
 function sqView(id){var q=sqBy(id);if(!q){sqv="";return null}var r=sqRec(q.id);
- return '<p class="bk"><button class="sm" data-a="sqback">'+ic("back")+' Squads</button></p><div class="vh"><h2>'+esc(q.name)+'</h2><button class="go" data-a="sqedit" data-i="'+esc(q.id)+'">'+ic("edit")+' Edit</button></div>'
+ return '<p class="bk"><button class="sm" data-a="sqback">'+ic("back")+' Squads</button></p><div class="vh"><h2>'+esc(q.name)+szTag(q)+'</h2>'+(q.rec?'':'<button class="go" data-a="sqedit" data-i="'+esc(q.id)+'">'+ic("edit")+' Edit</button>')+'</div>'+(q.rec?'<p class="mute">Built-in squad'+(q.scn?' for '+esc(q.scn)+(q.side?' ('+(q.side==="red"?"Red":"Blue")+' player)':''):'')+'. Copy it to make your own version.</p>':'')
  +'<p class="rec">'+recTxt(r)+'</p>'+colNote(q.u,q.t)+(window.CW?CW.note(q.u,q.t):"")
- +'<h3>Units</h3>'+grid(q.u,"tu",3)+'<div class="hrow"><h3>Tactics cards</h3><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t,"tt",3)
+ +'<h3>Units</h3>'+grid(q.u,"tu",3)+(q.cr?'<h3>Carrier</h3>'+grid([q.cr],"tu",3):'')+'<div class="hrow"><h3>Tactics cards</h3><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t,"tt",3)
  +(function(){var L=q.t.filter(tscn);return L.length?'<p class="scnote">'+L.map(function(t){return '<b>'+esc(cname(t))+'</b>'}).join(", ")+(L.length>1?" need ":" needs ")+esc(tscn(L[0]))+'. Fine for Friendly games on that scenario, but not allowed in Challenger Cup.</p>':""})()
  +(q.note?'<p class="gnote">'+esc(q.note)+'</p>':"")
- +'<div class="acts"><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button><button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button></div>'+tdView(q)}
+ +'<div class="acts"><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button>'+(q.rec?'':'<button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button>')+'</div>'+tdView(q)}
 
 // ---------- test draw: a shuffled deck of the squad's tactics; drawn cards build a hand you can mark played. Not saved. ----------
 var TD=null;
@@ -126,7 +126,7 @@ function paintPl(){var f=$("#gf");if(!f)return;document.querySelectorAll(".pld")
 function paint(){paintPl();document.querySelectorAll(".pkrow").forEach(function(b){var f=document.getElementById(b.dataset.f||"gf");if(!f)return;var p=b.dataset.p,k=b.dataset.k;
  if(b.classList.contains("pl")){var t=vals(f,p,"t",9),n=0;for(var i=0;i<9;i++){var s=f.elements[p+"t"+i],c=f.elements[p+"pl"+i];if(s&&s.value&&c&&c.checked)n++}
   b.innerHTML='<span class="pkl"><b>Played</b><span>'+(t.length?(sideBad(p).length?"Fix the squad problems first":n?n+(n===1?" card":" cards")+" played":"Tap to mark the cards you played"):"Choose tactics first")+'</span></span>'+ic("chev");b.disabled=!t.length||sideBad(p).length>0;return}
- var N=+b.dataset.n,v=vals(f,p,k,N),cls=k==="u"?"tu":"tt",th="";
+ var N=+b.dataset.n,v=vals(f,p,k,N),cls=k==="t"?"tt":"tu",th="";
 // a tactic that can't be used here (wrong scenario in Log game, outside the Challenger Cup pool in a registration) gets a red ! flag
  var flag=function(x){var t0=thumb(x,cls),bad=k==="t"&&(f.id==="gf"?scnClash(x):f.id==="tf"&&!inPool(x));return bad?'<span class="cw" title="Needs '+esc(tscn(x))+'">'+t0+'<b class="bd" aria-hidden="true">!</b></span>':t0};
  if(b.classList.contains("big")){for(var j=0;j<N;j++)th+=v[j]?flag(v[j]):'<span class="'+cls+' empt">'+ic("plus")+'</span>'}
@@ -141,7 +141,7 @@ function subOf(f,p){var e=f.elements,g=function(n){var x=e[n];if(!x)return"";if(
  if(f.id==="gf")return g(p+"p")||(p==="red"?"Red player":"Blue player");if(f.id==="sf")return g("sqn")||"New squad";var m=/^q(\d)$/.exec(p);return m?(g(p+"n")||"Squad "+(+m[1]+1))+(g("tn")?" · "+g("tn"):""):""}
 function open(b){var f=document.getElementById(b.dataset.f);if(!f)return;
  var c=b.dataset.p,k=b.dataset.k,m=/^q(\d)$/.exec(c),side=c==="red"?"Red ":c==="blue"?"Blue ":m?"Squad "+(+m[1]+1)+" ":"Squad ";
- P={m:"pick",f:b.dataset.f,p:c,k:k,n:+b.dataset.n,title:side+(k==="u"?"units":"tactics"),sub:subOf(f,c),q:"",ty:"",un:false};show()}
+ P={m:"pick",f:b.dataset.f,p:c,k:k,n:+b.dataset.n,title:side+(k==="u"?"units":k==="cr"?"Carrier":"tactics"),sub:subOf(f,c),q:"",ty:"",un:false};show()}
 function openPl(c){if(sideBad(c).length)return say(lockTxt(c));P={m:"pl",f:"gf",p:c,title:(c==="red"?"Red":"Blue")+" tactics played",sub:subOf($("#gf"),c)};show()}
 function show(){var d=$("#pk");if(!d){d=document.createElement("div");d.id="pk";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");document.body.appendChild(d)}
  d.setAttribute("aria-label",P.title);document.body.classList.add("pko");try{if(!(history.state&&history.state.pk))history.pushState({pk:1},"")}catch(e){}render();var x=d.querySelector(".pkh button");if(x)x.focus()}
@@ -161,9 +161,9 @@ function renderPick(){var E=els();if(!E.length){close();return""}
  [].slice.call(ref.options,1).sort(function(a,b){return a.dataset.i-b.dataset.i}).forEach(function(o){var v=o.value,y=ty(v);if(P.ty&&y!==P.ty)return;
   var hay=(o.dataset.n+" "+key(v)+" "+(o.dataset.r||"")+" "+(UT[v]||[]).join(" ")).toLowerCase();if(q.some(function(w){return hay.indexOf(w)<0}))return;
   var c=cnt[v]||0;if(c)av.push({v:v,c:c,mp:P.k==="u"&&isMP(v)&&!o.disabled,own:P.k==="u"&&isMP(v)&&o.disabled&&/\(you own \d+\)$/.test(o.textContent)?why(o):""});else if(o.disabled)un.push({v:v,w:why(o)});else av.push({v:v,c:0})});
- var tile=function(e){var on=e.c>0,dim=!on&&full,cls=P.k==="u"?"tu":"tt";
+ var tile=function(e){var on=e.c>0,dim=!on&&full,cls=P.k==="t"?"tt":"tu";
   return '<div class="pt'+(on?" on":"")+(dim?" dim":"")+'"><button data-a="pkt" data-v="'+esc(e.v)+'" aria-pressed="'+on+'"'+(dim?' disabled aria-label="'+esc(cname(e.v))+', squad full"':' aria-label="'+esc(cname(e.v))+'"')+'>'+thumb(e.v,cls)+(on?'<span class="tick">'+ic("check")+'</span>':"")+(e.c>1?'<span class="cnt">×'+e.c+'</span>':"")+'</button><span class="ptn">'+esc(cname(e.v))+(window.CW&&CW.isN(e.v)?' <i class="ccb">Custom</i>':'')+'</span>'+(e.mp&&!full?'<button class="sm add" data-a="pkadd" data-v="'+esc(e.v)+'">+ Another</button>':e.own&&!full?'<span class="pkown">'+esc(e.own)+'</span>':"")+'</div>'};
- var ut=function(e){var u=/^In /.test(e.w);return '<div class="pu'+(u?" used":"")+'"><span class="pui">'+thumb(e.v,P.k==="u"?"tu":"tt")+(u?'<span class="tick">'+ic("check")+'</span>':"")+'</span><b>'+esc(cname(e.v))+'</b><span>'+(u?"Chosen: ":"")+esc(e.w)+'</span></div>'};
+ var ut=function(e){var u=/^In /.test(e.w);return '<div class="pu'+(u?" used":"")+'"><span class="pui">'+thumb(e.v,P.k==="t"?"tt":"tu")+(u?'<span class="tick">'+ic("check")+'</span>':"")+'</span><b>'+esc(cname(e.v))+'</b><span>'+(u?"Chosen: ":"")+esc(e.w)+'</span></div>'};
  un.sort(function(a,b){return(/^In /.test(b.w)?1:0)-(/^In /.test(a.w)?1:0)});
  var filt=P.k==="t"?'<div class="pkty">'+[["","All"],["A","Attack"],["C","Command"],["R","Response"]].map(function(x){return '<button class="sm seg'+(x[0]?" ty-"+x[0]:"")+'" data-a="pkty" data-v="'+x[0]+'" aria-pressed="'+(P.ty===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>':"";
  var cchip=P.f==="sf"||P.f==="tf"?'<div class="cchip"><div><b>My collection only</b><span>'+esc(colSum())+' · set them in Collection</span></div>'+swBtn(colOn(),"colpk","My collection only")+'</div>':"";

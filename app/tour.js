@@ -16,10 +16,10 @@ function win(g){var a=g.red.v,b=g.blue.v;
 // a card's name without its pack number, so reprints count as the same card
 function cname(n){return String(n||"").replace(/ \[[A-Z0-9]+-U\d+A?\]$/,"").replace(/ \([A-Z0-9]+-T\d+\)$/,"")}
 function isMP(u){return!!UT[u]&&UT[u].indexOf("Mass Produced")>=0}
-// Carriers (units with the Carrier trait, e.g. White Base, Musai) are only for 5v5 games, on top of the 5 units. Every squad and scenario is 3v3 for now, so they are always blocked.
+// Carriers (units with the Carrier trait, e.g. White Base, Musai) are only for 5v5 games, in their own Carrier slot on top of the 5 units (see five.js). They never go in a unit slot.
 function isCar(u){return!!UT[u]&&UT[u].indexOf("Carrier")>=0}
 function carWhy(){var s=gscn();return"Carrier: "+(s?"not eligible for "+s:"5v5 only")}
-function carProbs(us){var seen={};return us.filter(function(u){if(!isCar(u)||seen[cname(u)])return false;return seen[cname(u)]=1}).map(function(u){return cname(u)+" is a Carrier. Carriers are only used in 5v5 games"+(gscn()?", and "+gscn()+" is a 3v3 scenario":"")+". Remove it."})}
+function carProbs(us,N){var seen={};return us.filter(function(u){if(!isCar(u)||seen[cname(u)])return false;return seen[cname(u)]=1}).map(function(u){return N===5?cname(u)+" is a Carrier: put it in the Carrier slot, not with the units.":cname(u)+" is a Carrier. Carriers are only used in 5v5 games"+(gscn()?", and "+gscn()+" is a 3v3 scenario":"")+". Remove it."})}
 function tsBy(id){var L=S.tsq||[];for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null}
 function regFor(ts,rd){var r=typeof ts==="string"?tsBy(ts):ts;if(!r||!rd)return null;var k=isCut(rd)?"c":"r";
  for(var i=0;i<r.regs.length;i++)if(r.regs[i][k]===rd)return r.regs[i];return null}
@@ -154,11 +154,11 @@ function poolDeck(c){var f=pform(c),p=[],us=poolPick(c,"u"),ts=poolPick(c,"t"),d
  var dn=dup?"\nNote: "+RDN[rd]+" for this registration is already logged ("+dup.d+").":"";if(c!=="sq")return gameChk(c,p,ts,dn);
  var e=$("#chk-"+c);e.textContent=(p.length?p.join("\n"):"Squad is valid.")+dn;e.className="chk"+(p.length?"":" ok");return p}
 // "save this squad" box in Log game: hidden when the side is exactly a squad from the Squads list
-function svUI(c){var f=$("#gf"),w=$("#svw-"+c);if(!f||!w)return;var s=f.elements[c+"sq"],q=s&&sqBy(s.value),same0=q&&!poolReg(c)&&same(q.u,pick(f,c,3,"u"))&&same(q.t,pick(f,c,9,"t"));w.hidden=!!same0;
+function svUI(c){var f=$("#gf"),w=$("#svw-"+c);if(!f||!w)return;var s=f.elements[c+"sq"],q=s&&sqBy(s.value),same0=q&&!poolReg(c)&&same(q.u,pick(f,c,MAXU,"u"))&&same(q.t,pick(f,c,9,"t"))&&(q.cr||"")===crOf(f,c);w.hidden=!!same0;
  f.elements[c+"svn"].hidden=!f.elements[c+"sv"].checked}
 // show the right squad source and tie question for the game type
 function fmtUI(){var f=$("#gf");if(!f)return;var cc=f.elements.fmt.value==="cc";$("#rdw").hidden=!cc;
- ["red","blue"].forEach(function(c){var a=$("#sqw-"+c),b=$("#tsw-"+c);if(a)a.hidden=cc;if(b)b.hidden=!cc;refreshPool(c);deck(c);svUI(c)})}
+ ["red","blue"].forEach(function(c){var a=$("#sqw-"+c),b=$("#tsw-"+c);if(a)a.hidden=cc;if(b)b.hidden=!cc;refreshPool(c);deck(c);svUI(c)});gszUI()}
 
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  if(b.dataset.t){tse=null;return}
