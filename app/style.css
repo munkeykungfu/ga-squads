@@ -1009,3 +1009,29 @@ h2 .szt{font-size:.8rem;vertical-align:5px}
 @keyframes dkpulse{to{outline-color:transparent}}
 @media (prefers-reduced-motion:reduce){.dkpk .dkd{animation:none}}
 .dkpkb{margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:var(--goldbg);border:2px solid var(--gold);border-radius:12px;padding:10px 12px}.dkpkb small{color:var(--mute);font-size:.82rem;grid-column:1}.dkpkb button{grid-row:1/3;grid-column:2}
+/* dice results: card symbols in the official colours (same as cards.css, scoped to .dksy) */
+.dksy svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em;flex:none}
+.dksy svg.i .f{fill:currentColor;stroke:none}
+.dksy .k{display:inline-flex;align-items:center;gap:.25em;font:700 .8em/1 "CC Barlow",sans-serif;white-space:nowrap;vertical-align:.05em;padding:.22em .5em .22em .32em;color:#fff;margin:0 .06em}
+.dksy .k svg.i{width:1.12em;height:1.12em}
+.dksy .k.tr{border-radius:2px}
+.dksy .k.tr.bfr{background:#be2287}
+.dksy .k.tr.aar{background:#7fae35}
+.dksy .k.tr.acd{background:#3fa3bd}
+.dksy .k.v{background:#7a7f84;border:1.5px solid #4c5156;border-radius:2px;padding:.16em .45em .16em .2em}
+.dksy .k.v svg.i{background:#4c5156;border-radius:2px;padding:1px}
+.dksy .k.ch{clip-path:polygon(.45em 0,calc(100% - .45em) 0,100% 50%,calc(100% - .45em) 100%,.45em 100%,0 50%);padding:.24em .75em .24em .62em}
+.dksy .k.str{background:#d42032}
+.dksy .k.spd{background:#159a7a}
+.dksy .k.shd{background:#1b86d1}
+.dksy .k.st{background:#8e2fb5}
+.dksy .k.en{background:#f2c624;color:#1b1b1b;border-radius:999px;clip-path:none;padding:.22em .55em .22em .4em}
+.dksy .k.cr{background:#f6d21c;color:#c11722;clip-path:polygon(0 0,100% 0,calc(100% - .4em) 50%,100% 100%,0 100%);padding:.22em .9em .22em .35em}
+.dksy .k{font-family:Barlow,sans-serif;font-size:.85em}.dkfx b .k{margin:0 .1em}
+/* dice: chosen abilities and tactics cards */
+.dkab{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.dkab>div:first-child{flex:1;min-width:0}
+.dkab b{font-weight:700}.dkab small{display:block;color:var(--mute);font-size:.8rem;line-height:1.3}.dkab small.dksy{color:var(--ink)}
+.dkabx{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.2rem;line-height:1;cursor:pointer}
+.dkabs{width:100%;max-width:100%;margin-top:8px}
+.dkpkm .dkd:not(.hit):not(.crit){outline:2px dashed var(--gold);outline-offset:2px;border-radius:12px;animation:dkpulse 1s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.dkpkm .dkd{animation:none}}
