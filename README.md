@@ -374,9 +374,11 @@ Games with custom cards are left out unless you turn on **Include games with cus
 
 <img src="docs/screenshots/scn-1.jpg" width="240" alt="Scenarios list"> <img src="docs/screenshots/scn-2.jpg" width="240" alt="Scenario overview">
 
-All four official scenarios: **Sleeping Leviathan** and **Azure Fang** (Entry Set ST01), **Operation Lockdown** and **Operation Gravedigger** (DX01). Each card shows how many times you've played it.
+All six official scenarios: **Sleeping Leviathan** and **Azure Fang** (Entry Set ST01, 3v3), **Operation Lockdown** and **Operation Gravedigger** (DX01, 3v3), and **Operation Star One** and **Operation Ghost Colony** (DX01, 5v5 with Carriers). Each card shows how many times you've played it.
 
-**Operation Shattered Vortex** is in the Log game scenario list too, ready for games, though its guide isn't in the app yet.
+In **Operation Star One** each side must include its three scenario tactics cards. Log game shows which ones are needed and won't save the game until they're in.
+
+**Operation Shattered Vortex** (Organised Play) is in the Log game scenario list too, ready for games, though its guide isn't in the app yet.
 
 Tap one to see:
 
