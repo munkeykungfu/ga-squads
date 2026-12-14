@@ -189,6 +189,7 @@ function phase2(){var T=RS.T,vs=RS.vs,els=[].slice.call($("#dkat").children);
   for(var i=0;i<fx.extra;i++){var v=d10();vs.push(v);var b=document.createElement("button");b.type="button";b.className="dkd rr";b.dataset.dk="rr";b.innerHTML=DIE+'<span>1</span>';tray.appendChild(b);spin(b,v,RM?0:600+i*90,T.acc,true)}
   setTimeout(finish,RM?0:900);return}
  finish()}
+function pickBar(){var sc=setc(RS.att),w=$("#dkscw");if(!w)return;w.innerHTML='<div class="dkpkb" role="status"><b>'+esc(sc.n)+': tap '+RS.pick+(RS.pick===1?" die":" dice")+' to set to Crit</b><small>Tap the dice above. Dice that are already crits can\'t be picked.</small><button type="button" class="sm" data-dk="pkx">Cancel</button></div>'}
 function effects(w,crits,fx){var L={t:[],a:[],x:[],o:[]},add=function(t,src){if(!t)return;L[sorts(t)].push({t:clean(t),s:src})};
  // weapon effects that happen on every attack with it (timed text); conditional Strength/Accuracy text is used before the roll
  String(w.e||"").split(/(?<=\.)\s+(?=\[)/).forEach(function(p){if(/\[(After Attack Roll|After Combat Damage)\]/i.test(p)&&!/may|Deactivate all \[Shield\]/i.test(p))add(p,timing(p)+" · weapon");
@@ -212,7 +213,7 @@ function finish(){var T=RS.T,vs=RS.vs,w=RS.w,t=cd(RS.tgt),a=cd(RS.att);
  else if(A.dis&&crits)fxh+='<div class="dkfx none"><p>Crit effect</p><div><b>Not triggered</b><small>The attacker was Disarmed</small></div></div>';
  else if(!crits)fxh+='<div class="dkfx none"><p>Crit effect</p><div><b>No crit rolled</b><small>'+esc(fx.txt)+'</small></div></div>';
  h+='<div id="dkfxw">'+fxh+'</div>';
- var sc=setc(RS.att);if(sc&&!RS.sc&&vs.some(function(v){return cls(v,T.acc)!=="crit"}))h+='<button type="button" class="go wide dkset" data-dk="setc">Use '+esc(sc.n)+': set '+sc.k+(sc.k===1?" die":" dice")+' to Crit</button>';
+ var sc=setc(RS.att);RS.pick=0;$("#dkat").classList.remove("dkpk");if(sc&&!RS.sc&&vs.some(function(v){return cls(v,T.acc)!=="crit"}))h+='<div id="dkscw"><button type="button" class="go wide dkset" data-dk="setc">Use '+esc(sc.n)+': set '+sc.k+(sc.k===1?" die":" dice")+' to Crit</button></div>';
  h+='<div class="dkacts"><button type="button" class="go" data-dk="again">Roll again</button><button type="button" class="sm" data-dk="rclose">Change attack</button></div><p class="dkhint">Tap a die to re-roll it (for re-roll cards). Nothing here is saved to your game.</p>';
  $("#dkres").innerHTML=h;$("#dkah").textContent=vs.length+(vs.length===1?" die":" dice")+" · hit on "+need(T.acc)+" · "+hits+(hits===1?" hit":" hits")}
 
@@ -222,11 +223,12 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-dk]"
  if(k==="close")return history.state&&history.state.dk===1?history.back():close();
  if(k==="tab"){TAB=v;return draw()}
  if(k==="roll")return TAB==="quick"?rollQuick():rollAtk();
+ if(k==="rr"&&RS&&RS.pick&&b.parentNode.id==="dkat"){var j2=[].indexOf.call(b.parentNode.children,b);if(cls(RS.vs[j2],RS.T.acc)==="crit")return;RS.vs[j2]=10;b.className="dkd crit land rr";b.querySelector("span").textContent="10";b.setAttribute("aria-label","Die 10, crit");vib(15);RS.pick--;if(!RS.pick){RS.sc=true;return finish()}return pickBar()}
  if(k==="rr"){var tr=b.parentNode,i=[].indexOf.call(tr.children,b),nv=d10();
   if(tr.id==="dkqt"){CM=Q.zero?7:9;Q.res[i]=nv;b.classList.add("rr");spin(b,nv,RM?0:480,0,Q.hits,function(){var s=$("#dkqs");if(s)s.innerHTML=qsum()})}
   else if(tr.id==="dkat"&&RS&&$("#dkres").innerHTML){RS.vs[i]=nv;b.classList.add("rr");spin(b,nv,RM?0:480,RS.T.acc,true,finish)}return}
- if(k==="setc"&&RS){var sc=setc(RS.att),T=RS.T,els=[].slice.call($("#dkat").children);RS.sc=true;
-  RS.vs.map(function(x,j){return j}).filter(function(j){return cls(RS.vs[j],T.acc)!=="crit"}).sort(function(p,q){return (hitK(cls(RS.vs[p],T.acc))?1:0)-(hitK(cls(RS.vs[q],T.acc))?1:0)}).slice(0,sc.k).forEach(function(j){RS.vs[j]=10;els[j].className="dkd crit land rr";els[j].querySelector("span").textContent="10"});return finish()}
+ if(k==="setc"&&RS){var sc=setc(RS.att);RS.pick=sc.k;$("#dkat").classList.add("dkpk");pickBar();$("#dkat").scrollIntoView({block:"nearest",behavior:RM?"auto":"smooth"});return}
+ if(k==="pkx"&&RS){RS.pick=0;return finish()}
  if(k==="again")return rollAtk();
  if(k==="rclose")return shut();
  if(k==="qn"){Q.n=Math.max(1,Math.min(30,Q.n+(+b.dataset.d)));return draw()}
