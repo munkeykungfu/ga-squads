@@ -29,7 +29,7 @@ var TAB=P.t==="atk"?"atk":"quick",MODE="",HOST=null; // MODE "page" (Dice tab) o
 var Q={n:P.n>0&&P.n<=30?P.n:6,hits:P.h!==false,ab:Array.isArray(P.ab)?P.ab:P.z?[{id:"ST01-U02:1",x:1}]:[],res:[],hist:[],used:{}};
 var PICK=null; // after-roll ability in use: {w:"q"|"a", id, n, t:"sc"|"rm", left, done}
 // attack settings: the Dice page keeps its own (any units), a game gets fresh ones each time Dice is opened from it
-function fresh(){return{side:"red",att:"",w:0,tgt:"",str:0,xs:0,elev:0,ter:{w:[0,0],d:[0,0],m:[0,0]},adj:false,ab:[],xa:0,sh:0,red:0,dis:false,fra:false,hp:null,all:false,sk:"",gsig:""}}
+function fresh(){return{side:"red",att:"",w:0,tgt:"",str:0,xs:0,elev:0,ter:{w:[0,0],d:[0,0],m:[0,0]},adj:false,ab:[],xa:0,sh:0,red:0,dis:false,fra:false,hp:null,all:false,allc:false,sk:"",gsig:""}}
 var AP=fresh(),A=AP;
 var RM=false;try{RM=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
 function d10(){var a=new Uint8Array(1);try{do{crypto.getRandomValues(a)}while(a[0]>=250);return 1+a[0]%10}catch(e){return 1+Math.floor(Math.random()*10)}}
@@ -75,8 +75,8 @@ function mods(list){var m={cm:9,acc:0,str:0,post:[],tags:[]};(list||[]).forEach(
   if(f.cm)m.cm=Math.min(m.cm,f.cm);if(f.acc)m.acc+=f.acc;if(f.str)m.str+=f.str*n;
   if(f.sc)m.post.push({id:x.id,n:x.n,t:"sc",k:f.sc});if(f.rm)m.post.push({id:x.id+"#rm",n:x.n,t:"rm",k:f.rm});
   m.tags.push(x.n+": "+abWhat(x,n).replace(/ \(\d+ more dic?e\)/,""))});return m}
-function abPick(w,list,own){var L=cat(),G2=[["Crit range",function(f){return f.cm}],["Set dice to Crit (after the roll)",function(f){return f.sc}],["Re-roll misses (after the roll)",function(f){return f.rm}],["Accuracy",function(f){return f.acc}],["Strength (more dice)",function(f){return f.str}]],seen={},have={};
- list.forEach(function(c){have[c.id]=1});
+function abPick(w,list,own){var L=cat(),inG=w==="a"&&G&&!A.allc?gameKeys():null,G2=[["Crit range",function(f){return f.cm}],["Set dice to Crit (after the roll)",function(f){return f.sc}],["Re-roll misses (after the roll)",function(f){return f.rm}],["Accuracy",function(f){return f.acc}],["Strength (more dice)",function(f){return f.str}]],seen={},have={};
+ list.forEach(function(c){have[c.id]=1});if(inG)L=L.filter(function(x){return inG[x.k]});
  var opt=function(x){seen[x.id]=1;return '<option value="'+esc(x.id)+'"'+(have[x.id]?" disabled":"")+'>'+esc(x.n+": "+abSrc(x))+'</option>'};
  var h='<select class="dksel dkabs" data-dk="'+w+'ab+" aria-label="Add an ability or tactics card"><option value="">+ Add an ability or tactics card…</option>';
  if(own){var mine=L.filter(function(x){return x.k===own});if(mine.length)h+='<optgroup label="'+esc(short(own))+'\'s abilities">'+mine.map(opt).join("")+'</optgroup>'}
@@ -86,8 +86,13 @@ function abList(w,list){return list.map(function(c){var x=ab(c.id);if(!x)return"
  return '<div class="dkab"><div><b>'+esc(x.n)+'</b><small>'+esc(abSrc(x))+'</small><small class="dksy">'+esc(abWhat(x,n))+'</small></div>'+
   (x.f.per?'<div class="dkms"><button type="button" class="dkrb" data-dk="abm" data-w="'+w+'" data-v="'+esc(c.id)+'" data-d="-1" aria-label="Fewer">−</button><output>×'+n+'</output><button type="button" class="dkrb p" data-dk="abm" data-w="'+w+'" data-v="'+esc(c.id)+'" data-d="1" aria-label="More">+</button></div>':'')+
   '<button type="button" class="dkabx" data-dk="abx" data-w="'+w+'" data-v="'+esc(c.id)+'" aria-label="Remove '+esc(x.n)+'">×</button></div>'}).join("")}
-function abCard(w,list,own,title){return '<div class="dkc"><p class="dkl">'+title+'</p>'+abList(w,list)+abPick(w,list,own)+
- '<p class="dknote">Add the unit abilities and tactics cards used on this roll. Ones that change the dice after the roll become buttons on the result.</p></div>'}
+// in a game: only the attacker's squad's units and the tactics cards in both decks (the defender may play one too, e.g. Interference)
+function gameKeys(){var o={},n=0;G[A.side].u.forEach(function(k){o[k]=1});["red","blue"].forEach(function(c){G[c].t.forEach(function(k){o[k]=1;n++})});
+ if(!n)cat().forEach(function(x){if(!x.u)o[x.k]=1});return o}
+function abCard(w,list,own,title){var g=w==="a"&&G,nt=g&&G.red.t.length+G.blue.t.length;
+ return '<div class="dkc"><p class="dkl">'+title+'</p>'+abList(w,list)+abPick(w,list,own)+
+ '<p class="dknote">'+(g&&!A.allc?(nt?'Showing the abilities of the attacker\'s squad and the tactics cards in both players\' decks (the defender can play one too). ':'Showing the abilities of the attacker\'s squad. No tactics cards are entered on Log game yet, so all tactics cards are listed. ')+'<button type="button" class="dklnk" data-dk="allc">Show every card</button> ':g?'Showing every card. <button type="button" class="dklnk" data-dk="allc">Only this game\'s cards</button> ':'')+
+ 'Add the unit abilities and tactics cards used on this roll. Ones that change the dice after the roll become buttons on the result.</p></div>'}
 var CM=9;
 function cls(v,acc){if(v===1)return"one";if(v>=CM)return"crit";if(v+acc>=4)return"hit";return""}
 function hitK(k){return k==="hit"||k==="crit"}
@@ -102,7 +107,8 @@ function vals(){var f=document.getElementById("gf"),v={};
 function game(){var v=vals();if(!v)return null;var g={s:String(v.s||"")};
  ["red","blue"].forEach(function(c){var L=v["_pool"+c]||[];if(!L.length)for(var i=0;i<5;i++)if(v[c+"u"+i])L.push(v[c+"u"+i]);if(v[c+"cr0"])L.push(v[c+"cr0"]);
   var nm=(v[c+"p"]==="__new"?String(v[c+"pn"]||""):String(v[c+"p"]||"")).trim();
-  g[c]={p:nm||(c==="red"?"Red":"Blue"),u:L.map(function(n){return window.UI?UI.key(n):""}).filter(armed)}});
+  var T=[];for(var j=0;j<9;j++)if(v[c+"t"+j]&&window.UI)T.push(UI.key(v[c+"t"+j]));
+  g[c]={p:nm||(c==="red"?"Red":"Blue"),u:L.map(function(n){return window.UI?UI.key(n):""}).filter(armed),t:T.filter(Boolean)}});
  return g.red.u.length&&g.blue.u.length?g:null}
 var G=null;
 function opp(c){return c==="red"?"blue":"red"}
@@ -304,6 +310,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-dk]"
  if(k==="elev"){A.elev=+v;return draw()}
  if(k==="ter"){n=b.dataset.k;A.ter[n][+v]=A.ter[n][+v]?0:1;return draw()}
  if(k==="allt"){A.all=true;return draw()}
+ if(k==="allc"){A.allc=!A.allc;return draw()}
  if(k==="m"){n=b.dataset.k;var d=+b.dataset.d;if(n==="hp")A.hp=Math.max(1,Math.min(cd(A.tgt).hp,hp0()+d));else A[n]=Math.max(n==="xa"||n==="xs"?-6:0,Math.min(20,A[n]+d));return draw()}
 });
 // using an after-roll ability: tap dice to set them to Crit, or misses to re-roll them
