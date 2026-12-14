@@ -159,7 +159,7 @@ function renderPick(){var E=els();if(!E.length){close();return""}
  E.forEach(function(s){if(s.value){cnt[s.value]=(cnt[s.value]||0)+1;chosen++}});
  var q=P.q.toLowerCase().split(/[\s,]+/).filter(Boolean),av=[],un=[];
  [].slice.call(ref.options,1).sort(function(a,b){return a.dataset.i-b.dataset.i}).forEach(function(o){var v=o.value,y=ty(v);if(P.ty&&y!==P.ty)return;
-  var hay=(o.dataset.n+" "+key(v)+" "+(o.dataset.r||"")+" "+(UT[v]||[]).join(" ")).toLowerCase();if(q.some(function(w){return hay.indexOf(w)<0}))return;
+  var hay=(o.dataset.n+" "+key(v)+" "+(o.dataset.r||"")+" "+(UT[v]||[]).join(" ")+" "+(window.CV?CV.words(key(v)):"")).toLowerCase();if(q.some(function(w){return hay.indexOf(w)<0}))return;
   var c=cnt[v]||0;if(c)av.push({v:v,c:c,mp:P.k==="u"&&isMP(v)&&!o.disabled,own:P.k==="u"&&isMP(v)&&o.disabled&&/\(you own \d+\)$/.test(o.textContent)?why(o):""});else if(o.disabled)un.push({v:v,w:why(o)});else av.push({v:v,c:0})});
  var tile=function(e){var on=e.c>0,dim=!on&&full,cls=P.k==="t"?"tt":"tu";
   return '<div class="pt'+(on?" on":"")+(dim?" dim":"")+'"><button data-a="pkt" data-v="'+esc(e.v)+'" aria-pressed="'+on+'"'+(dim?' disabled aria-label="'+esc(cname(e.v))+', squad full"':' aria-label="'+esc(cname(e.v))+'"')+'>'+thumb(e.v,cls)+(on?'<span class="tick">'+ic("check")+'</span>':"")+(e.c>1?'<span class="cnt">×'+e.c+'</span>':"")+'</button><span class="ptn">'+esc(cname(e.v))+(window.CW&&CW.isN(e.v)?' <i class="ccb">Custom</i>':'')+'</span>'+(e.mp&&!full?'<button class="sm add" data-a="pkadd" data-v="'+esc(e.v)+'">+ Another</button>':e.own&&!full?'<span class="pkown">'+esc(e.own)+'</span>':"")+'</div>'};
@@ -167,7 +167,7 @@ function renderPick(){var E=els();if(!E.length){close();return""}
  un.sort(function(a,b){return(/^In /.test(b.w)?1:0)-(/^In /.test(a.w)?1:0)});
  var filt=P.k==="t"?'<div class="pkty">'+[["","All"],["A","Attack"],["C","Command"],["R","Response"]].map(function(x){return '<button class="sm seg'+(x[0]?" ty-"+x[0]:"")+'" data-a="pkty" data-v="'+x[0]+'" aria-pressed="'+(P.ty===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>':"";
  var cchip=P.f==="sf"||P.f==="tf"?'<div class="cchip"><div><b>My collection only</b><span>'+esc(colSum())+' · set them in Collection</span></div>'+swBtn(colOn(),"colpk","My collection only")+'</div>':"";
- return head()+'<div class="pkc"><input type="search" id="pkq" aria-label="Search cards" placeholder="Search by name, pack number or trait" value="'+esc(P.q)+'" autocomplete="off">'+cchip+filt
+ return head()+'<div class="pkc"><input type="search" id="pkq" aria-label="Search cards" placeholder="Search by name, pack number, trait or card text" value="'+esc(P.q)+'" autocomplete="off">'+cchip+filt
  +'<p class="pkn"><b>Available <span class="mute">('+av.length+')</span></b><span><b class="'+(full?"okc":"cr")+'">'+chosen+' of '+E.length+'</b> chosen</span></p>'
  +(av.length?'<div class="pg '+P.k+'">'+av.map(tile).join("")+'</div>':'<p class="empty">No cards match.</p>')
  +(un.length?'<button class="unh" data-a="pkun" aria-expanded="'+P.un+'"><span><b>Unavailable <span class="mute">('+un.length+')</span></b><span>'+(P.un?"Tap to hide":"Cards you can’t add right now. Tap to see why.")+'</span></span>'+ic(P.un?"up":"down")+'</button>'+(P.un?'<div class="ugr '+P.k+'">'+un.map(ut).join("")+'</div>':""):"")
