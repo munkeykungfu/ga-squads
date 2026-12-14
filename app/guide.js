@@ -6,7 +6,7 @@
 var GD=(function(){
 var GC="ga-guide",cur="",at=0,saved=-1,busy=false,msg="";
 // which topic the "See how it works" link on each page opens
-var LINK={sq:"squads",log:"log-game",hist:"history",stats:"stats",tour:"tournament",col:"collection",db:"cards",cw:"card-workshop",scn:"scenarios",rules:"rules",lib:"sync-backup"};
+var LINK={sq:"squads",log:"log-game",dice:"dice",hist:"history",stats:"stats",tour:"tournament",col:"collection",db:"cards",cw:"card-workshop",scn:"scenarios",rules:"rules",lib:"sync-backup"};
 var I={book:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>'};
 function sv(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'}
 function top(id){return GUIDE.filter(function(t){return t.id===id})[0]}

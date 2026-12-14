@@ -48,33 +48,45 @@ module.exports=[
  ['log-7-game-over','Game over','After Phase 2 it shows where every point came from.'],
  ['log-8-vp-filled','Use these VP','The score and winner fill in. Tap Save game.'],
  ['history-2-details','Saved with a breakdown','History keeps the VP breakdown with the game.']]},
-{id:'07-history',area:'History',title:'Find and fix a past game',lead:'Every saved game lives in History. Filter it, open a game to see both sides, and edit anything you got wrong.',steps:[
+{id:'07-dice',area:'Dice',title:'Roll dice and work out an attack',lead:'Quick roll is a plain D10 roller. Attack roll uses your game\'s squads to roll an attack and work out the damage and effects for you.',steps:[
+ ['g-dice-1-quick','Quick roll','Menu, Dice. Pick how many dice and tap Roll, or shake the phone. Gold = crit, faded = miss.'],
+ ['g-dice-2-ability','Add an ability','Abilities and tactics cards that change the dice, like Zero System (crit on 7+).'],
+ ['g-dice-3-page-attack','Attack roll on its own','Pick any attacker and target, listed by name, model, unit ID and set.'],
+ ['g-dice-4-log','Dice in a game','Tap Dice at the top of Log game or the score tracker.'],
+ ['g-dice-5-attacker','Pick the attacker','The game\'s squads and scenario are filled in. Fresh settings each time.'],
+ ['g-dice-6-weapon','Weapon and target','Strength, Range and the crit effect, then any enemy unit or a Garrison.'],
+ ['g-dice-7-accuracy','Elevation and terrain','Only the terrain on your scenario\'s map. The strip shows which rolls hit.'],
+ ['g-dice-8-cards','Cards played','Only your squad\'s abilities and the tactics cards in both decks.'],
+ ['g-dice-9-result','Roll the attack','Damage taken, how it was worked out, and the effects with card symbols.'],
+ ['g-dice-11-pick','Set dice to Crit','Tap Newtype Reflexes or Permet Burst, then tap the dice to change.'],
+ ['g-dice-12-after','Updated result','Damage and crit effects update. Nothing is saved to your game.']]},
+{id:'08-history',area:'History',title:'Find and fix a past game',lead:'Every saved game lives in History. Filter it, open a game to see both sides, and edit anything you got wrong.',steps:[
  ['history-1-list','Open History','Newest games first, with the score.'],
  ['g-hist-1-filter','Filter','By game type, player or squad.'],
  ['g-hist-2-game','Open a game','Score, scenario, notes and each side\'s squad.'],
  ['g-hist-3-blue','Switch sides','Red and Blue tabs show which cards were played.'],
  ['g-hist-4-edit','Edit game','Fix the date, scenario, squads or VP and save again.']]},
-{id:'08-stats',area:'Stats',title:'See who\'s winning',lead:'Stats are worked out from History, so they are always up to date.',steps:[
+{id:'09-stats',area:'Stats',title:'See who\'s winning',lead:'Stats are worked out from History, so they are always up to date.',steps:[
  ['stats-1','Open Stats','Totals, Red v Blue wins and each scenario\'s averages.'],
  ['stats-2-player','Pick a player','See only their record and win rate.'],
  ['stats-3-cards','Dig deeper','Opponents, squads, units and tactics cards further down.']]},
-{id:'09-tournament',area:'Tournament',title:'Register for a Challenger Cup',lead:'Save your 3 Challenger Cup squads (4 units and 12 tactics each) as one registration, export it, then log each round from it.',steps:[
+{id:'10-tournament',area:'Tournament',title:'Register for a Challenger Cup',lead:'Save your 3 Challenger Cup squads (4 units and 12 tactics each) as one registration, export it, then log each round from it.',steps:[
  ['tour-1-list','Open Tournament','Your registrations, with Valid or Not valid.'],
  ['g-tour-new','New registration','Name it, then fill in 3 squads. A saved squad can be the starting point.'],
  ['tour-2-view','Check it','Valid or Not valid, rounds played, record and cards.'],
  ['g-tour-pdf','Export the sheet','PDF as a text list or card images, with your name.'],
  ['tour-3-log','Log each round','Pick Challenger Cup and the round, then untick the unit and 3 cards you left out.']]},
-{id:'10-collection',area:'Collection',title:'Build only from what you own',lead:'Tell the app which sets you own and it can stop you picking cards you don\'t have.',steps:[
+{id:'11-collection',area:'Collection',title:'Build only from what you own',lead:'Tell the app which sets you own and it can stop you picking cards you don\'t have.',steps:[
  ['col-1-sets','Open Collection','Set how many of each set you own with − and +.'],
  ['col-2-on','Turn on the switch','Build squads from my collection.'],
  ['col-3-picker','Pick a squad','Cards you don\'t own move to Unavailable: "Not in your collection".']]},
-{id:'11-cards',area:'Cards',title:'Look up any card',lead:'Every released unit, tactics card and token, searchable and readable offline.',steps:[
+{id:'12-cards',area:'Cards',title:'Look up any card',lead:'Every released unit, tactics card and token, searchable and readable offline.',steps:[
  ['cards-1','Open Cards','Every card, with filters for set and type.'],
- ['cards-2-search','Search','By name, pack number or trait.'],
+ ['cards-2-search','Search','By name, pack number, trait or card text.'],
  ['g-cards-tac','Filter','Tactics cards, units or tokens; Attack, Command or Response.'],
  ['cards-3-viewer','Open a card','Zoom in, with its weapons, abilities and attack area.'],
  ['g-cards-rules','Rules side','Text, traits and official rulings for the card.']]},
-{id:'12-card-workshop',area:'Card workshop',title:'Make your own card',lead:'Design homebrew unit and tactics cards in the official style, then save them as images or print them.',steps:[
+{id:'13-card-workshop',area:'Card workshop',title:'Make your own card',lead:'Design homebrew unit and tactics cards in the official style, then save them as images or print them.',steps:[
  ['cw-1-start','Open Card workshop','Tap New unit card, or switch to Tactics.'],
  ['cw-2-basics','Basics','Name and model number. The preview updates as you type.'],
  ['cw-3-stats','Stats and traits','HP, VP, TL, the signature trait and shared traits.'],
@@ -86,31 +98,31 @@ module.exports=[
  ['cw-9-list','Your cards','All in one list, with Export all and Print all.'],
  ['g-cwt-1','Tactics cards too','Switch to Tactics and tap New tactics card.'],
  ['g-cwt-2','Fill it in','Type, name, trait required and text, then Save card.']]},
-{id:'13-scenarios',area:'Scenarios',title:'Set up a scenario',lead:'Every scenario\'s map, scoring and setup steps, so you don\'t need the booklet at the table.',steps:[
+{id:'14-scenarios',area:'Scenarios',title:'Set up a scenario',lead:'Every scenario\'s map, scoring and setup steps, so you don\'t need the booklet at the table.',steps:[
  ['g-scn-list','Open Scenarios','Every scenario with its map.'],
  ['g-scn-detail','Pick one','The mission and the full map.'],
  ['g-scn-detail-2','Scoring','What each Objective is worth and how to win.'],
  ['g-scn-detail-3','Setup','Table setup and squad setup, step by step.'],
  ['g-logb-1-top','Play it','Pick it in Log game. Scenario details opens it again.']]},
-{id:'14-rules',area:'Rules and Q&A',title:'Look up a rule or a Q&A answer',lead:'The rulebook and Bandai\'s official Q&A in one place, searchable offline.',steps:[
+{id:'15-rules',area:'Rules and Q&A',title:'Look up a rule or a Q&A answer',lead:'The rulebook and Bandai\'s official Q&A in one place, searchable offline.',steps:[
  ['rules-1-contents','Open Rules','Contents, with how many Q&A answers each section has.'],
  ['rules-2-topic','Read a topic','Highlights mark what changed in v1.3.'],
  ['rules-3-topic-qa','Q&A under the rule','Answers for that rule open beneath it.'],
  ['rules-6-search','Search','Rulebook, glossary and Q&A at once.'],
  ['rules-4-allqa','All Q&A','Browse by topic, or by set for card rulings.'],
  ['rules-5-topic-pick','Every answer','Tags open the card or rule it\'s about.']]},
-{id:'15-sync-backup',area:'Sync and backup',title:'Keep your games safe',lead:'Everything is saved on your phone. Sign in to sync it to the cloud, or keep a backup file as an extra copy.',steps:[
+{id:'16-sync-backup',area:'Sync and backup',title:'Keep your games safe',lead:'Everything is saved on your phone. Sign in to sync it to the cloud, or keep a backup file as an extra copy.',steps:[
  ['menu','Open Sync and backup','At the bottom of the menu.'],
  ['g-sync-1','Sign in with Google','Games, squads and cards sync between your devices.'],
  ['g-sync-2-signed','Synced','Shows when it last synced. Sync now any time.'],
  ['g-sync-3-backup','Backup file','Download a copy to keep anywhere, or load one back.'],
  ['g-sync-4-paste','Moving from the old app','Copy and paste backup brings old games across.']],note:'The Google button and signed-in screen are shown with a demo account.'},
-{id:'16-pdf-export',area:'PDF export',title:'Print or share a squad',lead:'Turn any squad or Challenger Cup registration into a PDF to print, share or hand in.',steps:[
+{id:'17-pdf-export',area:'PDF export',title:'Print or share a squad',lead:'Turn any squad or Challenger Cup registration into a PDF to print, share or hand in.',steps:[
  ['g-pdf-0-list','From Squads','Export all to PDF, or PDF on any squad.'],
  ['g-pdf-1-view','Or from a squad','The PDF button sits under its cards.'],
  ['g-pdf-2-dialog','Choose a style','Text list or card images. Add your name if you like.'],
  ['g-pdf-3-ready','Ready','Open it, or share or save it to your phone.']]},
-{id:'17-report-a-bug',area:'Report a bug',title:'Report a bug with a screenshot',lead:'Anyone can send a bug report or a feature idea from any page, no sign-in needed, and later see when it\'s looked at or fixed. Steps 9 and 10 are you, the app\'s owner.',steps:[
+{id:'18-report-a-bug',area:'Report a bug',title:'Report a bug with a screenshot',lead:'Anyone can send a bug report or a feature idea from any page, no sign-in needed, and later see when it\'s looked at or fixed. Steps 9 and 10 are you, the app\'s owner.',steps:[
  ['g-fb-1-footer','Spot a problem','Every page ends with Report a bug and Suggest a feature.','Player'],
  ['g-fb-2-menu','Or use the menu','Help: Report a bug, Suggest a feature and My reports.','Player'],
  ['g-fb-3-form','Say what happened','The page is filled in from where you came from.','Player'],
