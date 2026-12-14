@@ -35,12 +35,23 @@ function weap(w){var s=w.s||[];
  return '<div class="cvw"><div class="cvwh"><b>'+esc(w.n)+'</b>'+fx(w.n)+(w.tags||[]).map(function(t){return '<span class="kw">'+esc(t)+'</span>'}).join("")+'</div>'
   +(s.length?'<div class="cvst"><span><i>Timeline</i>'+esc(s[0])+'</span><span><i>Range</i>'+esc(s[1]==="SP"?"Special":s[1])+'</span><span><i>Strength</i>'+esc(s[2])+'</span></div>':"")+area(w)
   +(w.e?'<p><em>Effect</em> '+tx(w.e)+'</p>':"")+(w.c?'<p><em class="crit">Critical</em> '+tx(w.c)+'</p>':"")+'</div>'}
+// signature pair: a unit and its signature tactics card(s) share the same sig trait
+function nsig(s){return String(s||"").replace(/[\u2018\u2019]/g,"'").trim().toLowerCase()}
+function sigMates(k){var c=cd(k),u=isU(k);if(!c||!c.sig||isTok(k))return[];var s=nsig(c.sig);
+ return Object.keys(window.CD||{}).filter(function(j){return j!==k&&!isTok(j)&&isU(j)!==u&&nsig(cd(j).sig)===s}).sort()}
+function brief(e){e=String(e||"").replace(/\[([^\]]+)\]/g,"$1");var m=e.match(/^.*?[.!?](?=\s+[A-Z]|$)/);e=m?m[0].trim():e;return e.length>110?e.slice(0,107).replace(/\s+\S*$/,"")+"…":e}
+function sigPanel(k){var M=sigMates(k),u=isU(k);if(!M.length)return"";
+ return M.map(function(j){var c=cd(j),sub=u?brief(c.e||(c.w&&c.w[0]&&c.w[0].e)):("HP "+c.hp+" · VP "+c.vp+(c.tl!=null?" · TL "+c.tl:"")+" · "+j);
+  return '<button class="cvsig'+(u?"":" u")+'" data-cv="go" data-v="'+esc(j)+'" aria-label="Open signature '+(u?"tactics card":"unit")+' '+esc(c.name)+'"><img alt="" loading="lazy" src="img/'+esc(j)+'.jpg">'
+   +'<span class="t"><span class="h">Signature '+(u?"tactics":"unit")+'</span><b>'+esc(c.name)+(u&&c.type?' <span class="ab ab-'+esc(c.type)+'">'+esc(KIND[c.type]||c.type)+'</span>':"")+'</b>'
+   +(sub?'<span class="s">'+esc(sub)+'</span>':"")+'</span><span class="ar" aria-hidden="true">›</span></button>'}).join("")}
 function info(k){var c=cd(k);if(!c)return'<p class="mute">No details for this card yet.</p>';var h=window.ERR?ERR.box(k):"";fixed=window.ERR?ERR.marks(k):[];
  if(isTok(k)){h+='<p class="cvty">Token</p>';if(c.of&&cd(c.of))h+='<p><em>Placed by</em> <button class="tg" data-cv="go" data-v="'+esc(c.of)+'">'+esc(cd(c.of).name)+'</button></p>';if(c.hp!=null)h+='<div class="cvhp"><span><i>HP</i>'+esc(c.hp)+'</span><span><i>VP</i>'+esc(c.vp)+'</span></div>'}
  else if(isU(k))h+='<div class="cvhp"><span><i>HP</i>'+esc(c.hp)+'</span><span><i>VP</i>'+esc(c.vp)+'</span>'+(c.tl!=null?'<span><i>TL</i>'+esc(c.tl)+'</span>':"")+'</div>';
  else if(c.type)h+='<p class="cvty ty-'+c.type.charAt(0).toUpperCase()+'">'+esc(KIND[c.type]||c.type)+'</p>';
  var tags=(c.sig?'<span class="tg k">'+esc(c.sig)+'</span>':"")+(c.tr||[]).map(function(t){return '<span class="tg w">'+esc(t)+'</span>'}).join("");
  if(tags)h+='<div class="cvtags">'+tags+'</div>';
+ h+=sigPanel(k);
  if(c.scn)h+='<p class="cvscn"><em>Scenario</em> '+esc(c.scn)+' only</p>';
  if(c.tok)h+='<p class="cvtok"><em>Tokens</em> '+(c.tok.k&&cd(c.tok.k)?'<button class="tg" data-cv="go" data-v="'+esc(c.tok.k)+'">'+esc(c.tok.n)+'</button>':esc(c.tok.n))+' ×'+esc(c.tok.q)+' <span class="mute">(placed on the board)</span></p>';
  if(c.e)h+='<p><em>Effect</em> '+tx(c.e)+'</p>';if(c.c)h+='<p><em class="crit">Critical</em> '+tx(c.c)+'</p>';
