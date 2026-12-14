@@ -19,7 +19,11 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 
 Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step).
 
-### What's new (12 December 2026)
+### What's new (14 December 2026)
+
+- **Dice**: a new page under Play, and a **Dice** button on Log game and the Score tracker. **Quick roll** rolls any number of D10s with an animation. **Attack roll** uses the squads from your game: pick the attacker, weapon and target, add Strength Upgrades, elevation, terrain, Shields and more, and it works out the damage and every effect of the attack. [More](#dice)
+
+### Earlier (12 December 2026)
 
 - **Report a bug or suggest a feature** from the side menu or the link at the foot of any page, with up to 3 screenshots. No sign-in needed. **My reports** shows what you sent and Liam's replies. [More below](#report-a-bug-or-suggest-a-feature).
 - **Discard a game in progress from Home**: the bin button on the **Game in progress** card shows the game's details, then **Keep playing** or **Discard game**.
@@ -38,6 +42,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - [Step by step](#step-by-step): build a squad, log a game, make a custom card and more
 - [The tabs](#the-tabs)
   - [Log game](#log-game)
+  - [Dice](#dice)
   - [History](#history)
   - [Squads](#squads)
   - [Tournament](#tournament)
@@ -63,6 +68,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 
 - **Build squads** of 3 units and 9 tactics cards, with the deck rules checked for you as you pick.
 - **Log games**: date, scenario, both players, their squads, which tactics cards were actually played, VP and notes. The app works out the winner, including tie-breaks. You can also let the app **deal each player's tactics hand** and **keep the score** as you play, and a game in progress is saved on your phone as you go.
+- **Roll dice**: a quick D10 roller, and an attack roller that works out hits, crits, damage and effects for you.
 - **Test draw** a saved squad's tactics deck to see what a starting hand looks like.
 - **History** of every game, which you can filter, open for the full details with card pictures, edit or delete.
 - **Stats**: win rates by player and squad, most-used units and cards, the tactics cards that get played most, and scenario averages. Filter by game type or by one player.
@@ -302,6 +308,31 @@ A game saved with the tracker shows a **VP breakdown** in its History details, w
 Once you start filling in a game (a player, a squad, a hand or the tracker), the whole form is saved on your phone after every tap. Going to another tab, closing the app or the phone restarting doesn't lose it: open **Log game** again, or tap **Game in progress · Resume** on Home. On Log game, the first press of the phone's **back** button only says "Your game in progress is saved. Press back again to leave", and the game stays saved even if you do leave. It's cleared when you tap **Save game**, or **Discard game** next to it at the bottom of the form (tap it twice to confirm). You can also throw it away from Home: the **Game in progress** card names the game (players and scenario), and its bin button opens a pop-up showing the players, scenario, phase, score so far and tactics played, with **Keep playing** or **Discard game**. The phone's back button closes the pop-up. The game in progress is only on that phone until you save it.
 
 **Challenger Cup games:** pick the player's **Registered squads** entry. The app shows that round's 4 units and 12 tactics cards from the registration, and you untick the 1 unit and 3 tactics cards that weren't played, leaving the 3 + 9 that were. You only need a registration for your own side. For an opponent, choose **Not registered** and enter the 3 units and 9 cards they played.
+
+### Dice
+
+<p>
+<img src="docs/screenshots/dice-1-quick.jpg" width="200" alt="Quick roll: pick how many dice, roll, and see hits, crits and a count for each face.">
+<img src="docs/screenshots/dice-2-attack.jpg" width="200" alt="Attack roll: attacker, weapon and target from the game in progress.">
+<img src="docs/screenshots/dice-3-result.jpg" width="200" alt="The attack result: damage taken, how it was worked out, and the effects to carry out.">
+</p>
+
+Open it from the side menu (**Dice**, under Play), or tap **Dice** at the top of Log game or the Score tracker to roll without leaving your game. Back closes it.
+
+**Quick roll**: choose 1 to 30 dice (or tap a common number) and tap **Roll**, or shake the phone. The dice tumble in and colour up: dark = hit (4+), gold = crit (9–10), faded = miss, and a 1 is struck through. Underneath are the hits, crits and misses and a count for each face. Turn off **Count hits and crits** for a plain roller (total and highest). Turn on **Zero System** to count 7s and 8s as crits too. Tap any die to re-roll just that one.
+
+**Attack roll**: with a game in progress it uses both squads (otherwise pick any units).
+
+1. **Attacker**: pick the side, then the unit.
+2. **Weapon**: its Strength, Range, TL, effect and crit effect.
+3. **Target**: an enemy unit or a Garrison.
+4. **Dice**: Strength Upgrades and Other Strength (cards, abilities). Bonuses printed on the weapon (e.g. Strength +3 against Carriers) are added for you and shown with a tick.
+5. **Accuracy**: elevation, then the terrain on your scenario's map: tap **Attacker** or **Target** for whoever is standing in water (−1 each), a debris field (−1 each) or Minovsky Particles (−2 once, not against an adjacent target). Scenarios without that terrain don't show it. The 1–10 strip shows which rolls hit.
+6. **Target defences and status**: Damage reduction (cards and abilities), Active Shields, Fractured, attacker Disarmed, and the target's HP before the attack (only used to show if it's defeated).
+
+Tap **Roll attack**. The result shows the **damage taken** and how it was worked out (hits, crit bonus, damage reduction, Fracture, Shields), then the effects to carry out on the table, grouped by who they happen to: status tokens, Push and Pull for the target; Energy, Upgrades and moves for the attacker; extra attacks and actions. A Disarmed attacker re-rolls its hits once and gets no crit effect. Crits that roll extra dice roll them. Units with dice abilities get a button or are handled for you: Zero System (7s and 8s are crits), Newtype Reflexes and Permet Burst (tap the button, then tap the dice you want to set to Crit). Tap a die to re-roll it for re-roll cards. Nothing is saved to your game.
+
+Every die is a fair D10 from the phone's secure random number generator (`crypto.getRandomValues`, with values that would favour some faces thrown away and drawn again). The number is chosen before the animation starts.
 
 ### History
 
@@ -603,13 +634,14 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       feedback.js        Report a bug / Suggest a feature, My reports, the owner's Inbox and the page footer link
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
+      dice.js            Dice page and overlay: quick roll and the attack roller
       collection.js      Collection page and "build from my collection" checks
       custom.js          Card workshop: card renderer, editor, pictures, PNG/PDF export
       cards.css, fonts/  styles and fonts for custom cards
       tour.js            Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker
       cardview.js        card viewer
       carddata.js        card text
-      scenarios.js       scenario data (sc: Garrisons and Objective values for the Score tracker)
+      scenarios.js       scenario data (sc: Garrisons and Objective values for the Score tracker; ter: terrain for the Dice page)
       pdf.js             PDF export (uses jsPDF in lib/, MIT licence)
       rules.js, qa.js    rulebook text and Bandai's Q&A (built by tools/, don't edit by hand)
       rules-extra.js     hand-written official rule updates added to the Rules tab (kept by rebuilds)

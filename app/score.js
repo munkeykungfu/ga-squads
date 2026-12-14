@@ -92,7 +92,7 @@ function objs(C,K){var n=C.sc+1,pts=phasePts(C,K),h='<section class="tko'+(END?"
  else if(K.o.length||K.cr)h+='<p class="tkres"><span>'+(C.sc?"Phase 1: Red +"+C.red.o[0]+" · Blue +"+C.blue.o[0]:"Scores at the end of each Phase")+'</span><span>Now: <b class="cr">Red '+pts.red+'</b> · <b class="cb">Blue '+pts.blue+'</b></span></p>';
  return h+'</section>'}
 function screen(){var C=calc(T.log),K=cfg(),f=form(),n=C.sc+1,fm=f&&f.elements.fmt&&f.elements.fmt.value==="cc"?"Challenger Cup":"Friendly";
- var h='<div class="pkh"><button type="button" class="ib" data-a="tkx" aria-label="Back to Log game">'+UI.ic("back")+'</button><div><b>Score tracker</b><span>'+esc((K.z?K.z.n:"No scenario")+" · "+fm)+'</span></div><button type="button" class="tkundo" data-a="tkundo"'+(T.log.length?"":" disabled")+'>'+ic("undo")+'Undo</button></div>';
+ var h='<div class="pkh"><button type="button" class="ib" data-a="tkx" aria-label="Back to Log game">'+UI.ic("back")+'</button><div><b>Score tracker</b><span>'+esc((K.z?K.z.n:"No scenario")+" · "+fm)+'</span></div>'+(window.DK?DK.btn():'')+'<button type="button" class="tkundo" data-a="tkundo"'+(T.log.length?"":" disabled")+'>'+ic("undo")+'Undo</button></div>';
  var sb=function(c){var s=C[c];return '<div class="tksc '+c+'"><span class="tkpn">'+esc(pname(c))+'</span><b>'+s.tot+'</b><span class="tkbd">'+esc(brk(s))+'</span></div>'};
  h+='<div class="tksb">'+sb("red")+'<div class="tkph"><span class="tkseg"><i class="'+(n===1?"on":"")+'">P1</i><i class="'+(n>=2?"on":"")+'">P2</i></span><small>'+(C.sc>=2?"Game over":END?"Ending":C.sc?"P1 scored":"Phase 1")+'</small></div>'+sb("blue")+'</div>';
  h+='<div class="tkbody"><div class="tkcols'+(END?" dim":"")+'">'+column("red",C,K)+column("blue",C,K)+'</div>'+objs(C,K)+'</div>';
