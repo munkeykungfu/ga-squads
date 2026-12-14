@@ -4,12 +4,10 @@
 var SIZE={3:{u:3,t:9,n:"3v3"},5:{u:5,t:9,n:"5v5",cr:1}},MAXU=5;
 // A Carrier's own traits don't unlock tactics cards for now (Liam will decide once the scenario sheets are out). Set to true to count them.
 var CR_TRAITS=false;
-// Scenarios with no overview yet (no SCN entry): their size, whether they use Carriers, and cards each side must include (by card number).
-// Blue = Player 1 (Earth Federation), Red = Player 2 (Zeon), as in the Star One scenario book.
-var SCX={
- "Operation Star One":{u:5,cr:1,req:{blue:["DX01-T31","DX01-T32","DX01-T33"],red:["DX01-T34","DX01-T35","DX01-T36"]}},
- "Operation Ghost Colony":{u:5,cr:1}
-};
+// Scenarios with no overview yet (no SCN entry): their size, whether they use Carriers, and cards each side must include (by card number),
+// for example "Name":{u:5,cr:1,req:{blue:["DX01-T31"],red:["DX01-T34"]}}. Blue = Player 1, Red = Player 2.
+// A scenario with an SCN entry (scenarios.js) carries these on that entry instead: Operation Star One and Operation Ghost Colony do.
+var SCX={};
 function scnX(n){var z=scnBy(n);return z&&z.u?z:SCX[n]||null}
 function scnSz(n){var z=scnX(n);return z&&z.u===5?5:z?3:0} // 0 = size not known
 function scnReq(n,c){var z=scnX(n);return(z&&z.req&&z.req[c]||[]).map(tkey).filter(Boolean)}

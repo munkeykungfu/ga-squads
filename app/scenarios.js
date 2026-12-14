@@ -2,6 +2,7 @@
 // To add a scenario: add an entry here, put its map at img/scn/<k>-map.jpg (about 1100px tall)
 // and the full sheet at img/scn/<k>-sheet.jpg, add the map to CORE in sw.js and bump V.
 // n must match the scenario name used in the Log game dropdown (S.lib.s).
+// u: units per side (3 or 5), cr:1 = uses Carriers, req = tactics cards (by number) each side must include. five.js reads these.
 // sc: values for the Score tracker (score.js): g = Garrisons per player, o = VP of Objectives 1, 2, ... (scored at the end of each Phase),
 // or cr = carried objectives {n: how many, v: VP each} (Azure Fang supply crates).
 var SCN=[
@@ -55,6 +56,40 @@ var SCN=[
  rules:[{h:"Destroyed ships",p:["Ships use the standard rules for contesting and control. The ship in the Minovsky Particles (1) scores 5 VP and the edge ships (2, 3) score 8 VP each."]},
   {h:"Fusion Charges",p:["The two Interaction Points are munition caches."],
    b:["When a unit ends its movement on an Interaction Point, remove the Interaction Point and put two Fusion Charge tokens on that unit’s card.","That unit gains a Command ability: place up to 2 Fusion Charges on empty hexes within Range 3.","After an enemy unit ends a movement on or next to one of your Fusion Charges, it detonates: the unit that placed it deals Damage 1 to each enemy on or next to it and applies Fracture to them. Then remove the Fusion Charge from the game."]}],
- win:"The game ends after two Phases. Most VP wins."}
-];
-var SCN_SQUAD=["Each player reveals their squad, arranges their unit cards and places their units’ Timeline tokens on the Timeline track.","Each player shuffles their Tactics card deck and draws three cards, leaving the rest face down.","Put the round token on the lowest round with a Timeline token and start with the top unit on that stack. If both players have units on that round, each rolls an attack die and the higher roll goes first (reroll ties)."];
+ win:"The game ends after two Phases. Most VP wins."},
+{k:"operation-star-one",n:"Operation Star One",set:"Deluxe Set 01 (DX01) · Episode Scenario",pl:2,u:5,cr:1,min:120,
+ req:{blue:["DX01-T31","DX01-T32","DX01-T33"],red:["DX01-T34","DX01-T35","DX01-T36"]},
+ mission:"Storm A Baoa Qu",
+ brief:"The Earth Federation Forces launch their assault on A Baoa Qu, the last Zeon fortress before Side 3. The Solar Ray has torn through the fleet, and Amuro and the White Base team lead what is left of it into the fortress, where Char Aznable waits. Zeon forces defend the fortress and try to push the Federation back.",
+ goal:"Control key defensive positions (Objective tokens) in and around the fortress. Blue is the Earth Federation Forces (Player 1) and Red is the Zeon forces (Player 2).",
+ vp:[["Objectives 1, 2 and 3 (lower fortress)","5 VP each"],["Objective 4 (fortress apex)","8 VP"],["Objective 5 (Vantage Point, outside the fortress)","5 VP"],["Rescue an Evacuation Launch (Federation)","5 VP each"],["Kycilia’s Command Post still standing (Zeon)","5 VP each Phase"],["Destroy the Command Post (Federation)","10 VP in Phase 1, 5 VP in Phase 2"],["Newtype Duel: RX-78-2 defeats Zeong, or Zeong defeats RX-78-2","5 VP"]],
+ sc:{g:10,o:[5,5,5,8,5]},
+ when:"Objectives score at the end of each Phase, for each one you control. In the Score tracker, add Evacuation Launches, the Command Post and Newtype Duels as Other VP.",
+ tokens:["Carriers: White Base (Blue), Musai (Red)","Garrisons × 10 each","Upgrades × 9","Objective tokens × 5 each (neutral, blue, red)","Energy × 4","Impassable Terrain × 8","Kycilia’s Command Post × 1","White Base Evacuation Launches × 4","10-sided die (Command Post HP)"],
+ setup:["Place the game board in the center of the play space.","Place both players’ White Base or Musai in the indicated positions.","Place both players’ Garrisons in the indicated positions.","Place the neutral Objectives in the indicated positions.","Randomly place the Upgrades face down in the indicated positions.","Place the Energy tokens in the indicated positions.","Place Kycilia’s Command Post token at the indicated position. Put a 10-sided die on it to track its HP.","Place the Impassable Terrain tokens in the indicated positions.","Place the scenario goal cards within sight of both players."],
+ rules:[{h:"Scenario tactics cards",p:["Each player must include their side’s three scenario tactics cards, then picks the other six as normal (nine in all). Log game blocks Save until they’re in."],b:["Blue (Earth Federation): Hyperspeed, Amuro’s Guidance, N Field Assault.","Red (Zeon): Casval’s Vengeance, Kycilia’s Final Stand, N Field Defense."]},
+  {h:"Control key defensive positions",p:["During both Phases either player may take control of the Objectives, using the standard rules for controlling an Objective. Objectives 1, 2 and 3 in the lower fortress are worth 5 VP each and Objective 4 at the apex is worth 8 VP."]},
+  {h:"The Battlefield Vantage Point",p:["Objective 5, outside the fortress, is the Vantage Point. Either player may control it with the standard rules, and it scores 5 VP at the end of a Phase. All units of the player who controls it may move 1 extra hex when Dashing (Dash +1). Some scenario tactics cards refer to the Vantage Point."]},
+  {h:"Disabling the White Base",p:["At the end of any movement action, if the White Base is on or next to an Objective in the fortress (1, 2, 3 or 4), the Federation player may disable it on purpose: remove its Timeline token, and it becomes inoperable as a disabled Carrier normally does, but Zeon scores no VP for it.","The Federation player doesn’t have to do this, but Zeon can still attack and defeat the White Base with the standard rules for attacking Carriers."]},
+  {h:"Rescuing the White Base crew",p:["When the White Base becomes disabled (on purpose or by Zeon), immediately place one Evacuation Launch token on each of Objectives 1 to 4, whoever controls them. If a unit is on that Objective, put the token under it."],
+   b:["Any Federation unit may spend 2 Timeline while on or next to an Evacuation Launch to Rescue it: remove the token and score 5 VP at once.","During each of its activations, RX-78-2 Gundam (Committed to the End) has an extra Command ability: Move 3 an allied Evacuation Launch, ignoring Engagement and terrain penalties.","Zeon units may stand on an Evacuation Launch. While one does, that token can’t move and can’t be Rescued.","Evacuation Launches aren’t units: they don’t cause Engagement, can’t be attacked, and don’t block movement or Line of Sight."]},
+  {h:"Defend Kycilia’s Command Post",p:["Zeon units within 3 hexes of the Command Post get Accuracy +1. Zeon scores 5 VP at the end of each Phase while it is still on the battlefield.","It starts with 10 HP and the Federation can attack it with the standard attack rules. It is a structure, so abilities that only target enemy units can’t affect it. Destroying it scores the Federation 10 VP in Phase 1 or 5 VP in Phase 2."]},
+  {h:"Newtype Duels",p:["The Federation player scores 5 extra VP if RX-78-2 Gundam (Committed to the End) defeats the Zeong. The Zeon player scores 5 extra VP if Zeong (Zeon’s Final Weapon) defeats the RX-78-2 Gundam."]}],
+ win:"The game ends after two Phases. Most VP wins.",
+ tip:"5v5 scenario with Carriers. The two recommended squads are built into the Squads page (OSO Recommended Blue and Red).",
+ rec:[{s:"Blue (Earth Federation)",u:["RX-78-2 Gundam","RX-77-2 Guncannon","RX-75 Guntank","RGM-79 GM","RB-79 Ball","Carrier: White Base"],t:"Last Shooting, Cowardly Reflex, Dig In, Bold Stand, Ball Reinforcements, Federation Shield, Hyperspeed, Amuro’s Guidance, N Field Assault"},
+      {s:"Red (Zeon)",u:["MS-05B Zaku I","MS-09R Rick Dom","MSN-02 Zeong","MS-06F Zaku Minelayer","MP-02A Oggo","Carrier: Musai"],t:"Veteran Swing, Three-Pronged Assault, Dominion of Zeong, Minefield Cascade, Oggo Reinforcements, Zeonic Devotion, Casval’s Vengeance, Kycilia’s Final Stand, N Field Defense"}]},
+{k:"operation-ghost-colony",n:"Operation Ghost Colony",set:"Deluxe Set 01 (DX01) · Scenario 02",pl:2,u:5,cr:1,min:120,
+ mission:"Salvage the colony",
+ brief:"An abandoned space colony drifts in silence, its artificial desert full of left-behind resources. Its silos could keep a military operation supplied for months, and enemy ships have been spotted on the far side. Don’t let the colony’s resources fall into enemy hands.",
+ goal:"Secure the resource silos (Objective tokens) scattered through the colony.",
+ vp:[["Silos 1 and 2 (near the colony center)","5 VP each"],["Silos 3 and 4 (colony edges)","8 VP each"]],
+ sc:{g:10,o:[5,5,8,8]},
+ when:"At the end of each Phase, for each silo you control.",
+ tokens:["Carriers × 1 each (blue, red)","Garrisons × 10 each","Upgrades × 9","Objective tokens × 4 each (neutral, blue, red)","Energy × 2","Interaction Points × 2"],
+ setup:["Place the game board in the center of the play space.","Place both players’ Carriers in the indicated positions.","Place both players’ Garrisons in the indicated positions.","Place the neutral Objectives in the indicated positions.","Randomly place the Upgrades face down in the indicated positions.","Place the Interaction Point tokens in the indicated positions.","Place the Energy tokens in the indicated positions.","Place the scenario goal card within sight of both players."],
+ rules:[{h:"Colony silos",p:["Silos use the standard rules for contesting and controlling Objectives. Silos 1 and 2 near the center score 5 VP and silos 3 and 4 at the edges score 8 VP."]},
+  {h:"Command Towers",p:["The two Interaction Points are command towers overlooking the colony."],b:["While you have a unit on a hex with an Interaction Point, all your units get Strength +1 when attacking.","Holding both command towers gives your units Strength +2 when attacking."]}],
+ win:"The game ends after two Phases. Most VP wins.",
+ tip:"5v5 scenario with Carriers."}
+];var SCN_SQUAD=["Each player reveals their squad, arranges their unit cards and places their units’ Timeline tokens on the Timeline track.","Each player shuffles their Tactics card deck and draws three cards, leaving the rest face down.","Put the round token on the lowest round with a Timeline token and start with the top unit on that stack. If both players have units on that round, each rolls an attack die and the higher roll goes first (reroll ties)."];
