@@ -14,6 +14,7 @@ function scnReq(n,c){var z=scnX(n);return(z&&z.req&&z.req[c]||[]).map(tkey).filt
 function tkey(k){for(var i=0;i<SEEDT.length;i++)if(SEEDT[i].slice(-k.length-2)==="("+k+")")return SEEDT[i];return""}
 function ukey(k){for(var i=0;i<SEED.length;i++)if(upk(SEED[i])===k)return SEED[i];return""}
 function qsz(q){return q&&q.sz===5?5:3}
+function scnTag(n){var z=scnSz(n),x=scnX(n);return z?'<i class="szt'+(z===5?" s5":"")+'">'+z+"v"+z+(x&&x.cr?" + Carrier":"")+'</i>':""}
 function szTag(q){return qsz(q)===5?'<i class="szt s5">5v5'+(q.cr?" + Carrier":"")+'</i>':'<i class="szt">3v3</i>'}
 
 // Built-in squads every user sees, signed in or not. They are not saved data, so sync can't remove them. Copy makes an editable one.
