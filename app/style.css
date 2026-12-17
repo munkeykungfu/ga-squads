@@ -343,7 +343,7 @@ h3{margin-top:14px}
 .tick{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:13px;background:var(--gold);color:#16202e;display:flex;align-items:center;justify-content:center}.tick svg{width:16px;height:16px}
 .cnt{position:absolute;left:5px;top:5px;background:var(--ink);color:var(--bg);border-radius:10px;padding:1px 7px;font:700 .8rem Barlow,sans-serif}
 .ptn{overflow:hidden;text-overflow:ellipsis}
-.pkno{display:block;font:600 .78rem/1.2 Barlow,sans-serif;color:var(--mute);letter-spacing:.02em}
+.pkno{display:block;font:600 .78rem/1.2 Barlow,sans-serif;color:var(--mute);letter-spacing:.02em}.uc .pkno{margin-top:1px}
 .add{min-height:34px!important;padding:2px 8px!important;font-size:.8rem!important}
 .unh{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:18px;padding:6px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .unh[aria-expanded=true]{border-radius:12px 12px 0 0}
@@ -363,7 +363,7 @@ h3{margin-top:14px}
 /* view screens, played section, VP box (fixes round 2) */
 .vh{display:flex;align-items:center;justify-content:space-between;gap:10px}.vh h2,.vh h3{margin:16px 0 8px;min-width:0}.vh .go{display:inline-flex;align-items:center;gap:6px;flex:none}.vh .go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tv .vh h3{margin:0}
-.vg{display:grid;gap:8px;margin-bottom:6px}.vg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.vg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vg{display:grid;gap:8px;margin-bottom:6px}.vg>.uc{display:flex;flex-direction:column;justify-content:flex-start}.vg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.vg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (min-width:700px){.vg.c3{grid-template-columns:repeat(6,minmax(0,1fr))}.vg.c4{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .vl{margin:10px 0 6px;font-weight:600}
 .mxs{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;color:var(--mute)}.mx i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--tc);margin-right:4px;vertical-align:-1px}
