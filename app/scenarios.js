@@ -93,7 +93,7 @@ var SCN=[
   {h:"Command Towers",p:["The two Interaction Points are command towers overlooking the colony."],b:["While you have a unit on a hex with an Interaction Point, all your units get Strength +1 when attacking.","Holding both command towers gives your units Strength +2 when attacking."]}],
  win:"The game ends after two Phases. Most VP wins.",
  tip:"5v5 scenario with Carriers."},
-{k:"operation-shattered-vortex",ter:"",noel:1,n:"Operation Shattered Vortex",set:"Organised Play · Event Scenario 01",pl:2,u:3,min:90,
+{k:"operation-shattered-vortex",ter:"",n:"Operation Shattered Vortex",set:"Organised Play · Event Scenario 01",pl:2,u:3,min:90,
  mission:"Seize Control of the Extreme Battlefield",
  brief:"A volatile Singularity Event has erupted near a critical orbital junction, warping movement, jamming communications, and destabilizing systems in unpredictable cycles. Four Stabilization Nodes offer fleeting moments of stability, but the central Singularity pulses at fixed intervals, each one reshaping the battlefield. Brute force alone won’t win this fight. Victory demands precision, timing, and the ability to adapt before the next pulse hits.",
  goal:"Control the Singularity (Objective 1, in the center) and the four Stabilization Nodes around it (Objectives 2 to 5).",
@@ -112,5 +112,5 @@ var SCN=[
   {h:"Fourth pulse (Round 10, Phase 2): Catastrophic Release",b:["All units within Range 2 of the Singularity take 6 damage, or","All units at Range 3 or more from the Singularity take 6 damage."]},
   {h:"Avoiding Singularity pulses",p:["A player who controls all four Stabilization Nodes scores 8 VP at once, and that player’s units aren’t affected by the next Singularity pulse. This can only happen once per player, per game.","If a player controls the Singularity during a pulse but is immune to it, they still choose its effect and collect 1 data core."]}],
  win:"The player with the most VP after the fourth Singularity pulse, at the end of Phase 2, wins. If VP are tied, the player who acted last wins.",
- tip:"Organised Play event scenario, 3v3. Space map with no elevation."}
+ tip:"Organised Play event scenario, 3v3."}
 ];var SCN_SQUAD=["Each player reveals their squad, arranges their unit cards and places their units’ Timeline tokens on the Timeline track.","Each player shuffles their Tactics card deck and draws three cards, leaving the rest face down.","Put the round token on the lowest round with a Timeline token and start with the top unit on that stack. If both players have units on that round, each rolls an attack die and the higher roll goes first (reroll ties)."];
