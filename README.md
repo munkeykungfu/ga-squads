@@ -308,6 +308,7 @@ Pick both squads, then tap **Start score tracker**. The tracker fits on one phon
 - **Garrisons**: **Rescued** (yours) and **Destroyed** (the enemy's), 2 VP each. They stop at the number of Garrisons the scenario gives each player (7, or 8 on Azure Fang), and a bar shows how many of yours are left.
 - **Other VP**: **−** and **+** for anything else, such as card effects or a special scenario goal.
 - **Objectives**: tap a hex to set who controls it (neutral, Red, Blue). When a Phase ends, tap **End Phase 1 and score objectives**, check who holds each one and tap **Score Phase 1**. Control carries into Phase 2, as in the rulebook. Each scenario's Objective values come from its sheet (on Azure Fang you count the supply crates each side carries instead). A scenario with no sheet in the app has no hexes: use Other VP. If you use **Draw a hand**, scoring Phase 1 can also deal each hand its 3 new cards.
+- **Operation Shattered Vortex**: the hexes are named (1 Singularity, 2 to 5 Nodes). Tap one to flip it straight between Red and Blue, and press and hold to make it neutral. The first time a side holds all four Nodes it gets **+8 VP** at once (with an Undo bar), once per player, and is marked immune to the next pulse. A **Singularity pulses** panel shows the pulse that's due (end of rounds 5 and 10 of each Phase): whoever holds the Singularity picks one of its two effects and collects a data core; if nobody holds it, the pulse passes with no effect. The chosen effect stays on screen until the next pulse, and data cores add their VP (2 = 3, 3 = 6, 4 = 10) to a **Scenario** line in the totals.
 - After Phase 2, **Game over** shows the final score and where it came from. Tap **Use these VP in Log game**, then save the game as usual.
 
 Fixing a mistake: **Undo** steps back one tap at a time (including a Phase score). After each unit tap a bar says what you tapped, with its own **Undo**. **Press and hold** a unit to take one defeat off just that unit. The scoreboard at the top shows each total with its Units, Garrisons, Objectives and Other parts.
@@ -423,7 +424,7 @@ All seven official scenarios: **Sleeping Leviathan** and **Azure Fang** (Entry S
 
 In **Operation Star One** each side must include its three scenario tactics cards. Log game shows which ones are needed and won't save the game until they're in.
 
-In **Operation Shattered Vortex** a successful contest flips an enemy Objective straight to your side, and the Singularity pulses at the end of rounds 5 and 10 of each Phase. The overview lists every pulse effect. In the Score tracker, add the 8 VP Stabilization Node bonus and data core VP as Other VP.
+In **Operation Shattered Vortex** a successful contest flips an enemy Objective straight to your side, and the Singularity pulses at the end of rounds 5 and 10 of each Phase. The overview lists every pulse effect. The Score tracker handles the flips, the 8 VP Node bonus, the pulses and data cores.
 
 Tap one to see:
 

@@ -1043,3 +1043,22 @@ h2 .szt{font-size:.8rem;vertical-align:5px}
 #lb .cvsig b{display:block;font:700 1.05rem 'Barlow Condensed',Barlow,sans-serif}#lb .cvsig b .ab{font:600 .7rem Barlow,sans-serif;vertical-align:2px;margin-left:4px}
 #lb .cvsig .s{display:block;font-size:.82rem;line-height:1.3;color:var(--mute);margin-top:2px}#lb .cvsig .ar{flex:none;font-size:1.6rem;color:var(--mute)}
 .ab-attack{background:var(--atk)}
+
+/* Score tracker: Shattered Vortex extras (Objective names, Node bonus, Singularity pulses) */
+.tkh small.tkol{font-size:10px;font-weight:700;color:var(--ink);line-height:1}
+.tknb{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tkchip{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--mute)}
+.tkchip.red{background:var(--redbg);color:var(--red)}
+.tkchip.blue{background:var(--bluebg);color:var(--blue)}
+.tkpl{margin-top:10px}
+.tkpls{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.tkp{border-radius:8px;padding:5px 3px;text-align:center;font-size:11px;line-height:1.25;background:var(--line);color:var(--mute)}
+.tkp b{display:block;font-size:11px}
+.tkp.done{color:var(--ink);opacity:.8}
+.tkp.now{background:var(--goldbg);outline:2px solid var(--gold);color:var(--ink)}
+.tkpc{margin-top:8px;border:2px solid var(--gold);border-radius:10px;padding:8px 10px;background:var(--goldbg)}
+.tkpc>b{display:block;font-size:14px}
+.tkpc>span{font-size:11.5px}
+.tkpc p{margin:6px 0 2px;font-size:13px}
+.tkpo{display:block;width:100%;margin-top:6px;text-align:left}
+.tkact{margin:8px 0 0;padding:7px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:12.5px}
