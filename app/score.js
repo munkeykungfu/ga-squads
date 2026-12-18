@@ -8,7 +8,7 @@
 //  {t:"u",c,id,v} c defeated an enemy unit (tile id, VP)   {t:"ur",c,id,v} one defeat taken off again
 //  {t:"gr"|"gd"|"x"|"cr",c,d} Garrisons rescued / destroyed, Other VP, crates carried (+1/-1)
 //  {t:"o",i,w} Objective i now controlled by w ("" neutral)   {t:"ph",n,r,b} Phase n scored: Red r, Blue b
-//  {t:"pl",n,w,e} Singularity pulse n (1-4) resolved: w held Objective 1 ("" nobody), e = effect chosen (0/1, -1 none)
+//  {t:"pl",n,w,e,rn} Singularity pulse n (1-4) resolved: w held Objective 1 ("" nobody), e = effect (0/1), rn:1 = rolled at random
 // Scenario extras (Operation Shattered Vortex, sc.flip / sc.nb / sc.pl): tap flips an Objective red <-> blue and hold makes it
 // neutral; the Node bonus (sc.nb) and data cores are worked out from the log into s.s (Scenario VP), so Undo still just pops.
 // The game in progress is kept on the phone with the rest of the form (hand.js, ga-hand).
@@ -34,7 +34,7 @@ function foes(c){var L=units(other(c)),out=[],seen={};
  var cnt={};out.forEach(function(u){if(u.ex)return;if(seen[u.n]>1){cnt[u.n]=(cnt[u.n]||0)+1;u.l+=" "+cnt[u.n]}});return out}
 function calc(log,K){K=K||cfg();var R={},ctl=[],sc=0,pls=[];["red","blue"].forEach(function(c){R[c]={u:0,gr:0,gd:0,x:0,cr:0,o:[0,0],k:{},nb:0,imm:false,dc:0,s:0}});
  log.forEach(function(e){var s=R[e.c];
-  if(e.t==="pl"){pls.push({n:e.n,w:e.w||"",e:e.e,imm:["red","blue"].filter(function(c){return R[c].imm})});["red","blue"].forEach(function(c){R[c].imm=false});if(e.w==="red"||e.w==="blue")R[e.w].dc++;return}
+  if(e.t==="pl"){pls.push({n:e.n,w:e.w||"",e:e.e,rn:!!e.rn,imm:["red","blue"].filter(function(c){return R[c].imm})});["red","blue"].forEach(function(c){R[c].imm=false});if(e.w==="red"||e.w==="blue")R[e.w].dc++;return}
   if(e.t==="u"){s.u+=e.v;s.k[e.id]=(s.k[e.id]||0)+1}
   else if(e.t==="ur"){s.u-=e.v;s.k[e.id]=Math.max(0,(s.k[e.id]||0)-1)}
   else if(e.t==="gr"||e.t==="gd"||e.t==="x"||e.t==="cr")s[e.t]+=e.d;
@@ -100,7 +100,7 @@ function nbChips(C,K){if(!K.nb||END)return"";return '<div class="tknb">'+["red",
 function pnm(w){return w==="red"?"Red":w==="blue"?"Blue":""}
 // Shattered Vortex: Singularity pulses (end of rounds 5 and 10 of each Phase) and data cores
 function pulses(C,K){if(!K.pl||END)return"";var P=K.pl,done=C.pls.length,n=done+1,per=P.at.length,ph=C.sc+1,h='<section class="tko tkpl"><div class="tklb">Singularity pulses <em>end of rounds '+P.at.join(" and ")+'</em></div><div class="tkpls">';
- P.fx.forEach(function(f,i){var d=C.pls[i],cls=d?"done":i===done?"now":"";h+='<span class="tkp '+cls+'"><b>P'+(Math.floor(i/per)+1)+' · R'+P.at[i%per]+'</b>'+(d?(d.e>=0?esc(f.s[d.e])+" ✓":"No effect"):esc(f.n.split(" ")[0]))+'</span>'});
+ P.fx.forEach(function(f,i){var d=C.pls[i],cls=d?"done":i===done?"now":"";h+='<span class="tkp '+cls+'"><b>P'+(Math.floor(i/per)+1)+' · R'+P.at[i%per]+'</b>'+(d?(d.e>=0?esc(f.s[d.e])+(d.rn?" 🎲":" ✓"):"No effect"):esc(f.n.split(" ")[0]))+'</span>'});
  h+='</div>';
  if(done<P.fx.length){var f=P.fx[done],pph=Math.floor(done/per)+1,w=C.ctl[0];
   if(pph>ph)h+='<p class="tkno">Next: '+esc(f.n)+' at the end of Round '+P.at[done%per]+' of Phase '+pph+'.</p>';
@@ -108,10 +108,10 @@ function pulses(C,K){if(!K.pl||END)return"";var P=K.pl,done=C.pls.length,n=done+
    var im=["red","blue"].filter(function(c){return C[c].imm});
    if(w==="red"||w==="blue"){h+='<p><b class="c'+w[0]+'">'+pnm(w)+'</b> controls the Singularity: '+pnm(w)+' chooses the effect and collects a data core.'+(im.length?" "+im.map(pnm).join(" and ")+(im.length>1?" are":" is")+" immune to this pulse.":"")+'</p>';
     f.a.forEach(function(t,j){h+='<button type="button" class="sm wide tkpo" data-a="tkpl" data-w="'+w+'" data-e="'+j+'">'+esc(t)+'</button>'})}
-   else h+='<p>Nobody controls the Singularity (Objective 1), so this pulse has no effect and no data core is collected.</p><button type="button" class="sm wide tkpo" data-a="tkpl" data-w="" data-e="-1">Pulse passed · no effect</button>';
+   else h+='<p>Nobody controls the Singularity (Objective 1), so the effect is picked at random and no data core is collected.'+(im.length?" "+im.map(pnm).join(" and ")+(im.length>1?" are":" is")+" immune to this pulse.":"")+'</p><button type="button" class="go wide tkpo" data-a="tkpl" data-w="" data-e="r">Roll for the effect</button>';
    h+='</div>'}}
  var last=C.pls[done-1];
- if(last&&last.e>=0){var lf=P.fx[last.n-1];h+='<p class="tkact">'+(done<P.fx.length?"Until the next pulse: ":"Until the end of the game: ")+'<b>'+esc(lf.a[last.e])+'</b>'+(last.imm.length?" ("+last.imm.map(pnm).join(" and ")+" unaffected)":"")+'</p>'}
+ if(last&&last.e>=0){var lf=P.fx[last.n-1];h+='<p class="tkact">'+(done<P.fx.length?"Until the next pulse: ":"Until the end of the game: ")+'<b>'+esc(lf.a[last.e])+'</b>'+(last.rn?" (rolled)":"")+(last.imm.length?" ("+last.imm.map(pnm).join(" and ")+" unaffected)":"")+'</p>'}
  var cv=function(c){var s=C[c];return pnm(c)+" "+s.dc+(s.dc?" ("+s.dv+" VP)":"")};
  h+='<p class="tkres"><span>Data cores: <b class="cr">'+cv("red")+'</b> · <b class="cb">'+cv("blue")+'</b></span><span>'+P.core.map(function(v,i){return v?i+(i===P.core.indexOf(v)&&v===P.core.filter(Boolean)[0]?" cores = "+v+" VP":" = "+v):""}).filter(Boolean).join(" · ")+'</span></p>';
  return h+'</section>'}
@@ -149,8 +149,8 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="tkn"){var k=b.dataset.k,d=+b.dataset.d;if(d<0&&C[c][k]<=0)return;push({t:k,c:c,d:d});return}
  if(a==="tkob"){if(OHELD){OHELD=false;return}var i=+b.dataset.i,w=C.ctl[i]||"",nx=K.flip?(w==="red"?"blue":"red"):w===""?"red":w==="red"?"blue":"";push({t:"o",i:i,w:nx});
   if(K.nb){var C2=calc(T.log,K);if(C2[nx]&&C2[nx].nb&&!C[nx].nb)return bar(pnm(nx)+' holds all '+K.nb.o.length+' Nodes <b>+'+K.nb.v+' VP</b> · immune to the next pulse',true)}return}
- if(a==="tkpl"){if(!K.pl||C.pls.length>=K.pl.fx.length)return;var pw=b.dataset.w,pe=+b.dataset.e,pn=C.pls.length+1;push({t:"pl",n:pn,w:pw,e:pe});
-  return bar(pe>=0?'Pulse '+pn+': '+esc(K.pl.fx[pn-1].a[pe])+(pw?' · '+pnm(pw)+' data core':''):'Pulse '+pn+' passed with no effect',true)}
+ if(a==="tkpl"){if(!K.pl||C.pls.length>=K.pl.fx.length)return;var pw=b.dataset.w,rn=b.dataset.e==="r",pe=rn?(Math.random()<.5?0:1):+b.dataset.e,pn=C.pls.length+1,ev={t:"pl",n:pn,w:pw,e:pe};if(rn)ev.rn=1;push(ev);
+  return bar((rn?'Pulse '+pn+' rolled: ':'Pulse '+pn+': ')+esc(K.pl.fx[pn-1].a[pe])+(pw?' · '+pnm(pw)+' data core':' · no data core'),true)}
  if(a==="tkend"){END=b.dataset.v==="1";return render()}
  if(a==="tkph"){var p=phasePts(C,K),n=C.sc+1;if(n>2)return;var hd=document.getElementById("tkhd");if(n===1&&hd&&hd.checked&&window.HD)HD.p2();
   END=false;push({t:"ph",n:n,r:p.red,b:p.blue});if(n===2)OVER=true;else bar("Phase 1 scored: Red +"+p.red+" · Blue +"+p.blue+". Phase 2 starts with the same control.",true);render()}});
@@ -177,7 +177,7 @@ function fst(p){return esc(String(p||"").split(" ")[0])}
 function num(v){v=+v;return isFinite(v)?Math.round(v):0}
 function cleanG(g){var str=function(v){return typeof v==="string"?v:""};
  if(g.tk!=null){if(!Array.isArray(g.tk))delete g.tk;else g.tk=g.tk.filter(function(e){return e&&typeof e==="object"&&TT[e.t]}).map(function(e){var o={t:e.t};
-  if(e.c!=null)o.c=e.c==="blue"?"blue":"red";["id","w"].forEach(function(k){if(e[k]!=null)o[k]=str(e[k])});["v","d","i","n","r","b","e"].forEach(function(k){if(e[k]!=null)o[k]=num(e[k])});return o})}
+  if(e.c!=null)o.c=e.c==="blue"?"blue":"red";["id","w"].forEach(function(k){if(e[k]!=null)o[k]=str(e[k])});["v","d","i","n","r","b","e","rn"].forEach(function(k){if(e[k]!=null)o[k]=num(e[k])});return o})}
  ["red","blue"].forEach(function(c){var s=g[c]&&g[c].sc;if(s==null)return;if(typeof s!=="object"||Array.isArray(s)){delete g[c].sc;return}
   g[c].sc={u:num(s.u),g:num(s.g),o:Array.isArray(s.o)?[num(s.o[0]),num(s.o[1])]:[0,0],x:num(s.x),s:num(s.s),k:Array.isArray(s.k)?s.k.filter(function(p){return Array.isArray(p)&&typeof p[0]==="string"}).map(function(p){return[p[0],num(p[1])]}):[]}})}
 function hist(g){var r=g.red.sc,b=g.blue.sc;if(!r||!b)return"";
