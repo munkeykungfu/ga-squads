@@ -82,6 +82,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **Scenario guides**: maps, setup, scoring and special rules for each scenario.
 - **Rules**: the Official Core Rulebook (v1.3) as easy-to-read topic pages with what's changed highlighted, Bandai's official Q&A under each rule and on each card, the official rule updates, a glossary and a search that shows the answers.
 - **PDF export** of your squads or tournament registration, as a tidy list or as card images.
+- **Share squads** with a code, link or QR code that other players import in one tap.
 - **Report a bug or suggest a feature** with screenshots, and see the replies under **My reports**.
 - **Works offline**, and with an optional **Google sign-in** your data syncs between devices and is backed up online.
 
@@ -380,6 +381,7 @@ Build a squad once, then pick it whenever you log a game.
 - **My collection only**: if you've turned on [Build squads from my collection](#collection), cards you don't own are moved to **Unavailable** in the picker ("Not in your collection"), and you can switch it off right there in the picker. Saved squads with cards you don't own get a badge and a note.
 - **Allow custom cards**: turn this on in the squad editor to add your own cards from the [Card workshop](#card-workshop). Squads with them show a **Non-official content** badge.
 - **Export all to PDF** puts every squad in one file.
+- **Share code**, on a squad's page: gives a short squad code, a link and a QR code. Another player scans the QR code with their phone camera, opens the link, or taps **Import squad** on their Squads page and pastes the code (a whole message with the code in it works too). They see the cards first, then **Save to my squads**. Notes aren't shared. Card workshop custom cards, and cards their app doesn't have yet, come in as empty slots to fill.
 
 A game only counts towards a squad's record if the squad was picked from **Saved squad** and the units and cards weren't changed.
 
