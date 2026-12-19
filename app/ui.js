@@ -8,7 +8,7 @@ var hv="",hside="red",homeT="recent",sqv="",tsv="";
 // page's back button then names the page and goes back to it, and so does the phone's Back (nav.js
 // presses that button). Opening the detail from its own list, or choosing a tab, forgets it.
 var FROM={};
-function fromSnap(){var l={home:"Home",log:"Log game",hist:hv?"Game details":"History",sq:sqv?"Squad":"Squads",tour:tsv?"Registration":"Tournament",stats:"Stats",
+function fromSnap(){var l={home:"Home",log:"Log game",hist:hv?"Game details":"History",sq:sqv?"Squad":"Squads",tour:tsv?"Tournament list":"Tournament",stats:"Stats",
  scn:scv?"Scenario":"Scenarios",db:"Cards",rules:"Rules",col:"Collection",cw:"Card workshop",lib:"Backup and lists",fb:"Report",fbm:"My reports",fbi:"Inbox",guide:"User guide",dice:"Dice"}[tab]||"Back";
  return{t:tab,l:l,hv:hv,hside:hside,sqv:sqv,tsv:tsv,scv:scv,y:window.scrollY||0}}
 function fromLbl(k,def){return FROM[k]?FROM[k].l:def}
