@@ -87,7 +87,7 @@ function sqView(id){var q=sqBy(id);if(!q){sqv="";return null}var r=sqRec(q.id);
  +'<h3>Units</h3>'+grid(q.u,"tu",3)+(q.cr?'<h3>Carrier</h3>'+grid([q.cr],"tu",3):'')+'<div class="hrow"><h3>Tactics cards</h3><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t,"tt",3)
  +(function(){var L=q.t.filter(tscn);return L.length?'<p class="scnote">'+L.map(function(t){return '<b>'+esc(cname(t))+'</b>'}).join(", ")+(L.length>1?" need ":" needs ")+esc(tscn(L[0]))+'. Fine for Friendly games on that scenario, but not allowed in Challenger Cup.</p>':""})()
  +(q.note?'<p class="gnote">'+esc(q.note)+'</p>':"")
- +'<div class="acts"><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button>'+(q.rec?'':'<button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button>')+'</div>'+tdView(q)}
+ +'<div class="acts"><button class="go" data-a="shopen" data-i="'+esc(q.id)+'">Share code</button><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button>'+(q.rec?'':'<button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button>')+'</div>'+tdView(q)}
 
 // ---------- test draw: a shuffled deck of the squad's tactics; drawn cards build a hand you can mark played. Not saved. ----------
 var TD=null;
