@@ -106,7 +106,7 @@ function tdPaint(){var q=sqBy(sqv),el=document.getElementById("td");if(q&&el)el.
 function tsView(id){var r=tsBy(id);if(!r){tsv="";return null}var ok=tsOk(r);
  return '<p class="bk"><button class="sm" data-a="tsback">'+ic("back")+' Tournament</button></p><div class="vh"><h2>'+esc(r.name)+'</h2><button class="go" data-a="tsedit" data-i="'+esc(r.id)+'">'+ic("edit")+' Edit</button></div>'
  +'<p><span class="'+(ok?"rec":"bad")+'">'+(ok?"Valid":"Not valid yet: tap Edit to fix it")+'</span> · <span class="rec">'+recTxt(tsRec(r.id))+'</span></p>'
- +r.regs.map(function(q,i){var lo=leftOut(r,q);return '<section class="card tv"><div class="vh"><h3>'+esc(qn(q,i))+'</h3><span><span class="pill">'+RDN[q.r]+'</span> <span class="pill">'+RDN[q.c]+'</span></span></div><p class="rec">'+recTxt(tsRec(r.id,q))+'</p>'
+ +r.regs.map(function(q,i){var lo=leftOut(r,q);return '<section class="card tv"><div class="vh"><h3>'+esc(qn(q,i))+'</h3></div><p class="rec">'+recTxt(tsRec(r.id,q))+'</p>'
   +colNote(q.u.filter(Boolean),q.t.filter(Boolean))+'<p class="vl">Units</p>'+grid(q.u.filter(Boolean),"tu",4)+'<div class="hrow"><p class="vl">Tactics cards</p><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t.filter(Boolean),"tt",4)
   +(lo.n&&lo.top.length?'<p class="mute">Left out most: '+lo.top.map(esc).join(", ")+'</p>':'')+'<p><button class="sm" data-a="ts2sq" data-v="ts|'+esc(r.id)+'|'+i+'">Save as squad</button></p></section>'}).join("")
  +(r.note?'<p class="gnote">'+esc(r.note)+'</p>':'')
