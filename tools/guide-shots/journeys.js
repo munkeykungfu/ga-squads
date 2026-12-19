@@ -7,7 +7,7 @@ module.exports=[
  ['g-home-dark','Dark mode','Easier on the eyes at the gaming table.'],
  ['g-hist-2-game','Tap a recent game','Any game on Home opens its full details.'],
  ['g-sync-1','Sign in to sync','Menu, Sync and backup keeps games safe if you lose your phone.']]},
-{id:'02-squads',area:'Squads',title:'Build a squad',lead:'A 3v3 squad is 3 units and 9 tactics cards (5v5 has its own guide). The app checks the rules as you pick, so you can\'t save one that breaks them.',steps:[
+{id:'02-squads',area:'Squads',title:'Build a squad',lead:'A 3v3 squad is 3 units and 9 tactics cards (5v5 has its own guide). The app checks the rules as you pick, so you can\'t save one that breaks them. Share any squad with a code, link or QR code.',steps:[
  ['squads-1-list','Open Squads','From the menu. Tap New squad.'],
  ['squads-2-new','Name it','Choose 3v3 or 5v5, then pick units first: the trait rule depends on them.'],
  ['squads-3-units','Pick 3 units','Tap a card to add it. Chosen cards get a gold tick.'],
@@ -15,7 +15,11 @@ module.exports=[
  ['squads-5-unavailable','See what can\'t go in','Unavailable lists each card with the reason.'],
  ['squads-6-filled','Add notes and save','Tap Save squad.'],
  ['squads-7-view','View the squad','Its record, units and tactics cards in one place.'],
- ['squads-8-testdraw','Test draw','Deal practice hands from the squad\'s deck.']]},
+ ['squads-8-testdraw','Test draw','Deal practice hands from the squad\'s deck.'],
+ ['share-1-box','Share it','Tap Share code on the squad. Copy the code, share the link or show the QR code.','You'],
+ ['share-2-paste','Import squad','The other player scans the QR code or opens the link. Or they tap Import squad on Squads and paste the code or the whole message.','Other player'],
+ ['share-3-preview','Check the cards','The preview shows every card. Rename it if you like.','Other player'],
+ ['share-4-saved','Save to my squads','It\'s theirs now, ready to edit or play. Missing cards come in as empty slots to fill.','Other player']]},
 {id:'03-5v5-squads',area:'5v5 squads',title:'Build and play a 5v5 squad',lead:'Bigger games use 5 units plus a Carrier, still with 9 tactics cards. The scenario decides the game size.',steps:[
  ['g-five-1-editor','Pick 5v5','In New squad, choose 5v5 · 5 units + Carrier.'],
  ['g-five-2-carrier','Add a Carrier','White Base or Musai goes in its own slot. A 5v5 squad must have one.'],
