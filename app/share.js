@@ -3,15 +3,18 @@
 // e.g. GA1-3_ST01-U01.ST01-U02.ST01-U04_ST01-T01.….ST01-T09_Federation+Aces
 // The name is URL-encoded (spaces as +, dots too), so the code has no spaces and can be found inside a pasted message.
 // Card workshop custom cards (HB-…) and cards this phone doesn't know yet come in as empty slots.
-// Link: the app's address + #sq=<code>. Loaded after pdf.js and before app.js; lib/qrcode.min.js loads on first use.
+// Tournament lists (3 squads of 4 + 12, tour.js): GAT1-cc_<list name>_<squad name>_<units>_<tactics> for each squad.
+// To keep the QR code small, cards are sorted by number and a card number drops its set when it's the same as the card before it: DX01-U01.U02.U03.
+// Link: the app's address + #sq=<code> (squad) or #ts=<code> (tournament list). Loaded after pdf.js and before app.js; lib/qrcode.min.js loads on first use.
 var SH=(function(){
 var RX=/GA1-([35])_([A-Z0-9.+-]*)_([A-Z0-9.-]*)_([A-Za-z0-9%+_-]*)/i,UK=/\[([A-Z0-9]+-U\d+A?)\]$/,TK=/\(([A-Z0-9]+-T\d+)\)$/;
+var RXT=/GAT1-(cc)_([A-Za-z0-9%+-]*)((?:_[A-Za-z0-9%+-]*_[A-Z0-9.-]*_[A-Z0-9.-]*){1,3})/i;
 var job=null,got=null;
 
 function uKey(n){var m=UK.exec(n||"");return m?m[1]:""}
 function tKey(n){var m=TK.exec(n||"");return m?m[1]:""}
 function custom(n){return!!(window.CW&&CW.isN(n))}
-function nmEnc(s){return encodeURIComponent(String(s||"").trim()).replace(/%20/g,"+").replace(/[.!'()*~]/g,function(c){return"%"+c.charCodeAt(0).toString(16).toUpperCase()})}
+function nmEnc(s){return encodeURIComponent(String(s||"").trim()).replace(/%20/g,"+").replace(/[._!'()*~]/g,function(c){return"%"+c.charCodeAt(0).toString(16).toUpperCase()})}
 function nmDec(s){try{return decodeURIComponent(String(s||"").replace(/\+/g," ")).trim()}catch(e){return""}}
 
 // ---------- code <-> squad ----------
@@ -21,7 +24,24 @@ function encode(q){var sz=qsz(q),bad=0;
  if(sz===5&&q.cr)u+="+"+k(q.cr,uKey);
  var t=q.t.filter(Boolean).map(function(n){return k(n,tKey)}).join(".");
  return{code:"GA1-"+sz+"_"+u+"_"+t+"_"+nmEnc(q.name),bad:bad}}
-function link(code){return location.origin+location.pathname.replace(/index\.html$/,"")+"#sq="+code}
+function link(code,k){return location.origin+location.pathname.replace(/index\.html$/,"")+"#"+(k||"sq")+"="+code}
+
+// ---------- tournament list code <-> list ----------
+function tkey(n,f,bad){if(custom(n)){bad.n++;return"HB"}var x=f(n);if(!x)bad.n++;return x||"X"}
+// DX01-U01.DX01-U02.EX02-U01 -> DX01-U01.U02.EX02-U01
+function pack(keys){var set="";return keys.map(function(k){var m=/^([A-Z0-9]+)-(.+)$/.exec(k);if(!m){set="";return k}var o=m[1]===set?m[2]:k;set=m[1];return o}).join(".")}
+function unpack(s){var set="";return(s?s.split("."):[]).map(function(k){k=k.toUpperCase();var m=/^([A-Z0-9]+)-(.+)$/.exec(k);if(m){set=m[1];return k}if(k==="X"||k==="HB"||!set)return k;return set+"-"+k})}
+function encodeTs(r){var bad={n:0};
+ var body=r.regs.map(function(q){return"_"+nmEnc(q.n||"")+"_"+pack(q.u.filter(Boolean).map(function(n){return tkey(n,uKey,bad)}).sort())+"_"+pack(q.t.filter(Boolean).map(function(n){return tkey(n,tKey,bad)}).sort())}).join("");
+ return{code:"GAT1-"+(r.fmt||"cc")+"_"+nmEnc(r.name)+body,bad:bad.n}}
+function decodeTs(txt){var m=RXT.exec(String(txt||""));if(!m)return null;var M=maps(),miss=[];
+ function one(k,map,what){if(!k)return"";if(k==="HB"||/^HB-/.test(k)){miss.push({k:"",w:"A custom "+what+" from the sender’s Card workshop (it only exists on their phone)."});return""}
+  if(k==="X"){miss.push({k:"",w:"A "+what+" the sender typed in by hand, with no card number."});return""}
+  if(map[k])return map[k];miss.push({k:k,w:k+" isn’t in your app yet. Close and reopen the app with a connection to update it, then try again."});return""}
+ var f=m[3].slice(1).split("_"),regs=[];
+ for(var i=0;i+2<f.length&&regs.length<3;i+=3)regs.push({n:nmDec(f[i]),u:unpack(f[i+1]).slice(0,4).map(function(k){return one(k,M.u,"unit")}),t:unpack(f[i+2]).slice(0,12).map(function(k){return one(k,M.t,"tactics card")})});
+ while(regs.length<3)regs.push({n:"",u:[],t:[]});
+ return{fmt:m[1].toLowerCase(),name:nmDec(m[2])||"Imported tournament list",regs:regs,miss:miss}}
 
 // every card this phone knows, by card number
 function maps(){var u={},t={};
@@ -44,34 +64,47 @@ function decode(txt){var m=find(txt);if(!m)return null;var M=maps(),miss=[];
 
 // ---------- share box ----------
 function count(q){var sz=qsz(q);return sz+"v"+sz+" · "+q.u.filter(Boolean).length+(q.u.length===1?" unit":" units")+(q.cr&&sz===5?" + Carrier":"")+" · "+q.t.filter(Boolean).length+" tactics"}
-function open(q){var e=encode(q),url=link(e.code);job={q:q,code:e.code,url:url};
+function open(q){var e=encode(q),url=link(e.code);job={title:q.name,text:q.name+" ("+count(q)+") for GA SQUADS. Open the link, or paste this code in Import squad: "+e.code,code:e.code,url:url};
  dlg("Share squad",'<div class="gh"><strong>Share squad</strong><button class="sm" data-a="lbx">Close</button></div>'
   +'<p><b>'+esc(q.name)+'</b> <span class="mute">'+count(q)+'</span></p>'
   +(e.bad?'<p class="shwarn">'+(e.bad===1?"1 card":e.bad+" cards")+' can’t go in the code (Card workshop custom cards or cards with no card number). The other player gets an empty slot to fill.</p>':'')
   +'<label>Squad code<textarea id="shc" class="shcode" readonly rows="4">'+esc(e.code)+'</textarea></label>'
   +'<p class="acts"><button class="go" data-a="shcp">Copy code</button> '+(navigator.share?'<button class="go" data-a="shsh">Share link</button> ':'')+'<button class="sm" data-a="shcl">Copy link</button></p>'
   +'<p id="shst" role="status" class="mute"></p>'
-  +'<div class="shqr" id="shqr" aria-label="QR code of the squad link"><span class="mute">Making QR code…</span></div>'
-  +'<p class="mute shcap">Scan with a phone camera to open this squad in GA SQUADS.</p>'
+  +qrBox("squad")
   +'<p class="mute">The other player opens the link or scans the QR code, or taps <b>Import squad</b> on their Squads page and pastes the code.</p>');
  qr(url)}
+function qrBox(what){return '<button type="button" class="shqr" id="shqr" data-a="shfull" aria-label="QR code of the '+what+' link. Tap to make it full screen"><span class="mute">Making QR code…</span></button>'
+  +'<p class="mute shcap">Scan with a phone camera to open this '+what+' in GA SQUADS. Tap the QR code to make it full screen.</p>'}
+function openTs(r){var e=encodeTs(r),url=link(e.code,"ts"),ok=tsOk(r);
+ job={title:r.name,text:r.name+" (Challenger Cup tournament list) for GA SQUADS. Open the link, or paste this code in Import: "+e.code,code:e.code,url:url};
+ dlg("Share tournament list",'<div class="gh"><strong>Share tournament list</strong><button class="sm" data-a="lbx">Close</button></div>'
+  +'<p><b>'+esc(r.name)+'</b> <span class="mute">'+FMT[r.fmt||"cc"].n+' · 3 squads of 4 units + 12 tactics</span></p>'
+  +'<ul class="shl">'+r.regs.map(function(q,i){return '<li><b>'+esc(qn(q,i))+'</b> <span class="mute">'+pl(q.u.filter(Boolean).length,"unit")+' · '+q.t.filter(Boolean).length+' tactics</span></li>'}).join("")+'</ul>'
+  +(ok?'':'<p class="shwarn">This tournament list isn’t valid yet. You can still share it; the other player sees the same problems.</p>')
+  +(e.bad?'<p class="shwarn">'+(e.bad===1?"1 card":e.bad+" cards")+' can’t go in the code (Card workshop custom cards or cards with no card number). The other player gets an empty slot to fill.</p>':'')
+  +'<label>Tournament list code<textarea id="shc" class="shcode" readonly rows="5">'+esc(e.code)+'</textarea></label>'
+  +'<p class="acts"><button class="go" data-a="shcp">Copy code</button> '+(navigator.share?'<button class="go" data-a="shsh">Share link</button> ':'')+'<button class="sm" data-a="shcl">Copy link</button></p>'
+  +'<p id="shst" role="status" class="mute"></p>'+qrBox("tournament list")
+  +'<p class="mute">The other player opens the link or scans the QR code, or taps <b>Import</b> on their Tournament or Squads page and pastes the code.</p>');
+ qr(url,true)}
 function qrLib(){if(window.qrcode)return Promise.resolve(window.qrcode);
  return new Promise(function(ok,no){var s=document.createElement("script");s.src="lib/qrcode.min.js";s.onload=function(){window.qrcode?ok(window.qrcode):no()};s.onerror=no;document.head.appendChild(s)})}
-function qr(url){var box=$("#shqr");qrLib().then(function(Q){var c=Q(0,"M");c.addData(url,"Byte");c.make();
-  var n=c.getModuleCount(),cell=Math.max(2,Math.floor(232/(n+8)));if(box&&document.body.contains(box))box.innerHTML=c.createSvgTag({cellSize:cell,margin:cell*4,scalable:true,alt:"QR code of the squad link"})})
+function qr(url,big){var box=$("#shqr");if(box&&big)box.classList.add("big");qrLib().then(function(Q){var c=Q(0,"M");c.addData(url,"Byte");c.make();
+  var n=c.getModuleCount(),cell=Math.max(2,Math.floor((big?320:232)/(n+8)));if(box&&document.body.contains(box))box.innerHTML=c.createSvgTag({cellSize:cell,margin:cell*4,scalable:true,alt:"QR code of the link"})})
  .catch(function(){if(box)box.innerHTML='<span class="mute">The QR code tool didn’t load. Open the app once with a connection so it can save it for offline use. The code and link still work.</span>'})}
 function status(t){var s=$("#shst");if(s)s.textContent=t}
 function copy(txt,what){function old(){var a=document.createElement("textarea");a.value=txt;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();status(ok?what+" copied.":"Couldn’t copy here. Press and hold the code to copy it.")}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){status(what+" copied.")},old);else old()}
-function share(){if(!job)return;navigator.share({title:job.q.name,text:job.q.name+" ("+count(job.q)+") for GA SQUADS. Open the link, or paste this code in Import squad: "+job.code,url:job.url})
+function share(){if(!job)return;navigator.share({title:job.title,text:job.text,url:job.url})
  .catch(function(e){if(e&&e.name!=="AbortError")status("Sharing didn’t work here. Use Copy link instead.")})}
 
 // ---------- import ----------
 function box(){got=null;
- dlg("Import squad",'<div class="gh"><strong>Import squad</strong><button class="sm" data-a="lbx">Close</button></div>'
-  +'<label>Paste a squad code or link<textarea id="shin" class="shcode" rows="4" placeholder="GA1-3_…"></textarea></label>'
+ dlg("Import",'<div class="gh"><strong>Import a squad or tournament list</strong><button class="sm" data-a="lbx">Close</button></div>'
+  +'<label>Paste a squad code, tournament list code or link<textarea id="shin" class="shcode" rows="4" placeholder="GA1-3_… or GAT1-cc_…"></textarea></label>'
   +'<p class="acts"><button class="go" data-a="shck">Check code</button></p><p id="shst" role="status"></p>'
-  +'<p class="mute">You can paste a whole message. The app finds the code in it. Ask the other player to tap <b>Share code</b> on their squad.</p>');
+  +'<p class="mute">You can paste a whole message. The app finds the code in it. A squad code (GA1-…) becomes a squad and a tournament list code (GAT1-…) becomes a tournament list. Ask the other player to tap <b>Share code</b> on their squad or tournament list.</p>');
  var i=$("#shin");if(i)i.focus()}
 function slot(n,cls,what){return n?UI.thumb(n,cls):'<span class="'+cls+' noimg shmiss">Missing<br>'+esc(what)+'</span>'}
 function grid(list,cls,cols,what){return '<div class="vg c'+cols+'">'+list.map(function(n){return '<span class="uc">'+slot(n,cls,what)+'<span>'+esc(n?cname(n):"Empty slot")+'</span></span>'}).join("")+'</div>'}
@@ -88,7 +121,7 @@ function preview(d){got=d;var gaps=d.miss.length||d.short,sz=d.sz;
   +'<p class="acts"><button class="go" data-a="shsave">'+(gaps?"Save and fill gaps":"Save to my squads")+'</button> <button class="sm" data-a="lbx">Cancel</button></p>')}
 function pl(n,w){return n+" "+w+(n===1?"":"s")}
 function pad(a,n){a=a.slice();while(a.length<n)a.push("");return a}
-function check(){var d=decode(($("#shin")||{}).value);if(!d)return status("This doesn’t look like a full squad code. Copy the whole code or link and try again.");preview(d)}
+function check(){var v=($("#shin")||{}).value,dt=decodeTs(v);if(dt)return previewTs(dt);var d=decode(($("#shin")||{}).value);if(!d)return status("This doesn’t look like a full squad code. Copy the whole code or link and try again.");preview(d)}
 function keep(){var d=got;if(!d)return;var nm=(($("#shn")||{}).value||"").trim()||d.name;
  var q={id:ago()+"i",name:nm,u:d.u.filter(Boolean),t:d.t.filter(Boolean),note:"",m:now()};
  if(d.sz===5)q.sz=5;if(d.cr)q.cr=d.cr;
@@ -96,10 +129,29 @@ function keep(){var d=got;if(!d)return;var nm=(($("#shn")||{}).value||"").trim()
  if(d.miss.length||d.short||(d.sz===5&&!d.cr)){sqv="";sqe=q.id;go("sq","Imported "+nm+". Fill the empty slots and save.")}
  else{sqe=null;sqv=q.id;go("sq","Imported "+nm+". It’s in your squads.")}}
 
+// tournament list preview: same checks as the Tournament page, nothing saved until Save
+function previewTs(d){got=d;var r={name:d.name,fmt:d.fmt,regs:d.regs},c=regCheck(r),gaps=d.miss.length;
+ var dup=(S.tsq||[]).some(function(x){return x.name===d.name});
+ dlg("Import tournament list",'<div class="gh"><strong>Import tournament list</strong><button class="sm" data-a="lbx">Close</button></div>'
+  +'<label>List name<input id="shn" value="'+esc(d.name)+'" autocomplete="off"></label>'
+  +(dup?'<p class="mute">You already have a tournament list with this name. It will be saved as a new one alongside it.</p>':'')
+  +'<p class="shmeta"><i class="szt">'+FMT[d.fmt].n+'</i> <span class="'+(c.ok?"rec":"bad")+'">'+(c.ok?"Valid":"Not valid yet")+'</span> <span class="mute">· 3 squads'+(gaps?"":" · all cards found")+'</span></p>'
+  +(gaps?'<div class="shwarn"><b>'+(gaps===1?"1 card":gaps+" cards")+' can’t be added:</b><ul>'+d.miss.map(function(x){return"<li>"+esc(x.w)+"</li>"}).join("")+'</ul>The list will be saved with '+(gaps===1?"that slot":"those slots")+' empty so you can fill '+(gaps===1?"it":"them")+' in.</div>':'')
+  +(c.all.length?'<div class="shwarn"><ul>'+c.all.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></div>':'')
+  +d.regs.map(function(q,i){return '<section class="card tv"><h3>'+esc(qn(q,i))+'</h3>'+(c.sq[i].length?'<p class="shwarn">'+c.sq[i].map(esc).join("<br>")+'</p>':'')
+   +'<p class="vl">Units</p>'+grid(pad(q.u,4),"tu",4,"unit")+'<p class="vl">Tactics cards</p>'+grid(pad(q.t,12),"tt",6,"tactics")+'</section>'}).join("")
+  +'<p class="acts"><button class="go" data-a="shsavets">'+(gaps?"Save and fill gaps":"Save to tournament lists")+'</button> <button class="sm" data-a="lbx">Cancel</button></p>')}
+function keepTs(){var d=got;if(!d||!d.regs)return;var nm=(($("#shn")||{}).value||"").trim()||d.name;
+ var r={id:ago()+"i",m:now(),name:nm,fmt:d.fmt,regs:d.regs.map(function(q){return{n:q.n,u:abc(q.u.filter(Boolean)),t:abc(q.t.filter(Boolean))}})};
+ S.tsq=S.tsq||[];S.tsq.push(r);save();got=null;lbx();
+ if(d.miss.length){tsv="";tse=r.id;go("tour","Imported "+nm+". Fill the empty slots and save.")}
+ else{tse=null;tsv=r.id;go("tour","Imported "+nm+". It’s in your tournament lists.")}}
+function full(){var b=$("#shqr");if(b)b.classList.toggle("full")}
+
 // ---------- links: GA SQUADS opened at …#sq=<code> ----------
-function fromLink(){var h=location.hash||"";if(!/^#sq=/i.test(h))return;var c=h.slice(4);try{c=decodeURIComponent(c)}catch(e){}
+function fromLink(){var h=location.hash||"";if(!/^#(sq|ts)=/i.test(h))return;var c=h.slice(4);try{c=decodeURIComponent(c)}catch(e){}
  try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}
- var d=decode(c);if(d)preview(d);else{box();var i=$("#shin");if(i)i.value=c;status("This link’s squad code looks cut off. Ask for the link again.")}}
+ var dt=decodeTs(c),d=!dt&&decode(c);if(dt)previewTs(dt);else if(d)preview(d);else{box();var i=$("#shin");if(i)i.value=c;status("This link’s code looks cut off. Ask for the link again.")}}
 document.addEventListener("DOMContentLoaded",function(){setTimeout(fromLink,0)});
 window.addEventListener("hashchange",fromLink);
 
@@ -110,6 +162,9 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="shsh")share();
  if(a==="shimp")box();
  if(a==="shck")check();
- if(a==="shsave")keep()});
+ if(a==="shsave")keep();
+ if(a==="shts"){var r=tsBy(b.dataset.i);if(r)openTs(r)}
+ if(a==="shsavets")keepTs();
+ if(a==="shfull")full()});
 
-return{encode:encode,decode:decode,link:link,open:open,box:box}})();
+return{encode:encode,decode:decode,encodeTs:encodeTs,decodeTs:decodeTs,link:link,open:open,openTs:openTs,box:box}})();

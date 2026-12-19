@@ -110,7 +110,7 @@ function tsView(id){var r=tsBy(id);if(!r){tsv="";return null}var ok=tsOk(r);
   +colNote(q.u.filter(Boolean),q.t.filter(Boolean))+'<p class="vl">Units</p>'+grid(q.u.filter(Boolean),"tu",4)+'<div class="hrow"><p class="vl">Tactics cards</p><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t.filter(Boolean),"tt",4)
   +(lo.n&&lo.top.length?'<p class="mute">Left out most: '+lo.top.map(esc).join(", ")+'</p>':'')+'<p><button class="sm" data-a="ts2sq" data-v="ts|'+esc(r.id)+'|'+i+'">Save as squad</button></p></section>'}).join("")
  +(r.note?'<p class="gnote">'+esc(r.note)+'</p>':'')
- +'<div class="acts"><button class="sm" data-a="tscopy" data-i="'+esc(r.id)+'">Copy</button><button class="sm" data-a="pdfts" data-i="'+esc(r.id)+'">PDF</button><button class="sm" data-a="tsdel" data-i="'+esc(r.id)+'">'+(arm==="t"+r.id?"Sure? Delete it":"Delete")+'</button></div>'}
+ +'<div class="acts"><button class="go" data-a="shts" data-i="'+esc(r.id)+'">Share code</button><button class="sm" data-a="tscopy" data-i="'+esc(r.id)+'">Copy</button><button class="sm" data-a="pdfts" data-i="'+esc(r.id)+'">PDF</button><button class="sm" data-a="tsdel" data-i="'+esc(r.id)+'">'+(arm==="t"+r.id?"Sure? Delete it":"Delete")+'</button></div>'}
 
 // ---------- summary rows that open the picker ----------
 // <button class="pkrow" data-f="gf" data-p="red" data-k="u" data-n="3" data-l="Units">, filled in by paint()
