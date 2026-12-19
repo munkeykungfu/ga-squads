@@ -153,8 +153,8 @@ The app opens on **Home**: the title banner, a short description, a big **Log a 
 Every page has a slim bar at the top with the GA SQUADS logo. Tap **☰** (top left) to open the side menu:
 
 - **Home**
-- **Play:** Log game · History · Tournament
-- **Build:** Squads · Cards · Collection · Card workshop
+- **Play:** Log game · Dice · History
+- **Build:** Squads · Tournament · Cards · Collection · Card workshop
 - **Learn:** Scenarios · Rules · Stats
 - **Help:** Report a bug · Suggest a feature · My reports
 
