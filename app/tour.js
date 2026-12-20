@@ -143,16 +143,16 @@ function refreshPool(c,u,t,pl){var f=pform(c);if(!f)return;var q=poolReg(c),pe=$
  if(!q){pe.hidden=true;pe.innerHTML="";pe.dataset.k="";me.hidden=false;return}
  var key=poolKey(c);me.hidden=true;pe.hidden=false;if(pe.dataset.k===key&&!u)return;pe.dataset.k=key;
  var ru=(u||q.u).slice(),rt=(t||q.t).slice(),rp=(pl||[]).slice(),on=function(rest,k){var j=rest.indexOf(k);if(j<0)return false;rest.splice(j,1);return true},game=c!=="sq";
- pe.innerHTML='<p class="mute">'+esc(q.n||"Tournament squad")+': untick 1 unit and 3 tactics cards'+(game?" you didn’t play":" to leave 3 + 9")+'.</p><fieldset><legend>Units (3 of 4)</legend>'+q.u.map(function(n,i){return '<label class="pk"><input type="checkbox" name="pu-'+c+'-'+i+'" value="'+esc(n)+'"'+(on(ru,n)?" checked":"")+'> '+up(n)+'</label>'}).join("")
- +'</fieldset><fieldset><legend>Tactics cards (9 of 12)'+(game?' · tick Played for cards used this game':'')+'</legend>'+q.t.map(function(n,i){var inn=on(rt,n);return '<div class="pkr"><label class="pk ty-'+ty(n)+'"><input type="checkbox" name="pt-'+c+'-'+i+'" value="'+esc(n)+'"'+(inn?" checked":"")+'> '+(EM[ty(n)]||"")+esc(n)+'</label>'+(game?'<label class="ply"><input type="checkbox" name="pp-'+c+'-'+i+'"'+(inn&&on(rp,n)?" checked":"")+'> Played</label>':'')+'</div>'}).join("")+'</fieldset>'}
+ pe.innerHTML='<p class="mute">'+esc(q.n||"Tournament squad")+': untick 1 unit<span class="ptx"> and 3 tactics cards</span>'+(game?" you didn’t play":" to leave 3 + 9")+'.</p><fieldset><legend>Units (3 of 4)</legend>'+q.u.map(function(n,i){return '<label class="pk"><input type="checkbox" name="pu-'+c+'-'+i+'" value="'+esc(n)+'"'+(on(ru,n)?" checked":"")+'> '+up(n)+'</label>'}).join("")
+ +'</fieldset><fieldset class="ptf"><legend>Tactics cards (9 of 12)'+(game?' · tick Played for cards used this game':'')+'</legend>'+q.t.map(function(n,i){var inn=on(rt,n);return '<div class="pkr"><label class="pk ty-'+ty(n)+'"><input type="checkbox" name="pt-'+c+'-'+i+'" value="'+esc(n)+'"'+(inn?" checked":"")+'> '+(EM[ty(n)]||"")+esc(n)+'</label>'+(game?'<label class="ply"><input type="checkbox" name="pp-'+c+'-'+i+'"'+(inn&&on(rp,n)?" checked":"")+'> Played</label>':'')+'</div>'}).join("")+'</fieldset>'}
 function poolPick(c,k){return[].slice.call(document.querySelectorAll("#pool-"+c+" input[name^=p"+k+"-]:checked")).map(function(x){return x.value})}
 // played tactics: manual rows (c+"pl"+i next to c+"t"+i) or pool rows (pp- next to pt-)
 function playedOf(c){var f=$("#gf"),a=[],i;if(poolReg(c)){document.querySelectorAll("#pool-"+c+" input[name^=pt-]").forEach(function(x,j){var p=f.elements["pp-"+c+"-"+j];if(x.checked&&p&&p.checked)a.push(x.value)});return a}
  for(i=0;i<9;i++){var s=f.elements[c+"t"+i],p2=f.elements[c+"pl"+i];if(s&&s.value&&p2&&p2.checked)a.push(s.value)}return a}
 function setPlayed(c,pl){var f=$("#gf"),rest=(pl||[]).slice();for(var i=0;i<9;i++){var s=f.elements[c+"t"+i],p=f.elements[c+"pl"+i];if(!p)continue;var j=rest.indexOf(s.value);p.checked=!!s.value&&j>=0;if(j>=0)rest.splice(j,1)}}
-function poolDeck(c){var f=pform(c),p=[],us=poolPick(c,"u"),ts=poolPick(c,"t"),dup=null,rd="";
+function poolDeck(c){var f=pform(c),p=[],us=poolPick(c,"u"),nt=c!=="sq"&&ntOn(c),ts=nt?[]:poolPick(c,"t"),dup=null,rd="";
  if(c!=="sq"){var ps=f.elements[c+"p"],pn=f.elements[c+"pn"];pn.hidden=ps.value!=="__new";if(!(ps.value==="__new"?pn.value.trim():ps.value))p.push("Choose a player or enter a new name.")}
- if(us.length!==3)p.push("Tick 3 units ("+us.length+" ticked).");if(ts.length!==9)p.push("Tick 9 tactics cards ("+ts.length+" ticked).");
+ if(us.length!==3)p.push("Tick 3 units ("+us.length+" ticked).");if(!nt&&ts.length!==9)p.push("Tick 9 tactics cards ("+ts.length+" ticked).");
  p=p.concat(traitProbs(us,ts,"your chosen"));p=p.concat(carProbs(us));
  if(c!=="sq"&&f.elements.fmt.value==="cc"){var id=f.elements[c+"ts"].value;rd=f.elements.rd.value;dup=S.games.filter(function(g){return g.id!==ge&&g.rd===rd&&(g.red.ts===id||g.blue.ts===id)})[0]}
  var dn=dup?"\nNote: "+RDN[rd]+" for this tournament list is already logged ("+dup.d+").":"";if(c!=="sq")return gameChk(c,p,ts,dn);
