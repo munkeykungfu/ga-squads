@@ -1080,3 +1080,9 @@ button.shqr{display:block;border:0;font:inherit;cursor:zoom-in}.shqr.big{width:3
 .vg.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.vg.c5 .uc>span{font-size:.7rem}
 .noimg.shmiss{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.75rem;border:2px dashed var(--line);border-radius:6px;color:var(--mute);background:transparent}
 .filt.sqsort{grid-template-columns:1fr;margin:-4px 0 12px}
+/* Log game: Track | Don't track tactics per side (section.side.nt = not tracked) */
+.tts{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+.tts b{font-size:.95rem}.tts .sgw{grid-template-columns:auto auto;min-width:170px}.tts .sgw button{min-height:40px;padding:6px 14px;font-size:.88rem}
+.ttoff{display:none;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem;color:var(--mute);margin:0 0 10px}.ttoff b{color:var(--ink)}
+.side.nt .ttoff{display:block}
+.side.nt .pkrow[data-k="t"],.side.nt .pld,.side.nt .hnd,.side.nt .svw,.side.nt .sqreq,.side.nt .swE,.side.nt .ptf,.side.nt .ptx{display:none!important}
