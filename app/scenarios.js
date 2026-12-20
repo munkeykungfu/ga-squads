@@ -1,6 +1,8 @@
 // Scenario overviews, from the official scenario sheets.
 // To add a scenario: add an entry here, put its map at img/scn/<k>-map.jpg (about 1100px tall)
 // and the full sheet at img/scn/<k>-sheet.jpg, add the map to CORE in sw.js and bump V.
+// If you change a map image later, save it as <k>-map-<n>.jpg, set mv:<n> on the entry and update CORE:
+// installed apps keep images they already have, so a changed file under the old name never reaches them.
 // n must match the scenario name used in the Log game dropdown (S.lib.s).
 // u: units per side (3 or 5), cr:1 = uses Carriers, req = tactics cards (by number) each side must include. five.js reads these.
 // sc: values for the Score tracker (score.js): g = Garrisons per player, o = VP of Objectives 1, 2, ... (scored at the end of each Phase),
@@ -93,7 +95,7 @@ var SCN=[
   {h:"Command Towers",p:["The two Interaction Points are command towers overlooking the colony."],b:["While you have a unit on a hex with an Interaction Point, all your units get Strength +1 when attacking.","Holding both command towers gives your units Strength +2 when attacking."]}],
  win:"The game ends after two Phases. Most VP wins.",
  tip:"5v5 scenario with Carriers."},
-{k:"operation-shattered-vortex",ter:"",n:"Operation Shattered Vortex",set:"Organised Play · Event Scenario 01",pl:2,u:3,min:90,
+{k:"operation-shattered-vortex",mv:2,ter:"",n:"Operation Shattered Vortex",set:"Organised Play · Event Scenario 01",pl:2,u:3,min:90,
  mission:"Seize Control of the Extreme Battlefield",
  brief:"A volatile Singularity Event has erupted near a critical orbital junction, warping movement, jamming communications, and destabilizing systems in unpredictable cycles. Four Stabilization Nodes offer fleeting moments of stability, but the central Singularity pulses at fixed intervals, each one reshaping the battlefield. Brute force alone won’t win this fight. Victory demands precision, timing, and the ability to adapt before the next pulse hits.",
  goal:"Control the Singularity (Objective 1, in the center) and the four Stabilization Nodes around it (Objectives 2 to 5).",
