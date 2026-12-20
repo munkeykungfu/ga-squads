@@ -8,6 +8,7 @@
 //  {t:"u",c,id,v} c defeated an enemy unit (tile id, VP)   {t:"ur",c,id,v} one defeat taken off again
 //  {t:"gr"|"gd"|"x"|"cr",c,d} Garrisons rescued / destroyed, Other VP, crates carried (+1/-1)
 //  {t:"o",i,w} Objective i now controlled by w ("" neutral)   {t:"ph",n,r,b} Phase n scored: Red r, Blue b
+//  {t:"rf"|"rfx",c,id} a Reinforcement put on / taken off column c's list (only when the enemy's tactics aren't tracked)
 //  {t:"pl",n,w,e,rn} Singularity pulse n (1-4) resolved: w held Objective 1 ("" nobody), e = effect (0/1), rn:1 = rolled at random
 // Scenario extras (Operation Shattered Vortex, sc.flip / sc.nb / sc.pl): tap flips an Objective red <-> blue and hold makes it
 // neutral; the Node bonus (sc.nb) and data cores are worked out from the log into s.s (Scenario VP), so Undo still just pops.
@@ -15,7 +16,7 @@
 // Saved with the game: g.tk (the log) and side.sc {u,g,o:[p1,p2],x,s,k:[[unit,times]]}.
 // Loaded after hand.js and before app.js; app.js calls ST.form() before HD.form().
 var ST=(function(){
-var PK="ga-vmode",TT={u:1,ur:1,gr:1,gd:1,x:1,cr:1,o:1,ph:1,pl:1};
+var PK="ga-vmode",TT={u:1,ur:1,rf:1,rfx:1,gr:1,gd:1,x:1,cr:1,o:1,ph:1,pl:1};
 var MODE=pref(),T={ge:null,log:[]},OPEN=false,END=false,OVER=false,BAR=null,BT=0,HOLD=null,HELD=false,OHOLD=null,OHELD=false;
 function pref(){try{return localStorage.getItem(PK)==="trk"?"trk":"type"}catch(e){return"type"}}
 function setPref(m){try{localStorage.setItem(PK,m)}catch(e){}}
@@ -32,15 +33,24 @@ function foes(c){var L=units(other(c)),out=[],seen={};
   out.push({id:String(j),n:n,l:short(n),vp:vp,car:!!(d&&d.tr&&d.tr.indexOf("Carrier")>=0) });
   if(k&&window.CD)Object.keys(CD).forEach(function(x){var e=CD[x];if(e.vp==null||x===k)return;if(x===k+"A"||e.of===k)out.push({id:j+"a"+x,n:e.name+" ["+x+"]",l:e.name.replace(/ [A-Z]{2,}-?[\dA-Z\/-]*$/,""),vp:+e.vp,ex:1})})});
  var cnt={};out.forEach(function(u){if(u.ex)return;if(seen[u.n]>1){cnt[u.n]=(cnt[u.n]||0)+1;u.l+=" "+cnt[u.n]}});
- reinf(other(c)).forEach(function(r){var at=-1;out.forEach(function(u,i){if(!u.ex&&UI.key(u.n)===r.uk&&at<0)at=i});
+ reinf(other(c)).forEach(function(r){if(r.sp&&!dep(c,r.id))return;var at=-1;out.forEach(function(u,i){if(!u.ex&&UI.key(u.n)===r.uk&&at<0)at=i});
   if(at<0)out.push(r);else{while(at+1<out.length&&out[at+1].ex)at++;out.splice(at+1,0,r)}});return out}
 // Reinforcement rows: a tactics card in side c's squad whose text says "Add a(n) X Reinforcement" (Ball Reinforcements,
 // Oggo Reinforcements) gives the other side a row for that unit, matched by the card's signature name (T05 and Ball are
 // both "Tactical Pod"). A Reinforcement is worth its unit's VP and is removed from the game when defeated (Q&A 47, 109), so it scores once.
 function tacs(c){var f=form();if(!f)return[];return poolReg(c)?poolPick(c,"t"):pick(f,c,9,"t")}
-function reinf(c){var out=[];if(!window.CD)return out;tacs(c).forEach(function(n){var tk=UI.key(n),t=tk&&CD[tk];if(!t||!t.sig||!/Add an? .+ Reinforcement\b/.test(t.e||""))return;
-  var uk=null;Object.keys(CD).forEach(function(x){if(!uk&&/-U\d+$/.test(x)&&CD[x].sig===t.sig)uk=x});if(!uk)return;var d=CD[uk],l=d.name.replace(/ [A-Z]{2,}-?[\dA-Z\/-]*$/,"")+" Reinforcement";
-  out.push({id:"rf"+tk,n:l+" ["+uk+"]",l:l,uk:uk,vp:+d.vp||0,ex:1,rf:1})});return out}
+function isRf(t){return !!(t&&t.sig&&/Add an? .+ Reinforcement\b/.test(t.e||""))}
+function rfRow(tk,uk,sp){var d=CD[uk],l=d.name.replace(/ [A-Z]{2,}-?[\dA-Z\/-]*$/,"")+" Reinforcement";return{id:"rf"+tk,n:l+" ["+uk+"]",l:l,uk:uk,vp:+d.vp||0,ex:1,rf:1,sp:sp?1:0}}
+// side c's tactics aren't tracked in this game (Log game "Don't track" switch, form field <c>nt): we can't see its Reinforcement
+// cards, so every unit that has one gets a "deployed" button in the other column instead ({t:"rf"} adds the row, {t:"rfx"} takes it off).
+function untracked(c){var f=form(),e=f&&f.elements[c+"nt"];return !!(e&&(e.type==="checkbox"?e.checked:e.value==="1"))}
+function reinf(c){var out=[],seen={};if(!window.CD)return out;
+ if(untracked(c)){units(c).forEach(function(n){var uk=UI.key(n),d=uk&&CD[uk];if(!d||!d.sig)return;Object.keys(CD).forEach(function(tk){if(!seen[tk]&&/-T\d+$/.test(tk)&&CD[tk].sig===d.sig&&isRf(CD[tk])){seen[tk]=1;out.push(rfRow(tk,uk,1))}})});return out}
+ tacs(c).forEach(function(n){var tk=UI.key(n),t=tk&&CD[tk];if(!isRf(t))return;
+  var uk=null;Object.keys(CD).forEach(function(x){if(!uk&&/-U\d+$/.test(x)&&CD[x].sig===t.sig)uk=x});if(uk)out.push(rfRow(tk,uk,0))});return out}
+// how many times column c has put Reinforcement id on the table (deployed minus taken off)
+function dep(c,id){var n=0;T.log.forEach(function(e){if(e.c===c&&e.id===id){if(e.t==="rf")n++;else if(e.t==="rfx")n--}});return n>0}
+function spawns(c){return reinf(other(c)).filter(function(r){return r.sp&&!dep(c,r.id)})}
 function calc(log,K){K=K||cfg();var R={},ctl=[],sc=0,pls=[];["red","blue"].forEach(function(c){R[c]={u:0,gr:0,gd:0,x:0,cr:0,o:[0,0],k:{},nb:0,imm:false,dc:0,s:0}});
  log.forEach(function(e){var s=R[e.c];
   if(e.t==="pl"){pls.push({n:e.n,w:e.w||"",e:e.e,rn:!!e.rn,imm:["red","blue"].filter(function(c){return R[c].imm})});["red","blue"].forEach(function(c){R[c].imm=false});if(e.w==="red"||e.w==="blue")R[e.w].dc++;return}
@@ -90,6 +100,7 @@ function column(c,C,K){var s=C[c],o=C[other(c)],L=foes(c),tiles=L.filter(functio
   var badge=dis?(u.rf?"Removed · "+u.vp:"Disabled"):n?"×"+n+" · "+u.vp:"+"+u.vp;
   h+='<button type="button" class="tku'+(n?" hit":"")+(dis?" dis":"")+(u.ex?" ex":"")+'" data-a="tku" data-c="'+c+'" data-id="'+esc(u.id)+'"'+(dis?' aria-disabled="true"':'')+' aria-label="'+esc(u.l)+', '+u.vp+' VP, defeated '+n+' times">'+(u.ex?'':UI.thumb(u.n,"tkim"))+(u.car?'<i class="tkcar">Carrier</i>':'')+'<span class="tknm">'+(u.rf?'<i class="tkrf">Reinf.</i>':'')+esc(u.l)+'</span><span class="tkx">'+badge+'</span></button>'});
  h+='</div>';
+ spawns(c).forEach(function(r){h+='<button type="button" class="tkadd" data-a="tkrf" data-c="'+c+'" data-id="'+esc(r.id)+'"><b aria-hidden="true">+</b><span>'+esc(r.l)+' deployed<small>Tactics not tracked · tap when it comes on</small></span></button>'});
  var left=K.g?K.g-s.gr-o.gd:null,eleft=K.g?K.g-o.gr-s.gd:null;
  if(END)return h+'<div class="tkfold">Garrisons '+s.g+' · Other '+s.x+'</div></section>';
  h+='<div class="tklb">Garrisons <em>2 VP each</em></div>'+step(c,"gr","Rescued",tiles?"":"yours",s.gr,K.g?s.gr+left:null)+step(c,"gd","Destroyed",tiles?"":"enemy",s.gd,K.g?s.gd+eleft:null);
@@ -156,6 +167,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="tku"){if(HELD){HELD=false;return}var u=tile(c,b.dataset.id);if(!u)return;if(u.car&&(C[c].k[u.id]||0)>=1)return bar(esc(u.l)+" is already disabled. Hold it to take the defeat off.",false);
   if(u.rf&&(C[c].k[u.id]||0)>=1)return bar(esc(u.l)+" is already removed from the game. Hold it to take the defeat off.",false);
   push({t:"u",c:c,id:u.id,v:u.vp});return bar(esc(u.l)+' defeated <b>+'+u.vp+'</b>'+(u.rf?' · removed from the game':''),true)}
+ if(a==="tkrf"){var r=reinf(other(c)).filter(function(x){return x.id===b.dataset.id})[0];if(!r||dep(c,r.id))return;push({t:"rf",c:c,id:r.id});return bar(esc(r.l)+' deployed · tap it when it\'s defeated',true)}
  if(a==="tkn"){var k=b.dataset.k,d=+b.dataset.d;if(d<0&&C[c][k]<=0)return;push({t:k,c:c,d:d});return}
  if(a==="tkob"){if(OHELD){OHELD=false;return}var i=+b.dataset.i,w=C.ctl[i]||"",nx=K.flip?(w==="red"?"blue":"red"):w===""?"red":w==="red"?"blue":"";push({t:"o",i:i,w:nx});
   if(K.nb){var C2=calc(T.log,K);if(C2[nx]&&C2[nx].nb&&!C[nx].nb)return bar(pnm(nx)+' holds all '+K.nb.o.length+' Nodes <b>+'+K.nb.v+' VP</b> · immune to the next pulse',true)}return}
@@ -167,7 +179,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 // press and hold a unit to take one defeat off it
 function hold0(){clearTimeout(HOLD);HOLD=null}
 document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("#tk .tku");if(!b)return;hold0();HELD=false;
- HOLD=setTimeout(function(){HOLD=null;var c=b.dataset.c,u=tile(c,b.dataset.id),C=calc(T.log);if(!u||!(C[c].k[u.id]>0))return;HELD=true;if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}
+ HOLD=setTimeout(function(){HOLD=null;var c=b.dataset.c,u=tile(c,b.dataset.id),C=calc(T.log);if(u&&u.sp&&!(C[c].k[u.id]>0)){HELD=true;push({t:"rfx",c:c,id:u.id});return bar(esc(u.l)+" taken off",true)}if(!u||!(C[c].k[u.id]>0))return;HELD=true;if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}
   push({t:"ur",c:c,id:u.id,v:u.vp});bar("One defeat taken off "+esc(u.l)+' <b>−'+u.vp+'</b>',true)},550)});
 // flip scenarios: press and hold an Objective to make it neutral again
 document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("#tk .tkh");if(!b)return;clearTimeout(OHOLD);OHELD=false;if(!cfg().flip)return;
