@@ -1079,3 +1079,4 @@ button.shqr{display:block;border:0;font:inherit;cursor:zoom-in}.shqr.big{width:3
 .shmeta{margin:6px 0}
 .vg.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.vg.c5 .uc>span{font-size:.7rem}
 .noimg.shmiss{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.75rem;border:2px dashed var(--line);border-radius:6px;color:var(--mute);background:transparent}
+.filt.sqsort{grid-template-columns:1fr;margin:-4px 0 12px}
