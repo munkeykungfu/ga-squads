@@ -227,7 +227,9 @@ function scnBy(n){n=String(n||"").trim().toLowerCase();if(!n||typeof SCN==="unde
 function scLink(n){return scnBy(n)?'<button class="lnk" data-a="scgo" data-v="'+esc(n)+'" title="Open scenario overview">'+esc(n)+'</button>':esc(n)}
 function scnRec(z){var r={n:0,r:0,b:0,d:0,v:0,vn:0,m:0,mn:0};S.games.forEach(function(g){var gz=scnBy(g.s);if(!gz||gz.k!==z.k)return;r.n++;var w=win(g);if(w==="red")r.r++;else if(w==="blue")r.b++;else if(w==="draw")r.d++;
   if(typeof g.red.v==="number"&&typeof g.blue.v==="number"){r.v+=g.red.v+g.blue.v;r.vn+=2;r.m+=Math.abs(g.red.v-g.blue.v);r.mn++}});return r}
-function scnBody(z){var r=scnRec(z),f1=function(x){return Math.round(x*10)/10},li=function(a){return a.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")},map="img/scn/"+z.k+"-map.jpg";
+// a changed map gets a new file name (mv in scenarios.js): the service worker keeps images it already has
+function scnMap(z){return "img/scn/"+z.k+"-map"+(z.mv?"-"+z.mv:"")+".jpg"}
+function scnBody(z){var r=scnRec(z),f1=function(x){return Math.round(x*10)/10},li=function(a){return a.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")},map=scnMap(z);
  return '<div class="scb"><p class="scm"><span>'+esc(z.set)+'</span><span>'+z.pl+' players</span><span>'+z.u+' units each</span><span>About '+z.min+' min</span></p>'
  +'<div class="mis"><b>Mission: '+esc(z.mission)+'</b><p>'+esc(z.brief)+'</p></div>'
  +'<div class="scmap"><button class="gi" data-a="scimg" data-v="'+map+'" data-n="'+esc(z.n)+' game board" aria-label="Enlarge the '+esc(z.n)+' game board"><img alt="'+esc(z.n)+' game board with token positions'+(z.noel?'':' and elevation markers')+'" loading="lazy" decoding="async" src="'+map+'"></button>'
@@ -243,7 +245,7 @@ function vScn(){var z=scv&&scnBy(scv);
  if(z)return '<p><button class="sm" data-a="scback">← '+esc(fromLbl("scn","All scenarios"))+'</button></p><h2>'+esc(z.n)+scnTag(z.n)+'</h2>'+scnBody(z);
  var more=S.lib.s.filter(function(n){return!scnBy(n)});
  return '<h2>Scenarios</h2><p class="mute">Tap a scenario for its map, setup, scoring and special rules.</p><div class="scg">'+SCN.map(function(x){var r=scnRec(x),vs=[];x.vp.forEach(function(v){var t=v[1].replace(" each","");if(vs.indexOf(t)<0)vs.push(t)});
-  return '<button class="scc" data-a="sco" data-v="'+x.k+'"><img alt="" loading="lazy" decoding="async" src="img/scn/'+x.k+'-map.jpg"><span class="sct"><b>'+esc(x.n)+scnTag(x.n)+'</b><span class="mute">'+esc(x.set)+'</span><span>'+esc(x.mission)+' · '+vs.join(" / ")+' · '+x.min+' min</span><span class="rec">'+(r.n?r.n+(r.n===1?" game":" games")+" logged":"Not played yet")+'</span></span></button>'}).join("")+'</div>'
+  return '<button class="scc" data-a="sco" data-v="'+x.k+'"><img alt="" loading="lazy" decoding="async" src="'+scnMap(x)+'"><span class="sct"><b>'+esc(x.n)+scnTag(x.n)+'</b><span class="mute">'+esc(x.set)+'</span><span>'+esc(x.mission)+' · '+vs.join(" / ")+' · '+x.min+' min</span><span class="rec">'+(r.n?r.n+(r.n===1?" game":" games")+" logged":"Not played yet")+'</span></span></button>'}).join("")+'</div>'
   +(more.length?'<p class="mute">No overview yet for: '+more.map(esc).join(", ")+'.</p>':'')}
 function dlg(n,html){lbx();var d=document.createElement("div");d.id="lb";d.setAttribute("role","dialog");d.setAttribute("aria-label",n);d.innerHTML='<div class="lbi lbw">'+html+'</div>';document.body.appendChild(d)}
 function scnModal(z){dlg(z.n,'<div class="gh"><strong>'+esc(z.n)+'</strong><button class="sm" data-a="lbx">Close</button></div>'+scnBody(z)+'<p><button class="sm" data-a="lbx">Close</button></p>')}
