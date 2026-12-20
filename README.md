@@ -153,8 +153,8 @@ The app opens on **Home**: the title banner, a short description, a big **Log a 
 Every page has a slim bar at the top with the GA SQUADS logo. Tap **☰** (top left) to open the side menu:
 
 - **Home**
-- **Play:** Log game · History · Tournament
-- **Build:** Squads · Cards · Collection · Card workshop
+- **Play:** Log game · Dice · History
+- **Build:** Squads · Tournament · Cards · Collection · Card workshop
 - **Learn:** Scenarios · Rules · Stats
 - **Help:** Report a bug · Suggest a feature · My reports
 
@@ -382,6 +382,7 @@ Build a squad once, then pick it whenever you log a game.
 - **Allow custom cards**: turn this on in the squad editor to add your own cards from the [Card workshop](#card-workshop). Squads with them show a **Non-official content** badge.
 - **Export all to PDF** puts every squad in one file.
 - **Share code**, on a squad's page: gives a short squad code, a link and a QR code. Another player scans the QR code with their phone camera, opens the link, or taps **Import squad** on their Squads page and pastes the code (a whole message with the code in it works too). They see the cards first, then **Save to my squads**. Notes aren't shared. Card workshop custom cards, and cards their app doesn't have yet, come in as empty slots to fill.
+- **Share code** on a tournament list (Tournament page): one code, link and QR code for all 3 squads (4 units + 12 tactics each). The QR code is bigger; tap it for full screen. The other player taps **Import** on Tournament or Squads (one box takes squad codes `GA1-…` and tournament list codes `GAT1-…`), checks the preview (Valid / Not valid yet, the same checks as the Tournament page) and taps **Save to tournament lists**. To keep the code short, cards are sorted by number and the set is written only when it changes (`DX01-U02.U03.PA01-U01`).
 
 A game only counts towards a squad's record if the squad was picked from **Saved squad** and the units and cards weren't changed.
 
