@@ -16,7 +16,7 @@ RBX.list.forEach(function(e){var i=-1;RB.secs.some(function(s,j){if(s.id===(e.af
  if(e.after)RB.secs.splice(i+1,0,{id:e.id,t:e.t,l:e.l,p:0,h:"",x:e.x,xs:[e]});
  else{var s=RB.secs[i];(s.xs=s.xs||[]).push(e);s.x+=" "+e.x}});
 function pg(s){return s.p?"p."+s.p:"Extra"}
-function xtra(s){return(s.xs||[]).map(function(e){var c=xsrc(e);return '<p class="rxsrc">'+(s.p?"Also in the ":"From the ")+(c.u?'<a href="'+esc(c.u)+'" target="_blank" rel="noopener">'+esc(c.t)+'</a>':esc(c.t))+(c.d?" · added "+fmtDate(c.d):"")+'</p><div class="rtxt rx">'+e.h+'</div>'}).join("")}
+function xtra(s){return(s.xs||[]).map(function(e){var c=xsrc(e);return '<p class="rxsrc">'+(s.p?"Also in the ":"From the ")+(c.u?'<a href="'+esc(c.u)+'" target="_blank" rel="noopener">'+esc(c.t)+'</a>':esc(c.t))+(c.d?" · added "+fmtDate(c.d):"")+'</p><div class="rtxt rxtra">'+e.h+'</div>'}).join("")}
 var SEC={},KIDS={},ORDER=[];
 (function(){var stack=[];RB.secs.forEach(function(s){SEC[s.id]=s;ORDER.push(s.id);
  while(stack.length&&stack[stack.length-1].l>=s.l)stack.pop();s.par=stack.length?stack[stack.length-1].id:"";s.ch=stack.length?stack[0].id:s.id;
