@@ -858,6 +858,8 @@ h4.rsh{font-size:1.05rem;color:var(--mute)}.rsub.d2,.rsub.d3{margin-left:10px}
 .ibh b{grid-column:1/-1;overflow-wrap:anywhere}.ibh .m{grid-column:1/-1;font-size:.82rem;color:var(--mute)}
 .ibd{padding:0 12px 12px}
 .ibd .segc{margin:0 0 12px}
+.ibab{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}.ibab .fbh{margin:0;flex:1;min-width:160px}
+.ibarc{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0 18px}.ibarc .lnk{color:var(--blue);font-weight:600}
 .ibt{white-space:pre-line;overflow-wrap:anywhere;margin:0 0 10px}
 .ibp{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .ibp button{border:1px solid var(--line);border-radius:6px;padding:0;background:var(--bg);cursor:pointer;overflow:hidden}
