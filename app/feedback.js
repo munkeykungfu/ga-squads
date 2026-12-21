@@ -6,11 +6,12 @@
 // reads their status and reply back with them. No signal, or the send fails: the report waits in
 // localStorage "ga-rq" and goes when the phone is back online.
 // The Inbox shows only for a Google account listed in Firestore admins/{uid} (see firestore.rules).
+// The owner can archive a report (field arc:true) to take it out of the Inbox lists; Archived shows them.
 // A footer link on every page except Home opens the form with that page filled in.
 // Loaded after ui.js and before app.js; app.js calls FB.page/FB.mine/FB.inbox and FB.after().
 var FB=(function(){
 var RQ="ga-rq",RS="ga-reps",DAY=10,MAXP=3;
-var mode="bug",from={t:"",l:""},d={},pics=[],sent=null,busy=false,admin=false,box=null,boxF="all",open="",opics={},nnew=0;
+var mode="bug",from={t:"",l:""},d={},pics=[],sent=null,busy=false,admin=false,box=null,boxF="all",open="",opics={},nnew=0,arcV=false;
 var I={bug:'<path d="M8 8a4 4 0 0 1 8 0v1H8zM6 9h12v5a6 6 0 0 1-12 0zM12 9v11M3 13h3M18 13h3M4 7l3 2M20 7l-3 2M4 19l3-2M20 19l-3-2"/>',
  idea:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
  msg:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3.5M12 13.5v.01"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -113,14 +114,21 @@ function refresh(){if(!window.GArep||!navigator.onLine)return;var a=ls(RS,[]),id
   if(ch){lsSet(RS,b);if(tab==="fbm")R()}})}
 
 // ---------- Inbox (owner only) ----------
-function inbox(){var h='<h2>Inbox'+(nnew?' <span class="nb">'+nnew+' new</span>':'')+'</h2>';
+function isArc(x){return x.arc===true}
+function done(x){return x.st==="fixed"||x.st==="no"}
+function inbox(){var h='<h2>'+(arcV?'Archived reports':'Inbox'+(nnew?' <span class="nb">'+nnew+' new</span>':''))+'</h2>';
  if(!admin)return h+'<p class="mute">The Inbox is only for the app’s owner. Sign in on Sync and backup with the owner’s Google account.</p>';
  if(!box)return h+'<p class="mute">Loading reports…</p>';
  if(box.err)return h+'<p class="chk">Couldn’t load reports: '+esc(box.err)+'</p><p><button class="sm" data-a="fbload">Try again</button></p>';
- var nb=box.list.filter(function(x){return x.k!=="idea"}).length,ni=box.list.length-nb;
- h+=seg([["all","All ("+box.list.length+")"],["new","New ("+nnew+")"],["bug","Bugs ("+nb+")"],["idea","Ideas ("+ni+")"]],boxF,"fbif");
- var L=box.list.filter(function(x){return boxF==="all"||(boxF==="new"?(x.st||"new")==="new":boxF==="idea"?x.k==="idea":x.k!=="idea")});
- if(!L.length)return h+'<p class="empty">Nothing here.</p>';
+ var arc=box.list.filter(isArc),live=box.list.filter(function(x){return !isArc(x)}),res=live.filter(done).length;
+ var foot='<p class="ibarc">'+(arcV?'<button class="lnk" data-a="fbarcv">Back to Inbox</button>'
+  :(res?'<button class="sm" data-a="fbarcall">Archive resolved ('+res+')</button>':'')+'<button class="lnk" data-a="fbarcv">Archived ('+arc.length+')</button>')+'</p>';
+ var L;
+ if(arcV){h+='<p class="mute fbintro">Reports you’ve archived. Open one to move it back to the Inbox.</p>';L=arc}
+ else{var nb=live.filter(function(x){return x.k!=="idea"}).length,ni=live.length-nb;
+  h+=seg([["all","All ("+live.length+")"],["new","New ("+nnew+")"],["bug","Bugs ("+nb+")"],["idea","Ideas ("+ni+")"]],boxF,"fbif");
+  L=live.filter(function(x){return boxF==="all"||(boxF==="new"?(x.st||"new")==="new":boxF==="idea"?x.k==="idea":x.k!=="idea")})}
+ if(!L.length)return h+'<p class="empty">'+(arcV?'Nothing archived yet.':'Nothing here.')+'</p>'+foot;
  return h+L.map(function(x){var o=open===x.id,st=x.st||"new",i=x.info||{};
   var meta=[x.k==="idea"?x.area:x.page,i.v?"v"+i.v:"",dev(i.ua),dt(x.t)].filter(Boolean).join(" · ");
   var s='<div class="ibx'+(x.k==="idea"?" ft":"")+(st==="new"?" nw":"")+'"><button type="button" class="ibh" data-a="fbopen" data-i="'+esc(x.id)+'" aria-expanded="'+o+'"><span class="fbtype">'+(x.k==="idea"?"Idea":"Bug")+' · '+ref(x.k,x.id)+'</span><span class="st '+st+'">'+esc(ST[st]||st)+'</span>'
@@ -130,12 +138,20 @@ function inbox(){var h='<h2>Inbox'+(nnew?' <span class="nb">'+nnew+' new</span>'
    +(x.n?'<div class="ibp">'+(opics[x.id]?opics[x.id].map(function(p,k){return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)?'<button type="button" data-a="fbpic" data-i="'+esc(x.id)+'" data-v="'+k+'"><img alt="Picture '+(k+1)+'" src="'+p+'"></button>':''}).join(""):'<span class="mute">Loading pictures…</span>')+'</div>':'')
    +(i.ua?'<p class="fbh">'+esc([i.inst?"Installed":"In browser",i.th,i.scr,i.ua].filter(Boolean).join(" · "))+'</p>':'')
    +'<span class="lbl">Status</span>'+seg([["seen","Seen"],["planned","Planned"],["fixed","Fixed"],["no","Not planned"]],st,"fbst")
-   +'<label for="fbrp">Reply (shows under the player’s My reports)</label><textarea id="fbrp" class="short" maxlength="1000">'+esc(x.reply||"")+'</textarea><p><button class="go" data-a="fbrsave">Save reply</button></p></div>'}
-  return s+'</div>'}).join("")+(box.list.length>=100?'<p class="mute">Showing the latest 100.</p>':'')}
+   +'<label for="fbrp">Reply (shows under the player’s My reports)</label><textarea id="fbrp" class="short" maxlength="1000">'+esc(x.reply||"")+'</textarea><p><button class="go" data-a="fbrsave">Save reply</button></p>'
+   +(isArc(x)?'<p class="ibab"><button class="sm" data-a="fbarc" data-v="0">Move back to Inbox</button></p>'
+    :'<p class="ibab"><button class="sm" data-a="fbarc" data-v="1">Archive</button><span class="fbh">'+(done(x)?'Hides it from the Inbox. The player still sees its status and reply.':'Tip: mark it Fixed or Not planned first.')+'</span></p>')+'</div>'}
+  return s+'</div>'}).join("")+foot+(box.list.length>=100?'<p class="mute">Showing the latest 100.</p>':'')}
 function load(){if(!admin||!window.GArep)return;box=null;GArep.inbox().then(function(l){box={list:l};count();if(tab==="fbi")R()}).catch(function(e){box={err:(e&&(e.code||e.message))||"error",list:[]};if(tab==="fbi")R()})}
-function count(){nnew=box?box.list.filter(function(x){return (x.st||"new")==="new"}).length:0;menu()}
+function count(){nnew=box?box.list.filter(function(x){return !isArc(x)&&(x.st||"new")==="new"}).length:0;menu()}
+function err(e){var c=(e&&(e.code||e.message))||"error";return /permission/i.test(c)?c+". If this is Archive, publish the latest firestore.rules in the Firebase console.":c}
 function setSt(id,patch){if(!window.GArep)return;var x=box&&box.list.filter(function(y){return y.id===id})[0];if(!x)return;
- GArep.set(id,patch).then(function(){for(var k in patch)x[k]=patch[k];count();say(patch.reply!=null?"Reply saved.":"Marked "+ST[patch.st]+".");if(tab==="fbi")R()}).catch(function(e){say("Couldn’t save: "+((e&&(e.code||e.message))||"error"))})}
+ GArep.set(id,patch).then(function(){for(var k in patch)x[k]=patch[k];if(patch.arc!=null&&open===id)open="";count();
+  say(patch.arc!=null?(patch.arc?"Archived.":"Moved back to the Inbox."):patch.reply!=null?"Reply saved.":"Marked "+ST[patch.st]+".");if(tab==="fbi")R()}).catch(function(e){say("Couldn’t save: "+err(e))})}
+function arcAll(){if(!window.GArep||!box)return;var L=box.list.filter(function(x){return !isArc(x)&&done(x)});if(!L.length)return;
+ Promise.all(L.map(function(x){return GArep.set(x.id,{arc:true}).then(function(){x.arc=true;return 1},function(e){return e})})).then(function(r){
+  var ok=r.filter(function(v){return v===1}).length,bad=r.filter(function(v){return v!==1})[0];count();
+  say(bad?"Archived "+ok+" of "+r.length+". Couldn’t save: "+err(bad):"Archived "+ok+(ok>1?" reports.":" report."));if(tab==="fbi")R()})}
 function menu(){var b=document.getElementById("fbinbox");if(!b)return;b.hidden=!admin;var n=b.querySelector(".nb");if(n){n.textContent=nnew;n.hidden=!nnew}}
 
 // ---------- events ----------
@@ -143,7 +159,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  // opening the form or My reports from the menu, Home or a footer link: note the page we came from
  if(b.dataset.t==="fb"){var from0=typeof fromSnap==="function"?fromSnap():{t:tab,l:""};if(tab!=="fb"&&tab!=="fbm"&&tab!=="fbi"){from={t:from0.t,l:from0.t==="home"?"":from0.l,s:from0};d.page=""}
   if(b.dataset.fbk&&b.dataset.fbk!==mode)mode=b.dataset.fbk;sent=null;return}
- if(b.dataset.t==="fbi"){load();return}
+ if(b.dataset.t==="fbi"){arcV=false;load();return}
  if(b.dataset.t==="fbm"){refresh();return}
  var a=b.dataset.a;if(!a||!/^fb/.test(a))return;
  if(a==="fbk"){mode=b.dataset.v;return R()}
@@ -154,6 +170,9 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="fbsend")return send();
  if(a==="fbret"){var s=sent&&sent.back&&sent.back.s;sent=null;if(s&&typeof fromBack==="function"){FROM.fb=s;if(fromBack("fb"))return}return go(s?s.t:"home")}
  if(a==="fbif"){boxF=b.dataset.v;return R()}
+ if(a==="fbarcv"){arcV=!arcV;open="";scrollTo(0,0);return R()}
+ if(a==="fbarcall")return arcAll();
+ if(a==="fbarc")return setSt(open,{arc:b.dataset.v==="1"});
  if(a==="fbload")return load();
  if(a==="fbopen"){open=open===b.dataset.i?"":b.dataset.i;var x=box&&box.list.filter(function(y){return y.id===open})[0];
   if(x&&(x.st||"new")==="new")setSt(x.id,{st:"seen"});

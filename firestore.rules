@@ -18,6 +18,7 @@ service cloud.firestore {
     // Bug reports and feature ideas (app/feedback.js). Anyone can send one, signed in or not.
     // The id is long and random and only the sender's phone knows it, so the sender can read
     // their report back (status and reply) by id. Listing, editing and deleting are owner-only.
+    // The owner can also set arc (true/false) to archive a report out of the Inbox lists.
     function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
     match /reports/{rid} {
       allow create: if rid.size() == 20
@@ -38,7 +39,8 @@ service cloud.firestore {
       allow get: if true;
       allow list, delete: if isAdmin();
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'reply', 'rt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'reply', 'rt', 'arc'])
+        && request.resource.data.get('arc', false) is bool
         && request.resource.data.st in ['new', 'seen', 'planned', 'fixed', 'no']
         && str(request.resource.data.reply, 0, 1000);
 
