@@ -21,10 +21,15 @@ function szTag(q){return qsz(q)===5?'<i class="szt s5">5v5'+(q.cr?" + Carrier":"
 // From the Operation Star One scenario book. The book lists Zeonic Devotion as DX01-T27; the card itself is DX01-T24.
 var REC0=[
  {id:"rec-oso-blue",rec:1,sz:5,name:"OSO Recommended Blue",scn:"Operation Star One",side:"blue",u:["DX01-U01","DX01-U02","DX01-U03","DX01-U04","DX01-U05"],cr:"DX01-U06",t:["DX01-T01","DX01-T02","DX01-T03","DX01-T04","DX01-T05","DX01-T11","DX01-T31","DX01-T32","DX01-T33"],note:"Recommended Earth Federation squad (Player 1) from the Operation Star One scenario."},
- {id:"rec-oso-red",rec:1,sz:5,name:"OSO Recommended Red",scn:"Operation Star One",side:"red",u:["DX01-U07","DX01-U08","DX01-U09","DX01-U10","DX01-U11"],cr:"DX01-U12",t:["DX01-T16","DX01-T17","DX01-T18","DX01-T19","DX01-T20","DX01-T24","DX01-T34","DX01-T35","DX01-T36"],note:"Recommended Zeon squad (Player 2) from the Operation Star One scenario."}
+ {id:"rec-oso-red",rec:1,sz:5,name:"OSO Recommended Red",scn:"Operation Star One",side:"red",u:["DX01-U07","DX01-U08","DX01-U09","DX01-U10","DX01-U11"],cr:"DX01-U12",t:["DX01-T16","DX01-T17","DX01-T18","DX01-T19","DX01-T20","DX01-T24","DX01-T34","DX01-T35","DX01-T36"],note:"Recommended Zeon squad (Player 2) from the Operation Star One scenario."},
+ // 3v3: the Sleeping Leviathan scenario sheet, then the cards that come in each expansion pack
+ {id:"rec-sl-blue",rec:1,name:"SL Recommended Blue",scn:"Sleeping Leviathan",side:"blue",u:["ST01-U01","ST01-U02","ST01-U03"],t:["ST01-T01","ST01-T02","ST01-T03","ST01-T04","ST01-T05","ST01-T06","ST01-T07","ST01-T08","ST01-T09"],note:"Recommended squad for Player 1 from the Sleeping Leviathan scenario."},
+ {id:"rec-sl-red",rec:1,name:"SL Recommended Red",scn:"Sleeping Leviathan",side:"red",u:["ST01-U04","ST01-U05","ST01-U06"],t:["ST01-T10","ST01-T11","ST01-T12","ST01-T13","ST01-T14","ST01-T15","ST01-T16","ST01-T17","ST01-T18"],note:"Recommended squad for Player 2 from the Sleeping Leviathan scenario."},
+ {id:"rec-ex01",rec:1,name:"EX01 Recommended",u:["EX01-U01","EX01-U02","EX01-U03"],t:["EX01-T01","EX01-T02","EX01-T03","EX01-T04","EX01-T05","EX01-T06","EX01-T07","EX01-T08","EX01-T09"],note:"The 3 units and 9 tactics cards that come in Expansion Pack 01."},
+ {id:"rec-ex02",rec:1,name:"EX02 Recommended",u:["EX02-U01","EX02-U02","EX02-U03"],t:["EX02-T01","EX02-T02","EX02-T03","EX02-T04","EX02-T05","EX02-T06","EX02-T07","EX02-T08","EX02-T09"],note:"The 3 units and 9 tactics cards that come in Expansion Pack 02."}
 ],REC=null;
 // card names come from app.js (SEED, SEEDT), so the list is built on first use
-function recs(){if(!REC)REC=REC0.map(function(q){q=JSON.parse(JSON.stringify(q));q.u=abc(q.u.map(ukey));q.cr=ukey(q.cr);q.t=abc(q.t.map(tkey));return q});return REC}
+function recs(){if(!REC)REC=REC0.map(function(q){q=JSON.parse(JSON.stringify(q));q.u=abc(q.u.map(ukey));q.cr=q.cr?ukey(q.cr):"";q.t=abc(q.t.map(tkey));return q});return REC}
 function recBy(id){var L=recs();for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null}
 function allSq(){return recs().concat(S.squads)}
 

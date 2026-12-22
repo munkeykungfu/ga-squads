@@ -46,6 +46,7 @@ await sec('five',async()=>{await p.evaluate(()=>go("sq"));await W();await p.clic
  const cr=p.locator('[data-a=pko]:visible',{hasText:'Carrier'}).first();await cr.click();await W(500);await shot('five-2-carrier');
  await p.click("[data-a=pkx]:has-text('Done')").catch(()=>{});await W();await p.click('[data-a=sqcancel]').catch(()=>{});await W();
  await p.evaluate(()=>go("sq"));await W();await p.click('[data-a=sqf][data-v="5"]');await W();await top();await shot('five-3-list');
+ await p.click('.recd summary');await W();
  await p.click('[data-a=sqview] >> text=OSO Recommended Blue');await W(500);await top();await shot('five-4-oso');
  await p.click('[data-a=sqf][data-v="0"]').catch(()=>{});
  await p.evaluate(()=>go("log"));await W();const o=await p.$$eval('[name=s] option',a=>a.map(x=>x.textContent));console.log(o.join('|'));

@@ -875,7 +875,10 @@ h2 .szt{font-size:.8rem;vertical-align:5px}
 .crf{margin-top:8px}
 .sqreq{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--goldbg);color:var(--ink);font:400 .92rem/1.5 Barlow,sans-serif}.sqreq b{font-weight:700}.sqreq[hidden]{display:none}.sqreq .chip{margin:2px 4px 2px 0}
 .gszh{display:block;font-size:.82rem;margin-top:3px}
-.rech{margin-top:22px}
+.recd{margin-top:22px}.recd summary{list-style:none;gap:8px}.recd summary::-webkit-details-marker{display:none}
+.recd summary h3{margin:0}.recd summary .mute{font-weight:400}
+.recd summary svg{width:22px;height:22px;flex:none;margin-left:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.recd[open] summary svg{transform:rotate(90deg)}
 .pth.cr{grid-template-columns:repeat(4,minmax(0,1fr))}.pkrow.big .pth.cr{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pg.cr{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.ugr.cr{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 /* Bandai card errata (errata.js): gold tag on tiles and the viewer title, box at the top of card details */
