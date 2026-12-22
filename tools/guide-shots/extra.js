@@ -34,8 +34,8 @@ await sec('sync',async()=>{await p.route(/gsi\/client/,r=>r.fulfill({contentType
  await p.evaluate(()=>{const el=document.getElementById('cloud');el.innerHTML='<p>Signed in as <b>alex@example.com</b></p><p class="rec">Up to date · last synced just now</p><div class="acts"><button class="sm">Sync now</button> <button class="sm">Sign out</button></div>'});await W();await shot('sync-2-signed');
  await sc('[data-a=dl]',-200);await shot('sync-3-backup');
  await p.click('text=Copy and paste backup instead');await W(500);await shot('sync-4-paste');});
-await sec('pdf',async()=>{await p.evaluate(()=>go("sq"));await W();await shot('pdf-0-list');await p.click('[data-a=sqview] >> nth=0');await W();await sc('[data-a=pdfsq]',-300);await shot('pdf-1-view');await p.click('[data-a=pdfsq]');await W(500);await shot('pdf-2-size');
- await p.click('[data-a=pdfmk][data-v=cards]');await W(4000);await shot('pdf-3-made');});
+await sec('pdf',async()=>{await p.context().route(/bandai-hobby\.net/,r=>{const k=r.request().url().match(/img_card_(?:front_)?(.+?)_en/)[1].toUpperCase();return r.fulfill({path:__dirname+'/../../app/img/'+k+'.jpg'})});await p.evaluate(()=>go("sq"));await W();await shot('pdf-0-list');await p.click('[data-a=sqview] >> nth=0');await W();await sc('[data-a=pdfsq]',-300);await shot('pdf-1-view');await p.click('[data-a=pdfsq]');await W(500);await shot('pdf-2-size');
+ await p.click('[data-a=pdfhd]');await p.waitForSelector('[data-a=pdfpr]');await W();await shot('pdf-3-made');});
 await sec('cards',async()=>{await p.evaluate(()=>go("db"));await W();await p.click('[data-a=dbk]:has-text("Tactics")');await W();await shot('cards-tac');await p.click('[data-a=dbk]:has-text("All")');
  await p.click('[data-a=dbo][data-k=DX01-U09]');await W(900);await p.click('#lb button:has-text("Rules")');await W(600);await shot('cards-rules');await p.click('#lb button:has-text("Model")');await W(900);await shot('cards-model');});
 await sec('scn',async()=>{await p.evaluate(()=>go("scn"));await W();await shot('scn-list');

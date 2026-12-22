@@ -258,6 +258,8 @@
 .pcd .i .f{fill:currentColor;stroke:none}
 .pcd .phd{height:25mm;border-bottom:.8mm solid #c11722;position:relative;background:#15171c;color:#fff;flex:none;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:1mm}
 .pcd .part{position:absolute;inset:0;background-size:cover;background-position:50% 0;background-repeat:no-repeat}
+/* same crop as art() in pcard.js: 3 px in from the left and top of a 281 px wide card, 274 px across */
+.pcd .phi{position:absolute;left:-.69mm;top:-.69mm;width:64.61mm;height:auto;max-width:none}
 .pcd .phd::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,23,28,.88) 0,rgba(21,23,28,.55) 30%,rgba(21,23,28,0) 62%),linear-gradient(0deg,rgba(21,23,28,.75) 0,rgba(21,23,28,0) 40%)}
 .pcd .pnums{position:absolute;top:0;left:0;z-index:2;background:#c11722;padding:.8mm 2.2mm .8mm 2mm;clip-path:polygon(0 0,100% 0,calc(100% - 2mm) 100%,0 100%);display:flex;gap:1.6mm;align-items:baseline}
 .pcd .phv{font-family:"CC Barlow Condensed";font-weight:700;font-size:13pt;line-height:1}
@@ -285,13 +287,31 @@
 .pcd .phx{flex:none;border:.2mm solid #c9ccd1;border-radius:1mm;padding:.5mm;background:#fff}
 .pcd .phx svg{width:9mm;height:auto;display:block}.pcd .phx .o{fill:#9aa0a6}.pcd .phx .t{fill:#d42032}
 .pcd .pk{display:inline-flex;align-items:center;gap:.15em;border-radius:.3em;padding:0 .3em;font-weight:700;font-size:.9em;line-height:1.35;vertical-align:.05em;white-space:nowrap;color:#fff}
-.pcd .pk .i{width:1.05em;height:1.05em}.pcd .pk.io{padding:0 .15em}
-.pcd .pk.v{background:#5f656b}.pcd .pk.str{background:#d42032}.pcd .pk.spd{background:#159a7a}.pcd .pk.shd{background:#1b86d1}.pcd .pk.st{background:#8e2fb5}
-.pcd .pk.en{background:#f2c624;color:#15171c}.pcd .pk.cr{background:#f6d21c;color:#b0141c}
-.pcd .pk.bar{background:#be2287}.pcd .pk.aar{background:#7fae35}.pcd .pk.acd{background:#3fa3bd}
+.pcd .pk .i{width:1.05em;height:1.05em}.pcd .pk.k-io{padding:0 .15em}
+.pcd .pk.k-v{background:#5f656b}.pcd .pk.k-str{background:#d42032}.pcd .pk.k-spd{background:#159a7a}.pcd .pk.k-shd{background:#1b86d1}.pcd .pk.k-st{background:#8e2fb5}
+.pcd .pk.k-en{background:#f2c624;color:#15171c}.pcd .pk.k-cr{background:#f6d21c;color:#b0141c}
+.pcd .pk.k-bar{background:#be2287}.pcd .pk.k-aar{background:#7fae35}.pcd .pk.k-acd{background:#3fa3bd}
 .pcd .pkd{display:inline-flex;align-items:center;gap:.15em;border-radius:.3em;padding:0 .35em;font-family:"CC Barlow Condensed";font-weight:700;font-size:.9em;line-height:1.4;text-transform:uppercase;color:#fff}
 .pcd .pkd .i{width:1em;height:1em}
-.pcd .pkd.cmd{background:#252d82}.pcd .pkd.rsp{background:#ed881c}.pcd .pkd.ong{background:#fff;color:#2f9446;box-shadow:inset 0 0 0 .2mm #2f9446}
+.pcd .pkd.k-cmd{background:#252d82}.pcd .pkd.k-rsp{background:#ed881c}.pcd .pkd.k-ong{background:#fff;color:#2f9446;box-shadow:inset 0 0 0 .2mm #2f9446}
 .pcd .ptok{font-size:.85em;color:#5f656b;font-style:italic}
 .pcd .pft{height:4.2mm;display:flex;align-items:center;justify-content:flex-end;padding:0 2mm;flex:none}
 .pcd .pno{font-family:"CC Barlow Condensed";font-weight:700;font-size:6.5pt;line-height:1.2;background:#3b404b;color:#fff;padding:.3mm 1.6mm;border-radius:.8mm}
+
+/* high-res card pages (cardprint.js): off screen until they are printed, then the only thing on the paper */
+#prt{position:absolute;left:-10000px;top:0;width:210mm;background:#fff;color:#15171c}
+#prt .ppg{width:210mm;height:297mm;position:relative;overflow:hidden;background:#fff;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#prt .ppg:last-child{break-after:auto}
+#prt .pcard{position:absolute;overflow:hidden}
+#prt .pcard>img{display:block;width:100%;height:100%;max-width:none;border-radius:0}
+#prt .pcard>img.up{position:absolute;left:0;top:88mm;width:88mm;height:63mm;transform:rotate(-90deg);transform-origin:0 0}
+#prt .pmiss{width:100%;height:100%;border:.3mm solid #cfd6df;padding:2mm;font:400 8pt/1.2 "CC Barlow",sans-serif;color:#5d6b7c}
+#prt .pcuts{position:absolute;inset:0;width:210mm;height:297mm}
+#prt .pcuts path{stroke:#000;stroke-width:.2;fill:none}
+#prt .pline{position:absolute;left:10.5mm;right:10.5mm;margin:0;font:700 8pt/1.2 "CC Barlow",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prt .pl1{top:2.9mm;right:55mm}#prt .pl2{top:2.9mm;left:auto;font-weight:400;color:#5d6b7c}#prt .pl3{top:6.2mm;font-size:6.5pt;color:#c4161c}#prt .pl4{bottom:5mm;font-weight:400;color:#5d6b7c}
+@media print{
+ body.prting>*:not(#prt){display:none!important}
+ html:has(body.prting),body.prting{margin:0!important;padding:0!important;background:#fff!important;min-height:0!important;max-width:none!important;width:auto!important}
+ body.prting #prt{position:static}
+}

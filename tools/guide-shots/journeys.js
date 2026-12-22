@@ -124,8 +124,8 @@ module.exports=[
 {id:'17-pdf-export',area:'PDF export',title:'Print or share a squad',lead:'Turn any squad or Challenger Cup registration into a PDF to print, share or hand in.',steps:[
  ['g-pdf-0-list','From Squads','Export all to PDF, or PDF on any squad.'],
  ['g-pdf-1-view','Or from a squad','The PDF button sits under its cards.'],
- ['g-pdf-2-size','Choose a style','Text list, or real-size card images to cut out, with units at playing card or full size.'],
- ['g-pdf-3-made','Ready','Open it, or share or save it to your phone.']]},
+ ['g-pdf-2-size','Choose a style','Text list, or real-size cards to cut out, with units at playing card or full size.'],
+ ['g-pdf-3-made','Print the cards','Get high-res cards needs internet. Then print, or save as a PDF.']]},
 {id:'18-report-a-bug',area:'Report a bug',title:'Report a bug with a screenshot',lead:'Anyone can send a bug report or a feature idea from any page, no sign-in needed, and later see when it\'s looked at or fixed. Steps 9 and 10 are you, the app\'s owner.',steps:[
  ['g-fb-1-footer','Spot a problem','Every page ends with Report a bug and Suggest a feature.','Player'],
  ['g-fb-2-menu','Or use the menu','Help: Report a bug, Suggest a feature and My reports.','Player'],
