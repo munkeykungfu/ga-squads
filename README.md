@@ -598,12 +598,12 @@ Handy for tournament registration sheets, or to print and bring to the table.
    - **Text list**: a clean list of units and cards. A full 3-squad registration fits on one A4 page. If a registration has rule problems, they're printed in red so you can spot them.
    - **Card images**: real-size cards to print and cut out, with cut lines around the edge. Tactics cards are always playing card size (63 × 88 mm). For units, pick **Playing card units** (63 × 88 mm, with all their weapons and abilities) or **Full size units** (148 mm wide, rules side and picture side on one page). Each squad starts on a new page.
      - **Get high-res cards** downloads Bandai's sharp images (needs internet, about 1 MB for a squad), then opens your browser's print screen. Print from there, or choose **Save as PDF**.
-     - **Low-res PDF (offline)** uses the small pictures in the app. Full size units have the picture side only.
-4. For a text list or low-res PDF, choose **Share or print** (send it to WhatsApp, email, Drive, a printer and so on) or **Save to phone**.
+     - **Offline PDF** needs no internet. The app draws the units itself, so their text is sharp; pictures and tactics cards are softer. Full size units have one side, with all their weapons and abilities.
+4. For a text list or offline PDF, choose **Share or print** (send it to WhatsApp, email, Drive, a printer and so on) or **Save to phone**.
 
 Print card images at **100%** or **Actual size** (not Fit to page), or the cards come out too small.
 
-The text list and low-res PDF are made on the phone itself, so they work offline too.
+The text list and offline PDF are made on the phone itself, so they work offline too.
 
 ---
 

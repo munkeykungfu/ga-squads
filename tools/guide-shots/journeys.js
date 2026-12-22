@@ -78,7 +78,7 @@ module.exports=[
  ['tour-1-list','Open Tournament','Your registrations, with Valid or Not valid.'],
  ['g-tour-new','New registration','Name it, then fill in 3 squads. A saved squad can be the starting point.'],
  ['tour-2-view','Check it','Valid or Not valid, rounds played, record and cards.'],
- ['g-tour-pdf-size','Export the sheet','PDF as a text list or card images, with your name.'],
+ ['g-tour-pdf-pick','Export the sheet','PDF as a text list or card images, with your name.'],
  ['tour-3-log','Log each round','Pick Challenger Cup and the round, then untick the unit and 3 cards you left out.']]},
 {id:'11-collection',area:'Collection',title:'Build only from what you own',lead:'Tell the app which sets you own and it can stop you picking cards you don\'t have.',steps:[
  ['col-1-sets','Open Collection','Set how many of each set you own with − and +.'],
@@ -124,8 +124,8 @@ module.exports=[
 {id:'17-pdf-export',area:'PDF export',title:'Print or share a squad',lead:'Turn any squad or Challenger Cup registration into a PDF to print, share or hand in.',steps:[
  ['g-pdf-0-list','From Squads','Export all to PDF, or PDF on any squad.'],
  ['g-pdf-1-view','Or from a squad','The PDF button sits under its cards.'],
- ['g-pdf-2-size','Choose a style','Text list, or real-size cards to cut out, with units at playing card or full size.'],
- ['g-pdf-3-made','Print the cards','Get high-res cards needs internet. Then print, or save as a PDF.']]},
+ ['g-pdf-2-pick','Choose a style','Text list, or real-size cards to cut out, with units at playing card or full size.'],
+ ['g-pdf-3-print','Print the cards','Get high-res cards needs internet. Then print, or save as a PDF.']]},
 {id:'18-report-a-bug',area:'Report a bug',title:'Report a bug with a screenshot',lead:'Anyone can send a bug report or a feature idea from any page, no sign-in needed, and later see when it\'s looked at or fixed. Steps 9 and 10 are you, the app\'s owner.',steps:[
  ['g-fb-1-footer','Spot a problem','Every page ends with Report a bug and Suggest a feature.','Player'],
  ['g-fb-2-menu','Or use the menu','Help: Report a bug, Suggest a feature and My reports.','Player'],
