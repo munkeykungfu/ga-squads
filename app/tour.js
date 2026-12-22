@@ -13,7 +13,8 @@ function win(g){var a=g.red.v,b=g.blue.v;
  if(typeof a==="number"&&typeof b==="number"){if(a!==b)return a>b?"red":"blue";
   var f=gfmt(g);if(f==="fr")return g.last||"draw";if(isCut(g.rd))return g.sec||"draw";return "draw"}
  return g.w||""}
-// a card's name without its pack number, so reprints count as the same card
+// a card's name without its pack number, so tactics reprints count as the same card. Units are compared by their full name
+// with the card number instead: the rulebook only bars repeats of the exact same unit card number, so the 3 Gundams are 3 units
 function cname(n){return String(n||"").replace(/ \[[A-Z0-9]+-U\d+A?\]$/,"").replace(/ \([A-Z0-9]+-T\d+\)$/,"")}
 function isMP(u){return!!UT[u]&&UT[u].indexOf("Mass Produced")>=0}
 // Carriers (units with the Carrier trait, e.g. White Base, Musai) are only for 5v5 games, in their own Carrier slot on top of the 5 units (see five.js). They never go in a unit slot.
@@ -66,13 +67,13 @@ function regCheck(reg){var F=FMT[reg.fmt||"cc"].reg,out={sq:[],all:[]},U={},T={}
  reg.regs.forEach(function(q,i){var p=[],us=q.u.filter(Boolean),ts=q.t.filter(Boolean),uc={},tc={};
   if(us.length!==F.u)p.push("Choose "+F.u+" units ("+us.length+" so far).");
   if(ts.length!==F.t)p.push("Choose "+F.t+" tactics cards ("+ts.length+" so far).");
-  us.forEach(function(u){var k=cname(u);uc[k]=(uc[k]||0)+1;if(uc[k]===2&&!isMP(u))p.push(k+" can only be in a squad once because it isn’t Mass Produced.");(U[k]=U[k]||{mp:isMP(u),q:[]});if(U[k].q.indexOf(i)<0)U[k].q.push(i)});
+  us.forEach(function(u){var k=u;uc[k]=(uc[k]||0)+1;if(uc[k]===2&&!isMP(u))p.push(k+" can only be in a squad once because it isn’t Mass Produced.");(U[k]=U[k]||{mp:isMP(u),q:[]});if(U[k].q.indexOf(i)<0)U[k].q.push(i)});
   ts.forEach(function(t){var k=cname(t);tc[k]=(tc[k]||0)+1;if(tc[k]===2)p.push(k+" is chosen more than once.");(T[k]=T[k]||[]);if(T[k].indexOf(i)<0)T[k].push(i)});
   us.forEach(function(u,j){if(isCar(u)&&us.map(cname).indexOf(cname(u))===j)p.push(cname(u)+" is a Carrier. Carriers are only used in 5v5 games, and the Challenger Cup is 3v3.")});
   ts.forEach(function(t){if(!inPool(t))p.push(cname(t)+" can’t go in a tournament list: it only works in "+tscn(t)+", which isn’t in the Challenger Cup scenario pool ("+poolTxt()+").")});
   out.sq.push(p.concat(traitProbs(us,ts,"this squad’s")))});
  var nm=function(a){return a.map(function(i){return qn(reg.regs[i],i)}).join(" and ")};
- Object.keys(U).forEach(function(k){var o=U[k];if(o.q.length>1)out.all.push(k+" is in "+nm(o.q)+(o.mp?". A named Mass Produced unit can be in only one squad of a tournament list.":". Units can’t be repeated across the squads of a tournament list."))});
+ Object.keys(U).forEach(function(k){var o=U[k];if(o.q.length>1)out.all.push(k+" is in "+nm(o.q)+(o.mp?". A Mass Produced unit can be in only one squad of a tournament list.":". Units can’t be repeated across the squads of a tournament list."))});
  Object.keys(T).forEach(function(k){if(T[k].length>1)out.all.push(k+" is in "+nm(T[k])+". Tactics cards can’t be repeated across the squads of a tournament list.")});
  out.ok=!out.all.length&&out.sq.every(function(p){return!p.length});return out}
 function tsOk(r){return regCheck(r).ok}
@@ -96,7 +97,7 @@ function vTour(){
    +(S.squads.length?'<label>Start from a saved squad<select data-a="tfrom" data-q="'+i+'"><option value="">Pick a saved squad (optional)</option>'+abcBy(S.squads,"name").map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join("")+'</select></label>':'')
    +UI.prow("tf","q"+i,"u",4,"Units",1)+UI.prow("tf","q"+i,"t",12,"Tactics",1)+'<div class="slots" hidden><fieldset><legend>Units (4)</legend>'+h+'</fieldset><fieldset><legend>Tactics cards (12)</legend>'+tt+'</fieldset></div><p class="chk" id="tchk-'+i+'"></p></section>'}).join("");
   return '<h2>'+(r?"Edit tournament squads":"New tournament squads")+'</h2><form id="tf"><div class="top"><label>List name<input name="tn" required autocomplete="off" placeholder="For example Challenger Cup, March"></label><label>Format<select name="tfmt"><option value="cc">Challenger Cup</option></select></label></div>'
-  +'<p class="mute">Build 3 squads of 4 units and 12 tactics cards. No unit or tactics card can be in more than one squad, and a named Mass Produced unit can be in only one squad. Every trait card needs a unit with that trait in its squad. Cards you can’t add are listed under Unavailable in the picker.</p><p class="chk" id="tchk-all"></p><div class="tsqs">'+pan+'</div><label>Notes<textarea name="tnote" class="note" placeholder="Meta notes, matchups, plans for each round"></textarea></label><div class="acts"><button class="go">Save list</button> <button type="button" class="sm" data-a="tscancel">Cancel</button></div></form>'}
+  +'<p class="mute">Build 3 squads of 4 units and 12 tactics cards. No unit or tactics card can be in more than one squad, and a Mass Produced unit can repeat only inside one squad. Units with the same name but different card numbers count as different units. Every trait card needs a unit with that trait in its squad. Cards you can’t add are listed under Unavailable in the picker.</p><p class="chk" id="tchk-all"></p><div class="tsqs">'+pan+'</div><label>Notes<textarea name="tnote" class="note" placeholder="Meta notes, matchups, plans for each round"></textarea></label><div class="acts"><button class="go">Save list</button> <button type="button" class="sm" data-a="tscancel">Cancel</button></div></form>'}
  var h='<h2>Tournament lists</h2><p class="mute">Build your 3 Challenger Cup squads here as a tournament list (4 units and 12 tactics cards each), then pick the list when you log a Challenger Cup game. You can save a list before it’s finished, but it can’t be used in Log game until it’s valid.</p><p class="acts"><button class="go" data-a="tsnew">New tournament list</button> <button class="sm" data-a="shimp">Import</button></p>';
  var L=S.tsq||[];if(!L.length)return h+'<p class="empty">No tournament lists yet.</p>';
  return h+L.map(function(r){var ok=tsOk(r);return '<article class="sqc"><button class="sqo" data-a="tsview" data-i="'+esc(r.id)+'"><span class="sqt"><span><b>'+esc(r.name)+'</b><span class="'+(ok?"rec":"bad")+'">'+(ok?"Valid":"Not valid")+'</span><span class="mute"> · '+recTxt(tsRec(r.id))+'</span>'+colBadge([].concat.apply([],r.regs.map(function(q){return q.u})),[].concat.apply([],r.regs.map(function(q){return q.t})))+'</span></span>'
@@ -109,16 +110,16 @@ function fillTs(){var r=tsBy(tse),f=$("#tf");if(!r||!f)return;var e=f.elements;e
 // grey out and move to the bottom: cards already used (in any squad), tactics whose trait no unit in that squad has, and tactics tied to a scenario outside the pool
 function tOpts(f){var e=f.elements,i,k,j,us=[],ts=[];
  for(i=0;i<3;i++){us.push([]);ts.push([]);for(k=0;k<4;k++)us[i].push(e["q"+i+"u"+k].value);for(k=0;k<12;k++)ts[i].push(e["q"+i+"t"+k].value)}
- var where=function(L,n,si,sk){for(var a=0;a<3;a++)for(var b=0;b<L[a].length;b++)if((a!==si||b!==sk)&&L[a][b]&&cname(L[a][b])===n)return a;return-1};
+ var where=function(L,n,si,sk,nm){for(var a=0;a<3;a++)for(var b=0;b<L[a].length;b++)if((a!==si||b!==sk)&&L[a][b]&&(nm?nm(L[a][b]):L[a][b])===n)return a;return-1};
  var order=function(s){var cur=s.value;[].slice.call(s.options,1).sort(function(a,b){return(a.disabled-b.disabled)||(a.dataset.i-b.dataset.i)}).forEach(function(o){s.appendChild(o)});s.value=cur};
  var why=function(a,si){return a===si?"already chosen":"in "+qn({n:e["q"+a+"n"].value.trim()},a)};
  for(i=0;i<3;i++){var tr={},open=false;us[i].forEach(function(u){if(!u)return;if(!UT[u])open=true;else UT[u].forEach(function(x){tr[x]=1})});
-  for(k=0;k<4;k++){var s=e["q"+i+"u"+k];for(j=1;j<s.options.length;j++){var o=s.options[j],a=o.value===s.value?-1:where(us,cname(o.value),i,k);
+  for(k=0;k<4;k++){var s=e["q"+i+"u"+k];for(j=1;j<s.options.length;j++){var o=s.options[j],a=o.value===s.value?-1:where(us,o.value,i,k);
     if(a===i&&isMP(o.value))a=-1; // a Mass Produced unit can repeat inside its own squad
     var cw=a<0&&o.value!==s.value?colWhy(o.value,us[i].filter(function(x,j){return j!==k&&x&&cname(x)===cname(o.value)}).length):""; // collection switch (squad building only)
     if(a<0&&!cw&&o.value!==s.value&&isCar(o.value))cw="Carrier: 5v5 only"; // Challenger Cup is 3v3
     o.disabled=a>=0||!!cw;o.textContent=a>=0?"⬜ "+o.dataset.n+" ("+why(a,i)+")":cw?"⬜ "+o.dataset.n+" ("+cw+")":o.dataset.n}order(s)}
-  for(k=0;k<12;k++){var t=e["q"+i+"t"+k];for(j=1;j<t.options.length;j++){var p=t.options[j],r=p.dataset.r,need=!!r&&!open&&!tr[r],b=p.value===t.value?-1:where(ts,cname(p.value),i,k);
+  for(k=0;k<12;k++){var t=e["q"+i+"t"+k];for(j=1;j<t.options.length;j++){var p=t.options[j],r=p.dataset.r,need=!!r&&!open&&!tr[r],b=p.value===t.value?-1:where(ts,cname(p.value),i,k,cname);
     var sx=!inPool(p.value),cw2=!sx&&!need&&b<0&&p.value!==t.value?colWhy(p.value,0):"";p.disabled=sx||need||b>=0||!!cw2;p.textContent=sx?"⬜ "+p.dataset.n+" ("+tscn(p.value)+" only)":need?"⬜ "+p.dataset.n+" (needs "+r+")":b>=0?"⬜ "+p.dataset.n+" ("+why(b,i)+")":cw2?"⬜ "+p.dataset.n+" ("+cw2+")":p.dataset.l}order(t)}}}
 function tChk(){var f=$("#tf");if(!f)return null;tOpts(f);var c=regCheck(readTf(f));
  f.querySelectorAll("select[data-k=t]").forEach(function(s){s.className=ty(s.value)?"ty-"+ty(s.value):""});
