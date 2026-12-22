@@ -81,7 +81,7 @@ function vDb(){
 function dbRender(){
  var all=dbAll(),q=dbq.toLowerCase().split(/[\s,]+/).filter(Boolean),TN={A:"Attack",C:"Command",R:"Response"};
  var L=all.filter(function(e){
-  if(dbk==="u"&&e.t!=="u")return false;if(dbk==="t"&&e.t!=="t")return false;if(dbk==="x"&&e.t!=="x")return false;if(dbt&&e.ct!==dbt)return false;if(dbs==="mine"?!(e.t==="x"?setCopies(setOf(e.k)):owned(e.name)):dbs&&e.k.split("-")[0]!==dbs)return false;
+  if(dbk==="u"&&e.t!=="u")return false;if(dbk==="t"&&e.t!=="t")return false;if(dbk==="x"&&e.t!=="x")return false;if(dbt&&e.ct!==dbt)return false;if(dbs==="mine"?!(e.t==="x"?setCopies(setOf(e.k)):owned(e.t==="u"?e.name+" ["+e.k+"]":e.name)):dbs&&e.k.split("-")[0]!==dbs)return false;
   var h=(e.name+" "+e.k+" "+e.tr.map(function(x){return x.n}).join(" ")+" "+(window.CV?CV.words(e.k):"")).toLowerCase();return q.every(function(w){return h.indexOf(w)>=0})});
  $("#cnt").textContent="Showing "+L.length+" of "+all.length;dbL=L.map(function(e){return e.k});
  $("#gal").innerHTML=L.length?L.map(function(e){

@@ -1,18 +1,21 @@
 // Collection: how many copies of each released set you own (S.col.s, e.g. {ST01:2,DX01:1}) and the
 // switch that limits squad building to those cards (S.col.on). Only squad building uses it: the
 // Squads editor and Tournament registrations. Log game, Test draw, History and Stats never do.
-// A card counts as owned when any owned set has a card with the same name (reprints count), and
-// copies only matter for Mass Produced units, the one kind that can repeat in a squad.
+// Tactics cards count as owned when any owned set has a card with the same name (reprints count).
+// Units are matched by card number: the 3 Gundams are 3 different units (see ckey). The number of
+// copies only matters for Mass Produced units, the one kind that can repeat in a squad.
 // The set list is built from the card numbers, so a set added by a card re-scrape appears by itself.
 // Loaded after tour.js and before ui.js; app.js, tour.js and ui.js call these functions.
 var SETP={ST:"Starter Set",DX:"Deluxe Set",EX:"Expansion Pack",PA:"Paint Pack"},SETO=["ST","DX","EX","PA"],COLMAX=9,COLX=null;
 function colS(){var c=S.col;if(!c||typeof c!=="object")c=S.col={s:{},on:false,m:0};if(!c.s||typeof c.s!=="object")c.s={};return c}
 function setOf(k){return String(k||"").split("-")[0]}
 function setName(c){var m=/^([A-Z]+)0*(\d+)$/.exec(c);return m&&SETP[m[1]]?SETP[m[1]]+" "+(m[2].length<2?"0":"")+m[2]:c}
+// what a card is matched on: units by full name with card number, tactics cards by name
+function ckey(n){return upk(n)?n:cname(n)}
 // every set's cards, and for each card name how many of that card each set holds
 function colIdx(){if(COLX)return COLX;var sets={},nm={};
  var add=function(k,name,kind){var c=setOf(k),s=sets[c]||(sets[c]={u:[],t:[]});s[kind].push(k);var e=nm[name]||(nm[name]={k:kind,s:{}});e.s[c]=(e.s[c]||0)+1};
- SEED.forEach(function(n){var k=upk(n);if(k)add(k,cname(n),"u")});
+ SEED.forEach(function(n){var k=upk(n);if(k)add(k,ckey(n),"u")});
  TAC.forEach(function(r){r=r.split("|");add(r[0],r[1],"t")});
  var rank=function(c){var m=/^([A-Z]+)(\d+)$/.exec(c),i=m?SETO.indexOf(m[1]):-1;return[i<0?99:i,m?+m[2]:0]};
  var order=Object.keys(sets).sort(function(a,b){var x=rank(a),y=rank(b);return x[0]-y[0]||x[1]-y[1]||a.localeCompare(b)});
@@ -22,15 +25,15 @@ function mainU(s){return s.u.filter(function(k){return!/A$/.test(k)})}
 function colOn(){return!!colS().on}
 function setCopies(c){var v=+colS().s[c];return v>0?Math.min(COLMAX,Math.floor(v)):0}
 // how many of this card you own; cards the app can't place in a set (typed into the lists by hand) count as owned
-function copies(n){var e=colIdx().nm[cname(n)];if(!e)return Infinity;var t=0;for(var c in e.s)t+=setCopies(c)*e.s[c];return t}
+function copies(n){var e=colIdx().nm[ckey(n)];if(!e)return Infinity;var t=0;for(var c in e.s)t+=setCopies(c)*e.s[c];return t}
 function owned(n){return copies(n)>0}
-function colSets(n){var e=colIdx().nm[cname(n)];return e?Object.keys(e.s).join(", "):""}
+function colSets(n){var e=colIdx().nm[ckey(n)];return e?Object.keys(e.s).join(", "):""}
 // the reason shown in the picker's Unavailable list (and on the hidden dropdown option), or "" if the card can be added
 // cnt = how many of this card the squad already has, not counting the slot being filled
 function colWhy(n,cnt){if(!colOn())return"";var c=copies(n);if(!c)return"not in your collection · "+colSets(n);if(cnt>=c&&isMP(n))return"you own "+c;return""}
 // cards of a squad that the collection doesn't cover: each card name once, with how many are missing
-function colMiss(us,ts){var out=[],seen={},cnt={};us.concat(ts).forEach(function(n){var k=cname(n);cnt[k]=(cnt[k]||0)+1});
- us.concat(ts).forEach(function(n){var k=cname(n);if(seen[k])return;seen[k]=1;var c=copies(n);if(cnt[k]>c)out.push({n:n,k:k,have:c,need:cnt[k]})});return out}
+function colMiss(us,ts){var out=[],seen={},cnt={};us.concat(ts).forEach(function(n){var k=ckey(n);cnt[k]=(cnt[k]||0)+1});
+ us.concat(ts).forEach(function(n){var k=ckey(n);if(seen[k])return;seen[k]=1;var c=copies(n);if(cnt[k]>c)out.push({n:n,k:k,have:c,need:cnt[k]})});return out}
 function colProbs(us,ts){if(!colOn())return[];return colMiss(us,ts).map(function(x){return x.have?"You own "+x.have+" "+x.k+", but this squad has "+x.need+".":x.k+" isn’t in your collection ("+colSets(x.n)+")."})}
 function colBadge(us,ts){if(!colOn())return"";var n=colMiss(us,ts).length;return n?' <i class="colb">'+n+' not owned</i>':""}
 function colNote(us,ts){if(!colOn())return"";var L=colMiss(us,ts);if(!L.length)return"";var sets=[];L.forEach(function(x){colSets(x.n).split(", ").forEach(function(s){if(s&&sets.indexOf(s)<0)sets.push(s)})});

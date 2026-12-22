@@ -469,7 +469,7 @@ Tell the app which Gundam Assemble products you own, so you can build squads you
 - **Released sets**: each set (Starter Set 01, Deluxe Set 01, Expansion Packs 01 and 02, Paint Pack 01) with its unit and tactics counts and a few unit pictures. Use **−** and **+** to set how many copies you own.
 - The totals at the top show how many sets, units and tactics cards you own.
 - **Build squads from my collection** (off until you turn it on): when it's on, the card picker in **Squads** and **Tournament** moves cards you don't own to **Unavailable**, saying which set they're in. You can also flip it with the **My collection only** switch at the top of those pickers.
-- Cards count as owned by name, so a reprint in any set you own counts. The number of copies only matters for **Mass Produced** units you want more than once: the picker shows "You own N".
+- Units count as owned by card number, so owning one version of a unit (such as the Starter Set 01 Gundam) doesn't count as owning the others. Tactics cards count by name, so a reprint in any set you own counts. The number of copies only matters for **Mass Produced** units you want more than once: the picker shows "You own N".
 - **Log game**, **Test draw** and **Stats** are never limited, because your opponent's cards aren't yours. Squads you saved before switching it on stay as they are, with a badge and a note if they use cards you don't own.
 - The Cards tab's **Set** dropdown has a **My collection** option.
 - Your collection syncs with the rest of your data and is included in backup files.
@@ -557,7 +557,7 @@ For the app's owner, an **Inbox** appears in the menu (with a count of new repor
 **Friendly squads (Squads tab and Friendly games)**
 
 - Exactly **3 units** and **9 tactics cards**. There are no points.
-- A unit can only be in a squad once, **unless it's Mass Produced**. Mass Produced units can be repeated.
+- A unit can only be in a squad once, **unless it's Mass Produced**. Mass Produced units can be repeated. Units are compared by card number, so the three Gundams (ST01-U01, PA01-U01, DX01-U01) are different units.
 - Each tactics card can only be in a squad once (by name, so a reprint in another set counts as the same card).
 - A tactics card with a **trait** needs at least one unit in the squad with that trait.
 - **Operation Star One** tactics cards can only be used in games on that scenario.
@@ -569,7 +569,8 @@ For the app's owner, an **Inbox** appears in the menu (with a count of new repor
 - Register **3 squads**, each of **4 units and 12 tactics cards**.
 - Each squad is used for one Swiss round (1, 2 or 3) and one top-cut game (Top 8, Top 4 or Final).
 - **No unit or tactics card can appear in more than one of the 3 squads.**
-- A named Mass Produced unit can only be in **one** of the squads, but it can repeat inside that squad.
+- A Mass Produced unit can only be in **one** of the squads, but it can repeat inside that squad.
+- Units are compared by card number here too, so different versions of a unit with the same name can share a squad or be in different squads.
 - The trait rule applies to each squad.
 - No **Operation Star One** cards (Star One isn't a Challenger Cup scenario) and no **custom cards**.
 - In each game you play **3 units and 9 tactics cards** from that round's squad, leaving out 1 unit and 3 cards.
