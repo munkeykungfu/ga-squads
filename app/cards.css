@@ -249,3 +249,49 @@
 .cc.u1 .tg:not(.sig)::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;clip-path:polygon(2.227px 1px,calc(100% - 8.449px) 1px,calc(100% - 1.338px) 9px,calc(100% - 8.449px) 17px,2.227px 17px,9.338px 9px)}
 .cc.u1 .tg+.tg{margin-left:-2px}
 .cc.u1 .tg>i{transform:translateY(-.75px)}
+
+/* Official units on a playing card (63 x 88 mm), drawn by pcard.js for the squad PDF only. The design Liam picked:
+   picture header, then every weapon and ability. Sizes are mm/pt because this is print. */
+.pcd,.pcd *{box-sizing:border-box;margin:0;padding:0}
+.pcd{width:63mm;height:88mm;position:relative;overflow:hidden;background:#fff;display:flex;flex-direction:column;font:400 7.8pt/1.2 "CC Barlow",sans-serif;color:#15171c;text-align:left;letter-spacing:normal}
+.pcd .i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pcd .i .f{fill:currentColor;stroke:none}
+.pcd .phd{height:25mm;border-bottom:.8mm solid #c11722;position:relative;background:#15171c;color:#fff;flex:none;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:1mm}
+.pcd .part{position:absolute;inset:0;background-size:cover;background-position:50% 0;background-repeat:no-repeat}
+.pcd .phd::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,23,28,.88) 0,rgba(21,23,28,.55) 30%,rgba(21,23,28,0) 62%),linear-gradient(0deg,rgba(21,23,28,.75) 0,rgba(21,23,28,0) 40%)}
+.pcd .pnums{position:absolute;top:0;left:0;z-index:2;background:#c11722;padding:.8mm 2.2mm .8mm 2mm;clip-path:polygon(0 0,100% 0,calc(100% - 2mm) 100%,0 100%);display:flex;gap:1.6mm;align-items:baseline}
+.pcd .phv{font-family:"CC Barlow Condensed";font-weight:700;font-size:13pt;line-height:1}
+.pcd .phv small{font-size:6.5pt;margin-right:.4mm}
+.pcd .pnb{padding:0 2mm 1.4mm;position:relative;z-index:1;font-family:"CC Barlow Condensed";font-weight:700}
+.pcd .pmod{font-size:6pt;line-height:1.2;opacity:.85}
+.pcd .pnm{font-size:12pt;line-height:1.05;text-shadow:0 0 2mm #000}
+/* traits: a chevron chain; the signature trait is black with a white outline */
+.pcd .ptrs{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.5mm 0;padding:0 1.6mm;flex:none}
+.pcd .ptg{font-family:"CC Barlow Condensed";font-weight:700;font-size:6pt;line-height:1;padding:.7mm 2.2mm .7mm 1.8mm;background:#fff;color:#15171c;margin-right:-.9mm;position:relative;clip-path:polygon(0 0,calc(100% - 1.2mm) 0,100% 50%,calc(100% - 1.2mm) 100%,0 100%,1.2mm 50%)}
+.pcd .ptg i{font-style:normal;position:relative}
+.pcd .ptg.psig{color:#fff;z-index:1;padding-left:1.4mm;clip-path:polygon(0 0,calc(100% - 1.2mm) 0,100% 50%,calc(100% - 1.2mm) 100%,0 100%)}
+.pcd .psig::before{content:"";position:absolute;left:.3mm;top:.3mm;bottom:.3mm;right:.42mm;background:#15171c;clip-path:polygon(0 0,calc(100% - 1.03mm) 0,100% 50%,calc(100% - 1.03mm) 100%,0 100%)}
+.pcd .pbody{flex:1;min-height:0;position:relative;padding:.6mm 2mm 0}
+.pcd .pfit{display:flex;flex-direction:column;gap:.5em}
+.pcd .pbh{display:flex;align-items:center;justify-content:space-between;gap:1mm;border-bottom:.25mm solid #c11722;padding-bottom:.25em;margin-bottom:.25em}
+.pcd .pbn{font-family:"CC Barlow Condensed";font-weight:700;font-size:1.32em;line-height:1;letter-spacing:.01em}
+.pcd .pst,.pcd .ptags{display:flex;gap:.25em;flex:none}
+.pcd .psb{display:inline-flex;align-items:center;gap:.15em;background:#5f656b;color:#fff;border-radius:.35em;padding:.12em .3em;font-family:"CC Barlow Condensed";font-weight:700;font-size:1.05em;line-height:1}
+.pcd .psb .i{width:1em;height:1em;stroke-width:2.4}
+.pcd .psb b{min-width:.6em;text-align:center}
+.pcd .pbt{display:flex;gap:1mm;align-items:flex-start}
+.pcd .pbt>div:first-child{flex:1}
+.pcd .pbt p+p{margin-top:.2em}
+.pcd .phx{flex:none;border:.2mm solid #c9ccd1;border-radius:1mm;padding:.5mm;background:#fff}
+.pcd .phx svg{width:9mm;height:auto;display:block}.pcd .phx .o{fill:#9aa0a6}.pcd .phx .t{fill:#d42032}
+.pcd .pk{display:inline-flex;align-items:center;gap:.15em;border-radius:.3em;padding:0 .3em;font-weight:700;font-size:.9em;line-height:1.35;vertical-align:.05em;white-space:nowrap;color:#fff}
+.pcd .pk .i{width:1.05em;height:1.05em}.pcd .pk.io{padding:0 .15em}
+.pcd .pk.v{background:#5f656b}.pcd .pk.str{background:#d42032}.pcd .pk.spd{background:#159a7a}.pcd .pk.shd{background:#1b86d1}.pcd .pk.st{background:#8e2fb5}
+.pcd .pk.en{background:#f2c624;color:#15171c}.pcd .pk.cr{background:#f6d21c;color:#b0141c}
+.pcd .pk.bar{background:#be2287}.pcd .pk.aar{background:#7fae35}.pcd .pk.acd{background:#3fa3bd}
+.pcd .pkd{display:inline-flex;align-items:center;gap:.15em;border-radius:.3em;padding:0 .35em;font-family:"CC Barlow Condensed";font-weight:700;font-size:.9em;line-height:1.4;text-transform:uppercase;color:#fff}
+.pcd .pkd .i{width:1em;height:1em}
+.pcd .pkd.cmd{background:#252d82}.pcd .pkd.rsp{background:#ed881c}.pcd .pkd.ong{background:#fff;color:#2f9446;box-shadow:inset 0 0 0 .2mm #2f9446}
+.pcd .ptok{font-size:.85em;color:#5f656b;font-style:italic}
+.pcd .pft{height:4.2mm;display:flex;align-items:center;justify-content:flex-end;padding:0 2mm;flex:none}
+.pcd .pno{font-family:"CC Barlow Condensed";font-weight:700;font-size:6.5pt;line-height:1.2;background:#3b404b;color:#fff;padding:.3mm 1.6mm;border-radius:.8mm}
