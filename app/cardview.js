@@ -119,5 +119,5 @@ function saveAll(onp){if(!hasHD())return Promise.reject(new Error("no cache"));v
   return c.match(u).then(function(m){return m||fetch(u,{mode:"no-cors"}).then(function(r){return c.put(u,r)})}).catch(function(){bad++}).then(function(){done++;onp(done,urls.length,bad);return next()})}
   return Promise.all([next(),next(),next(),next()])}).then(function(){return{n:urls.length,bad:bad}})}
 function savedCount(){if(!hasHD())return Promise.resolve(0);return caches.open(HDC).then(function(c){return c.keys()}).then(function(k){return k.length})}
-window.CV={open:open,isTok:isTok,tokImg:tokImg,close:close,words:words,saveAll:saveAll,savedCount:savedCount,total:function(){var n=0;Object.keys(window.CD||{}).forEach(function(k){n+=faces(k).length});return n}};
+window.CV={open:open,faces:faces,isTok:isTok,tokImg:tokImg,close:close,words:words,saveAll:saveAll,savedCount:savedCount,total:function(){var n=0;Object.keys(window.CD||{}).forEach(function(k){n+=faces(k).length});return n}};
 })();

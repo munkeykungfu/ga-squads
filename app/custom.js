@@ -343,16 +343,21 @@ function res(){if(RES)return RES;var F=["barlow-400","barlow-600","barlow-700","
 function raster(c,k,W,H,white){return Promise.all([res(),fontsReady(),picData(c)]).then(function(a){var css=a[0],pd=a[2],w=k==="u"?UPW:TPW,h=k==="u"?UPH:TPH;
  var host=document.createElement("div");host.style.cssText="position:fixed;left:-10000px;top:0;width:"+w+"px;height:"+h+"px;pointer-events:none";document.body.appendChild(host);
  var save0=PU[picKey(c)];if(pd)PU[picKey(c)]=pd;host.innerHTML=html(c,k,1);if(pd)PU[picKey(c)]=save0;fit(host.firstChild);
- var x=new XMLSerializer().serializeToString(host.firstChild);host.remove();
+ var n=host.firstChild;host.remove();return paint(n,css,w,h,W,H,white)})}
+// a card element drawn onto a canvas; css = cards.css with the fonts inside (res)
+function paint(n,css,w,h,W,H,white){var x=new XMLSerializer().serializeToString(n);
  var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><foreignObject x="0" y="0" width="'+w+'" height="'+h+'"><div xmlns="http://www.w3.org/1999/xhtml" style="width:'+w+'px;height:'+h+'px"><style>'+css+'</style>'+x+'</div></foreignObject></svg>';
  return loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)).then(function(im){var cv=document.createElement("canvas");cv.width=W;cv.height=H;var g=cv.getContext("2d");if(white){g.fillStyle="#fff";g.fillRect(0,0,W,H)}
   // draw twice: some browsers paint web fonts inside an SVG image only on the second draw
-  g.drawImage(im,0,0,W,H);if(white){g.fillRect(0,0,W,H)}else g.clearRect(0,0,W,H);g.drawImage(im,0,0,W,H);return cv})})}
+  g.drawImage(im,0,0,W,H);if(white){g.fillRect(0,0,W,H)}else g.clearRect(0,0,W,H);g.drawImage(im,0,0,W,H);return cv})}
 function picData(c){var k=picKey(c);if(!c.pic||!PU[k])return Promise.resolve(null);return picGet(k).then(function(b){return b?b2d(b):null}).catch(function(){return null})}
 function pngSize(k){return k==="u"?[1039,744]:[744,1039]}
 function fname(c){return(String(c.no+" "+(c.name||"card")).replace(/[^A-Za-z0-9 _-]+/g,"").trim().replace(/\s+/g,"-")||"card")}
 function png(c){var k=kOf(c),z=pngSize(k);return raster(c,k,z[0],z[1],false).then(function(cv){return new Promise(function(ok,no){cv.toBlob(function(b){b?ok(b):no(new Error("This phone couldn’t make the picture."))},"image/png")})})}
-function jpeg(key){var c=byNo(key);if(!c)return Promise.resolve(null);var k=kOf(c),z=pngSize(k);return raster(c,k,Math.round(z[0]/2),Math.round(z[1]/2),true).then(function(cv){return cv.toDataURL("image/jpeg",.9)}).catch(function(){return null})}
+// the card as a 300 dpi JPEG for the squad PDF; up = turn a (sideways) unit card upright to fit a playing card space
+function jpeg(key,up){var c=byNo(key);if(!c)return Promise.resolve(null);var k=kOf(c),z=pngSize(k);return raster(c,k,z[0],z[1],true).then(function(cv){
+ if(up&&k==="u"){var r=document.createElement("canvas");r.width=z[1];r.height=z[0];var g=r.getContext("2d");g.translate(0,z[0]);g.rotate(-Math.PI/2);g.drawImage(cv,0,0);cv=r}
+ return cv.toDataURL("image/jpeg",.9)}).catch(function(){return null})}
 // a plain zip (stored, not compressed: PNGs are already compressed)
 var CRC=null;function crc(u){if(!CRC){CRC=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0}}var x=0xFFFFFFFF;for(var i=0;i<u.length;i++)x=CRC[(x^u[i])&255]^(x>>>8);return(x^0xFFFFFFFF)>>>0}
 function zip(files){var parts=[],cd=[],off=0,enc=new TextEncoder(),d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
@@ -483,6 +488,6 @@ fontsReady().then(function(){fitIn(document)});
 
 return{page:page,after:function(){if(tab==="cw")fitIn($("#app"));else if(document.querySelector("#app .cc:not([data-fit])"))fitIn($("#app"));if(E&&tab==="cw"&&!$("#cwf"))E=null},
  fitIn:fitIn,reg:reg,us:us,ts:ts,isN:isN,isK:isK,has:has,gHas:gHas,thumb:thumb,viewer:viewer,badge:badge,note:note,block:block,probs:probs,logWarn:logWarn,sqToggle:sqToggle,
- stOk:stOk,stToggle:stToggle,clean:clean,fixNos:fixNos,jpeg:jpeg,picsOut:picsOut,picsIn:picsIn,hasPics:hasPics,meter:meter,html:html,svg:svg,byNo:byNo,tx:T,
+ stOk:stOk,stToggle:stToggle,clean:clean,fixNos:fixNos,jpeg:jpeg,icon:I,css:res,fontsReady:fontsReady,paint:paint,picsOut:picsOut,picsIn:picsIn,hasPics:hasPics,meter:meter,html:html,svg:svg,byNo:byNo,tx:T,
  leave:function(){if(SY){SY=null;symPaint()}if(ADJ){ADJ=null;adjPaint()}}};
 })();

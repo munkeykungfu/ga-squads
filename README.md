@@ -81,7 +81,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **Card workshop**: make your own homebrew unit and tactics cards with the official symbols and colours, save them as images or print them, and use them in Friendly squads.
 - **Scenario guides**: maps, setup, scoring and special rules for each scenario.
 - **Rules**: the Official Core Rulebook (v1.3) as easy-to-read topic pages with what's changed highlighted, Bandai's official Q&A under each rule and on each card, the official rule updates, a glossary and a search that shows the answers.
-- **PDF export** of your squads or tournament registration, as a tidy list or as card images.
+- **PDF export** of your squads or tournament registration, as a tidy list or as real-size cards to print and cut out.
 - **Share squads** with a code, link or QR code that other players import in one tap.
 - **Report a bug or suggest a feature** with screenshots, and see the replies under **My reports**.
 - **Works offline**, and with an optional **Google sign-in** your data syncs between devices and is backed up online.
@@ -596,10 +596,14 @@ Handy for tournament registration sheets, or to print and bring to the table.
 2. Optionally type the **player name** to print on the sheet (remembered for next time).
 3. Choose a layout:
    - **Text list**: a clean list of units and cards. A full 3-squad registration fits on one A4 page. If a registration has rule problems, they're printed in red so you can spot them.
-   - **Card images**: one A4 page per squad with pictures of every card.
-4. Choose **Share or print** (send it to WhatsApp, email, Drive, a printer and so on) or **Save to phone**.
+   - **Card images**: real-size cards to print and cut out, with cut lines around the edge. Tactics cards are always playing card size (63 × 88 mm). For units, pick **Playing card units** (63 × 88 mm, with all their weapons and abilities) or **Full size units** (148 mm wide, rules side and picture side on one page). Each squad starts on a new page.
+     - **Get high-res cards** downloads Bandai's sharp images (needs internet, about 1 MB for a squad), then opens your browser's print screen. Print from there, or choose **Save as PDF**.
+     - **Low-res PDF (offline)** uses the small pictures in the app. Full size units have the picture side only.
+4. For a text list or low-res PDF, choose **Share or print** (send it to WhatsApp, email, Drive, a printer and so on) or **Save to phone**.
 
-PDFs are made on the phone itself, so this works offline too.
+Print card images at **100%** or **Actual size** (not Fit to page), or the cards come out too small.
+
+The text list and low-res PDF are made on the phone itself, so they work offline too.
 
 ---
 
@@ -656,11 +660,13 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       dice.js            Dice page and overlay: quick roll and the attack roller
       collection.js      Collection page and "build from my collection" checks
       custom.js          Card workshop: card renderer, editor, pictures, PNG/PDF export
-      cards.css, fonts/  styles and fonts for custom cards
+      cards.css, fonts/  styles and fonts for custom cards and playing-card units
       tour.js            Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker
       cardview.js        card viewer
       carddata.js        card text
       scenarios.js       scenario data (sc: Garrisons and Objective values for the Score tracker; ter: terrain for the Dice page)
+      pcard.js           official units drawn as playing cards for the PDF export
+      cardprint.js       high-res card pages, sent to the browser's print screen
       pdf.js             PDF export (uses jsPDF in lib/, MIT licence)
       rules.js, qa.js    rulebook text and Bandai's Q&A (built by tools/, don't edit by hand)
       rules-extra.js     hand-written official rule updates added to the Rules tab (kept by rebuilds)

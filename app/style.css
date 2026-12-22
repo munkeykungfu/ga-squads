@@ -1093,3 +1093,4 @@ button.shqr{display:block;border:0;font:inherit;cursor:zoom-in}.shqr.big{width:3
 .ttoff{display:none;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem;color:var(--mute);margin:0 0 10px}.ttoff b{color:var(--ink)}
 .side.nt .ttoff{display:block}
 .side.nt .pkrow[data-k="t"],.side.nt .pld,.side.nt .hnd,.side.nt .svw,.side.nt .sqreq,.side.nt .swE,.side.nt .ptf,.side.nt .ptx{display:none!important}
+.pdfnet{margin:12px 0;padding:9px 12px;border-left:4px solid var(--gold);background:var(--goldbg);border-radius:6px;font-size:.92rem}

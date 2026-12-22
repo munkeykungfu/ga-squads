@@ -50,26 +50,44 @@ function textSq(d,q,y,solo){var need=20+q.u.length*5+(q.t.length>9?Math.ceil(q.t
  if(q.note){y+=1;d.setFont("helvetica","italic");y=para(d,q.note,M,y+1,CW,9.5,MUTE);d.setFont("helvetica","normal")}
  return y+8}
 
-// card images: unit cards across the top, tactics cards in two rows
-function cardSq(d,q,pics,first,o,set){if(!first)d.addPage();var y=head(d,q.name,[set,q.sub,meta(o)].filter(Boolean).join("   ·   "));y=ccMark(d,q,probs(d,q.probs,y));
- var g=4,nu=Math.max(3,q.u.length),uw=Math.min(60,(CW-(nu-1)*g)/nu),uh=uw*207/281,x0=M+(CW-(q.u.length*uw+(q.u.length-1)*g))/2;
- q.u.forEach(function(n,i){box(d,pics[upk(n)],x0+i*(uw+g),y,uw,uh,uName(n))});y+=uh+7;
- var cols=Math.max(5,Math.ceil(q.t.length/2)),tw=(CW-(cols-1)*g)/cols,th=tw*393/281,ts=q.t.slice().sort(function(a,b){return tyo(a)-tyo(b)||a.localeCompare(b)});
- ts.forEach(function(n,i){var r=Math.floor(i/cols),c=i%cols,inRow=Math.min(cols,ts.length-r*cols),xs=M+(CW-(inRow*tw+(inRow-1)*g))/2;box(d,pics[tKey(n)],xs+c*(tw+g),y+r*(th+g),tw,th,tName(n))});
- y+=Math.ceil(ts.length/cols)*(th+g)+3;
- // compact name list under the pictures, for reading at a glance
- d.setFont("helvetica","normal");y=para(d,"Units: "+q.u.map(uName).join(", "),M,y+2,CW,8.5,MUTE);
- y=para(d,"Tactics: "+ts.map(function(n){return tName(n)+(ty(n)?" ("+ty(n)+")":"")}).join(", "),M,y+1,CW,8.5,MUTE);
- if(q.note&&y<H-20){d.setFont("helvetica","italic");para(d,q.note,M,y+2,CW,8.5,MUTE);d.setFont("helvetica","normal")}}
-function box(d,src,x,y,w,h,n){if(src){try{d.addImage(src,"JPEG",x,y,w,h);return}catch(e){}}
+// card images: real-size cards to print and cut out. Tactics (and units, if picked) are playing cards, 63 x 88 mm,
+// nine to a page and edge to edge; full-size units are 148 mm wide (the card is A6 plus its bottom tab), two to a page.
+// Two outputs share layout(): cardprint.js prints Bandai's sharp images (needs internet), cardSq below makes a PDF
+// from the small images kept in the app (works offline; it has no rules side, so full-size units show the picture side).
+var PW=63,PH=88,PX=10.5,PY=16.5,FW=148,FH=FW*207/281,GAP=12;
+// cut lines sit just outside the cards: at every column and row edge
+function cuts(d,xs,ys,len){var g=1.5,x0=xs[0],x1=xs[xs.length-1],y0=ys[0],y1=ys[ys.length-1];d.setDrawColor(0);d.setLineWidth(.2);
+ xs.forEach(function(x){d.line(x,y0-g-len,x,y0-g);d.line(x,y1+g,x,y1+g+len)});ys.forEach(function(y){d.line(x0-g-len,y,x0-g,y);d.line(x1+g,y,x1+g+len,y)})}
+function seq(n,at,step){var a=[];for(var i=0;i<=n;i++)a.push(at+i*step);return a}
+function one(d,s,w){var L=d.splitTextToSize(t(s),w);return L.length>1?L[0].replace(/\s+$/,"")+"...":L[0]||""}
+function warning(q){return[q.cc?"NON-OFFICIAL CONTENT: this squad uses custom cards (not allowed in the Challenger Cup).":"",q.probs&&q.probs.length?"Not valid yet: "+q.probs.join("; "):""].filter(Boolean).join(" ")}
+function title(q,o,set){return[set,q.sub,q.name,meta(o)].filter(Boolean).join("   ·   ")}
+// pages of a squad: [{c:[{k,n,s,x,y,w,h}],xs,ys,len}] or one xs/ys per card. both = rules and picture side of full-size units;
+// tall(k,s) = height of a full-size card side for its 148 mm width
+function layout(q,units,both,tall){var P=[],cus=function(k){return!!(window.CW&&window.CW.isK(k))},
+  ts=q.t.slice().sort(function(a,b){return tyo(a)-tyo(b)||a.localeCompare(b)}).map(function(n){return{k:tKey(n),n:tName(n),s:"t"}}),us=q.u.map(function(n){return{k:upk(n),n:uName(n),s:"u"}});
+ if(units==="full"){var F=[];us.sort(function(a,b){return cus(a.k)-cus(b.k)}).forEach(function(c){if(both&&!cus(c.k))F.push({k:c.k,n:c.n+" (rules side)",s:"rules"});F.push({k:c.k,n:c.n,s:"full"})});
+  for(var i=0;i<F.length;i+=2)P.push({c:F.slice(i,i+2).map(function(c,j){c.w=FW;c.h=cus(c.k)?FW*63/88:tall(c.k,c.s);c.x=(W-FW)/2;c.y=(H-2*FH-GAP)/2+j*(FH+GAP);return c}),each:1})}
+ else ts=us.concat(ts);
+ for(var k=0;k<ts.length;k+=9){var pg=ts.slice(k,k+9);P.push({c:pg.map(function(c,j){c.x=PX+j%3*PW;c.y=PY+Math.floor(j/3)*PH;c.w=PW;c.h=PH;return c}),xs:seq(Math.min(3,pg.length),PX,PW),ys:seq(Math.ceil(pg.length/3),PY,PH)})}
+ return P}
+function cardSq(d,q,pics,first,o,set){var fresh=first,warn=warning(q);
+ function page(){if(!fresh)d.addPage();fresh=false;
+  d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor.apply(d,MUTE);d.text("Print at 100% (actual size)",W-PX,5.5,{align:"right"});
+  d.setFont("helvetica","bold");d.setTextColor.apply(d,INK);d.text(one(d,title(q,o,set),CW-45),PX,5.5);
+  if(warn){d.setFontSize(6.5);d.setTextColor(196,22,28);d.text(one(d,warn,W-2*PX),PX,8.4)}d.setFont("helvetica","normal")}
+ layout(q,o.units,false,function(){return FH}).forEach(function(p){page();p.c.forEach(function(c){box(d,pics[c.k],c.x,c.y,c.w,c.h,c.n,c.k+c.s);if(p.each)cuts(d,[c.x,c.x+c.w],[c.y,c.y+c.h],4)});if(!p.each)cuts(d,p.xs,p.ys,5)})}
+function box(d,src,x,y,w,h,n,key){if(src){try{d.addImage(src,"JPEG",x,y,w,h,key);return}catch(e){}}
  d.setDrawColor.apply(d,LINE);d.setLineWidth(.4);d.rect(x,y,w,h);d.setFontSize(8);d.setTextColor.apply(d,MUTE);d.text(d.splitTextToSize(t(n),w-4),x+2,y+6)}
 
 function build(spec,lay,o){return lib().then(function(js){var d=new js.jsPDF({unit:"mm",format:"a4"}),L=spec.list;
  d.setProperties({title:t(spec.title),creator:"GA SQUADS"});
  if(lay==="text"){var y=head(d,spec.title,meta(o));y=probs(d,spec.probs,y);L.forEach(function(q){y=textSq(d,q,y,L.length===1&&!q.sub)});
   if(spec.note){d.setFont("helvetica","italic");para(d,spec.note,M,Math.min(y,H-24),CW,9.5,MUTE)}foot(d);return d}
- var keys={};L.forEach(function(q){q.u.forEach(function(n){var k=upk(n);if(k)keys[k]=1});q.t.forEach(function(n){var k=tKey(n);if(k)keys[k]=1})});
- var pics={};return Promise.all(Object.keys(keys).map(function(k){return(window.CW&&window.CW.isK(k)?window.CW.jpeg(k):img("img/"+k+".jpg")).then(function(s){pics[k]=s})})).then(function(){
+ var keys={},small=o.units!=="full";L.forEach(function(q){q.u.forEach(function(n){var k=upk(n);if(k)keys[k]="u"});q.t.forEach(function(n){var k=tKey(n);if(k)keys[k]="t"})});
+ // one card at a time: each drawn card needs a big canvas, too many at once can run a phone out of memory
+ var pics={},ks=Object.keys(keys),pic=function(k){return window.CW&&window.CW.isK(k)?window.CW.jpeg(k,small):small&&keys[k]==="u"&&window.PCARD?window.PCARD.jpeg(k):img("img/"+k+".jpg")};
+ return ks.reduce(function(p,k,i){return p.then(function(){if(o.step)o.step(i+1,ks.length);return pic(k)}).then(function(s){pics[k]=s})},Promise.resolve()).then(function(){
   if(spec.probs&&spec.probs.length){var y=head(d,spec.title,meta(o));probs(d,spec.probs,y)}
   L.forEach(function(q,i){cardSq(d,q,pics,i===0&&!(spec.probs&&spec.probs.length),o,L.length>1?spec.title:"")});foot(d);return d})})}
 
@@ -77,14 +95,32 @@ function build(spec,lay,o){return lib().then(function(js){var d=new js.jsPDF({un
 function open(spec){job=spec;out=null;var nm="";try{nm=localStorage.getItem("ga-pdf-name")||""}catch(e){}
  dlg("Export PDF",'<div class="gh"><strong>Export PDF</strong><button class="sm" data-a="lbx">Close</button></div><p>'+esc(spec.title)+' <span class="mute">('+spec.list.length+(spec.list.length===1?" squad":" squads")+')</span></p>'
   +'<label>Player name on the sheet (optional)<input id="pdfn" autocomplete="name" value="'+esc(nm)+'"></label>'
-  +'<p class="acts"><button class="go" data-a="pdfmk" data-v="text">Text list</button> <button class="go" data-a="pdfmk" data-v="cards">Card images</button></p>'
-  +'<p class="mute">Text list: names, codes, traits and card types, about two squads to a page. Card images: one page per squad with the card pictures.</p><p class="mute" style="font-size:.75rem">Export version 3</p><p id="pdfst" role="status"></p><p class="acts" id="pdfgo"></p>')}
+  +'<p class="acts"><button class="go" data-a="pdfmk" data-v="text">Text list</button></p><p class="mute">Names, codes, traits and card types, about two squads to a page.</p>'
+  +'<h3>Card images</h3><p class="mute">Real-size cards to print and cut out, with cut lines. Tactics cards are always playing card size.</p>'
+  +'<div class="segc" role="group" aria-label="Unit card size"><button data-a="pdfus" data-v="card">Playing card units</button><button data-a="pdfus" data-v="full">Full size units</button></div><p class="mute" id="pdfud"></p>'
+  +'<p class="pdfnet" role="note"><b>Uses internet data.</b> High-resolution card images are downloaded from Bandai’s site, about 1 MB for a squad. Cards you have already loaded are kept on this device.</p>'
+  +'<p class="acts"><button class="go" data-a="pdfhd">Get high-res cards</button> <button class="sm" data-a="pdfmk" data-v="cards">Low-res PDF (offline)</button></p>'
+  +'<p class="mute" style="font-size:.75rem">Export version 5</p><p id="pdfst" role="status"></p><p class="acts" id="pdfgo"></p>');units(units())}
+// unit size for Card images, remembered on this phone
+function units(v){if(v){try{localStorage.setItem("ga-pdf-units",v)}catch(e){}
+  document.querySelectorAll('[data-a="pdfus"]').forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===v)});
+  var p=$("#pdfud");if(p)p.textContent=v==="full"?"Units are 148 mm wide, one to a page: rules side and picture side. The offline PDF has the picture side only.":"Units are 63 × 88 mm with all their weapons and abilities, nine cards to a page.";return v}
+ try{v=localStorage.getItem("ga-pdf-units")}catch(e){}return v==="full"?v:"card"}
 function make(lay){if(!job)return;var n=($("#pdfn")||{}).value||"",st=$("#pdfst"),go=$("#pdfgo");try{localStorage.setItem("ga-pdf-name",n.trim())}catch(e){}
- st.textContent="Making the PDF…";go.innerHTML="";
- build(job,lay,{player:n.trim(),date:today()}).then(function(d){var b=d.output("blob"),f=fname(job.title+(lay==="cards"?" cards":""));out={b:b,f:f};
+ run++;st.textContent="Making the PDF…";go.innerHTML="";
+ build(job,lay,{player:n.trim(),date:today(),units:units(),step:function(i,c){st.textContent="Making the PDF… card "+i+" of "+c}}).then(function(d){var b=d.output("blob"),f=fname(job.title+(lay==="cards"?" cards":""));out={b:b,f:f};
   return stash(out).then(function(){var can=!!navigator.share;
    st.textContent="Ready: "+f;go.innerHTML=(can?'<button class="go" data-a="pdfsh">Share or print</button> ':'')+'<button class="go" data-a="pdfop">Open PDF</button> <button class="sm" data-a="pdfdl">Save to phone</button>'})})
  .catch(function(e){st.textContent=(e&&e.message)||"The PDF couldn’t be made."})}
+// high-res cards: download the images, then a fresh tap opens the print screen (cardprint.js)
+var run=0;
+function sharp(any){if(!job)return;var n=($("#pdfn")||{}).value||"",st=$("#pdfst"),go=$("#pdfgo"),me=++run;try{localStorage.setItem("ga-pdf-name",n.trim())}catch(e){}
+ st.textContent="Downloading card images…";go.innerHTML="";
+ PRT.make(job,{player:n.trim(),date:today(),units:units(),low:any,step:function(i,c){if(me===run)st.textContent="Downloading card images… "+i+" of "+c},live:function(){return me===run&&document.body.contains(st)}}).then(function(r){if(!r||me!==run)return;
+  if(r.bad.length&&!any){st.textContent=r.bad.length+(r.bad.length===1?" image":" images")+" didn’t download: "+r.bad.slice(0,4).join(", ")+(r.bad.length>4?" and more":"")+". Check your internet connection and try again.";
+   go.innerHTML='<button class="go" data-a="pdfhd">Try again</button> <button class="sm" data-a="pdfhd" data-v="any">Use low-res for those</button>';go.scrollIntoView({block:"nearest"});return}
+  st.textContent="Ready: "+r.pages+(r.pages===1?" page":" pages")+". Print at 100% (actual size), or choose Save as PDF. If nothing opens on your phone, open the app in Chrome.";
+  go.innerHTML='<button class="go" data-a="pdfpr">Print or save as PDF</button>';go.scrollIntoView({block:"nearest"})}).catch(function(e){if(me===run)st.textContent=(e&&e.message)||"The cards couldn’t be prepared."})}
 // keep the finished PDF in the app's own cache, so sw.js can hand it out at export/<name>.pdf:
 // a blob: link opens as a blank page from the installed app on Android, a real address works
 function sw(){return!!(window.caches&&navigator.serviceWorker&&navigator.serviceWorker.controller)}
@@ -105,8 +141,11 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="pdfsq"){var q=sqBy(i);if(q)open({title:q.name,list:[fromSquad(q)]})}
  if(a==="pdfall"&&S.squads.length)open({title:"My squads",list:S.squads.map(fromSquad)});
  if(a==="pdfts"){var r=tsBy(i);if(r)open(fromReg(r))}
+ if(a==="pdfus"){units(b.dataset.v);run++;PRT.clear();msg("");$("#pdfgo").innerHTML=""}
  if(a==="pdfmk")make(b.dataset.v);
+ if(a==="pdfhd")sharp(b.dataset.v==="any");
+ if(a==="pdfpr")PRT.print(fname(job.title+" cards").replace(/\.pdf$/,""));
  if(a==="pdfsh")share();
  if(a==="pdfdl")save();
  if(a==="pdfop")view()});
-return{build:build,fromSquad:fromSquad,fromReg:fromReg}})();
+return{build:build,layout:layout,title:title,warning:warning,FW:FW,FH:FH,fromSquad:fromSquad,fromReg:fromReg}})();
