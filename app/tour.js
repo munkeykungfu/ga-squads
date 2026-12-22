@@ -116,7 +116,7 @@ function tOpts(f){var e=f.elements,i,k,j,us=[],ts=[];
  for(i=0;i<3;i++){var tr={},open=false;us[i].forEach(function(u){if(!u)return;if(!UT[u])open=true;else UT[u].forEach(function(x){tr[x]=1})});
   for(k=0;k<4;k++){var s=e["q"+i+"u"+k];for(j=1;j<s.options.length;j++){var o=s.options[j],a=o.value===s.value?-1:where(us,o.value,i,k);
     if(a===i&&isMP(o.value))a=-1; // a Mass Produced unit can repeat inside its own squad
-    var cw=a<0&&o.value!==s.value?colWhy(o.value,us[i].filter(function(x,j){return j!==k&&x&&cname(x)===cname(o.value)}).length):""; // collection switch (squad building only)
+    var cw=a<0&&o.value!==s.value?colWhy(o.value,us[i].filter(function(x,j){return j!==k&&x===o.value}).length):""; // collection switch (squad building only)
     if(a<0&&!cw&&o.value!==s.value&&isCar(o.value))cw="Carrier: 5v5 only"; // Challenger Cup is 3v3
     o.disabled=a>=0||!!cw;o.textContent=a>=0?"⬜ "+o.dataset.n+" ("+why(a,i)+")":cw?"⬜ "+o.dataset.n+" ("+cw+")":o.dataset.n}order(s)}
   for(k=0;k<12;k++){var t=e["q"+i+"t"+k];for(j=1;j<t.options.length;j++){var p=t.options[j],r=p.dataset.r,need=!!r&&!open&&!tr[r],b=p.value===t.value?-1:where(ts,cname(p.value),i,k,cname);

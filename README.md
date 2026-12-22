@@ -469,7 +469,7 @@ Tell the app which Gundam Assemble products you own, so you can build squads you
 - **Released sets**: each set (Starter Set 01, Deluxe Set 01, Expansion Packs 01 and 02, Paint Pack 01) with its unit and tactics counts and a few unit pictures. Use **−** and **+** to set how many copies you own.
 - The totals at the top show how many sets, units and tactics cards you own.
 - **Build squads from my collection** (off until you turn it on): when it's on, the card picker in **Squads** and **Tournament** moves cards you don't own to **Unavailable**, saying which set they're in. You can also flip it with the **My collection only** switch at the top of those pickers.
-- Cards count as owned by name, so a reprint in any set you own counts. The number of copies only matters for **Mass Produced** units you want more than once: the picker shows "You own N".
+- Units count as owned by card number, so owning one version of a unit (such as the Starter Set 01 Gundam) doesn't count as owning the others. Tactics cards count by name, so a reprint in any set you own counts. The number of copies only matters for **Mass Produced** units you want more than once: the picker shows "You own N".
 - **Log game**, **Test draw** and **Stats** are never limited, because your opponent's cards aren't yours. Squads you saved before switching it on stay as they are, with a badge and a note if they use cards you don't own.
 - The Cards tab's **Set** dropdown has a **My collection** option.
 - Your collection syncs with the rest of your data and is included in backup files.
