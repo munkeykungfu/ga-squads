@@ -102,7 +102,7 @@ function mergeData(a,b){var del={},k;[a.del||{},b.del||{}].forEach(function(d){f
 function sv1(x){if(x.lib.s.indexOf("Operation Shattered Vortex")<0)x.lib.s.push("Operation Shattered Vortex");x.sv1=1}
 // adds the two DX01 5v5 Carrier scenarios (same rules as sv1)
 function dx5(x){["Operation Star One","Operation Ghost Colony"].forEach(function(n){if(x.lib.s.indexOf(n)<0)x.lib.s.push(n)});x.dx5=1}
-var ge="",sqe=null,hfp="",hfs="",spf="",sqf=0,sqo="old";try{sqo=localStorage.getItem("ga-sqsort")||"old"}catch(e){}
+var ge="",sqe=null,hfp="",hfs="",spf="",sqf=0,sqro=false,sqo="old";try{sqo=localStorage.getItem("ga-sqsort")||"old"}catch(e){}
 // Saved squads sort: name A-Z / Z-A, times used (games logged with it), newest / oldest created (id is ago() at creation)
 var SQO=[["old","Oldest first"],["new","Newest first"],["az","Name A–Z"],["za","Name Z–A"],["used","Most used"],["less","Least used"]];
 function sqCt(q){var n=parseInt(String(q.id).slice(0,8),36);return isNaN(n)?0:n}
@@ -193,7 +193,7 @@ function vSq(){
  var card=function(q){var r=sqRec(q.id),tc={A:0,C:0,R:0};q.t.forEach(function(n){if(tc[ty(n)]!=null)tc[ty(n)]++});var mix=[["A","Attack"],["C","Command"],["R","Response"]].filter(function(x){return tc[x[0]]}).map(function(x){return tc[x[0]]+" "+x[1]}).join(" · ");
   return '<article class="sqc'+(q.rec?" sqrec":"")+'"><button class="sqo" data-a="sqview" data-i="'+esc(q.id)+'"><span class="sqt"><span><b>'+esc(q.name)+szTag(q)+(q.rec?'<i class="szt rc">Built in</i>':'')+colBadge(q.u,q.t)+(window.CW?CW.badge(q.u,q.t):"")+'</b><span class="mute">'+q.t.length+' tactics'+(mix?": "+mix:"")+'</span></span><span class="sqr"><b>'+r.w+'–'+r.l+(r.d?'–'+r.d:'')+'</b><span>'+(r.n?"W–L":"Not played")+'</span></span></span><span class="sqi">'+q.u.concat(q.cr?[q.cr]:[]).map(function(n){return UI.thumb(n,"tu")}).join("")+'</span></button><div class="sqa">'+(q.rec?'':'<button class="sm" data-a="sqedit" data-i="'+esc(q.id)+'">Edit</button>')+'<button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button>'+(q.rec?'':'<button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure?":"Delete")+'</button>')+'</div>'+(q.note?'<p class="gnote">'+esc(q.note)+"</p>":"")+"</article>"};
  h+=sqSort(L).map(card).join("")||'<p class="empty">'+(sqf?"No "+SIZE[sqf].n+" squads yet.":"No squads yet.")+'</p>';
- if(RL.length)h+='<h3 class="rech">Recommended</h3><p class="mute">Built-in squads from the scenario books. Copy one to change it.</p>'+RL.map(card).join("");
+ if(RL.length)h+='<details class="recd"'+(sqro?" open":"")+'><summary><h3>Recommended</h3><span class="mute">'+RL.length+(RL.length===1?" squad":" squads")+'</span>'+UI.ic("chev")+'</summary><p class="mute">Built-in squads from the scenario books, paint pack and expansion packs. Copy one to change it.</p>'+RL.map(card).join("")+'</details>';
  return h}
 function fillSq(){var q=sqBy(sqe),f=$("#sf");if(!q||!f)return;f.elements.sqn.value=q.name;f.elements.sqnote.value=q.note||"";f.elements.sqsz.value=String(qsz(q));fillSide(f,"sq",q.u,q.t,q.cr)}
 
@@ -349,6 +349,8 @@ function vp(){var f=$("#gf");if(!f)return;gameChkAgain("red");gameChkAgain("blue
  else if(w==="draw"){e.textContent="Draw at "+a+" VP each";e.className="wb win-draw"}
  else{var ps=f.elements[w+"p"],nm=ps.value==="__new"?f.elements[w+"pn"].value.trim():ps.value;e.textContent="🏆 "+(nm||(w==="red"?"Red":"Blue")+" player")+(tie?" wins on the tie-break, "+a+" VP each":" wins, "+Math.max(a,b)+" VP to "+Math.min(a,b));e.className="wb win-"+w}}
 document.addEventListener("input",function(e){var n=e.target.name;if((n==="redv"||n==="bluev")&&/\D/.test(e.target.value))e.target.value=e.target.value.replace(/\D/g,"");if(n==="redv"||n==="bluev"||n==="redpn"||n==="bluepn")vp();if(e.target.id==="dq"){dbq=e.target.value;dbRender()}});
+// Recommended on the Squads page starts closed; stay open while the app is running once opened
+document.addEventListener("toggle",function(e){if(e.target.classList.contains("recd"))sqro=e.target.open},true);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){lbx();var ps=$("#plsh");if(ps)ps.remove()}});
 if(!S.v7){S.lib.u=SEED.slice();S.v7=1;save()}
 if(!S.v6){var ren={};OLDU.forEach(function(o,i){ren[o]=SEED15[i]});S.lib.u=SEED.slice();S.games.forEach(function(g){["red","blue"].forEach(function(c){g[c].u=g[c].u.map(function(u){return ren[u]||u})})});S.v6=1;save()}
