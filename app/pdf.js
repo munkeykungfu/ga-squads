@@ -53,8 +53,8 @@ function textSq(d,q,y,solo){var need=20+q.u.length*5+(q.t.length>9?Math.ceil(q.t
 // card images: real-size cards to print and cut out. Tactics (and units, if picked) are playing cards, 63 x 88 mm,
 // nine to a page and edge to edge; full-size units are 148 mm wide (the card is A6 plus its bottom tab), two to a page.
 // Two outputs share layout(): cardprint.js prints Bandai's sharp images (needs internet), cardSq below makes a PDF
-// from the small images kept in the app (works offline; it has no rules side, so full-size units show the picture side).
-var PW=63,PH=88,PX=10.5,PY=16.5,FW=148,FH=FW*207/281,GAP=12;
+// without internet: units are drawn by the app at either size (pcard.js), tactics use the small images kept in the app.
+var PW=63,PH=88,PX=10.5,PY=16.5,FW=148,FH=FW*207/281,DH=105,GAP=12;
 // cut lines sit just outside the cards: at every column and row edge
 function cuts(d,xs,ys,len){var g=1.5,x0=xs[0],x1=xs[xs.length-1],y0=ys[0],y1=ys[ys.length-1];d.setDrawColor(0);d.setLineWidth(.2);
  xs.forEach(function(x){d.line(x,y0-g-len,x,y0-g);d.line(x,y1+g,x,y1+g+len)});ys.forEach(function(y){d.line(x0-g-len,y,x0-g,y);d.line(x1+g,y,x1+g+len,y)})}
@@ -76,7 +76,7 @@ function cardSq(d,q,pics,first,o,set){var fresh=first,warn=warning(q);
   d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor.apply(d,MUTE);d.text("Print at 100% (actual size)",W-PX,5.5,{align:"right"});
   d.setFont("helvetica","bold");d.setTextColor.apply(d,INK);d.text(one(d,title(q,o,set),CW-45),PX,5.5);
   if(warn){d.setFontSize(6.5);d.setTextColor(196,22,28);d.text(one(d,warn,W-2*PX),PX,8.4)}d.setFont("helvetica","normal")}
- layout(q,o.units,false,function(){return FH}).forEach(function(p){page();p.c.forEach(function(c){box(d,pics[c.k],c.x,c.y,c.w,c.h,c.n,c.k+c.s);if(p.each)cuts(d,[c.x,c.x+c.w],[c.y,c.y+c.h],4)});if(!p.each)cuts(d,p.xs,p.ys,5)})}
+ layout(q,o.units,false,function(){return DH}).forEach(function(p){page();p.c.forEach(function(c){box(d,pics[c.k],c.x,c.y,c.w,c.h,c.n,c.k+c.s);if(p.each)cuts(d,[c.x,c.x+c.w],[c.y,c.y+c.h],4)});if(!p.each)cuts(d,p.xs,p.ys,5)})}
 function box(d,src,x,y,w,h,n,key){if(src){try{d.addImage(src,"JPEG",x,y,w,h,key);return}catch(e){}}
  d.setDrawColor.apply(d,LINE);d.setLineWidth(.4);d.rect(x,y,w,h);d.setFontSize(8);d.setTextColor.apply(d,MUTE);d.text(d.splitTextToSize(t(n),w-4),x+2,y+6)}
 
@@ -86,7 +86,7 @@ function build(spec,lay,o){return lib().then(function(js){var d=new js.jsPDF({un
   if(spec.note){d.setFont("helvetica","italic");para(d,spec.note,M,Math.min(y,H-24),CW,9.5,MUTE)}foot(d);return d}
  var keys={},small=o.units!=="full";L.forEach(function(q){q.u.forEach(function(n){var k=upk(n);if(k)keys[k]="u"});q.t.forEach(function(n){var k=tKey(n);if(k)keys[k]="t"})});
  // one card at a time: each drawn card needs a big canvas, too many at once can run a phone out of memory
- var pics={},ks=Object.keys(keys),pic=function(k){return window.CW&&window.CW.isK(k)?window.CW.jpeg(k,small):small&&keys[k]==="u"&&window.PCARD?window.PCARD.jpeg(k):img("img/"+k+".jpg")};
+ var pics={},ks=Object.keys(keys),pic=function(k){return window.CW&&window.CW.isK(k)?window.CW.jpeg(k,small):keys[k]==="u"&&window.CD&&CD[k]?window.PCARD.jpeg(k,!small):img("img/"+k+".jpg")};
  return ks.reduce(function(p,k,i){return p.then(function(){if(o.step)o.step(i+1,ks.length);return pic(k)}).then(function(s){pics[k]=s})},Promise.resolve()).then(function(){
   if(spec.probs&&spec.probs.length){var y=head(d,spec.title,meta(o));probs(d,spec.probs,y)}
   L.forEach(function(q,i){cardSq(d,q,pics,i===0&&!(spec.probs&&spec.probs.length),o,L.length>1?spec.title:"")});foot(d);return d})})}
@@ -98,13 +98,13 @@ function open(spec){job=spec;out=null;var nm="";try{nm=localStorage.getItem("ga-
   +'<p class="acts"><button class="go" data-a="pdfmk" data-v="text">Text list</button></p><p class="mute">Names, codes, traits and card types, about two squads to a page.</p>'
   +'<h3>Card images</h3><p class="mute">Real-size cards to print and cut out, with cut lines. Tactics cards are always playing card size.</p>'
   +'<div class="segc" role="group" aria-label="Unit card size"><button data-a="pdfus" data-v="card">Playing card units</button><button data-a="pdfus" data-v="full">Full size units</button></div><p class="mute" id="pdfud"></p>'
-  +'<p class="pdfnet" role="note"><b>Uses internet data.</b> High-resolution card images are downloaded from Bandai’s site, about 1 MB for a squad. Cards you have already loaded are kept on this device.</p>'
-  +'<p class="acts"><button class="go" data-a="pdfhd">Get high-res cards</button> <button class="sm" data-a="pdfmk" data-v="cards">Low-res PDF (offline)</button></p>'
-  +'<p class="mute" style="font-size:.75rem">Export version 5</p><p id="pdfst" role="status"></p><p class="acts" id="pdfgo"></p>');units(units())}
+  +'<p class="pdfnet" role="note"><b>Uses internet data.</b> High-resolution card images are downloaded from Bandai’s site, about 1 MB for a squad. Cards you have already loaded are kept on this device. <b>Offline PDF</b> needs no internet, but its pictures are softer.</p>'
+  +'<p class="acts"><button class="go" data-a="pdfhd">Get high-res cards</button> <button class="sm" data-a="pdfmk" data-v="cards">Offline PDF</button></p>'
+  +'<p class="mute" style="font-size:.75rem">Export version 6</p><p id="pdfst" role="status"></p><p class="acts" id="pdfgo"></p>');units(units())}
 // unit size for Card images, remembered on this phone
 function units(v){if(v){try{localStorage.setItem("ga-pdf-units",v)}catch(e){}
   document.querySelectorAll('[data-a="pdfus"]').forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===v)});
-  var p=$("#pdfud");if(p)p.textContent=v==="full"?"Units are 148 mm wide, one to a page: rules side and picture side. The offline PDF has the picture side only.":"Units are 63 × 88 mm with all their weapons and abilities, nine cards to a page.";return v}
+  var p=$("#pdfud");if(p)p.textContent=v==="full"?"Units are 148 mm wide, one to a page: rules side and picture side. The offline PDF has one side, with all the weapons and abilities, two to a page.":"Units are 63 × 88 mm with all their weapons and abilities, nine cards to a page.";return v}
  try{v=localStorage.getItem("ga-pdf-units")}catch(e){}return v==="full"?v:"card"}
 function make(lay){if(!job)return;var n=($("#pdfn")||{}).value||"",st=$("#pdfst"),go=$("#pdfgo");try{localStorage.setItem("ga-pdf-name",n.trim())}catch(e){}
  run++;st.textContent="Making the PDF…";go.innerHTML="";

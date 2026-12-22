@@ -298,6 +298,20 @@
 .pcd .pft{height:4.2mm;display:flex;align-items:center;justify-content:flex-end;padding:0 2mm;flex:none}
 .pcd .pno{font-family:"CC Barlow Condensed";font-weight:700;font-size:6.5pt;line-height:1.2;background:#3b404b;color:#fff;padding:.3mm 1.6mm;border-radius:.8mm}
 
+/* full size (148 x 105 mm): weapons in the left column, abilities in the right */
+.pcd.pwide{width:148mm;height:105mm}
+.pwide .phd{height:39mm;border-bottom-width:1.2mm;padding-bottom:1.6mm}
+.pwide .part{background-position:50% 12%}
+.pwide .pnums{padding:1.3mm 4.5mm 1.3mm 4mm;gap:3mm}
+.pwide .phv{font-size:21pt}.pwide .phv small{font-size:10pt;margin-right:.8mm}
+.pwide .pnb{padding:0 4mm 2mm}.pwide .pmod{font-size:9pt}.pwide .pnm{font-size:20pt}
+.pwide .ptrs{padding:0 3.4mm}.pwide .ptg{font-size:9.5pt;padding:1.1mm 3mm 1.1mm 2.6mm}
+.pwide .pbody{padding:1.6mm 4mm 0}
+.pwide .pfit{display:grid;grid-template-columns:1fr 1fr;gap:0 5mm;align-items:start}
+.pwide .pcol{display:flex;flex-direction:column;gap:.6em;min-width:0}
+.pwide .phx svg{width:17mm}
+.pwide .pft{height:6mm;padding:0 4mm}.pwide .pno{font-size:9pt}
+
 /* high-res card pages (cardprint.js): off screen until they are printed, then the only thing on the paper */
 #prt{position:absolute;left:-10000px;top:0;width:210mm;background:#fff;color:#15171c}
 #prt .ppg{width:210mm;height:297mm;position:relative;overflow:hidden;background:#fff;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
