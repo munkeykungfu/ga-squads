@@ -33,8 +33,8 @@ async function loop(){const id=++run;for(;;){if(id!==run||tab!=="prac"||!G)retur
   const u=G.s.u[G.s.act];if(u.c===G.me)return paint();
   if(!G.plan){think=true;paint();const t0=Date.now(),st=await brain(G.s,G.lv);if(id!==run)return;await wait(Math.max(0,500-(Date.now()-t0)));if(id!==run)return;G.plan=st;think=false}
   if(!G.plan.length||u.p<0){G.plan=null;commit(["end"]);store();paint();await wait(500);continue}
-  if(!commit(G.plan[0])){store();return paint()}
-  G.plan.shift();store();paint();await wait(900)}}
+  const n0=G.log.length;if(!commit(G.plan[0])){store();return paint()}
+  G.plan.shift();store();paint();/* time to see a card the AI plays */await wait(G.log.slice(n0).some(l=>l.k)?2600:900)}}
 // the AI thinks in a worker so the page stays smooth; if the phone can't start one it thinks here instead
 function brain(s,lv){const here=()=>{const r=E.getSeed();E.setSeed((Math.random()*4294967296)|0);const p=E.think(s,lv,900);E.setSeed(r);return p};
  return new Promise(ok=>{if(W===false)return ok(here());const id=++wid,fail=()=>{if(W)W.terminate();W=false;ok(here())};
@@ -81,7 +81,9 @@ function bd(){const e=$i("prBd");if(!e)return;const s=S(),mk=marks(),atk=mode&&m
  e.innerHTML=o}
 
 const dieH=(l)=>'<span class="prds">'+l.d.map(v=>'<i class="'+(v>=l.cr?"c":v===1?"m":v>=4?"h":"")+'">'+v+'</i>').join("")+'</span>';
-const line=l=>'<p class="'+(l.hd?"hd ":"")+(l.c===0?"lr":l.c===1?"lb":"")+'">'+(l.hd||l.c<0?"":'<b>'+(l.c===G.me?"You":"AI")+':</b> ')+esc(l.t)+(l.d?dieH(l):"")+'</p>';
+const line=l=>'<p class="'+(l.hd?"hd ":"")+(l.c===0?"lr":l.c===1?"lb":"")+'">'+(l.hd||l.c<0?"":'<b>'+(l.c===G.me?"You":"AI")+':</b> ')+(l.k?'plays <button class="prlc" data-prc="'+l.k+'" aria-label="See '+esc(CD[l.k].name)+'"><img src="img/'+l.k+'.jpg" alt=""><span>'+esc(CD[l.k].name)+'</span></button>':esc(l.t))+(l.d?dieH(l):"")+'</p>';
+// cards the AI has played since my last turn, shown at the start of the next one
+const recent=()=>{const L=LG(),o=[];let i=L.length-1;while(i>=0&&!L[i].hd)i--;for(i--;i>=0&&!(L[i].hd&&L[i].c===G.me);i--)if(L[i].k&&L[i].c!==G.me)o.unshift(L[i]);return o.length?'<div class="prlg prnew"><b>Played by the AI since your last turn</b>'+o.map(line).join("")+'</div>':""};
 function top(){const s=S(),own=c=>s.o.map((x,i)=>x===c?i+1:0).filter(Boolean).join(", ");
  $i("prTop").innerHTML='<div class="prsc">'+[0,1].map(c=>'<div class="'+(c?"b":"r")+'"><b class="n">'+s.vp[c]+'</b><span><b>'+SIDE[c]+(c===G.me?" (you)":" (AI)")+'</b><small>'+(own(c)?"Objective "+own(c):"No Objectives")+' · '+s.hand[c].length+(s.hand[c].length===1?" card":" cards")+'</small></span></div>').join('<div class="ph"><b>Phase '+s.ph+'</b><small>of 2</small></div>')+'</div>'
   +'<div class="prtl" role="list" aria-label="Timeline, Phase '+s.ph+'">'+[...Array(10)].map((_,r)=>{const R=(s.ph-1)*10+r+1,l=s.u.map((u,i)=>[u,i]).filter(z=>z[0].t===R).sort((a,b)=>a[0].q-b[0].q);return '<div role="listitem" class="'+(s.act>=0&&s.t0===R?"on":"")+'"><small>'+(r+1)+'</small>'+l.map(([u,i])=>'<button class="'+(u.c?"b":"r")+(i===s.act?" now":"")+'" data-pru="'+u.k+'" aria-label="'+NM[u.k]+', round '+(r+1)+'">'+face(u.k,0,0,"100%")+'</button>').join("")+'</div>'}).join("")+'</div>'
@@ -91,7 +93,7 @@ const stat=(a,b)=>'<span class="prst"><i>'+I(a)+b+'</i></span>',same=(a,b)=>JSON
 const btn=(m,t,sub,off)=>'<button class="prb" data-prm=\''+esc(JSON.stringify(m)).replace(/'/g,"&#39;")+'\' aria-pressed="'+!!(mode&&same(m,mode))+'"'+(off?" disabled":"")+'><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':"")+'</button>';
 const ab=(k,n)=>CD[k].a.find(a=>a.n===n),pc=v=>v>=.995?"99%+":v<.005&&v>0?"under 1%":Math.round(v*100)+"%";
 function actP(){const e=$i("prAct"),s=G.s,L=LG(),und='<button class="sec" data-pr="undo"'+(G.past.length?"":" disabled")+'>Undo</button>';let h="";
- const last=()=>{const o=[];for(let i=L.length-1;i>=0&&o.length<4;i--){o.unshift(L[i]);if(L[i].hd)break}return '<div class="prlg">'+o.map(line).join("")+'</div>'};
+ const last=()=>{const o=[];for(let i=L.length-1,n=0;i>=0;i--,n++){if(n<4||L[i].k||L[i].hd)o.unshift(L[i]);if(L[i].hd)break}return '<div class="prlg">'+o.map(line).join("")+'</div>'};
  if(s.over){const w=E.winner(s),d=c=>'<tr><th class="'+(c?"b":"r")+'">'+SIDE[c]+(c===G.me?" (you)":" (AI)")+'</th><td>'+s.ovp[c]+'</td><td>'+s.kd[c]+'</td><td>'+s.res[c]+'</td><td>'+s.gd[c]+'</td><td><b>'+s.vp[c]+'</b></td></tr>';
   e.innerHTML='<h3>'+(w===G.me?"You win ":"The AI wins ")+Math.max(...s.vp)+' to '+Math.min(...s.vp)+'</h3>'+(s.vp[0]===s.vp[1]?'<p>Tied on VP. '+SIDE[w]+' activated last, so '+SIDE[w]+' wins.</p>':"")+'<div class="prtw"><table class="prt"><thead><tr><th></th><th>Objective VP</th><th>Units defeated</th><th>Rescued</th><th>Garrisons destroyed</th><th>VP</th></tr></thead><tbody>'+d(G.me)+d(1-G.me)+'</tbody></table></div><div class="acts"><button class="go" data-pr="again">Play again</button><button class="sec" data-pr="setup">Change side or level</button>'+und+'</div>';return}
  if(view){const q=view.q;h='<h3>'+esc(q.t)+'</h3>'+(q.i?'<p>'+esc(q.i)+'</p>':"");
@@ -107,7 +109,7 @@ function actP(){const e=$i("prAct"),s=G.s,L=LG(),und='<button class="sec" data-p
  if(aim&&mode&&mode[0]==="atk"){const w=weap(mode),tg=E.tgts(s,u,w,u.p,aim.h,aim.d,M)||[],un=tg.map(x=>M.get(x)).filter(o=>!o.g).map(o=>s.u[o.i]),n=E.prof(s,u,w,u.p,un);
   h+='<div class="prq"><h3>'+esc(w.n)+(mode[2]?" ("+esc(CD[mode[2]].name)+")":"")+'</h3><p>'+n.st+' dice, Timeline '+w.tl+'</p>'+tg.map(x=>{const o=M.get(x),t=o.g?{p:x,hp:1,sh:0,fr:0}:s.u[o.i],d=E.odds(s,u,w,u.p,t,un);return '<p class="prod"><b>'+(o.g?"Garrison":NM[t.k])+'</b> <span>'+pc(d.hit)+' of dice hit</span>'+(o.g?'<span>'+pc(d.kill)+' to destroy</span>':'<span>'+d.avg.toFixed(1)+' damage on average ('+t.hp+' HP left)</span><span>'+pc(d.kill)+' to defeat</span>')+'</p>'}).join("")+'<p class="mute">Before any Push, Pull or Response cards.</p><div class="acts"><button class="go" data-pr="fire">Attack</button>'+(w.hx&&dirs(w).length>1?'<button class="sec" data-pr="turn">Turn the area</button>':"")+'<button class="sec" data-pr="noaim">Cancel</button></div></div>';e.innerHTML=h;return}
  const hint=mode?{adv:"Tap a hex to Advance, or pick something else.",dash:"Tap a hex to Dash.",res:"Tap the Garrison to Rescue.",atk:"Tap a target on the board.",cmd:"Tap a hex to move up to 2.",card:"Tap a hex to move up to 2."}[mode[0]]:"";
- h+='<p class="prhint" role="status">'+(hint||(P?"Your Primary Action is done.":"Choose an action."))+'</p><div class="prbs">';
+ if(!P&&!s.x.adv)h+=recent();h+='<p class="prhint" role="status">'+(hint||(P?"Your Primary Action is done.":"Choose an action."))+'</p><div class="prbs">';
  h+=u.slow&&!s.x.adv?btn(["adv0"],"Clear Slow","Uses your Advance: 0 hexes"):btn(["adv"],"Advance "+mv(E.advN(u)),s.x.adv?"Done":"Free, once a turn",s.x.adv);
  const wb=(w,m,t)=>{const n=E.prof(s,u,w,u.p,[]).st,no=P?"Primary Action done":none(w)?"No target from here":"";return btn(m,t,'<span class="prss">'+stat("tl",w.tl)+stat("rng",w.hx?"SP":w.rg)+stat("str",n)+'</span>'+(no?" "+no:""),!!no)};
  E.U[k].w.forEach((w,i)=>h+=wb(w,["atk",i],esc(w.n)));E.ATK.forEach(c=>{if(E.owner(c)===k&&E.can(s,me,c))h+=wb(E.CARDS[c],["atk",0,c],"Card: "+esc(CD[c].name))});
@@ -145,7 +147,7 @@ function after2(){if(!G)return;makeBoard();if(G.q&&!view)commit(G.q.a,G.q.ans);
  unitsP(true);if(!mode)auto();paint();if(!G.q&&!G.s.over&&!mine())loop()}
 document.addEventListener("click",e=>{if(tab!=="prac")return;const q=s=>e.target.closest(s);let b;
  if(b=q("[data-prh]"))return tap(+b.dataset.prh);if(b=q("[data-pru]"))return zoom(b.dataset.pru);if(b=q("[data-prf]")){const k=b.dataset.prf;lbx();return CV.open(k)}
- if(b=q("[data-prc]")){const k=b.dataset.prc,l=G&&!/-U/.test(k)?[S().hand[G.me],...S().disc].find(x=>x.includes(k)):SQ.flat();return CV.open(k,l||[k])}
+ if(b=q("[data-prc]")){const k=b.dataset.prc,l=G&&!/-U/.test(k)?[b.classList.contains("prlc")?LG().filter(x=>x.k).map(x=>x.k):[],S().hand[G.me],...S().disc].find(x=>x.includes(k)):SQ.flat();return CV.open(k,l||[k])}
  if(b=q("[data-prs]")){side=b.dataset.prs;return unitsP(true)}if(b=q("[data-pro]")){set[b.dataset.pro]=b.dataset.pro==="me"?+b.dataset.v:b.dataset.v;return R()}
  if(b=q("[data-prv]"))return answer(b.dataset.prv);
  if(b=q("[data-prm]")){if(!mine()||view)return;const m=JSON.parse(b.dataset.prm);aim=null;if(m[0]==="nrg")return act(m);if(m[0]==="adv0")return act(["adv",G.s.u[G.s.act].p]);if((m[0]==="cmd"||m[0]==="card")&&!m[2])return act(m);
