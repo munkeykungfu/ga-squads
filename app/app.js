@@ -256,7 +256,7 @@ function scr(){var f=$("#gf"),e=$("#scr");if(!f||!e)return;var z=scnBy(f.element
 
 function R(){
  if(window.CW)CW.reg();
- $("#app").innerHTML=({cw:function(){return CW.page()},home:UI.home,log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,rules:function(){return RV.view()},lib:vLib,col:vCol,fb:FB.page,fbm:FB.mine,fbi:FB.inbox,guide:GD.page,dice:DK.page})[tab]();
+ $("#app").innerHTML=({cw:function(){return CW.page()},home:UI.home,log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,rules:function(){return RV.view()},lib:vLib,col:vCol,fb:FB.page,fbm:FB.mine,fbi:FB.inbox,guide:GD.page,dice:DK.page,prac:prac})[tab]();
  if(tab==="rules")RV.after();
  if(tab==="log"){fmtUI();if(ge)fillLog();gszUI();deck("red");deck("blue");vp();scr();scnErr();if(window.ST)ST.form();if(window.HD)HD.form();UI.paint()}
  if(tab==="sq"&&sqe!==null){fillSq();deck("sq")}
@@ -264,7 +264,11 @@ function R(){
  if(tab==="db")dbRender();
  if(tab==="lib"&&window.GAsync)GAsync.paint();
  if(tab==="lib"&&window.CV)CV.savedCount().then(function(n){var t=$("#hdst");if(t&&!t.textContent&&n)t.textContent=n+" of "+CV.total()+" saved."});
- document.querySelectorAll("#nav [data-t]").forEach(function(b){b.setAttribute("aria-current",b.dataset.t===tab)});UI.after();if(window.CW)CW.after();FB.after();GD.after()}
+ document.querySelectorAll("#nav [data-t]").forEach(function(b){b.setAttribute("aria-current",b.dataset.t===tab)});if(tab==="prac"&&window.PRAC)PRAC.after();UI.after();if(window.CW)CW.after();FB.after();GD.after()}
+// Practice v AI is only loaded when it is opened
+function prac(){if(window.PRAC)return PRAC.page();
+ import("./practice.js").then(function(){if(tab==="prac")R()},function(){if(tab==="prac")$("#app").innerHTML='<h2>Practice v AI</h2><p>This page didn’t load. Check your connection, then open it again.</p>'});
+ return '<h2>Practice v AI</h2><p class="mute">Loading…</p>'}
 function go(t,m){tab=t;arm="";say(m||"");R();window.scrollTo(0,0)}
 
 document.addEventListener("click",function(e){

@@ -40,4 +40,4 @@ function fit(el){var b=el.querySelector(".pbody"),f=el.querySelector(".pfit"),H=
 function jpeg(k,wide){var w=wide?WW:WMM,h=wide?WH:HMM;if(!window.CD||!CD[k])return Promise.resolve(null);
  return Promise.all([CW.css(),art(k),CW.fontsReady()]).then(function(a){var d=document.createElement("div");d.style.cssText="position:fixed;left:-10000px;top:0;pointer-events:none";d.innerHTML=html(k,a[1],"",wide);document.body.appendChild(d);
   var el=d.firstChild;fit(el);d.remove();return CW.paint(el,a[0],w*MM,h*MM,Math.round(w/25.4*DPI),Math.round(h/25.4*DPI),true)}).then(function(cv){return cv.toDataURL("image/jpeg",.92)}).catch(function(){return null})}
-return{jpeg:jpeg,html:html,fit:fit}})();
+return{jpeg:jpeg,html:html,fit:fit,art:art}})();
