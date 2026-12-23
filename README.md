@@ -19,11 +19,7 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 
 Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step).
 
-### What's new (23 December 2026)
-
-- **Practice v AI**: a new page under Play. Play a full 3v3 game of Sleeping Leviathan against the computer with the ST01 squads, at Easy, Normal or Hard. [More below](#practice-v-ai).
-
-### Earlier (14 December 2026)
+### What's new (14 December 2026)
 
 - **Dice**: a new page under Play, and a **Dice** button on Log game and the Score tracker. **Quick roll** rolls any number of D10s with an animation. **Attack roll** uses the squads from your game: pick the attacker, weapon and target, add Strength Upgrades, elevation, terrain, Shields and more, and it works out the damage and every effect of the attack. [More](#dice) · [Walkthrough](#roll-an-attack-in-a-game)
 - **Dice abilities and cards**: add the abilities and tactics cards that change the dice (Zero System, Newtype Reflexes, Permet Burst, Target Reacquisition, Limiter Release and more), grouped by what they do. After-the-roll ones become buttons: tap one, then tap the dice. In a game the list shows only your squad's abilities and the tactics cards in both decks.
@@ -50,7 +46,6 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - [The tabs](#the-tabs)
   - [Log game](#log-game)
   - [Dice](#dice)
-  - [Practice v AI](#practice-v-ai)
   - [History](#history)
   - [Squads](#squads)
   - [Tournament](#tournament)
@@ -158,7 +153,7 @@ The app opens on **Home**: the title banner, a short description, a big **Log a 
 Every page has a slim bar at the top with the GA SQUADS logo. Tap **☰** (top left) to open the side menu:
 
 - **Home**
-- **Play:** Log game · Dice · Practice v AI · History
+- **Play:** Log game · Dice · History
 - **Build:** Squads · Tournament · Cards · Collection · Card workshop
 - **Learn:** Scenarios · Rules · Stats
 - **Help:** Report a bug · Suggest a feature · My reports
@@ -327,19 +322,6 @@ A game saved with the tracker shows a **VP breakdown** in its History details, w
 Once you start filling in a game (a player, a squad, a hand or the tracker), the whole form is saved on your phone after every tap. Going to another tab, closing the app or the phone restarting doesn't lose it: open **Log game** again, or tap **Game in progress · Resume** on Home. On Log game, the first press of the phone's **back** button only says "Your game in progress is saved. Press back again to leave", and the game stays saved even if you do leave. It's cleared when you tap **Save game**, or **Discard game** next to it at the bottom of the form (tap it twice to confirm). You can also throw it away from Home: the **Game in progress** card names the game (players and scenario), and its bin button opens a pop-up showing the players, scenario, phase, score so far and tactics played, with **Keep playing** or **Discard game**. The phone's back button closes the pop-up. The game in progress is only on that phone until you save it.
 
 **Challenger Cup games:** pick the player's **Registered squads** entry. The app shows that round's 4 units and 12 tactics cards from the registration, and you untick the 1 unit and 3 tactics cards that weren't played, leaving the 3 + 9 that were. You only need a registration for your own side. For an opponent, choose **Not registered** and enter the 3 units and 9 cards they played.
-
-### Practice v AI
-
-Open it from the side menu, under Play. Pick your side (Red: Gundam, Wing Zero, Barbatos; Blue: Char's Zaku II, Epyon, Vidar) and the AI level, then tap **Start game**. It works offline, and nothing is saved to your History or Stats.
-
-- **Your turn**: tap a highlighted hex to Advance, or pick a weapon, Dash, Rescue, Energize or an ability. For an attack, tap a target to see the chance to hit, the average damage and the chance to defeat it, then tap **Attack**. Area weapons can be turned.
-- **Response cards**: the game stops and asks when one of yours can be played. You also choose where to Push and Pull, and any free moves.
-- **Units**: each unit is shown as a playing card, area attack included, with its HP, Upgrades, Energy and status effects beside it. Switch between yours and the AI's, or tap a unit on the board. The AI's hand stays hidden; the cards it has played are listed.
-- **Undo** goes back one action, including the AI's reply if you had ended your turn. Doing the same thing again gives the same dice.
-- The game is kept on your phone, so you can leave and carry on later.
-- Upgrade tokens are set up as in the rules: 5 Shield, 5 Strength and 5 Speed are shuffled and one goes face down on each Upgrade spot.
-
-So far it has the six ST01 units, the eighteen ST01 tactics cards and one scenario.
 
 ### Dice
 
@@ -682,7 +664,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       feedback.js        Report a bug / Suggest a feature, My reports, the owner's Inbox and the page footer link
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
-      practice.js        Practice v AI page (loaded when it is opened)
+      practice.js        Practice v AI page (loaded when it is opened; being tested, only the owner sees it)
       practice-engine.js Practice v AI: game rules, ST01 card effects and the computer player, no page code
       dice.js            Dice page and overlay: quick roll and the attack roller
       collection.js      Collection page and "build from my collection" checks

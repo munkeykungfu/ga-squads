@@ -264,9 +264,9 @@ function R(){
  if(tab==="db")dbRender();
  if(tab==="lib"&&window.GAsync)GAsync.paint();
  if(tab==="lib"&&window.CV)CV.savedCount().then(function(n){var t=$("#hdst");if(t&&!t.textContent&&n)t.textContent=n+" of "+CV.total()+" saved."});
- document.querySelectorAll("#nav [data-t]").forEach(function(b){b.setAttribute("aria-current",b.dataset.t===tab)});if(tab==="prac"&&window.PRAC)PRAC.after();UI.after();if(window.CW)CW.after();FB.after();GD.after()}
-// Practice v AI is only loaded when it is opened
-function prac(){if(window.PRAC)return PRAC.page();
+ document.querySelectorAll("#nav [data-t]").forEach(function(b){b.setAttribute("aria-current",b.dataset.t===tab)});if(tab==="prac"&&window.PRAC&&FB.owner())PRAC.after();UI.after();if(window.CW)CW.after();FB.after();GD.after()}
+// Practice v AI is only loaded when it is opened. While it is being tested only the app's owner sees it (FB.owner)
+function prac(){if(!FB.owner())return '<h2>Practice v AI</h2><p class="mute">This page is still being tested, so it isn’t open yet.</p>';if(window.PRAC)return PRAC.page();
  import("./practice.js").then(function(){if(tab==="prac")R()},function(){if(tab==="prac")$("#app").innerHTML='<h2>Practice v AI</h2><p>This page didn’t load. Check your connection, then open it again.</p>'});
  return '<h2>Practice v AI</h2><p class="mute">Loading…</p>'}
 function go(t,m){tab=t;arm="";say(m||"");R();window.scrollTo(0,0)}
