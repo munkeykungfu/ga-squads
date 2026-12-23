@@ -105,6 +105,8 @@ module.exports=[
 {id:'14-scenarios',area:'Scenarios',title:'Set up a scenario',lead:'Every scenario\'s map, scoring and setup steps, so you don\'t need the booklet at the table.',steps:[
  ['g-scn-list','Open Scenarios','Every scenario with its map.'],
  ['g-scn-detail','Pick one','The mission and the full map.'],
+ ['scn-3d','See it in 3D','Tap 3D. Drag to spin, pinch to zoom, tap a hex to see what goes there.'],
+ ['scn-3d-setup','Set up step by step','The arrows add one kind of token at a time. Stand-up pieces are easier to see.'],
  ['g-scn-detail-2','Scoring','What each Objective is worth and how to win.'],
  ['g-scn-detail-3','Setup','Table setup and squad setup, step by step.'],
  ['g-logb-1-top','Play it','Pick it in Log game. Scenario details opens it again.']]},

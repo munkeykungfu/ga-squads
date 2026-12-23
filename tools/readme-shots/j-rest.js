@@ -30,5 +30,6 @@ if(!only||only=='cards'){await p.evaluate(()=>go("db"));await L.shot(p,'cards-1'
  await p.fill('#dq','Zeong');await W();await L.shot(p,'cards-2-search');
  await p.click('[data-a=dbo][data-k=DX01-U09]');await W(900);await L.shot(p,'cards-3-viewer');await p.evaluate(()=>{const s=document.querySelector('.cv, [class*=viewer], dialog');});}
 if(!only||only=='scn'){await p.evaluate(()=>go("scn"));await L.shot(p,'scn-1');
- await p.click('[data-a=scgo] >> nth=0').catch(()=>p.click('text=Sleeping Leviathan >> nth=0'));await W(700);await L.shot(p,'scn-2');}
+ await p.click('[data-a=scgo] >> nth=0').catch(()=>p.click('text=Sleeping Leviathan >> nth=0'));await W(700);await L.shot(p,'scn-2');
+ await p.click('[data-m3=on]');await p.waitForFunction(()=>/Drag to spin/.test(document.querySelector('.m3i').textContent));await p.evaluate(()=>{document.querySelector('.m3sw').scrollIntoView();scrollBy(0,-80)});await L.shot(p,'scn-3',{wait:900});}
 await b.close()})();
