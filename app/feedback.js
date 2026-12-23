@@ -152,7 +152,7 @@ function arcAll(){if(!window.GArep||!box)return;var L=box.list.filter(function(x
  Promise.all(L.map(function(x){return GArep.set(x.id,{arc:true}).then(function(){x.arc=true;return 1},function(e){return e})})).then(function(r){
   var ok=r.filter(function(v){return v===1}).length,bad=r.filter(function(v){return v!==1})[0];count();
   say(bad?"Archived "+ok+" of "+r.length+". Couldn’t save: "+err(bad):"Archived "+ok+(ok>1?" reports.":" report."));if(tab==="fbi")R()})}
-function menu(){var b=document.getElementById("fbinbox");if(!b)return;b.hidden=!admin;var n=b.querySelector(".nb");if(n){n.textContent=nnew;n.hidden=!nnew}}
+function menu(){var pv=document.getElementById("pracnav");if(pv)pv.hidden=!admin;var b=document.getElementById("fbinbox");if(!b)return;b.hidden=!admin;var n=b.querySelector(".nb");if(n){n.textContent=nnew;n.hidden=!nnew}}
 
 // ---------- events ----------
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
@@ -193,4 +193,6 @@ function after(){
 
 return{page:page,mine:mine,inbox:inbox,after:after,flush:flush,
  // sync.js tells us who is signed in, so the Inbox shows only for the owner
- auth:function(isAdmin){admin=!!isAdmin;menu();if(admin&&!box)load();if(!admin){box=null;nnew=0}if(tab==="fbi")R();flush();refresh()}}})();
+ // the app's owner is signed in: also shows Practice v AI while it is being tested (menu, and prac() in app.js)
+ owner:function(){return admin},
+ auth:function(isAdmin){var was=admin;admin=!!isAdmin;menu();if(was!==admin&&tab==="prac")R();if(admin&&!box)load();if(!admin){box=null;nnew=0}if(tab==="fbi")R();flush();refresh()}}})();
