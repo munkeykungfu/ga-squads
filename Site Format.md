@@ -168,6 +168,7 @@ Accent borders: stat tiles and the test draw panel have a 4px gold top border; R
 | **Icon button** (`.ib`) | 44 x 44px round, no background |
 | **Big CTA** (`.cta`) | Full width, min height 72px, radius 14px, `--ink` background, gold round icon (44px) on the left, condensed title + small subtitle |
 | **Segmented switch** (`.segc`, `.thm`) | Track in `--bg` with 1px border, radius 10px; selected segment is `--panel` with a soft shadow |
+| **3D map** (`.m3`) | Sits under a Flat map / 3D segmented switch. Board on a fixed navy `#12171f` stage in both themes, radius 8px; red `#c4161c` and blue `#0a58ad` bars mark each player's edge. Controls below in order: hint line, setup step with arrow buttons, four view buttons, token switch, Full screen |
 | **Nav item** | 46px tall, radius 10px, 22px line icon + label; current page is filled gold with navy text |
 | **Card** (`.card`) | `--panel`, 1px `--line`, radius 12px, soft shadow |
 | **Stat tile** (`.tile`) | `--panel`, radius 8px, 4px gold top border, big condensed number + muted label |

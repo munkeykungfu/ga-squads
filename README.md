@@ -79,7 +79,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **Card library**: every unit, tactics card and token, with sharp images you can zoom, the unit's rules side and model photo, the full card text and the attack area of Special range weapons.
 - **Collection**: tick off which sets you own and, if you like, build squads only from cards you have.
 - **Card workshop**: make your own homebrew unit and tactics cards with the official symbols and colours, save them as images or print them, and use them in Friendly squads.
-- **Scenario guides**: maps, setup, scoring and special rules for each scenario.
+- **Scenario guides**: maps, setup, scoring and special rules for each scenario, plus a **3D map** you can spin to see the terrain before you set up.
 - **Rules**: the Official Core Rulebook (v1.3) as easy-to-read topic pages with what's changed highlighted, Bandai's official Q&A under each rule and on each card, the official rule updates, a glossary and a search that shows the answers.
 - **PDF export** of your squads or tournament registration, as a tidy list or as real-size cards to print and cut out.
 - **Share squads** with a code, link or QR code that other players import in one tap.
@@ -422,7 +422,7 @@ Games with custom cards are left out unless you turn on **Include games with cus
 
 ### Scenarios
 
-<img src="docs/screenshots/scn-1.jpg" width="240" alt="Scenarios list"> <img src="docs/screenshots/scn-2.jpg" width="240" alt="Scenario overview">
+<img src="docs/screenshots/scn-1.jpg" width="240" alt="Scenarios list"> <img src="docs/screenshots/scn-2.jpg" width="240" alt="Scenario overview"> <img src="docs/screenshots/scn-3.jpg" width="240" alt="3D map">
 
 All seven official scenarios: **Sleeping Leviathan** and **Azure Fang** (Entry Set ST01, 3v3), **Operation Lockdown** and **Operation Gravedigger** (DX01, 3v3), **Operation Star One** and **Operation Ghost Colony** (DX01, 5v5 with Carriers), and **Operation Shattered Vortex** (Organised Play Event Scenario 01, 3v3). Each card shows how many times you've played it.
 
@@ -435,6 +435,12 @@ Tap one to see:
 - Set, number of players, units each and roughly how long it takes.
 - The mission story.
 - The **game board map** with token positions and **elevation** markers. Tap it or **Enlarge map** to zoom in; **Full scenario sheet** opens the whole official page.
+- The same map in **3D**: switch **Flat map** to **3D** above it.
+  - Drag to spin, pinch to zoom, and tap a hex to see what goes there and how high it is. The buttons jump to a corner, straight above, Red's side or Blue's side.
+  - The arrows walk through setup one kind of token at a time, starting from the bare board.
+  - **Flat tokens** shows the tokens as they lie on the table; **Stand-up pieces** makes them easier to see from a low angle. Your phone remembers which you picked.
+  - **Full screen** gives the board more room. The phone's Back button closes it.
+  - It needs the internet the first time you open each map, then works offline. It's also under **Scenario details** in Log game. Very old phones that can't draw 3D only show the flat map.
 - **Scoring** (what scores VP and when), **Victory**, **Table setup**, **Squad setup** and any special rules.
 - **Your games** on that scenario.
 
@@ -610,7 +616,7 @@ The text list and offline PDF are made on the phone itself, so they work offline
 
 ## Using it offline
 
-After you've opened the app once with internet, it works fully offline: logging games (including drawing hands and the score tracker), squads, registrations, stats, the card library, scenarios, rules, your collection, the Card workshop and PDF export. It opens straight from your phone, so a weak signal doesn't leave you with a blank screen.
+After you've opened the app once with internet, it works fully offline: logging games (including drawing hands and the score tracker), squads, registrations, stats, the card library, scenarios (each 3D map once you've opened it), rules, your collection, the Card workshop and PDF export. It opens straight from your phone, so a weak signal doesn't leave you with a blank screen.
 
 Things that need internet:
 
@@ -666,6 +672,9 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       cardview.js        card viewer
       carddata.js        card text
       scenarios.js       scenario data (sc: Garrisons and Objective values for the Score tracker; ter: terrain for the Dice page)
+      map3d.js           Flat map / 3D switch and its controls
+      map3d-view.js      draws the 3D board (loads three.js from lib/ the first time it's opened)
+      map3d-data.js      every hex and token of the 3D maps (built by tools/map3d/)
       pcard.js           official units drawn as playing cards for the PDF export
       cardprint.js       high-res card pages, sent to the browser's print screen
       pdf.js             PDF export (uses jsPDF in lib/, MIT licence)
@@ -676,10 +685,11 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       firebase-config.js Firebase web config and Google client id
       sw.js              service worker: offline cache
       manifest.webmanifest, icons/
-      img/               small card images, scenario maps and sheets, rulebook diagrams (img/rules/, img/rules-extra/)
-      lib/               jsPDF
+      img/               small card images, scenario maps and sheets, 3D map boards (img/scn3d/), rulebook diagrams (img/rules/, img/rules-extra/)
+      lib/               jsPDF, three.js (both MIT licence)
     src/sync-src.js      source for app/sync.js
     tools/               scripts that rebuild app/rules.js, app/qa.js and app/img/rules/
+    tools/map3d/         scripts that rebuild app/map3d-data.js and app/img/scn3d/
     firestore.rules      Firestore security rules (pasted into the Firebase console)
     docs/screenshots/    pictures for this README
     tools/readme-shots/  scripts that retake them with made-up demo data: sh tools/readme-shots/run.sh

@@ -330,7 +330,7 @@ document.addEventListener("change",function(e){var s=e.target;if(!s.dataset||!s.
  if(k==="qab+"||k==="aab+"){var Ls=k==="qab+"?Q.ab:A.ab;if(s.value&&!Ls.some(function(c){return c.id===s.value}))Ls.push({id:s.value,x:1})}
  else if(k==="atts"){A.att=s.value;A.w=0}else if(k==="tgts"){A.tgt=s.value;A.hp=null}else if(k==="sk"){A.sk=s.value;A.all=false}else return;draw()});
 // shake the phone to roll (Dice page or overlay, results sheet closed)
-var lastS=0;window.addEventListener("devicemotion",function(e){var a=e.accelerationIncludingGravity;if(!a||!(MODE==="ovl"||tab==="dice")||document.getElementById("dkr"))return;
+var lastS=0;window.addEventListener("devicemotion",function(e){var a=e.accelerationIncludingGravity;if(!a||!(MODE==="ovl"||window.tab==="dice")||document.getElementById("dkr"))return;
  if(Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0)>38&&Date.now()-lastS>1500){lastS=Date.now();var g=$(".dkgo");if(g&&!g.disabled)g.click()}});
 // the dice button for Log game and the score tracker
 function btn(cls){return '<button type="button" class="'+(cls||"tkundo")+' dkopen" data-dk="open" aria-label="Dice roller">'+ICO+'<span>Dice</span></button>'}

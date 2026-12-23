@@ -25,7 +25,7 @@ function $q(s){return document.querySelector(s)}
 // instead of adding the page we are leaving, so the next Back carries on from there
 window.NAV={to:function(t){if(t!==tab&&stack[stack.length-1]===t)stack.pop();busy=1;go(t);busy=0}};
 var SUB='#app [data-a="hback"],#app [data-a="sqback"],#app [data-a="tsback"],#app [data-a="scback"],#app [data-a="cwback"],#app [data-rv="back"],#app .rup';
-function overlay(){var d=document.getElementById("drawer");return d&&!d.hidden||!!$q(".sheet")||!!document.getElementById("lb")}
+function overlay(){if(window.M3&&M3.full())return true;var d=document.getElementById("drawer");return d&&!d.hidden||!!$q(".sheet")||!!document.getElementById("lb")}
 // how many presses of back the app can use right now, plus one for the Home warning
 // guard: on Log game with a game in progress, the first back press only says the game is saved
 function guard(){return tab==="log"&&!warn&&!!(window.HD&&HD.keeping())}
@@ -36,6 +36,7 @@ function fill(){if(!ours())return;var n=Math.min(need(),40);try{while(cur<n){cur
 document.addEventListener("click",function(){warn=false;setTimeout(fill,0)},true);
 document.addEventListener("change",function(){setTimeout(fill,0)},true);
 function back(){
+ if(window.M3&&M3.full()){M3.exit();return}
  var d=document.getElementById("drawer");if(d&&!d.hidden){$q("#dclose").click();return}
  var sh=$q(".sheet");if(sh){sh.remove();return}
  if(document.getElementById("lb")){lbx();return}
