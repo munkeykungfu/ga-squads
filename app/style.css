@@ -1151,3 +1151,5 @@ button.shqr{display:block;border:0;font:inherit;cursor:zoom-in}.shqr.big{width:3
 #lb .prz .pcd p{margin:0}#lb .prz .pcd p+p{margin-top:.2em}
 .prlc{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:2px 0;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 .93rem Barlow,sans-serif;text-align:left;vertical-align:middle;cursor:pointer}.prlc img{width:38px;border-radius:4px;display:block}.prlg .prlc img{width:64px}.prlc span{text-decoration:underline;text-underline-offset:3px}
 .prnew{background:var(--goldbg);border-radius:10px;padding:10px}.prnew>b{display:block;margin-bottom:6px;font-size:.93rem}
+.prsl{display:block;margin:0 0 6px}.prsl select{width:100%}.prsq+.prsl,.mute+.prsl{margin-top:16px}.prno{margin-top:14px}.prno summary{cursor:pointer;min-height:44px;line-height:44px;display:list-item;list-style:disclosure-closed inside}.prno[open] summary{list-style-type:disclosure-open}.prno ul{margin:0;padding-left:20px}.prfb{padding:0;border:0;background:none;cursor:pointer;justify-self:center}
+#prBd [data-prt],#prBd [data-pru]{cursor:pointer}

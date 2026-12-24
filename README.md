@@ -665,7 +665,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
       practice.js        Practice v AI page (loaded when it is opened; being tested, only the owner sees it)
-      practice-engine.js Practice v AI: game rules, ST01 card effects and the computer player, no page code
+      practice-engine.js Practice v AI: game rules, every 3v3 card's effects and the computer player, no page code
       dice.js            Dice page and overlay: quick roll and the attack roller
       collection.js      Collection page and "build from my collection" checks
       custom.js          Card workshop: card renderer, editor, pictures, PNG/PDF export
@@ -691,7 +691,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       lib/               jsPDF, three.js (both MIT licence)
     src/sync-src.js      source for app/sync.js
     tools/               scripts that rebuild app/rules.js, app/qa.js and app/img/rules/
-    tools/practice-test.mjs  checks for Practice v AI: a test per rule and card, then whole games ("rates 60" = win rates between levels)
+    tools/practice-test.mjs  checks for Practice v AI: a test per rule and card, then whole games ("rates 60" = win rates between levels, "mix 200" = mixed squads, "mixrates 40" = win rates with mixed squads)
     tools/map3d/         scripts that rebuild app/map3d-data.js and app/img/scn3d/
     firestore.rules      Firestore security rules (pasted into the Firebase console)
     docs/screenshots/    pictures for this README
