@@ -75,8 +75,8 @@ function dirs(w){const s=G.s,u=s.u[s.act],m=E.occ(s),o=[];for(let d=0;d<6;d++){c
 // my other Base, while I may still deploy there instead (Shattered Vortex)
 const others=()=>{const s=G.s,u=s.u[s.act];return s.x.dep?B.base[u.c].filter(h=>h!==u.p):[]};
 // ---------- moving a Carrier ----------
-// One hex at a time, as in the rulebook: pick which end leads, then tap where the leading hex goes. nav: {L: who leads (see E.sail), path: places so far, as front hex * 6 + direction}
-const LEAD=["Front leads","Back leads","Back leads, left wing follows","Back leads, right wing follows"];
+// One hex at a time, as in the rulebook: pick which end leads (it can change on every hex), then tap where the leading hex goes. nav: {L: who leads now (see E.sail), path: places so far, as front hex * 6 + direction}
+const LEAD=["Front leads","Back leads"];
 const ship=()=>{const u=mine()&&!view&&G.s.u[G.s.act];return u&&u.p>=0&&E.isC(u)&&mode&&(mode[0]==="adv"||mode[0]==="dash")&&!(mode[0]==="adv"&&(G.s.x.adv||u.slow))?u:null};
 const steps=u=>mode[0]==="adv"?E.advN(u,G.s):E.dashN(u,G.s);
 const nv=()=>{const k=mode[0];if(!nav||nav.k!==k)nav={k,L:0,path:[]};return nav};
@@ -84,9 +84,9 @@ const spot=u=>{const P=nv().path,z=P[P.length-1];return z===undefined?[u.p,u.d]:
 const sails=u=>{if(nv().path.length>=steps(u))return[];const[p,d]=spot(u);return E.sail(u.k,p,d,nav.L).filter(x=>E.overOk(G.s,u.c,E.foot(u.k,x.p,x.d)))};
 // why it can't stop where it is now, or ""
 function stuck(u){const F=E.foot(u.k,...spot(u)),F0=E.hexes(u),m=E.occ(G.s);if(F.every(h=>F0.includes(h)))return "It is on the same hexes it started from.";if(F.some(h=>{const o=m.get(h);return o&&!(o.v&&G.s.u[o.i]===u)}))return "A unit, Garrison or other piece is under it. It can pass over, but not stop here.";if(F.some(h=>E.el(h)!==E.el(F[0])))return "Its hexes are on different levels. They must all be on the same one to stop.";return""}
-function navP(u){const n=steps(u),k=nv().path.length,L=nav.L,why=k?stuck(u):"",left=n-k,wb=E.leads(u.k).length>2;
- return '<div class="prq prnv"><h3>'+(mode[0]==="adv"?"Advance":"Dash")+" the "+esc(NM[u.k])+": "+(left?left+(left===1?" hex":" hexes")+" left":"no hexes left")+'</h3>'+(k?'<p><b>'+LEAD[L]+".</b></p>":'<div class="segc prld" role="group" aria-label="Which hex leads">'+[0,1].map(i=>'<button data-prl="'+i+'" aria-pressed="'+(i?L>0:!L)+'">'+LEAD[i]+'</button>').join("")+'</div>'+(wb&&L?'<label class="prsl">Following hex<select data-prw2>'+[[1,"Middle"],[2,"Left wing"],[3,"Right wing"]].map(x=>'<option value="'+x[0]+'"'+(x[0]===L?" selected":"")+'>'+x[1]+'</option>').join("")+'</select></label>':""))
-  +(left?'<p>Tap where the <b class="prr1">leading hex</b> (red ring) goes next. The <b class="prg1">following hex</b> (green ring) moves into the hex it leaves, and the ship turns to match.</p>':"")+(why?'<p class="prw">'+why+'</p>':"")
+function navP(u){const n=steps(u),k=nv().path.length,L=nav.L,why=k?stuck(u):"",left=n-k;
+ return '<div class="prq prnv"><h3>'+(mode[0]==="adv"?"Advance":"Dash")+" the "+esc(NM[u.k])+": "+(left?left+(left===1?" hex":" hexes")+" left":"no hexes left")+'</h3>'+(left?'<div class="segc prld" role="group" aria-label="Which hex leads">'+[0,1].map(i=>'<button data-prl="'+i+'" aria-pressed="'+(i===L)+'">'+LEAD[i]+'</button>').join("")+'</div>':"")
+  +(left?'<p>Tap where the <b class="prr1">leading hex</b> (red ring) goes next. The <b class="prg1">following hex</b> (green ring) moves into the hex it leaves, and the ship turns to match. You can change which end leads after each hex.</p>':"")+(why?'<p class="prw">'+why+'</p>':"")
   +'<div class="acts"><button class="go" data-pr="sail"'+(k&&!why?"":" disabled")+'>Stop here</button><button class="sec" data-pr="back1"'+(k?"":" disabled")+'>Back 1 hex</button></div></div>'}
 // ---------- what can be tapped ----------
 // the hexes of a Carrier all stand for the one an effect names
@@ -134,7 +134,7 @@ function bd(){const e=$i("prBd");if(!e)return;const s=S(),mk=marks(),atk=mode&&m
    +'<rect x="'+(x-29)+'" y="'+(y+21)+'" width="58" height="19" rx="4" fill="#111"/><rect x="'+(x-28)+'" y="'+(y+22)+'" width="'+(56*f).toFixed(1)+'" height="17" rx="3" fill="'+(f>.5?"#277c3a":f>.25?"#a86200":"#c4161c")+'"/>'+tx(u.p,37,17,u.hp+(u.sh?" +"+u.sh:""))
    +(/ \d$/.test(u.nn)?'<circle cx="'+(x+24)+'" cy="'+(y+6)+'" r="12" fill="#fff" stroke="#16202e" stroke-width="2"/><text x="'+(x+24)+'" y="'+(y+12)+'" font-size="17" style="fill:#16202e">'+u.nn.slice(-1)+'</text>':"")+(u.cr!=null?crate(x-25,y+4,.72,u.cr):"")
    +on.map((z,j)=>'<g transform="translate('+(x-13*on.length+26*j)+' '+(y-51)+')"><rect width="25" height="25" rx="5" fill="#8e2fb5" stroke="#fff" stroke-width="1.5"/><g class="prsi" transform="translate(2.5 2.5) scale(.83)">'+I(z[2]).replace(/<\/?svg[^>]*>/g,"")+'</g></g>').join("")+'</g>'});
- if(go1){const[p,d]=spot(go1),F=E.foot(go1.k,p,d);if(ghost)o+=hull(go1.k,p,d,go1.c,{on:1,at:' pointer-events="none"'});const lead=nav.L?F[2]:F[0],tr=nav.L>1?F[nav.L+1]:F[1];if(steps(go1)>nav.path.length)o+=ring(lead,"#e01b24")+ring(tr,"#1fa34a")}
+ if(go1){const[p,d]=spot(go1),F=E.foot(go1.k,p,d);if(ghost)o+=hull(go1.k,p,d,go1.c,{on:1,at:' pointer-events="none"'});const lead=nav.L?F[2]:F[0],tr=F[1];if(steps(go1)>nav.path.length)o+=ring(lead,"#e01b24")+ring(tr,"#1fa34a")}
  mk.flatMap(h=>atk&&!weap(mode).hx?[[h,h]]:same(s,h).map(x=>[x,h])).forEach(([y0,h])=>{const hit=q&&q.hit&&q.hit.includes(h);o+='<polygon class="'+(atk||hit?"t":"m")+(ai.includes(h)?" on":"")+'" data-prh="'+h+'" points="'+pts(y0)+'"/>'+(hit?'<text class="prhit" x="'+X(h)+'" y="'+(Y(h)+8)+'" font-size="24">HIT</text>':"")});
  if(ai.length&&aim.h<0){const w=weap(mode),u=G.s.u[G.s.act];/* the whole area, so its shape is clear */const A=E.area(u.p,w,aim.d);A.forEach(h=>{if(!ai.includes(h))o+='<polygon class="ar" points="'+pts(h)+'"/>'})}
  e.innerHTML=o}
@@ -234,7 +234,7 @@ function after2(){if(!G)return;makeBoard();if(G.q&&!view)commit(G.q.a,G.q.ans);
 document.addEventListener("click",e=>{if(tab!=="prac")return;const q=s=>e.target.closest(s);let b;
  if(b=q("[data-prh]"))return tap(+b.dataset.prh);if(b=q("[data-pru]"))return zoom(+b.dataset.pru);if(b=q("[data-prw]"))return rules(b.dataset.prw);if(b=q("[data-prt]"))return token(b.dataset.prt);if(b=q("[data-prf]")){const k=b.dataset.prf;lbx();return CV.open(k)}
  if(b=q("[data-prc]")){const k=b.dataset.prc,l=G&&!/-U/.test(k)?[b.classList.contains("prlc")?LG().filter(x=>x.k).map(x=>x.k):[],S().hand[G.me],...S().disc].find(x=>x.includes(k)):0;return CV.open(k,l||[k])}
- if(b=q("[data-prl]")){nav={k:mode[0],L:+b.dataset.prl,path:[]};return paint()}
+ if(b=q("[data-prl]")){nv().L=+b.dataset.prl;return paint()}
  if(b=q("[data-prs]")){side=b.dataset.prs;return unitsP(true)}if(b=q("[data-pro]")){set[b.dataset.pro]=b.dataset.pro==="me"?+b.dataset.v:b.dataset.v;return R()}
  if(b=q("[data-prv]"))return answer(view&&view.q.k==="opt"?+b.dataset.prv:b.dataset.prv);
  if(b=q("[data-prm]")){if(!mine()||view)return;const m=JSON.parse(b.dataset.prm);aim=null;if(m[0]==="nrg"||m[0]==="drop")return act(m);if(m[0]==="adv0")return act(["adv",G.s.u[G.s.act].p]);if((m[0]==="cmd"||m[0]==="card")&&!m[2])return act(m);
@@ -246,5 +246,5 @@ document.addEventListener("click",e=>{if(tab!=="prac")return;const q=s=>e.target
  if(a==="noaim"){aim=null;return paint()}if(a==="turn"){const d=dirs(weap(mode)).map(x=>x[0]);aim.d=d[(d.indexOf(aim.d)+1)%d.length];return paint()}
  if(a==="fire"){const m=mode,x=aim;return act(["atk",m[1],x.h,x.d,m[2]||null,null])}if(a==="stay")return act([mode[0],mode[1]]);
  if(a==="end"&&mine()&&!view&&E.canEnd(G.s)){snap();commit(["end"]);mode=null;aim=null;store();paint();return loop()}});
-document.addEventListener("change",e=>{const t=e.target;if(tab==="prac"&&t.dataset&&t.dataset.prw2!==undefined){nav={k:mode[0],L:+t.value,path:[]};paint();const f=document.querySelector("[data-prw2]");if(f)f.focus();return}if(tab==="prac"&&t.dataset&&t.dataset.prq){set[t.dataset.prq]=t.value;R();const f=document.querySelector('[data-prq="'+t.dataset.prq+'"]');if(f)f.focus()}});
+document.addEventListener("change",e=>{const t=e.target;if(tab==="prac"&&t.dataset&&t.dataset.prq){set[t.dataset.prq]=t.value;R();const f=document.querySelector('[data-prq="'+t.dataset.prq+'"]');if(f)f.focus()}});
 window.PRAC={page,after:after2};

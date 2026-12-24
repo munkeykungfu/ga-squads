@@ -47,24 +47,22 @@ export function foot(k,p,d){const id=k+(p*6+d);let v=B.ft.get(id);if(v!==undefin
 // the hexes a unit is on. A disabled Carrier has left the game (p -1) but its hull stays on the board at wk
 export const hexes=u=>isC(u)?foot(u.k,u.p>=0?u.p:u.wk,u.d):u.p>=0?[u.p]:[];
 export const du=(u,h)=>isC(u)?Math.min(...hexes(u).map(x=>dist(x,h))):dist(u.p,h);
-// Moving Carriers (Rulebook p45): pick a leading hex and a trailing hex next to it. Each step the leading hex moves 1 hex, not into the Carrier itself, and the
-// trailing hex takes the hex it just left; the rest of the body turns with them. With 3 hexes in a line only an end of the line may lead, so:
-// 0 front leads, 1 back leads with the middle trailing, 2 and 3 back leads with a wing trailing (White Base only)
-export const leads=k=>SHP[k].length>1?[0,1,2,3]:[0,1];
+// Moving Carriers (Rulebook p45): each step the leading hex moves 1 hex, not into the Carrier itself, and the trailing hex takes the hex it just left; the rest
+// of the body turns with them. With 3 hexes in a line only an end of that line may lead: L 0 the front, 1 the back. The middle always trails, never a wing, and
+// the leading end may change on every step (both are Liam's rulings, 2026-12-24: the rulebook isn't clear on the second)
 // one step from front hex p pointing d. Returns every {p, d, h: where the leading hex went}
 export function sail(k,p,d,L){const id=k+L+"|"+(p*6+d);let o=B.sl.get(id);if(o)return o;o=[];const own=foot(k,p,d),M=own[1],from=L?hop(M,d+3):p;
- for(let j=0;j<6;j++){const h=hop(from,j);if(h===undefined||own.includes(h))continue;let q,e;
-  if(L===0){q=h;e=j}else if(L===1){e=(j+3)%6;q=hop(from,e)}else{const r=L===2?2:4;e=(j+(L===2?2:4))%6;const m=hop(from,e+r+3);q=m===undefined?m:hop(m,e)}
+ for(let j=0;j<6;j++){const h=hop(from,j);if(h===undefined||own.includes(h))continue;const e=L?(j+3)%6:j,q=L?hop(from,e):h;
   if(q!==undefined&&foot(k,q,e))o.push({p:q,d:e,h})}
  B.sl.set(id,o);return o}
 // may a Carrier pass over / stop on these hexes? It ignores units, Garrisons and terrain penalties on the way. Impassable Terrain and enemy structures still stop it
 export const overOk=(s,c,F)=>!F.some(h=>B.imp.has(h)||(h===B.kp&&s.kp>0&&c!==0));
 export const stopOk=(s,u,F,m)=>overOk(s,u.c,F)&&F.every(h=>el(h)===el(F[0]))&&F.every(h=>{const o=m.get(h);return!o||(o.v&&s.u[o.i]===u)});
 const sameF=(a,b)=>a.length===b.length&&a.every(h=>b.includes(h));
-// every place a Carrier can end a move of up to n steps. Returns Map(p*6+d, {L, path: the placements on the way})
-export function reachC(s,u,n,m){m=m||occ(s);const out=new Map,F0=hexes(u),z0=u.p*6+u.d;for(const L of leads(u.k)){const seen=new Map([[z0,[]]]);let fr=[z0];
-  for(let i=0;i<n&&fr.length;i++){const nx=[];for(const z of fr)for(const q of sail(u.k,Math.floor(z/6),z%6,L)){const y=q.p*6+q.d;if(seen.has(y)||!overOk(s,u.c,foot(u.k,q.p,q.d)))continue;seen.set(y,[...seen.get(z),y]);nx.push(y)}fr=nx}
-  for(const[z,path]of seen){const F=foot(u.k,Math.floor(z/6),z%6);if(path.length&&(!out.has(z)||out.get(z).path.length>path.length)&&!sameF(F,F0)&&stopOk(s,u,F,m))out.set(z,{L,path})}}
+// every place a Carrier can end a move of up to n steps. Returns Map(p*6+d, {path: the placements on the way})
+export function reachC(s,u,n,m){m=m||occ(s);const out=new Map,F0=hexes(u),z0=u.p*6+u.d,seen=new Map([[z0,[]]]);let fr=[z0];
+ for(let i=0;i<n&&fr.length;i++){const nx=[];for(const z of fr)for(const L of[0,1])for(const q of sail(u.k,Math.floor(z/6),z%6,L)){const y=q.p*6+q.d;if(seen.has(y)||!overOk(s,u.c,foot(u.k,q.p,q.d)))continue;seen.set(y,[...seen.get(z),y]);nx.push(y)}fr=nx}
+ for(const[z,path]of seen){const F=foot(u.k,Math.floor(z/6),z%6);if(path.length&&!sameF(F,F0)&&stopOk(s,u,F,m))out.set(z,{path})}
  return out}
 // next to the middle hex, where units deploy
 const docks=(s,c)=>{const u=s.u.find(u=>u.c===c&&isC(u)),F=hexes(u);return B.nb[F[1]].filter(h=>!F.includes(h)&&!B.imp.has(h))};
