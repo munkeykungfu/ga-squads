@@ -280,7 +280,11 @@ function shove(s,t,src,n,pull,by,O){O=O||{};const u=t.u||t.r;if(!u||u.p<0)return
   if(bad(h)){const x=m.get(h),dm=2+(O.more||0);say(by,nm+" collides: "+dm+" damage");const z=x&&!x.b&&!x.kp?thing(s,h,x):null;hit(s,t,dm,S);if(z)hit(s,z,dm,S);return end()}
   if(!any){any=1;say(by,(pull?"Pulls ":"Pushes ")+nm)}u.p=h;if(sl)adj(s,u).forEach(x=>sl.add(x))}end()}
 function rescue(s,u,h){const c=u.c;s.g[c].splice(s.g[c].indexOf(h),1);s.res[c]++;vp(s,c,2,"Rescues a Garrison");if(has(u,"Escape from Side 7"))juice(s,u,1);if(has(u,"Supply"))gain(s,u,"sh");if(has(u,"Attitude Control Vernier"))roam(s,u,2,"Attitude Control Vernier: Move up to 2")}
-function contest(s,u,i){const h=B.obj[i],c=u.c;if(s.o[i]===c)return;let a=0,e=0;s.u.forEach(o=>{if(o.p>=0&&du(o,h)<=1)o.c===c?a++:e++});if(a>e){const n=s.o[i]<0||!!B.sc.flip;s.o[i]=n?c:-1;say(c,(n?"captures":"neutralises")+" Objective "+(i+1));nodes(s,c)}}
+// what happens to Objective i when side c contests it: a units of c and e of the other side on or next to it. r: 1 captured, 0 turned neutral, -1 not enough units, 2 already c's.
+// A disabled Carrier has left the game (p -1), so it doesn't count
+export function claim(s,c,i){const h=B.obj[i];let a=0,e=0;s.u.forEach(o=>{if(o.p>=0&&du(o,h)<=1)o.c===c?a++:e++});return{i,a,e,r:s.o[i]===c?2:a<=e?-1:s.o[i]<0||B.sc.flip?1:0}}
+export const beside=(s,u)=>u.p<0?[]:B.obj.map((h,i)=>du(u,h)<=1?i:-1).filter(i=>i>=0);
+function contest(s,u,i){const c=u.c,z=claim(s,c,i);if(z.r===2)return;if(z.r<0)return say(c,"can’t take Objective "+(i+1)+": "+z.a+" of its units there against "+z.e);s.o[i]=z.r?c:-1;say(c,(z.r?"captures":"neutralises")+" Objective "+(i+1));nodes(s,c)}
 // Shattered Vortex: the first time a side holds all four Nodes it scores at once and the next pulse skips its units
 function nodes(s,c){const N=B.sc.nb;if(!N||s.nb[c]||!N.o.every(i=>s.o[i]===c))return;s.nb[c]=1;s.im[c]=1;vp(s,c,N.v,"controls all four Nodes. The next Singularity pulse won’t affect its units")}
 const take=(s,c,i)=>{if(s.o[i]!==c){s.o[i]=c;say(c,"captures Objective "+(i+1));nodes(s,c)}};
@@ -449,7 +453,7 @@ export function canEnd(s){const u=s.u[s.act];if(u.p<0)return true;if(!s.x.pr||s.
 export function finish(s){const u=s.u[s.act];if(s.x.blk&&u.p>=0)go(s,u,bestOf(s,u,reach(s,u,u.p,advN(u,s),occ(s))),"Advances",advN(u,s));
  if(u.p>=0&&!s.x.pr){pay(s,u,2);u.e++;s.x.pr=1;say(u.c,"Energizes");grab(s,u)}
  if(B.bs.has(u.p)){const r=reach(s,u,u.p,3,occ(s),true);if(r.length)go(s,u,bestOf(s,u,r),"moves off its Base",3,true);else{drop(s,u);u.p=-1}}
- if(u.p>=0)B.obj.forEach((h,i)=>{if(du(u,h)<=1)contest(s,u,i)});
+ beside(s,u).forEach(i=>contest(s,u,i));
  /* second Singularity pulse */if(u.p>=0&&s.pf&&s.pf.k===1&&!s.pf.im[u.c]&&byOb(s,u.p)){if(s.pf.a)stat(s,u.c,u,"dis");else{say(u.c,u.nn+" takes 2 damage beside an Objective");hurt(s,u,2)}}
  s.last=u.c;s.n++;s.act=-1}
 
