@@ -267,7 +267,7 @@ function R(){
  document.querySelectorAll("#nav [data-t]").forEach(function(b){b.setAttribute("aria-current",b.dataset.t===tab)});if(tab==="prac"&&window.PRAC&&FB.owner())PRAC.after();UI.after();if(window.CW)CW.after();FB.after();GD.after()}
 // Practice v AI is only loaded when it is opened. While it is being tested only the app's owner sees it (FB.owner)
 // 3v3 squads for Practice v AI, as card numbers (a Card workshop card has none)
-function pracSq(){return allSq().filter(function(q){return qsz(q)===3}).map(function(q){return{id:q.id,name:q.name,rec:!!q.rec,u:(q.u||[]).filter(Boolean).map(UI.key),t:(q.t||[]).filter(Boolean).map(UI.key)}})}
+function pracSq(){return allSq().map(function(q){return{sz:qsz(q),cr:q.cr?UI.key(q.cr):"",id:q.id,name:q.name,rec:!!q.rec,u:(q.u||[]).filter(Boolean).map(UI.key),t:(q.t||[]).filter(Boolean).map(UI.key)}})}
 function prac(){if(!FB.owner())return '<h2>Practice v AI</h2><p class="mute">This page is still being tested, so it isn’t open yet.</p>';if(window.PRAC)return PRAC.page();
  import("./practice.js").then(function(){if(tab==="prac")R()},function(){if(tab==="prac")$("#app").innerHTML='<h2>Practice v AI</h2><p>This page didn’t load. Check your connection, then open it again.</p>'});
  return '<h2>Practice v AI</h2><p class="mute">Loading…</p>'}

@@ -1155,3 +1155,6 @@ button.shqr{display:block;border:0;font:inherit;cursor:zoom-in}.shqr.big{width:3
 .prnew{background:var(--goldbg);border-radius:10px;padding:10px}.prnew>b{display:block;margin-bottom:6px;font-size:.93rem}
 .prsl{display:block;margin:0 0 6px}.prsl select{width:100%}.prsq+.prsl,.mute+.prsl{margin-top:16px}.prno{margin-top:14px}.prno summary{cursor:pointer;min-height:44px;line-height:44px;display:list-item;list-style:disclosure-closed inside}.prno[open] summary{list-style-type:disclosure-open}.prno ul{margin:0;padding-left:20px}.prfb{padding:0;border:0;background:none;cursor:pointer;justify-self:center}
 #prBd [data-prt],#prBd [data-pru]{cursor:pointer}
+/* 5v5: the board at twice the size in a scrolling box, and the Carrier's movement panel */
+.prl{min-width:0}#prMp{scroll-margin-top:70px}#prMp.z{overflow:auto;max-height:64vh;border-radius:10px;border:1px solid var(--line)}#prMp.z #prBd{width:max(200%,720px);border-radius:0}.przm{min-height:44px;padding:8px 14px;margin:0 0 8px;border-radius:8px;background:var(--panel);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);cursor:pointer}
+.prnv{margin-bottom:12px}.prnv .prld{margin:0 0 8px}.prr1{color:var(--red)}.prg1{color:#17803a;color:light-dark(#17803a,#6fdc92)}.prsq.six{flex-wrap:wrap}@media (max-width:480px){.prsq.six button{flex:1 0 30%}}
