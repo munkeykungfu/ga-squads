@@ -122,6 +122,7 @@ Inputs are always 16px so Android and iOS do not zoom on focus.
 | Sidebar (drawer) | Slides in from the left, width `min(304px, 86vw)`, shadow `8px 0 24px rgba(0,0,0,.25)`, 160ms slide, no motion if reduced motion is on |
 | Sidebar header | Navy strip (`#16202e` light, `#0b1018` dark) with logo, GA SQUADS and pips |
 | Navigation groups | Home, then **Play** (Log game, Dice, History, plus Practice v AI for the owner and chosen testers while it is tested), **Build** (Squads, Cards, Collection, Card workshop), **Learn** (Scenarios, Rules, Stats), **Help** (Report a bug, Suggest a feature, My reports, plus Inbox for the owner with a red count) |
+| Practice v AI board | Raised ground is outlined on its higher side and labelled the same way on every map: white `L1`, orange `#ff9d2e` `L2`. Hexes with no label are level 0. Engaged pairs, and hexes where a move would end Engaged, have crossed swords on pink `#d6006c`. A key sits under the board |
 | Sidebar foot | Light / Dark / Auto switch, Sync and backup card |
 | Home | Full banner, short intro, big "Log a game" button, Recent games / Stats switch, disclaimer |
 | Grids | Auto-fit columns: stat tiles min 150px, form rows min 200px, cards min 260px; Red/Blue sides in 2 columns |
