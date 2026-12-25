@@ -147,10 +147,11 @@ if (!cfg) {
     },
     async set(id, patch) { await updateDoc(doc(db, "reports", id), Object.assign({}, patch, { rt: serverTimestamp() })); },
   };
+  // admins/{uid}: the owner. testers/{uid}: may open pages that are still being tested, and nothing else.
+  const listed = async (list, u) => { try { return (await getDoc(doc(db, list, u.uid))).exists(); } catch (e) { return false; } };
   const owner = async (u) => {
-    let ok = false;
-    if (u) { try { ok = (await getDoc(doc(db, "admins", u.uid))).exists(); } catch (e) {} }
-    if (window.FB) window.FB.auth(ok);
+    const [ok, test] = u ? await Promise.all([listed("admins", u), listed("testers", u)]) : [false, false];
+    if (user === u && window.FB) window.FB.auth(ok, test);
   };
 
   document.addEventListener("click", async (e) => {

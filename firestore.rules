@@ -15,6 +15,12 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == uid;
     }
 
+    // People who may open pages that are still being tested (Practice v AI): a document testers/{uid}
+    // made by hand in the Firebase console. It gives no other access. Apps can only check their own entry.
+    match /testers/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Bug reports and feature ideas (app/feedback.js). Anyone can send one, signed in or not.
     // The id is long and random and only the sender's phone knows it, so the sender can read
     // their report back (status and reply) by id. Listing, editing and deleting are owner-only.

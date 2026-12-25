@@ -11,7 +11,7 @@
 // Loaded after ui.js and before app.js; app.js calls FB.page/FB.mine/FB.inbox and FB.after().
 var FB=(function(){
 var RQ="ga-rq",RS="ga-reps",DAY=10,MAXP=3;
-var mode="bug",from={t:"",l:""},d={},pics=[],sent=null,busy=false,admin=false,box=null,boxF="all",open="",opics={},nnew=0,arcV=false;
+var mode="bug",from={t:"",l:""},d={},pics=[],sent=null,busy=false,admin=false,tester=false,box=null,boxF="all",open="",opics={},nnew=0,arcV=false;
 var I={bug:'<path d="M8 8a4 4 0 0 1 8 0v1H8zM6 9h12v5a6 6 0 0 1-12 0zM12 9v11M3 13h3M18 13h3M4 7l3 2M20 7l-3 2M4 19l3-2M20 19l-3-2"/>',
  idea:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
  msg:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3.5M12 13.5v.01"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -152,7 +152,7 @@ function arcAll(){if(!window.GArep||!box)return;var L=box.list.filter(function(x
  Promise.all(L.map(function(x){return GArep.set(x.id,{arc:true}).then(function(){x.arc=true;return 1},function(e){return e})})).then(function(r){
   var ok=r.filter(function(v){return v===1}).length,bad=r.filter(function(v){return v!==1})[0];count();
   say(bad?"Archived "+ok+" of "+r.length+". Couldn’t save: "+err(bad):"Archived "+ok+(ok>1?" reports.":" report."));if(tab==="fbi")R()})}
-function menu(){var pv=document.getElementById("pracnav");if(pv)pv.hidden=!admin;var b=document.getElementById("fbinbox");if(!b)return;b.hidden=!admin;var n=b.querySelector(".nb");if(n){n.textContent=nnew;n.hidden=!nnew}}
+function menu(){var pv=document.getElementById("pracnav");if(pv)pv.hidden=!(admin||tester);var b=document.getElementById("fbinbox");if(!b)return;b.hidden=!admin;var n=b.querySelector(".nb");if(n){n.textContent=nnew;n.hidden=!nnew}}
 
 // ---------- events ----------
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
@@ -193,6 +193,6 @@ function after(){
 
 return{page:page,mine:mine,inbox:inbox,after:after,flush:flush,
  // sync.js tells us who is signed in, so the Inbox shows only for the owner
- // the app's owner is signed in: also shows Practice v AI while it is being tested (menu, and prac() in app.js)
- owner:function(){return admin},
- auth:function(isAdmin){var was=admin;admin=!!isAdmin;menu();if(was!==admin&&tab==="prac")R();if(admin&&!box)load();if(!admin){box=null;nnew=0}if(tab==="fbi")R();flush();refresh()}}})();
+ // may this person see Practice v AI while it is being tested? The owner, and anyone listed in Firestore testers/{uid} (menu, and prac() in app.js)
+ prac:function(){return admin||tester},
+ auth:function(isAdmin,isTester){var was=admin||tester;admin=!!isAdmin;tester=!!isTester;menu();if(was!==(admin||tester)&&tab==="prac")R();if(admin&&!box)load();if(!admin){box=null;nnew=0}if(tab==="fbi")R();flush();refresh()}}})();

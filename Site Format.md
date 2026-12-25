@@ -121,7 +121,7 @@ Inputs are always 16px so Android and iOS do not zoom on focus.
 | Top bar | Sticky, `--panel` background, 1px `--line` bottom border; menu button left, GA SQUADS banner centre (hidden on Home), cloud button right |
 | Sidebar (drawer) | Slides in from the left, width `min(304px, 86vw)`, shadow `8px 0 24px rgba(0,0,0,.25)`, 160ms slide, no motion if reduced motion is on |
 | Sidebar header | Navy strip (`#16202e` light, `#0b1018` dark) with logo, GA SQUADS and pips |
-| Navigation groups | Home, then **Play** (Log game, Dice, History, plus Practice v AI for the owner while it is tested), **Build** (Squads, Cards, Collection, Card workshop), **Learn** (Scenarios, Rules, Stats), **Help** (Report a bug, Suggest a feature, My reports, plus Inbox for the owner with a red count) |
+| Navigation groups | Home, then **Play** (Log game, Dice, History, plus Practice v AI for the owner and chosen testers while it is tested), **Build** (Squads, Cards, Collection, Card workshop), **Learn** (Scenarios, Rules, Stats), **Help** (Report a bug, Suggest a feature, My reports, plus Inbox for the owner with a red count) |
 | Sidebar foot | Light / Dark / Auto switch, Sync and backup card |
 | Home | Full banner, short intro, big "Log a game" button, Recent games / Stats switch, disclaimer |
 | Grids | Auto-fit columns: stat tiles min 150px, form rows min 200px, cards min 260px; Red/Blue sides in 2 columns |

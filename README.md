@@ -664,7 +664,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       feedback.js        Report a bug / Suggest a feature, My reports, the owner's Inbox and the page footer link
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
-      practice.js        Practice v AI page (loaded when it is opened; being tested, only the owner sees it)
+      practice.js        Practice v AI page (loaded when it is opened; being tested, only the owner and chosen testers see it)
       practice-engine.js Practice v AI: game rules, every scenario and card’s effects, Carrier movement and the computer player, no page code
       dice.js            Dice page and overlay: quick roll and the attack roller
       collection.js      Collection page and "build from my collection" checks
@@ -730,3 +730,5 @@ Google sign-in keeps a copy of everything in Firebase (Firestore, free plan), on
 Reports go to Firestore too (no sign-in needed): `reports/{id}` holds the text and app details, and each shrunk JPEG picture is its own document at `reports/{id}/pics/{0-2}`, so everything stays on the free Spark plan (Firebase Storage needs the paid Blaze plan). The id is 20 random characters made on the phone; the sender reads their report back by id, while listing, status changes and replies are only for owners. The rules in `firestore.rules` check every field and size.
 
 To make yourself the owner (shows the Inbox): sign in to the app once with your Google account, find your **User UID** in the Firebase console under Authentication > Users, then in Firestore create a collection `admins` with a document whose id is that UID (no fields needed). Publish the rules from `firestore.rules` first.
+
+To let someone else open a page that is still being tested (Practice v AI), do the same in a collection called `testers`: a document whose id is their User UID, with no fields needed. It opens only the test page, not the Inbox. Delete the document to take it away again.
