@@ -745,5 +745,13 @@ export function hint(s,ms){const u=s.u[s.act];if(!s.x.pr)return search(s,6,12,6,
 // the board before each part of a turn, and after the last. Attacks are left out, because nobody knows how they will go
 export function walk(s0,st){const L=LOG,seed=rs;LOG=null;let s=clone(s0);const o=[];try{for(const a of st){o.push(s);s=clone(s);if(a[0]!=="atk"&&s.u[s.act].p>=0)step(s,a)}}finally{LOG=L;rs=seed}o.push(s);return o}
 
+// ---------- the squad tester: one whole game between two AIs ----------
+// sq, dk: units and cards of Red and Blue. Returns the winner, the VP, where they came from, and what each unit did and which cards were played.
+// src: ob Objectives and scenario scoring at the end of a Phase or by a pulse, kill, gar Garrisons, res Rescues, oth Remote Weapon Systems destroyed. un: per unit [VP scored in its own turns, times defeated]
+export function sim(sq,dk,seed,lv){const L0=LOG,S0=rs;setSeed(seed);const s=start(sq,dk),src=[0,1].map(()=>({ob:0,kill:0,gar:0,res:0,oth:0})),un=sq.map(l=>l.map(()=>[0,0])),cards=[[],[]],n0=sq[0].length,own=i=>i<0||i>=n0+sq[1].length?null:un[i<n0?0:1][i<n0?i:i-n0];
+ LOG=l=>{if(l.k)cards[l.c].push(l.k);const m=/^(.*) \(\+(\d+) VP\)$/.exec(l.t);if(!m||l.c<0)return;const v=+m[2],x=m[1],k=/^defeats |^wins the Newtype/.test(x)?"kill":/Garrison/.test(x)&&!/Rescue/.test(x)?"gar":/^Rescue/.test(x)?"res":/Command Post$|^(scores|holds|collects|controls)/.test(x)?"ob":"oth";src[l.c][k]+=v;const o=s.act>=0&&s.u[s.act].c===l.c?own(s.act):null;if(o)o[0]+=v};
+ try{let i,dn=0;while((i=next(s))>=0&&dn++<600){begin(s,i);const was=s.u.map(u=>u.p>=0);exec(s,think(s,lv));s.u.forEach((u,j)=>{if(was[j]&&u.p<0&&own(j))own(j)[1]++})}}finally{LOG=L0;rs=S0}
+ return{w:winner(s),vp:s.vp.slice(),src,un,cards}}
+
 // ---------- worker: the page sends the position, this sends back the turn ----------
-if(typeof WorkerGlobalScope!=="undefined"&&self instanceof WorkerGlobalScope)self.onmessage=e=>{const d=e.data;if(d.cd)return void load(d.cd);if(d.map)return void board(d.map,d.sc);self.postMessage({id:d.id,st:think(d.s,d.lv,d.ms)})};
+if(typeof WorkerGlobalScope!=="undefined"&&self instanceof WorkerGlobalScope)self.onmessage=e=>{const d=e.data;if(d.cd)return void load(d.cd);if(d.map)return void board(d.map,d.sc);if(d.sim)return self.postMessage({id:d.id,r:sim(...d.sim)});self.postMessage({id:d.id,st:think(d.s,d.lv,d.ms)})};
