@@ -22,8 +22,9 @@ const mine=()=>G&&!G.s.over&&G.s.act>=0&&G.s.u[G.s.act].c===G.me&&!think;
 function commit(a,ans){const f=a[0]==="next"?z=>{const i=E.next(z);if(i>=0)E.begin(z,i)}:a[0]==="end"?E.finish:G.s.u[G.s.act].c===G.me?z=>E.step(z,a):z=>E.act(z,a);
  const r=E.run(G.s,G.seed,G.me,ans||[],f);if(r.q){G.q={a,ans:ans||[]};view=r;return false}
  G.s=r.s;G.seed=E.getSeed();G.log.push(...r.log);G.q=null;view=null;return true}
-const snap=()=>{G.past.push({s:G.s,seed:G.seed,n:G.log.length});if(G.past.length>60)G.past.shift()};
-function undo(){if(!G||!G.past.length)return;run++;think=false;const z=G.past.pop();G.s=z.s;G.seed=z.seed;G.log.length=z.n;G.q=null;G.plan=null;view=null;aim=null;auto();store();paint();if(G.s.act<0)loop()}
+const snap=()=>{G.past.push({s:G.s,n:G.log.length});if(G.past.length>60)G.past.shift()};
+// Undo puts the position back but not the dice: whatever comes next gets new rolls. (Answering a question part-way through an action keeps its rolls, see commit.)
+function undo(){if(!G||!G.past.length)return;run++;think=false;const z=G.past.pop();G.s=z.s;G.seed=(Math.random()*4294967296)|0;G.log.length=z.n;G.q=null;G.plan=null;view=null;aim=null;auto();store();paint();if(G.s.act<0)loop()}
 const auto=()=>{nav=null;mode=mine()&&!G.s.x.adv&&!G.s.u[G.s.act].slow&&G.s.u[G.s.act].p>=0?["adv"]:null};
 function act(a){if(!mine()||G.q)return;snap();aim=null;mode=null;if(commit(a))after();else{store();paint()}}
 // my action is complete: carry on, unless my unit was defeated in its own turn
