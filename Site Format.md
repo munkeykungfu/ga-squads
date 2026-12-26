@@ -130,6 +130,7 @@ Inputs are always 16px so Android and iOS do not zoom on focus.
 | Home | Full banner, short intro, big "Log a game" button, Recent games / Stats switch, disclaimer |
 | Grids | Auto-fit columns: stat tiles min 150px, form rows min 200px, cards min 260px; Red/Blue sides in 2 columns |
 | Safe areas | Top bar, sidebar and sheets pad for the phone's notch and gesture bar (`env(safe-area-inset-*)`) |
+| Rotation | The installed app is not locked to portrait. The manifest has no `orientation`, so it follows the device's own auto-rotate setting. Do not use `any`, which ignores the rotation lock |
 
 ### Breakpoints
 
