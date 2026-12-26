@@ -22,7 +22,7 @@ const mine=()=>G&&!G.s.over&&G.s.act>=0&&G.s.u[G.s.act].c===G.me&&!think;
 // ---------- playing ----------
 function commit(a,ans){const f=a[0]==="next"?z=>{const i=E.next(z);if(i>=0)E.begin(z,i)}:a[0]==="end"?E.finish:G.s.u[G.s.act].c===G.me?z=>E.step(z,a):z=>E.act(z,a);
  const r=E.run(G.s,G.seed,G.me,ans||[],f);if(r.q){G.q={a,ans:ans||[]};view=r;return false}
- G.s=r.s;G.seed=E.getSeed();G.log.push(...r.log);G.q=null;view=null;return true}
+ G.s=r.s;G.seed=E.getSeed();G.n0=G.log.length;G.log.push(...r.log);G.q=null;view=null;return true}
 const snap=()=>{G.past.push({s:G.s,n:G.log.length});if(G.past.length>60)G.past.shift()};
 // Undo puts the position back but not the dice: whatever comes next gets new rolls. (Answering a question part-way through an action keeps its rolls, see commit.)
 function undo(){if(!G||!G.past.length)return;run++;think=false;const z=G.past.pop();G.s=z.s;G.seed=(Math.random()*4294967296)|0;G.log.length=z.n;G.q=null;G.plan=null;view=null;aim=null;tip=null;auto();store();paint();if(G.s.act<0)loop()}
@@ -222,7 +222,8 @@ const btn=(m,t,sub,off)=>'<button class="prb" data-prm=\''+esc(JSON.stringify(m)
 const abQ=(id,d)=>{const u=S().u[d.u],w=/^Energy for/.test(d.n),a=w?CD[u.k].w.find(x=>/spend/.test(x.e||"")):ab(u.k,d.n)||{};return '<div><button class="prfb" data-pru="'+d.u+'" aria-label="See '+esc(u.nn)+'">'+face(u.k,0,0,76,"prf")+'</button><div><p class="dksy"><b>'+esc(u.nn)+'</b>: '+CW.tx(a.e||"")+(a.cost?' <small>Costs '+esc(a.cost.replace(/^(\w+) (\d)$/,"$2 $1"))+'</small>':"")+'</p><button class="go" data-prv="'+esc(id)+'">'+(w?"Spend 1 Energy":"Use "+esc(d.n))+'</button></div></div>'};
 const ab=(k,n)=>CD[k].a.find(a=>a.n===n),pc=v=>v>=.995?"99%+":v<.005&&v>0?"under 1%":Math.round(v*100)+"%";
 function actP(){const e=$i("prAct"),s=G.s,L=LG(),und='<button class="sec" data-pr="undo"'+(G.past.length?"":" disabled")+'>Undo</button>';let h="";
- const last=()=>{const o=[];for(let i=L.length-1,n=0;i>=0;i--,n++){if(n<4||L[i].k||L[i].hd)o.unshift(L[i]);if(L[i].hd)break}return '<div class="prlg">'+o.map(line).join("")+'</div>'};
+ // the whole of the latest action, so an attack and its repeat are both there, and at least 4 lines
+ const last=()=>{const o=[],n0=Math.min(L.length-4,view?G.log.length:G.n0??1e9);for(let i=L.length-1;i>=0;i--){if(i>=n0||L[i].k||L[i].hd)o.unshift(L[i]);if(L[i].hd)break}return '<div class="prlg">'+o.map(line).join("")+'</div>'};
  if(s.over){const w=E.winner(s),d=c=>'<tr><th class="'+(c?"b":"r")+'">'+SIDE[c]+(c===G.me?" (you)":" (AI)")+'</th><td><b>'+s.vp[c]+'</b></td><td>'+s.ovp[c]+'</td>'+(B.sc.pl?'<td>'+((s.nb[c]?B.sc.nb.v:0)+B.sc.pl.core[s.dc[c]])+'</td>':"")+'<td>'+s.kd[c]+'</td><td>'+s.res[c]+'</td><td>'+s.gd[c]+'</td></tr>';
   e.innerHTML='<h3>'+(w===G.me?"You win ":"The AI wins ")+Math.max(...s.vp)+' to '+Math.min(...s.vp)+'</h3>'+(s.vp[0]===s.vp[1]?'<p>Tied on VP. '+SIDE[w]+' activated last, so '+SIDE[w]+' wins.</p>':"")+'<div class="prtw"><table class="prt"><thead><tr><th></th><th>VP</th><th>'+(B.cr.length?"Crate":B.kp>=0?"Scenario":"Objective")+' VP</th>'+(B.sc.pl?"<th>Node and core VP</th>":"")+'<th>Units defeated</th><th>Rescued</th><th>Garrisons destroyed</th></tr></thead><tbody>'+d(G.me)+d(1-G.me)+'</tbody></table></div><div class="acts"><button class="go" data-pr="again">Play again</button><button class="sec" data-pr="setup">Change scenario, squads or level</button>'+und+'</div>';return}
  if(view){const q=view.q;h='<h3>'+esc(q.t)+'</h3>'+(q.i?'<p>'+esc(q.i)+'</p>':"");
