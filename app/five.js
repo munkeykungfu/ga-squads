@@ -2,8 +2,8 @@
 // Loaded after tour.js and before app.js. Squads and games store sz:5 for 5v5 (missing = 3v3) and cr = the Carrier card.
 // Rulebook v1.2 p.40: the scenario sets 3 or 5 units, and the deck is exactly nine Tactics cards at either size.
 var SIZE={3:{u:3,t:9,n:"3v3"},5:{u:5,t:9,n:"5v5",cr:1}},MAXU=5;
-// A Carrier's own traits don't unlock tactics cards for now (Liam will decide once the scenario sheets are out). Set to true to count them.
-var CR_TRAITS=false;
+// A Carrier's own traits count when checking which tactics cards a squad can use (White Base: Earth Federation, Musai: Zeon).
+var CR_TRAITS=true;
 // Scenarios with no overview yet (no SCN entry): their size, whether they use Carriers, and cards each side must include (by card number),
 // for example "Name":{u:5,cr:1,req:{blue:["DX01-T31"],red:["DX01-T34"]}}. Blue = Player 1, Red = Player 2.
 // A scenario with an SCN entry (scenarios.js) carries these on that entry instead: Operation Star One and Operation Ghost Colony do.
