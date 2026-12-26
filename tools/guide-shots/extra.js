@@ -7,7 +7,7 @@ const shot=n=>L.shot(p,'g-'+n);
 const sec=async(n,f)=>{if(only&&only!==n)return;try{await p.goto('http://localhost:8123/');await W(900);await f()}catch(e){console.log('FAIL',n,e.message.split('\n')[0])}};
 await sec('theme',async()=>{await p.click('#mbtn');await W();await p.click('[data-v=dark]');await W(500);await shot('menu-dark');await p.keyboard.press('Escape');await W();await p.evaluate(()=>go('home'));await W();await shot('home-dark');
  await p.click('#mbtn');await W();await p.click('[data-v=light]');await p.keyboard.press('Escape');await W();});
-await sec('logb',async()=>{await p.evaluate(()=>go("log"));await W();await p.selectOption("[name=s]",{label:"Azure Fang"});await top();await shot('logb-1-top');
+await sec('logb',async()=>{await p.evaluate(()=>go("log"));await W();await p.selectOption("[name=s]",{label:"Azure Fang · 3v3"});await top();await shot('logb-1-top');
  await p.selectOption("[name=redp]","Casey");await p.selectOption("[name=redsq]",{label:"Witch from Mercury"});await p.selectOption("[name=bluep]","Jordan");await p.selectOption("[name=bluesq]",{label:"Wing and Wolf"});await W();
  await sc('[name=redp]',-140);await shot('logb-2-red');
  await p.click('text=Tap to mark the cards you play >> nth=0');await W();for(const n of ['Bit Assault','Cold Silence','Interception']){await p.click('text='+n+' >> nth=0');await W(150)}await sc('[name=redsq]',-60);await shot('logb-3-played');

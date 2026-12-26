@@ -65,7 +65,7 @@ function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g
  var lab=function(k){var w=z===k?' · Winner':"";return '<span class="dl '+k+'">'+(k==="red"?"Red":"Blue")+w+'</span>'};
  var sqn=function(s){var q=s.sq&&sqBy(s.sq),r=s.ts&&tsBy(s.ts);return q?esc(q.name):r?esc(r.name):""};
  var h='<p class="bk"><button class="sm" data-a="hback">'+ic("back")+' '+esc(fromLbl("hist","History"))+'</button></p><h2>Game details</h2>'
- +'<section class="card gd"><p class="mute">'+esc([g.d?fd(g.d):"",gtype(g)].filter(Boolean).join(" · "))+(g.s?' · '+scLink(g.s):"")+'</p>'
+ +'<section class="card gd"><p class="mute">'+esc([g.d?fd(g.d):"",gtype(g)].filter(Boolean).join(" · "))+(g.s?' · '+scLink(g.s):"")+(SX.firstOf(g)?' · '+(SX.firstOf(g)==="red"?"Red":"Blue")+' went first':"")+'</p>'
  +'<div class="gdh"><div>'+lab("red")+'<b>'+esc(g.red.p)+'</b><span>'+sqn(g.red)+'</span></div><div class="gdv"><span class="cr">'+sv(g.red.v)+'</span><span class="mute"> – </span><span class="cb">'+sv(g.blue.v)+'</span></div><div class="rt">'+lab("blue")+'<b>'+esc(g.blue.p)+'</b><span>'+sqn(g.blue)+'</span></div></div>'
  +(window.CW&&CW.gHas(g)?'<p class="ccnote">'+WARN+'<span><b>Non-official content:</b> this game used custom cards. It’s left out of Stats unless you include those games there.</span></p>':'')+(z==="draw"?'<p class="mute">Draw</p>':tie?'<p class="mute">Won on the tie-break</p>':"")+(g.note?'<p class="gnote">'+esc(g.note)+'</p>':"")+'</section>'+(window.ST?ST.hist(g):"")
  +seg([["red","Red: "+first(g.red.p),"red"],["blue","Blue: "+first(g.blue.p),"blue"]],c,"hside");
