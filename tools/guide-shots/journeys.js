@@ -28,7 +28,7 @@ module.exports=[
  ['g-five-5-log','Size follows the scenario','Operation Star One sets the game to 5v5 · 5 units + Carrier.'],
  ['g-five-6-red','Required cards','Star One lists the cards each side must include and flags any missing.']]},
 {id:'04-log-game',area:'Log game',title:'Log a game the quick way',lead:'Fill in the result after the game: who played, which squads, which tactics were played and the final VP.',steps:[
- ['g-logb-1-top','New game','Pick the game type, date and scenario.'],
+ ['g-logb-1-top','New game','Pick the game type, date and scenario, and say who went first if you know.'],
  ['g-logb-2-red','Players and squads','Choose each player and their saved squad. Units and tactics fill in.'],
  ['g-logb-3-played','Mark played cards','Open Played and tick the tactics cards each player used.'],
  ['g-logb-4-vp','Enter the VP','Type it in or use + and −. The winner is worked out for you.'],
@@ -73,7 +73,10 @@ module.exports=[
 {id:'09-stats',area:'Stats',title:'See who\'s winning',lead:'Stats are worked out from History, so they are always up to date.',steps:[
  ['stats-1','Open Stats','Totals, Red v Blue wins and each scenario\'s averages.'],
  ['stats-2-player','Pick a player','See only their record and win rate.'],
- ['stats-3-cards','Dig deeper','Opponents, squads, units and tactics cards further down.']]},
+ ['stats-3-cards','Dig deeper','Opponents, squads, units and tactics cards further down.'],
+ ['stats-4-units','Matchups: units','Tap Matchups and pick a unit to see who it does well and badly against.'],
+ ['stats-5-squads','Matchups: squads','Switch to Squads to compare your saved squads the same way.'],
+ ['stats-6-first','Going first','See if going first helps, from games where you answered Who went first?']]},
 {id:'10-tournament',area:'Tournament',title:'Register for a Challenger Cup',lead:'Save your 3 Challenger Cup squads (4 units and 12 tactics each) as one registration, export it, then log each round from it.',steps:[
  ['tour-1-list','Open Tournament','Your registrations, with Valid or Not valid.'],
  ['g-tour-new','New registration','Name it, then fill in 3 squads. A saved squad can be the starting point.'],
