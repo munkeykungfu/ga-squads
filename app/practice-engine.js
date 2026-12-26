@@ -215,10 +215,10 @@ function fall(s,u,src,combat){const c=u.c;u.dy=1;let saved=false;
   if(has(u,"Emergency Escape")&&u.e>0)o.push(abil(s,u,"Emergency Escape",1,()=>9,()=>{saved=true;delete u.dy;u.k="DX01-U09A";u.hp=U[u.k].hp;name(s,u);say(c,"Zeong Transforms into Zeong Head")}));
   if(u.k==="DX01-U01"&&combat&&src.u&&!u.ls&&can(s,c,"DX01-T01"))o.push(crd("DX01-T01",()=>1,()=>{u.ls=1;offer(s,u,[CARDS["DX01-T01"]],{tl:0,t:"Last Shooting"})}));return o});
  delete u.ls;if(saved)return;delete u.dy;const e=1-c,K=U[u.k],p0=u.p;s.kd[e]++;drop(s,u);u.p=-1;u.slow=u.dis=u.fr=0;vp(s,e,K.vp,"defeats "+u.nn);const i=s.u.indexOf(u);s.w.forEach(r=>{if(r.o===i)r.p=-1});u.df=1;
- const duel=B.kp>=0&&src.u&&src.c===e&&[[src.u,u],[u,src.u]].some(([a,b])=>a.k==="DX01-U01"&&a.c===1&&/^DX01-U09/.test(b.k)&&b.c===0);if(duel)vp(s,e,5,"wins the Newtype Duel");
+ if(B.kp>=0&&src.u&&src.c===e&&[[src.u,u],[u,src.u]].some(([a,b])=>a.k==="DX01-U01"&&a.c===1&&/^DX01-U09/.test(b.k)&&b.c===0))vp(s,e,5,"wins the Newtype Duel");
  if(isC(u)){u.p=p0;hulk(s,u);return}
  if(u.rf){u.out=1;u.t=99;u.hp=K.hp;say(c,u.nn+" leaves the game");return}
- u.t+=has(u,"Basic Model")&&!s.nd[c]?1:2;u.q=s.seq++;if(u.k==="DX01-U09A"){/* losing a Newtype Duel stops it Transforming back: it redeploys as the Zeong Head */if(duel)say(c,"Zeong Head lost the Newtype Duel, so it can’t Transform back into Zeong");else{u.k="DX01-U09";name(s,u)}}u.hp=U[u.k].hp}
+ u.t+=has(u,"Basic Model")&&!s.nd[c]?1:2;u.q=s.seq++;if(u.k==="DX01-U09A"){/* Vengeful Echo is a Response, so Newtype Destroyer stops it: it redeploys as the Zeong Head */if(s.nd[c])say(c,"can’t use Vengeful Echo because of Newtype Destroyer, so Zeong Head doesn’t Transform back into Zeong");else{u.k="DX01-U09";name(s,u)}}u.hp=U[u.k].hp}
 // a Carrier is disabled: it stays where it is, never acts again, and in Operation Star One the White Base's crew takes to the launches
 function hulk(s,u){u.wk=u.p;u.p=-1;u.out=1;u.t=99;u.hp=0;say(u.c,u.nn+" is disabled. It stays on the board, and units can still deploy from it");
  if(B.kp>=0&&u.k==="DX01-U06"&&u.c===1){s.ev.push(...B.obj.slice(0,4));say(u.c,"An Evacuation Launch is placed on Objectives 1, 2, 3 and 4",{a:B.obj.slice(0,4),f:u.wk})}}
@@ -660,7 +660,7 @@ function atkVal(s,u,w0,from,h,dir,m,ex,ea){const L=tgts(s,u,w0,from,h,dir,m);if(
  if(u.dis)sure=0;n=Math.max(0,n);sure=Math.min(sure,n);const any=u.dis?0:sure?1:1-Math.pow(1-pc,n),fl=flat(u,f);let v=0;
  for(const t of T){let ph=hitP(s,u,from,t.h,P.cr,P.ac+(ea||0));if(u.dis)ph*=ph;if(rr&&n)ph+=(1-ph)*ph*Math.min(1,rr/Math.max(.5,n*(1-ph)));const D=binom(n-sure,Math.round(ph*100)/100),less=rwsBy(s,t.h,1-c,"EX02-U01A",t.u);if(t.kp){let e=0,k0=0;D.forEach((q,k)=>{const d=k+sure-less+(any>.5?fl:0);if(d>=s.kp)k0+=q;else if(d>0)e+=q*d});v+=kpV(s)*(k0+(1-k0)*e/10*.75);continue}if(!t.u){let p0=0;D.forEach((q,k)=>{if(k+sure<=less)p0+=q});v+=2*(1-p0);continue}
   const x=t.u,K=U[x.k],cb=Math.round(any*(fl+(f.per?Math.min(4,Math.max(sure,n*pc)/any):0)))+(X.dm||0)+arty||0,sh=f.noSh?0:x.sh;let pk=0,ed=0;D.forEach((q,k)=>{let d=Math.max(0,k+sure+cb-less);if(x.fr&&d>=3)d+=3;d-=sh;if(d>=x.hp)pk+=q;else if(d>0)ed+=q*d});
-  if(has(x,"Emergency Escape")&&x.e>0)pk*=.4;v+=pk*(K.vp+(x.rf?.5:2.2)+(B.obj.some(o=>dist(o,x.p)<=1)?1.5:0)+(isC(x)?-1:0)+(B.kp>=0&&((u.k==="DX01-U01"&&/^DX01-U09/.test(x.k))||(/^DX01-U09/.test(u.k)&&x.k==="DX01-U01"))?5:0)+(x.cr!=null?1.3*crV(s):0))+ed/K.hp*K.vp*W0.dmg+(1-pk)*any*((f.slow?.5:0)+(f.dis?1.2:0)+(f.frac&&!x.fr?1.2:0));if(f.cap)B.obj.forEach((o,i)=>{if(dist(o,x.p)<=1&&s.o[i]!==c)v+=objVal(s,i,c)})}
+  if(has(x,"Emergency Escape")&&x.e>0&&!has(u,"Newtype Destroyer"))pk*=.4;v+=pk*(K.vp+(x.rf?.5:2.2)+(B.obj.some(o=>dist(o,x.p)<=1)?1.5:0)+(isC(x)?-1:0)+(B.kp>=0&&((u.k==="DX01-U01"&&/^DX01-U09/.test(x.k))||(/^DX01-U09/.test(u.k)&&x.k==="DX01-U01"))?5:0)+(x.cr!=null?1.3*crV(s):0))+ed/K.hp*K.vp*W0.dmg+(1-pk)*any*((f.slow?.5:0)+(f.dis?1.2:0)+(f.frac&&!x.fr?1.2:0));if(f.cap)B.obj.forEach((o,i)=>{if(dist(o,x.p)<=1&&s.o[i]!==c)v+=objVal(s,i,c)})}
  v+=any*((f.str?1.6:0)+(f.spd?.8:0)+(f.en?W0.en:0)+(f.ripc&&T[0].u&&cnt(T[0].u)?1.1:0));if((f.rip||X.rip)&&T[0].u&&cnt(T[0].u))v+=1.2;if(f.team)v+=2*s.u.filter(q=>q!==u&&q.c===c&&q.p>=0&&dist(q.p,from)<=3).length;
  return v}
 // what the unit could do as its Primary Action from a hex
