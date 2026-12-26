@@ -51,7 +51,7 @@ const sideC=c=>["DX01-U12","DX01-U06"][c],LOCK=k=>CD[k]&&CD[k].scn;
 function why(q,z,c){const n=z.u,star=z.k===STAR,rq=z.req?z.req[["red","blue"][c]]:[];if(q.sz!==n)return "is a "+q.sz+"v"+q.sz+" squad";if(q.u.length!==n||q.t.length!==9||(n===5&&!q.cr))return "not finished";const no=q.u.concat(q.t,n===5?[q.cr]:[]).find(k=>!E.FULL.includes(k));if(no!==undefined)return no?TN(no)+" isn’t in Practice":"has a Card workshop card";
  if(new Set(q.t).size<9)return "has the same tactics card twice";const tw=q.u.find((k,i)=>q.u.indexOf(k)!==i&&!CD[k].tr.includes("Mass Produced"));if(tw)return "has "+NM[tw]+" twice";
  if(star){const m=rq.find(k=>!q.t.includes(k));if(m)return SIDE[c]+" must include "+TN(m);if(q.cr!==sideC(c))return SIDE[c]+" must use the "+NM[sideC(c)]}const lk=q.t.find(k=>LOCK(k)&&!rq.includes(k));if(lk)return TN(lk)+(star?" is for the other side":" is only for Operation Star One");
- const tr=new Set(q.u.flatMap(k=>CD[k].tr)),b=q.t.find(k=>!rq.includes(k)&&(E.owner(k)?!q.u.includes(E.owner(k)):CD[k].tr&&!CD[k].tr.some(t=>tr.has(t))));return b?TN(b)+" needs a unit you don’t have":""}
+ const tr=new Set((n===5?[...q.u,q.cr]:q.u).flatMap(k=>CD[k].tr)),b=q.t.find(k=>!rq.includes(k)&&(E.owner(k)?!q.u.includes(E.owner(k)):CD[k].tr&&!CD[k].tr.some(t=>tr.has(t))));return b?TN(b)+" needs a unit you don’t have":""}
 // the recommended Star One squads for any other 5v5 scenario: their three Star One cards swapped for others from the same set
 const SWAP=[["rec-oso-blue","p5-blue","DX01 Earth Federation",["DX01-T06","DX01-T08","DX01-T09"]],["rec-oso-red","p5-red","DX01 Zeon",["DX01-T21","DX01-T25","DX01-T26"]]];
 const mapOf=k=>MAP3.find(x=>x.k===k)||MAP3.find(x=>x.u===(k==="rand5"?5:3)),is5=()=>mapOf(set.mk).u===5,qk=k=>k+(is5()?"5":"");

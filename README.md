@@ -573,7 +573,7 @@ For the app's owner, an **Inbox** appears in the menu (with a count of new repor
 - Exactly **3 units** and **9 tactics cards**. There are no points.
 - A unit can only be in a squad once, **unless it's Mass Produced**. Mass Produced units can be repeated. Units are compared by card number, so the three Gundams (ST01-U01, PA01-U01, DX01-U01) are different units.
 - Each tactics card can only be in a squad once (by name, so a reprint in another set counts as the same card).
-- A tactics card with a **trait** needs at least one unit in the squad with that trait.
+- A tactics card with a **trait** needs at least one unit in the squad with that trait. In 5v5, the Carrier counts too (White Base is Earth Federation, Musai is Zeon).
 - **Operation Star One** tactics cards can only be used in games on that scenario.
 - **Custom cards** only when **Allow custom cards** is on, and the squad is marked non-official.
 - With **Build squads from my collection** on, only cards you own (this doesn't apply in Log game).
