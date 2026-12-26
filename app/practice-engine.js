@@ -414,7 +414,8 @@ export function attack(s,u,w0,h,dir,o){o=o||{};const m=occ(s),c=u.c,e=1-c,w=eff(
  if(u.p<0)return crit;
  if(f.dash){const r=reach(s,u,u.p,dashN(u,s),occ(s)),x=ask(s,c,{k:"hex",o:r,skip:1,t:"Zaku Bazooka: Dash at Timeline 0"},()=>bestHex(s,u,r,1));if(x!=null&&x>=0){rush(s,u,x,"Dashes at Timeline 0",dashN(u,s))}}
  if(f.mv&&crit&&u.p>=0)roam(s,u,2,"Crit: Move up to 2",{noEng:1});
- if(f.rep&&crit&&!o.rep&&u.p>=0){const t=T[0];if(t.g?s.g[e].includes(t.h):pos(t)>=0){say(c,"crit: repeats the attack at Timeline 0");attack(s,u,w0,pos(t),dir,{tl:0,rep:1})}}
+ if(f.rep&&crit&&o.rep)say(c,"crit on the repeat attack: it can’t repeat again");
+ if(f.rep&&crit&&!o.rep&&u.p>=0){const t=T[0];if(t.g?s.g[e].includes(t.h):pos(t)>=0){say(c,"crit: repeats the attack once, at Timeline 0");attack(s,u,w0,pos(t),dir,{tl:0,rep:1})}}
  return crit}
 export const adj=(s,u)=>{const m=occ(s);return u.p<0?[]:(isC(u)?[...new Set(hexes(u).flatMap(h=>B.nb[h]))]:B.nb[u.p]).filter(h=>{const o=m.get(h);return o&&o.c!==u.c&&!o.b})};
 const adjU=(s,u)=>adj(s,u).filter(h=>at(s,h));
