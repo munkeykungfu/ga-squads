@@ -74,7 +74,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **Roll dice**: a quick D10 roller, and an attack roller that works out hits, crits, damage and effects for you.
 - **Test draw** a saved squad's tactics deck to see what a starting hand looks like.
 - **History** of every game, which you can filter, open for the full details with card pictures, edit or delete.
-- **Stats**: win rates by player and squad, most-used units and cards, the tactics cards that get played most, and scenario averages. Filter by game type or by one player.
+- **Stats**: win rates by player and squad, most-used units and cards, the tactics cards that get played most, and scenario averages. **Matchups** shows who each unit and squad does well and badly against, and **Going first** shows if the first player wins more. Filter by game type or by one player.
 - **Challenger Cup registrations**: register 3 tournament squads (4 units and 12 tactics each), with all the cross-squad rules checked. Any tournament squad can also be cut down to a 3 + 9 squad for Friendly games.
 - **Card library**: every unit, tactics card and token, with sharp images you can zoom, the unit's rules side and model photo, the full card text and the attack area of Special range weapons.
 - **Collection**: tick off which sets you own and, if you like, build squads only from cards you have.
@@ -258,7 +258,7 @@ Record a game as you play or straight after.
 Step by step: [Log a game](#log-a-game-with-a-tactics-hand-and-the-score-tracker).
 
 1. **Game type**: **Friendly** for casual games, or **Challenger Cup** for a tournament game. For a Challenger Cup game, also choose the **Round** (Round 1, 2 or 3, Top 8, Top 4 or Final).
-2. **Date** (today is filled in) and **Scenario** (you must pick one). Once you pick a scenario, its scoring appears underneath, and **Scenario details** opens the full map and rules. **How the winner is decided** opens to show the tie-break rule for this game type.
+2. **Date** (today is filled in) and **Scenario** (you must pick one). Once you pick a scenario, its scoring appears underneath, and **Scenario details** opens the full map and rules. **How the winner is decided** opens to show the tie-break rule for this game type. **Who went first?** (Red, Blue or Not sure) is optional and feeds Stats > Going first.
 3. For each side, **Red player** and **Blue player**:
    - **Player**: pick a name, or **Add new player…** to type a new one. New names are remembered for next time.
    - **VP**: next to the player's colour. Type the score (numbers only) or use the **−** and **+** buttons. Or switch **VP** to **Score tracker** and the app adds up the score as you play (see below).
@@ -406,7 +406,9 @@ For **Challenger Cup** events, where you register 3 squads up front.
 
 <img src="docs/screenshots/stats-1.jpg" width="240" alt="Stats tab"> <img src="docs/screenshots/stats-2-player.jpg" width="240" alt="Stats for one player">
 
-Filter by **Game type** and by **Player**, then see:
+The switch at the top has three views: **Overview**, **Matchups** and **Going first**. Filter any of them by **Game type** and by **Player**.
+
+**Overview** shows:
 
 - **Totals**: games logged, number of players, average VP per player, and the most played scenario. A bar shows how often Red and Blue have won.
 - **Scenarios**: games played, average VP per player, average winning VP and average winning margin for each.
@@ -419,6 +421,12 @@ Filter by **Game type** and by **Player**, then see:
 Games with custom cards are left out unless you turn on **Include games with custom cards**.
 
 **Picking a player** shows only their games. The top shows their record (won, lost, drawn) and win percentage, **Opponents** replaces Players and shows how they've done against each person, and units, cards, squads and VP count only that player's side of each game.
+
+<img src="docs/screenshots/stats-4-units.jpg" width="240" alt="Matchups for one unit"> <img src="docs/screenshots/stats-5-squads.jpg" width="240" alt="Matchups for one squad"> <img src="docs/screenshots/stats-6-first.jpg" width="240" alt="Going first">
+
+**Matchups**: switch between **Units** and **Squads** and pick one. **Does well against** lists what it has beaten in 60% or more of games, **Struggles against** 40% or less, and **About even** the rest. A pairing needs 3 games with a winner to be listed; the others are under **Not enough games yet**. Draws are shown but not counted in the percentage. A win counts for the whole squad, not for what one unit did, and games with the same unit or squad on both sides are left out. Squads only counts games where both players used a saved squad. Tap a unit's picture to open its card.
+
+**Going first**: how often the player who went first won, with the likely range for that many games, and the same by scenario and by player. Pick a player to compare their games going first and second. Only games that say who went first count. To add it to an older game, open it in History and tap **Edit game**.
 
 ### Scenarios
 
@@ -662,6 +670,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       nav.js             back button handling, update bar and app version
       ui.js              side menu, theme, Home, game details, squad and registration views, card picker, test draw
       feedback.js        Report a bug / Suggest a feature, My reports, the owner's Inbox and the page footer link
+      stats.js           Stats: Matchups and Going first, and Who went first? on Log game
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
       practice.js        Practice v AI page (loaded when it is opened; being tested, only the owner and chosen testers see it)

@@ -18,7 +18,11 @@ if(!only||only=='rules'){await p.evaluate(()=>go("rules"));await L.shot(p,'rules
 
 if(!only||only=='stats'){await p.evaluate(()=>go("stats"));await L.shot(p,'stats-1');
  await p.selectOption('#spf','Alex');await W();await L.shot(p,'stats-2-player');
- await p.evaluate(()=>scrollTo(0,900));await L.shot(p,'stats-3-cards');await p.selectOption('#spf',{index:0});}
+ await p.evaluate(()=>scrollTo(0,900));await L.shot(p,'stats-3-cards');await p.selectOption('#spf',{index:0});
+ const mg=require('./more-games.js')(require('./seed.js'));await p.evaluate(g=>{S.games=g;go("stats")},mg);
+ await p.click('[data-a=sxt][data-v=m]');await p.selectOption('#sxp','Gundam (RX-78-2) [DX01-U01]');await W();await L.shot(p,'stats-4-units');
+ await p.click('[data-a=sxk][data-v=s]');await p.selectOption('#sxp','sqfv');await W();await L.shot(p,'stats-5-squads');
+ await p.click('[data-a=sxt][data-v=f]');await W();await L.shot(p,'stats-6-first');await p.reload();await W(1200);}
 if(!only||only=='tour'){await p.evaluate(()=>go("tour"));await L.shot(p,'tour-1-list');
  await p.click('[data-a=tsview]');await W();await L.shot(p,'tour-2-view');
  await p.evaluate(()=>go("log"));await p.selectOption('[name=fmt]','cc');await W();
