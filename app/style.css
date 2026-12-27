@@ -345,6 +345,8 @@ h3{margin-top:14px}
 .sqi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
 .sqi:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
 .sqa{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}.sqa .sm{min-height:40px;padding:6px 12px}
+/* phones: two even rows of three; built-in squads have four buttons, in one row */
+@media(max-width:480px){.sqa:has([data-a=skopen]) .sm{flex:1 1 30%}.sqrec .sqa:has([data-a=skopen]) .sm{flex:1 1 auto}}
 @media(max-width:380px){.sqa{gap:5px}.sqa .sm{padding:6px 8px}}
 .sqc .gnote{margin:0 12px 12px}
 /* full-screen picker */
