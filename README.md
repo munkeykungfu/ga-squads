@@ -680,7 +680,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       feedback.js        Report a bug / Suggest a feature, My reports, the owner's Inbox and the page footer link
       sharegame.js       send a logged game as a code, link or QR code, and import one
       share.js           squad and tournament list codes, the share and import boxes, links into the app
-      events.js          Events page, only shown to the owner: players, squad QR scanning, table scenarios, pairings, results and standings (EVX = the pairing and standings maths, no page code)
+      events.js          Events page, only shown to the owner: players, squad QR scanning, table scenarios, pairings, results, standings, the standings picture and the report PDF (EVX = the pairing and standings maths, no page code)
       stats.js           Stats: Matchups and Going first, and Who went first? on Log game
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
