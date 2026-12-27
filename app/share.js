@@ -5,7 +5,7 @@
 // Card workshop custom cards (HB-…) and cards this phone doesn't know yet come in as empty slots.
 // Tournament lists (3 squads of 4 + 12, tour.js): GAT1-cc_<list name>_<squad name>_<units>_<tactics> for each squad.
 // To keep the QR code small, cards are sorted by number and a card number drops its set when it's the same as the card before it: DX01-U01.U02.U03.
-// Link: the app's address + #sq=<code> (squad) or #ts=<code> (tournament list). Loaded after pdf.js and before app.js; lib/qrcode.min.js loads on first use.
+// Link: the app's address + #sq=<code> (squad), #ts=<code> (tournament list) or #gm=<code> (a logged game, sharegame.js). Loaded after pdf.js and before app.js; lib/qrcode.min.js loads on first use.
 var SH=(function(){
 var RX=/GA1-([35])_([A-Z0-9.+-]*)_([A-Z0-9.-]*)_([A-Za-z0-9%+_-]*)/i,UK=/\[([A-Z0-9]+-U\d+A?)\]$/,TK=/\(([A-Z0-9]+-T\d+)\)$/;
 var RXT=/GAT1-(cc)_([A-Za-z0-9%+-]*)((?:_[A-Za-z0-9%+-]*_[A-Z0-9.-]*_[A-Z0-9.-]*){1,3})/i;
@@ -74,6 +74,13 @@ function open(q){var e=encode(q),url=link(e.code);job={title:q.name,text:q.name+
   +qrBox("squad")
   +'<p class="mute">The other player opens the link or scans the QR code, or taps <b>Import squad</b> on their Squads page and pastes the code.</p>');
  qr(url)}
+// the same share box for a logged game (sharegame.js): j = {title,text,code,url}
+function show(j,head,html,label,what,how){job=j;
+ dlg(head,'<div class="gh"><strong>'+head+'</strong><button class="sm" data-a="lbx">Close</button></div>'+html
+  +'<label>'+label+'<textarea id="shc" class="shcode" readonly rows="5">'+esc(j.code)+'</textarea></label>'
+  +'<p class="acts"><button class="go" data-a="shcp">Copy code</button> '+(navigator.share?'<button class="go" data-a="shsh">Share link</button> ':'')+'<button class="sm" data-a="shcl">Copy link</button></p>'
+  +'<p id="shst" role="status" class="mute"></p>'+qrBox(what)+'<p class="mute">'+how+'</p>');
+ qr(j.url,true)}
 function qrBox(what){return '<button type="button" class="shqr" id="shqr" data-a="shfull" aria-label="QR code of the '+what+' link. Tap to make it full screen"><span class="mute">Making QR code…</span></button>'
   +'<p class="mute shcap">Scan with a phone camera to open this '+what+' in GA SQUADS. Tap the QR code to make it full screen.</p>'}
 function openTs(r){var e=encodeTs(r),url=link(e.code,"ts"),ok=tsOk(r);
@@ -101,10 +108,10 @@ function share(){if(!job)return;navigator.share({title:job.title,text:job.text,u
 
 // ---------- import ----------
 function box(){got=null;
- dlg("Import",'<div class="gh"><strong>Import a squad or tournament list</strong><button class="sm" data-a="lbx">Close</button></div>'
-  +'<label>Paste a squad code, tournament list code or link<textarea id="shin" class="shcode" rows="4" placeholder="GA1-3_… or GAT1-cc_…"></textarea></label>'
+ dlg("Import",'<div class="gh"><strong>Import</strong><button class="sm" data-a="lbx">Close</button></div>'
+  +'<label>Paste a code or link<textarea id="shin" class="shcode" rows="4" placeholder="GA1-…, GAT1-… or GAG1-…"></textarea></label>'
   +'<p class="acts"><button class="go" data-a="shck">Check code</button></p><p id="shst" role="status"></p>'
-  +'<p class="mute">You can paste a whole message. The app finds the code in it. A squad code (GA1-…) becomes a squad and a tournament list code (GAT1-…) becomes a tournament list. Ask the other player to tap <b>Share code</b> on their squad or tournament list.</p>');
+  +'<p class="mute">You can paste a whole message. The app finds the code in it. A squad code (GA1-…) becomes a squad, a tournament list code (GAT1-…) becomes a tournament list, and a game code (GAG1-…) goes in your History. Ask the other player to tap <b>Share code</b> on their squad or tournament list, or <b>Send to opponent</b> on the game.</p>');
  var i=$("#shin");if(i)i.focus()}
 function slot(n,cls,what){return n?UI.thumb(n,cls):'<span class="'+cls+' noimg shmiss">Missing<br>'+esc(what)+'</span>'}
 function grid(list,cls,cols,what){return '<div class="vg c'+cols+'">'+list.map(function(n){return '<span class="uc">'+slot(n,cls,what)+'<span>'+esc(n?cname(n):"Empty slot")+'</span></span>'}).join("")+'</div>'}
@@ -121,7 +128,7 @@ function preview(d){got=d;var gaps=d.miss.length||d.short,sz=d.sz;
   +'<p class="acts"><button class="go" data-a="shsave">'+(gaps?"Save and fill gaps":"Save to my squads")+'</button> <button class="sm" data-a="lbx">Cancel</button></p>')}
 function pl(n,w){return n+" "+w+(n===1?"":"s")}
 function pad(a,n){a=a.slice();while(a.length<n)a.push("");return a}
-function check(){var v=($("#shin")||{}).value,dt=decodeTs(v);if(dt)return previewTs(dt);var d=decode(($("#shin")||{}).value);if(!d)return status("This doesn’t look like a full squad code. Copy the whole code or link and try again.");preview(d)}
+function check(){var v=($("#shin")||{}).value;if(SG.is(v)){var gm=SG.decode(v);return gm?SG.preview(gm):status("This game code is cut off or has a mistake in it. Copy the whole code or link and try again.")}var dt=decodeTs(v);if(dt)return previewTs(dt);var d=decode(($("#shin")||{}).value);if(!d)return status("This doesn’t look like a full code. Copy the whole code or link and try again.");preview(d)}
 function keep(){var d=got;if(!d)return;var nm=(($("#shn")||{}).value||"").trim()||d.name;
  var q={id:ago()+"i",name:nm,u:d.u.filter(Boolean),t:d.t.filter(Boolean),note:"",m:now()};
  if(d.sz===5)q.sz=5;if(d.cr)q.cr=d.cr;
@@ -149,9 +156,9 @@ function keepTs(){var d=got;if(!d||!d.regs)return;var nm=(($("#shn")||{}).value|
 function full(){var b=$("#shqr");if(b)b.classList.toggle("full")}
 
 // ---------- links: GA SQUADS opened at …#sq=<code> ----------
-function fromLink(){var h=location.hash||"";if(!/^#(sq|ts)=/i.test(h))return;var c=h.slice(4);try{c=decodeURIComponent(c)}catch(e){}
+function fromLink(){var h=location.hash||"";if(!/^#(sq|ts|gm)=/i.test(h))return;var c=h.slice(4);try{c=decodeURIComponent(c)}catch(e){}
  try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}
- var dt=decodeTs(c),d=!dt&&decode(c);if(dt)previewTs(dt);else if(d)preview(d);else{box();var i=$("#shin");if(i)i.value=c;status("This link’s code looks cut off. Ask for the link again.")}}
+ var gm=SG.decode(c);if(gm)return SG.preview(gm);var dt=decodeTs(c),d=!dt&&decode(c);if(dt)previewTs(dt);else if(d)preview(d);else{box();var i=$("#shin");if(i)i.value=c;status("This link’s code looks cut off. Ask for the link again.")}}
 document.addEventListener("DOMContentLoaded",function(){setTimeout(fromLink,0)});
 window.addEventListener("hashchange",fromLink);
 
@@ -167,4 +174,4 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="shsavets")keepTs();
  if(a==="shfull")full()});
 
-return{encode:encode,decode:decode,encodeTs:encodeTs,decodeTs:decodeTs,link:link,open:open,openTs:openTs,box:box}})();
+return{encode:encode,decode:decode,encodeTs:encodeTs,decodeTs:decodeTs,link:link,open:open,openTs:openTs,box:box,show:show,x:{nmEnc:nmEnc,nmDec:nmDec,uKey:uKey,tKey:tKey,maps:maps}}})();

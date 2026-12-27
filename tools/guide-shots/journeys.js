@@ -64,12 +64,16 @@ module.exports=[
  ['g-dice-9-result','Roll the attack','Damage taken, how it was worked out, and the effects with card symbols.'],
  ['g-dice-11-pick','Set dice to Crit','Tap Newtype Reflexes or Permet Burst, then tap the dice to change.'],
  ['g-dice-12-after','Updated result','Damage and crit effects update. Nothing is saved to your game.']]},
-{id:'08-history',area:'History',title:'Find and fix a past game',lead:'Every saved game lives in History. Filter it, open a game to see both sides, and edit anything you got wrong.',steps:[
+{id:'08-history',area:'History',title:'Find and fix a past game',lead:'Every saved game lives in History. Filter it, open a game to see both sides, and edit anything you got wrong. Send a game to your opponent so only one of you has to log it.',steps:[
  ['history-1-list','Open History','Newest games first, with the score.'],
  ['g-hist-1-filter','Filter','By game type, player or squad.'],
  ['g-hist-2-game','Open a game','Score, scenario, notes and each side\'s squad.'],
  ['g-hist-3-blue','Switch sides','Red and Blue tabs show which cards were played.'],
- ['g-hist-4-edit','Edit game','Fix the date, scenario, squads or VP and save again.']]},
+ ['g-hist-4-edit','Edit game','Fix the date, scenario, squads or VP and save again.'],
+ ['game-1-send','Send it to your opponent','At the bottom of the game, tap Send to opponent. Show the QR code, or copy the code or link.','You'],
+ ['game-2-paste','Import game','The other player scans the QR code or opens the link. Or they tap Import game on History and paste the code or the whole message.','Other player'],
+ ['game-3-preview','Check the names','Choose the names they use for each player, so their stats stay together.','Other player'],
+ ['game-4-saved','Save to History','The game is in their History and Stats too. Only one of you had to log it.','Other player']]},
 {id:'09-stats',area:'Stats',title:'See who\'s winning',lead:'Stats are worked out from History, so they are always up to date.',steps:[
  ['stats-1','Open Stats','Totals, Red v Blue wins and each scenario\'s averages.'],
  ['stats-2-player','Pick a player','See only their record and win rate.'],
