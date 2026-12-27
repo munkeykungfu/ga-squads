@@ -124,9 +124,9 @@ function sharp(any){if(!job)return;var n=($("#pdfn")||{}).value||"",st=$("#pdfst
 // keep the finished PDF in the app's own cache, so sw.js can hand it out at export/<name>.pdf:
 // a blob: link opens as a blank page from the installed app on Android, a real address works
 function sw(){return!!(window.caches&&navigator.serviceWorker&&navigator.serviceWorker.controller)}
-function stash(o){o.url="";if(!sw())return Promise.resolve();var url="export/"+encodeURIComponent(o.f);
+function stash(o,ty){o.url="";if(!sw())return Promise.resolve();var url="export/"+encodeURIComponent(o.f);
  return caches.open("ga-export").then(function(c){return c.keys().then(function(k){return Promise.all(k.map(function(x){return c.delete(x)}))}).then(function(){
-  return c.put(new Request(url),new Response(o.b,{headers:{"Content-Type":"application/pdf","Content-Length":String(o.b.size)}}))})}).then(function(){o.url=url}).catch(function(){})}
+  return c.put(new Request(url),new Response(o.b,{headers:{"Content-Type":ty||"application/pdf","Content-Length":String(o.b.size)}}))})}).then(function(){o.url=url}).catch(function(){})}
 function msg(t){var st=$("#pdfst");if(st)st.textContent=t}
 function share(){if(!out)return;var f=new File([out.b],out.f,{type:"application/pdf"});
  if(navigator.canShare&&!navigator.canShare({files:[f]}))return msg("This phone can’t share the file from here. Use Open PDF instead.");
@@ -148,4 +148,4 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="pdfsh")share();
  if(a==="pdfdl")save();
  if(a==="pdfop")view()});
-return{build:build,layout:layout,title:title,warning:warning,FW:FW,FH:FH,fromSquad:fromSquad,fromReg:fromReg}})();
+return{lib:lib,txt:t,stash:stash,build:build,layout:layout,title:title,warning:warning,FW:FW,FH:FH,fromSquad:fromSquad,fromReg:fromReg}})();

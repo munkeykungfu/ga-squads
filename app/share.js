@@ -174,4 +174,4 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="shsavets")keepTs();
  if(a==="shfull")full()});
 
-return{encode:encode,decode:decode,encodeTs:encodeTs,decodeTs:decodeTs,link:link,open:open,openTs:openTs,box:box,show:show,x:{nmEnc:nmEnc,nmDec:nmDec,uKey:uKey,tKey:tKey,maps:maps}}})();
+return{encode:encode,decode:decode,encodeTs:encodeTs,decodeTs:decodeTs,link:link,open:open,openTs:openTs,box:box,show:show,x:{nmEnc:nmEnc,nmDec:nmDec,uKey:uKey,tKey:tKey,maps:maps,find:find}}})();

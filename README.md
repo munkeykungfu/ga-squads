@@ -680,6 +680,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       feedback.js        Report a bug / Suggest a feature, My reports, the owner's Inbox and the page footer link
       sharegame.js       send a logged game as a code, link or QR code, and import one
       share.js           squad and tournament list codes, the share and import boxes, links into the app
+      events.js          Events page, only shown to the owner: players, squad QR scanning, table scenarios, pairings, results and standings (EVX = the pairing and standings maths, no page code)
       stats.js           Stats: Matchups and Going first, and Who went first? on Log game
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
@@ -708,10 +709,11 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       sw.js              service worker: offline cache
       manifest.webmanifest, icons/
       img/               small card images, scenario maps and sheets, 3D map boards (img/scn3d/), rulebook diagrams (img/rules/, img/rules-extra/)
-      lib/               jsPDF, three.js (both MIT licence)
+      lib/               jsPDF, three.js (both MIT licence), jsQR (Apache 2.0, reads QR codes on phones whose browser can't)
     src/sync-src.js      source for app/sync.js
     tools/               scripts that rebuild app/rules.js, app/qa.js and app/img/rules/
     tools/practice-test.mjs  checks for Practice v AI: a test per rule, card and scenario, then whole games ("maps 40" = 40 games on every scenario, "maps 40 1 operation-star-one" = on one, "rates 60" = win rates between levels, "mix 200" = mixed squads, "mixrates 40" = win rates with mixed squads)
+    tools/events-test.js  checks for the Events page's pairings, byes, tiebreaks and table scenarios over random events
     tools/map3d/         scripts that rebuild app/map3d-data.js and app/img/scn3d/
     firestore.rules      Firestore security rules (pasted into the Firebase console)
     docs/screenshots/    pictures for this README
@@ -720,8 +722,8 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
 - The card picker fills in the hidden form fields so the rule checks in `app.js` and `tour.js` still apply.
 - Sharp card images are loaded from Bandai's site and cached by the service worker.
 - `sw.js` caches the app for offline use and serves it from the phone first. Bump `V` in it whenever you change files in `app/`; the `Publish app` workflow also stamps the cache name with the commit so every publish reaches phones.
-- Data lives in `localStorage` (key `gat1`): the collection in `S.col`, custom cards in `S.cc`. Custom card pictures are in IndexedDB (`ga-cc`) and are never synced. A Log game in progress (form, hands and score tracker) is kept in `ga-hand`. Score tracker games save the tracker's event log as `g.tk` and each side's breakdown as `side.sc` ({u, g, o:[phase 1, phase 2], x, k:[[unit, times defeated]]}).
-- Reports this phone has sent are listed in `ga-reps` (id, status, reply); reports waiting for a connection, pictures included, are in `ga-rq`.
+- Data lives in `localStorage` (key `gat1`): the collection in `S.col`, custom cards in `S.cc`, events in `S.ev` (the format is described at the top of `events.js`; squads are kept as share codes). Custom card pictures are in IndexedDB (`ga-cc`) and are never synced. A Log game in progress (form, hands and score tracker) is kept in `ga-hand`. Score tracker games save the tracker's event log as `g.tk` and each side's breakdown as `side.sc` ({u, g, o:[phase 1, phase 2], x, k:[[unit, times defeated]]}).
+- Reports this phone has sent are listed in `ga-reps` (id, status, reply); reports waiting for a connection, pictures included, are in `ga-rq`. `ga-own` holds the owner's User UID once the online check has said yes, so Events still opens at a venue with no signal; it is cleared on sign-out.
 - Run the scripts in `tools/` from the repo root.
 
 ### Updating the rules and Q&A
@@ -749,6 +751,6 @@ Google sign-in keeps a copy of everything in Firebase (Firestore, free plan), on
 
 Reports go to Firestore too (no sign-in needed): `reports/{id}` holds the text and app details, and each shrunk JPEG picture is its own document at `reports/{id}/pics/{0-2}`, so everything stays on the free Spark plan (Firebase Storage needs the paid Blaze plan). The id is 20 random characters made on the phone; the sender reads their report back by id, while listing, status changes and replies are only for owners. The rules in `firestore.rules` check every field and size.
 
-To make yourself the owner (shows the Inbox): sign in to the app once with your Google account, find your **User UID** in the Firebase console under Authentication > Users, then in Firestore create a collection `admins` with a document whose id is that UID (no fields needed). Publish the rules from `firestore.rules` first.
+To make yourself the owner (shows the Inbox and the Events page): sign in to the app once with your Google account, find your **User UID** in the Firebase console under Authentication > Users, then in Firestore create a collection `admins` with a document whose id is that UID (no fields needed). Publish the rules from `firestore.rules` first.
 
-To let someone else open a page that is still being tested (Practice v AI), do the same in a collection called `testers`: a document whose id is their User UID, with no fields needed. It opens only the test page, not the Inbox. Delete the document to take it away again.
+To let someone else open a page that is still being tested (Practice v AI), do the same in a collection called `testers`: a document whose id is their User UID, with no fields needed. It opens only the test page, not the Inbox or Events. Delete the document to take it away again.

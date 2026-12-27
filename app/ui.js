@@ -9,7 +9,7 @@ var hv="",hside="red",homeT="recent",sqv="",tsv="";
 // presses that button). Opening the detail from its own list, or choosing a tab, forgets it.
 var FROM={};
 function fromSnap(){var l={home:"Home",log:"Log game",hist:hv?"Game details":"History",sq:sqv?"Squad":"Squads",tour:tsv?"Tournament list":"Tournament",stats:"Stats",
- scn:scv?"Scenario":"Scenarios",db:"Cards",rules:"Rules",col:"Collection",cw:"Card workshop",lib:"Backup and lists",fb:"Report",fbm:"My reports",fbi:"Inbox",guide:"User guide",dice:"Dice",prac:"Practice"}[tab]||"Back";
+ scn:scv?"Scenario":"Scenarios",db:"Cards",rules:"Rules",col:"Collection",cw:"Card workshop",lib:"Backup and lists",fb:"Report",fbm:"My reports",fbi:"Inbox",guide:"User guide",dice:"Dice",prac:"Practice",ev:"Event"}[tab]||"Back";
  return{t:tab,l:l,hv:hv,hside:hside,sqv:sqv,tsv:tsv,scv:scv,y:window.scrollY||0}}
 function fromLbl(k,def){return FROM[k]?FROM[k].l:def}
 // returns true when it went back to the page noted for view k
@@ -226,6 +226,6 @@ document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(P)
 window.addEventListener("popstate",function(){if(P)close()});
 if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintTheme)}catch(e){}
 
-return{shuffle:shuffle,home:home,detail:detail,sqView:sqView,tsView:tsView,row:row,prow:prow,plrow:plrow,thumb:thumb,key:key,ic:ic,paint:paint,fd:fd,
+return{shuffle:shuffle,home:home,detail:detail,sqView:sqView,tsView:tsView,row:row,prow:prow,plrow:plrow,thumb:thumb,key:key,ic:ic,paint:paint,fd:fd,seg:seg,rnd:rnd,
  after:function(){paint();paintTheme();document.body.dataset.tab=tab;if(P&&!$("#pk"))P=null}};
 })();
