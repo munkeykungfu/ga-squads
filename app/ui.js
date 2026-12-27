@@ -146,7 +146,7 @@ function paint(){paintPl();document.querySelectorAll(".pkrow").forEach(function(
 
 // ---------- full-screen picker ----------
 // order of the tactics cards while building a squad, kept on this phone. Same choices and groups as the squad card (squadcard.js)
-var tso="trait",GN={trait:["Signature","Trait","Generic"],type:["Attack","Command","Response"]};try{tso=localStorage.getItem("ga-pick-sort")||tso}catch(e){}if(tso!=="type"&&tso!=="az")tso="trait";
+var tso="trait",GN={trait:["Signature","Trait locked","Generic"],type:["Attack","Command","Response"]};try{tso=localStorage.getItem("ga-pick-sort")||tso}catch(e){}if(tso!=="type"&&tso!=="az")tso="trait";
 function tSort(L,get){return L.map(function(e){return{e:e,x:SQK.info(get(e))}}).sort(function(a,b){return SQK.sorter(tso)(a.x,b.x)}).map(function(z){z.e.g=SQK.group(tso,z.x);return z.e})}
 var P=null;
 function els(){var f=document.getElementById(P.f);if(!f)return[];var r=f.querySelector('.pkrow[data-p="'+P.p+'"][data-k="'+P.k+'"]');if(r)P.n=+r.dataset.n; // fewer slots once extra cards are taken out
