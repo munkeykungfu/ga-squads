@@ -15,7 +15,16 @@ function tkey(k){for(var i=0;i<SEEDT.length;i++)if(SEEDT[i].slice(-k.length-2)==
 function ukey(k){for(var i=0;i<SEED.length;i++)if(upk(SEED[i])===k)return SEED[i];return""}
 function qsz(q){return q&&q.sz===5?5:3}
 function scnTag(n){var z=scnSz(n),x=scnX(n);return z?'<i class="szt'+(z===5?" s5":"")+'">'+z+"v"+z+(x&&x.cr?" + Carrier":"")+'</i>':""}
-function szTag(q){return qsz(q)===5?'<i class="szt s5">5v5'+(q.cr?" + Carrier":"")+'</i>':'<i class="szt">3v3</i>'}
+// A saved 3v3 squad is 3 + 9, or 4 + 12 (x4:1): 4 units and 12 tactics cards, cut to 3 + 9 for each game. Log game shows a 4 + 12 squad
+// as the same tick boxes as a tournament squad (poolReg in tour.js): untick 1 unit and 3 tactics cards.
+function q12(q){return!!q&&q.x4===1&&q.sz!==5}
+function x4f(){var f=$("#sf"),e=f&&f.elements.sqx4;return!!e&&e.value==="1"&&fsz("sq")===3}
+function uN(c){return c==="sq"&&x4f()?4:fsz(c)}   // units this side needs
+function tN(c){return c==="sq"&&x4f()?12:9}       // tactics cards this side needs
+function tS(c){return c==="sq"?12:9}              // tactics slots in the form
+// squad editor, 4 + 12 chosen: a tournament squad fills the whole squad instead of showing tick boxes
+function x4Fill(){var f=$("#sf"),q=x4f()&&poolReg("sq");if(!q)return;fillSide(f,"sq",q.u,q.t,"");f.elements.sqts.value="";refreshPool("sq")}
+function szTag(q){return q12(q)?'<i class="szt">3v3 · 4+12</i>':qsz(q)===5?'<i class="szt s5">5v5'+(q.cr?" + Carrier":"")+'</i>':'<i class="szt">3v3</i>'}
 
 // Built-in squads every user sees, signed in or not. They are not saved data, so sync can't remove them. Copy makes an editable one.
 // From the Operation Star One scenario book. The book lists Zeonic Devotion as DX01-T27; the card itself is DX01-T24.
@@ -42,16 +51,22 @@ function carOpts(){return S.lib.u.concat(window.CW?CW.us():[]).filter(isCar)}
 function carSlot(f,c){return '<div class="crw" id="crw-'+c+'" hidden>'+UI.prow(f,c,"cr",1,"Carrier",f==="sf"?1:0)+'</div>'}
 function carSel(c){return '<fieldset class="crf"><legend>Carrier</legend><div class="ur">'+sel(c+"cr0",carOpts(),"Carrier")+'</div></fieldset>'}
 function crOf(f,c){var s=f.elements[c+"cr0"];return s&&s.value||""}
-function szSeg(v){return '<div class="szw"><p class="szl">Game size</p><input type="hidden" name="sqsz" value="'+v+'"><div class="segc" role="group" aria-label="Game size"><button type="button" data-a="sqsz" data-v="3" aria-pressed="'+(v!==5)+'">3v3 · 3 units</button><button type="button" data-a="sqsz" data-v="5" aria-pressed="'+(v===5)+'">5v5 · 5 units + Carrier</button></div><p class="mute szh">The scenario sets the size. Both use 9 tactics cards.'+(v===5?' A 5v5 squad also needs a Carrier.':' Carriers are only used in 5v5.')+'</p></div>'}
+function szHelp(v){return v===5?"The scenario sets the size. 5v5 uses 9 tactics cards and needs a Carrier.":"The scenario sets the size. Carriers are only used in 5v5."}
+function x4Help(x){return x?"You pick the 3 units and 9 tactics cards to play each time you log a game.":"The 3 units and 9 tactics cards you play."}
+function szSeg(v,x){return '<div class="szw"><p class="szl">Game size</p><input type="hidden" name="sqsz" value="'+v+'"><div class="segc" role="group" aria-label="Game size"><button type="button" data-a="sqsz" data-v="3" aria-pressed="'+(v!==5)+'">3v3</button><button type="button" data-a="sqsz" data-v="5" aria-pressed="'+(v===5)+'">5v5 · 5 units + Carrier</button></div><p class="mute szh">'+szHelp(v)+'</p><div id="x4w"'+(v===5?" hidden":"")+'><p class="szl">Squad list</p><input type="hidden" name="sqx4" value="'+(x?1:0)+'"><div class="segc" role="group" aria-label="Squad list"><button type="button" data-a="sqx4" data-v="0" aria-pressed="'+!x+'">3 units + 9 tactics</button><button type="button" data-a="sqx4" data-v="1" aria-pressed="'+!!x+'">4 units + 12 tactics</button></div><p class="mute szh" id="x4h">'+x4Help(x)+'</p></div></div>'}
+// how many slots of one kind to show: N, or more if extra cards are still chosen (they move up to the first slots so none is hidden)
+function slotN(f,c,k,S0,N){var a=pick(f,c,S0,k),n=Math.max(N,a.length),i,gap=false;for(i=n;i<S0;i++)if(f.elements[c+k+i].value)gap=true;
+ if(gap)for(i=0;i<S0;i++)f.elements[c+k+i].value=a[i]||"";
+ var b=f.querySelector('.pkrow[data-p="'+c+'"][data-k="'+k+'"]');if(b)b.dataset.n=n}
 // show 3 or 5 unit slots (more if extra units are still chosen, so they can be removed) and the Carrier slot
-function szUI(c){var f=$(c==="sq"?"#sf":"#gf");if(!f)return;var N=fsz(c),n=0,i;for(i=0;i<MAXU;i++)if(f.elements[c+"u"+i].value)n++;
- var b=f.querySelector('.pkrow[data-p="'+c+'"][data-k="u"]');if(b)b.dataset.n=Math.max(N,n);
+function szUI(c){var f=$(c==="sq"?"#sf":"#gf");if(!f)return;var N=fsz(c);slotN(f,c,"u",MAXU,uN(c));if(c==="sq")slotN(f,c,"t",tS(c),tN(c));
  var w=$("#crw-"+c);if(w)w.hidden=!(N===5||crOf(f,c));
- if(c==="sq"){f.querySelectorAll("[data-a=sqsz]").forEach(function(x){x.setAttribute("aria-pressed",String(+x.dataset.v===N))});var h=f.querySelector(".szh");if(h)h.textContent="The scenario sets the size. Both use 9 tactics cards."+(N===5?" A 5v5 squad also needs a Carrier.":" Carriers are only used in 5v5.")}}
+ if(c==="sq"){f.querySelectorAll("[data-a=sqsz]").forEach(function(x){x.setAttribute("aria-pressed",String(+x.dataset.v===N))});var h=f.querySelector(".szh");if(h)h.textContent=szHelp(N);
+  var x=x4f(),xw=$("#x4w");if(xw){xw.hidden=N===5;xw.querySelectorAll("[data-a=sqx4]").forEach(function(y){y.setAttribute("aria-pressed",String((y.dataset.v==="1")===x))});$("#x4h").textContent=x4Help(x)}}}
 // size and Carrier problems for one side (units us, Carrier cr)
-function szProbs(c,us,cr){var N=fsz(c),p=[],who=c==="sq"?"this squad":(c==="red"?"Red":"Blue");
- if(us.length>N)p.push(SIZE[N].n+" squads have "+N+" units. Remove "+(us.length-N)+" ("+us.slice(N).map(cname).join(", ")+").");
- else if(us.length<N)p.push("Choose "+N+" units ("+us.length+" so far).");
+function szProbs(c,us,cr){var N=fsz(c),M=uN(c),p=[],who=c==="sq"?"this squad":(c==="red"?"Red":"Blue");
+ if(us.length>M)p.push((c==="sq"&&N===3?(M===4?"4 + 12":"3 + 9"):SIZE[N].n)+" squads have "+M+" units. Remove "+(us.length-M)+" ("+us.slice(M).map(cname).join(", ")+").");
+ else if(us.length<M)p.push("Choose "+M+" units ("+us.length+" so far).");
  if(N===5&&!cr)p.push("Choose a Carrier: every 5v5 squad needs one"+(c==="sq"?".":" ("+who+")."));
  if(N!==5&&cr)p.push(cname(cr)+" is a Carrier. Carriers are only used in 5v5"+(c!=="sq"&&gscn()?", and "+gscn()+" is a 3v3 scenario":"")+". Remove it.");
  return p}

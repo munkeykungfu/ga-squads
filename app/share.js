@@ -1,4 +1,5 @@
 // Squad share codes: turn a squad into a code, link and QR code that another GA SQUADS user can import.
+// <size> is 3, 5, or 4 for a 3v3 squad of 4 units + 12 tactics (x4 in five.js).
 // Code: GA1-<size>_<unit numbers>[+<Carrier>]_<tactics numbers>_<name>, card numbers joined with dots,
 // e.g. GA1-3_ST01-U01.ST01-U02.ST01-U04_ST01-T01.….ST01-T09_Federation+Aces
 // The name is URL-encoded (spaces as +, dots too), so the code has no spaces and can be found inside a pasted message.
@@ -7,7 +8,7 @@
 // To keep the QR code small, cards are sorted by number and a card number drops its set when it's the same as the card before it: DX01-U01.U02.U03.
 // Link: the app's address + #sq=<code> (squad), #ts=<code> (tournament list) or #gm=<code> (a logged game, sharegame.js). Loaded after pdf.js and before app.js; lib/qrcode.min.js loads on first use.
 var SH=(function(){
-var RX=/GA1-([35])_([A-Z0-9.+-]*)_([A-Z0-9.-]*)_([A-Za-z0-9%+_-]*)/i,UK=/\[([A-Z0-9]+-U\d+A?)\]$/,TK=/\(([A-Z0-9]+-T\d+)\)$/;
+var RX=/GA1-([345])_([A-Z0-9.+-]*)_([A-Z0-9.-]*)_([A-Za-z0-9%+_-]*)/i,UK=/\[([A-Z0-9]+-U\d+A?)\]$/,TK=/\(([A-Z0-9]+-T\d+)\)$/;
 var RXT=/GAT1-(cc)_([A-Za-z0-9%+-]*)((?:_[A-Za-z0-9%+-]*_[A-Z0-9.-]*_[A-Z0-9.-]*){1,3})/i;
 var job=null,got=null;
 
@@ -23,7 +24,7 @@ function encode(q){var sz=qsz(q),bad=0;
  var u=q.u.filter(Boolean).map(function(n){return k(n,uKey)}).join(".");
  if(sz===5&&q.cr)u+="+"+k(q.cr,uKey);
  var t=q.t.filter(Boolean).map(function(n){return k(n,tKey)}).join(".");
- return{code:"GA1-"+sz+"_"+u+"_"+t+"_"+nmEnc(q.name),bad:bad}}
+ return{code:"GA1-"+(q12(q)?4:sz)+"_"+u+"_"+t+"_"+nmEnc(q.name),bad:bad}}
 function link(code,k){return location.origin+location.pathname.replace(/index\.html$/,"")+"#"+(k||"sq")+"="+code}
 
 // ---------- tournament list code <-> list ----------
@@ -56,11 +57,11 @@ function decode(txt){var m=find(txt);if(!m)return null;var M=maps(),miss=[];
   if(k==="X"){miss.push({k:"",w:"A "+what+" the sender typed in by hand, with no card number."});return""}
   if(map[k])return map[k];
   miss.push({k:k,w:k+" isn’t in your app yet. Close and reopen the app with a connection to update it, then try again."});return""}
- var sz=+m[1],uf=m[2].split("+"),us=uf[0]?uf[0].split("."):[],ts=m[3]?m[3].split("."):[];
- var u=us.slice(0,sz).map(function(k){return one(k,M.u,"unit")}),cr=sz===5&&uf[1]?one(uf[1],M.u,"Carrier"):"";
- var t=ts.slice(0,9).map(function(k){return one(k,M.t,"tactics card")});
+ var x4=m[1]==="4",sz=x4?3:+m[1],nu=x4?4:sz,nt=x4?12:9,uf=m[2].split("+"),us=uf[0]?uf[0].split("."):[],ts=m[3]?m[3].split("."):[];
+ var u=us.slice(0,nu).map(function(k){return one(k,M.u,"unit")}),cr=sz===5&&uf[1]?one(uf[1],M.u,"Carrier"):"";
+ var t=ts.slice(0,nt).map(function(k){return one(k,M.t,"tactics card")});
  if(!us.length&&!ts.length)return null;
- return{sz:sz,name:nmDec(m[4])||"Imported squad",u:u,cr:cr,t:t,miss:miss,short:us.length<sz||ts.length<9}}
+ return{sz:sz,x4:x4,name:nmDec(m[4])||"Imported squad",u:u,cr:cr,t:t,miss:miss,short:us.length<nu||ts.length<nt}}
 
 // ---------- share box ----------
 function count(q){var sz=qsz(q);return sz+"v"+sz+" · "+q.u.filter(Boolean).length+(q.u.length===1?" unit":" units")+(q.cr&&sz===5?" + Carrier":"")+" · "+q.t.filter(Boolean).length+" tactics"}
@@ -115,23 +116,23 @@ function box(){got=null;
  var i=$("#shin");if(i)i.focus()}
 function slot(n,cls,what){return n?UI.thumb(n,cls):'<span class="'+cls+' noimg shmiss">Missing<br>'+esc(what)+'</span>'}
 function grid(list,cls,cols,what){return '<div class="vg c'+cols+'">'+list.map(function(n){return '<span class="uc">'+slot(n,cls,what)+'<span>'+esc(n?cname(n):"Empty slot")+'</span></span>'}).join("")+'</div>'}
-function preview(d){got=d;var gaps=d.miss.length||d.short,sz=d.sz;
+function preview(d){got=d;var gaps=d.miss.length||d.short,sz=d.sz,nu=d.x4?4:sz,nt=d.x4?12:9;
  var dup=S.squads.some(function(q){return q.name===d.name});
  dlg("Import squad",'<div class="gh"><strong>Import squad</strong><button class="sm" data-a="lbx">Close</button></div>'
   +'<label>Squad name<input id="shn" value="'+esc(d.name)+'" autocomplete="off"></label>'
   +(dup?'<p class="mute">You already have a squad with this name. It will be saved as a new one alongside it.</p>':'')
-  +'<p class="shmeta">'+(sz===5?'<i class="szt s5">5v5'+(d.cr?" + Carrier":"")+'</i>':'<i class="szt">3v3</i>')+' <span class="mute">'+pl(d.u.filter(Boolean).length,"unit")+' · '+d.t.filter(Boolean).length+' tactics'+(gaps?"":" · all cards found")+'</span></p>'
+  +'<p class="shmeta">'+(sz===5?'<i class="szt s5">5v5'+(d.cr?" + Carrier":"")+'</i>':'<i class="szt">3v3'+(d.x4?" · 4+12":"")+'</i>')+' <span class="mute">'+pl(d.u.filter(Boolean).length,"unit")+' · '+d.t.filter(Boolean).length+' tactics'+(gaps?"":" · all cards found")+'</span></p>'
   +(d.miss.length?'<div class="shwarn"><b>'+(d.miss.length===1?"1 card":d.miss.length+" cards")+' can’t be added:</b><ul>'+d.miss.map(function(x){return"<li>"+esc(x.w)+"</li>"}).join("")+'</ul>The squad will be saved with '+(d.miss.length===1?"that slot":"those slots")+' empty so you can fill '+(d.miss.length===1?"it":"them")+' in.</div>':'')
-  +(d.short&&!d.miss.length?'<p class="shwarn">This squad isn’t finished (it has fewer than '+sz+' units or 9 tactics). You can fill the rest in after saving.</p>':'')
-  +'<h3>Units</h3>'+grid(pad(d.u,sz),"tu",3,"unit")+(sz===5?'<h3>Carrier</h3>'+grid([d.cr],"tu",3,"Carrier"):'')
-  +'<h3>Tactics cards</h3>'+grid(pad(d.t,9),"tt",5,"tactics")
+  +(d.short&&!d.miss.length?'<p class="shwarn">This squad isn’t finished (it has fewer than '+nu+' units or '+nt+' tactics). You can fill the rest in after saving.</p>':'')
+  +'<h3>Units</h3>'+grid(pad(d.u,nu),"tu",d.x4?4:3,"unit")+(sz===5?'<h3>Carrier</h3>'+grid([d.cr],"tu",3,"Carrier"):'')
+  +'<h3>Tactics cards</h3>'+grid(pad(d.t,nt),"tt",d.x4?4:5,"tactics")
   +'<p class="acts"><button class="go" data-a="shsave">'+(gaps?"Save and fill gaps":"Save to my squads")+'</button> <button class="sm" data-a="lbx">Cancel</button></p>')}
 function pl(n,w){return n+" "+w+(n===1?"":"s")}
 function pad(a,n){a=a.slice();while(a.length<n)a.push("");return a}
 function check(){var v=($("#shin")||{}).value;if(SG.is(v)){var gm=SG.decode(v);return gm?SG.preview(gm):status("This game code is cut off or has a mistake in it. Copy the whole code or link and try again.")}var dt=decodeTs(v);if(dt)return previewTs(dt);var d=decode(($("#shin")||{}).value);if(!d)return status("This doesn’t look like a full code. Copy the whole code or link and try again.");preview(d)}
 function keep(){var d=got;if(!d)return;var nm=(($("#shn")||{}).value||"").trim()||d.name;
  var q={id:ago()+"i",name:nm,u:d.u.filter(Boolean),t:d.t.filter(Boolean),note:"",m:now()};
- if(d.sz===5)q.sz=5;if(d.cr)q.cr=d.cr;
+ if(d.sz===5)q.sz=5;if(d.x4)q.x4=1;if(d.cr)q.cr=d.cr;
  S.squads.push(q);save();got=null;lbx();
  if(d.miss.length||d.short||(d.sz===5&&!d.cr)){sqv="";sqe=q.id;go("sq","Imported "+nm+". Fill the empty slots and save.")}
  else{sqe=null;sqv=q.id;go("sq","Imported "+nm+". It’s in your squads.")}}

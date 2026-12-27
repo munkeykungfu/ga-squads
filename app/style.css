@@ -334,6 +334,7 @@ h3{margin-top:14px}
 .pth{flex-basis:100%;display:grid;gap:5px}.pth.u{grid-template-columns:repeat(4,minmax(0,1fr))}.pth.t{grid-template-columns:repeat(9,minmax(0,1fr))}
 .pkrow.big .pth.u{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pkrow.big .pth.t{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tsq .pkrow.big .pth.u{grid-template-columns:repeat(4,minmax(0,1fr))}.tsq .pkrow.big .pth.t{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pkrow.big[data-n="4"] .pth.u{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pkrow.big{padding:10px 12px 12px}
 .howto{margin:4px 0 8px}
 /* Squads list */
@@ -342,6 +343,7 @@ h3{margin-top:14px}
 .sqt{display:flex;gap:8px;align-items:center}.sqt>span:first-child{flex:1;min-width:0}.sqt b{display:block;font:700 1.25rem/1.1 "Barlow Condensed",Impact,sans-serif}.sqt .mute{font-size:.8rem}
 .sqr{text-align:right}.sqr span{display:block;font-size:.7rem;color:var(--mute)}
 .sqi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.sqi:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
 .sqa{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}.sqa .sm{min-height:40px;padding:6px 12px}
 @media(max-width:380px){.sqa{gap:5px}.sqa .sm{padding:6px 8px}}
 .sqc .gnote{margin:0 12px 12px}

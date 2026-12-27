@@ -73,7 +73,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 
 ## What it does
 
-- **Build squads** of 3 units and 9 tactics cards, with the deck rules checked for you as you pick.
+- **Build squads** of 3 units and 9 tactics cards (or 4 + 12), with the deck rules checked for you as you pick.
 - **Log games**: date, scenario, both players, their squads, which tactics cards were actually played, VP and notes. The app works out the winner, including tie-breaks. You can also let the app **deal each player's tactics hand** and **keep the score** as you play, and a game in progress is saved on your phone as you go.
 - **Roll dice**: a quick D10 roller, and an attack roller that works out hits, crits, damage and effects for you.
 - **Test draw** a saved squad's tactics deck to see what a starting hand looks like.
@@ -267,7 +267,7 @@ Step by step: [Log a game](#log-a-game-with-a-tactics-hand-and-the-score-tracker
    - **Player**: pick a name, or **Add new player…** to type a new one. New names are remembered for next time.
    - **VP**: next to the player's colour. Type the score (numbers only) or use the **−** and **+** buttons. Or switch **VP** to **Score tracker** and the app adds up the score as you play (see below).
    - **The squad**: pick a **Saved squad** to fill in all 3 units and 9 cards in one tap, or tap **Units** and **Tactics** to choose them in the card picker. The rows show the cards you've chosen as small pictures. Tactics cards are colour-coded: red for Attack, blue for Command, orange for Response. Cards you can't add are under **Unavailable**, with the reason, such as "Already chosen" or "Needs Zeon".
-   - The **Saved squad** list also has your **tournament squads**. Pick one and untick 1 unit and 3 tactics cards to leave the 3 + 9 you played.
+   - The **Saved squad** list also has your **tournament squads**. Pick one and untick 1 unit and 3 tactics cards to leave the 3 + 9 you played. A saved **4 + 12** squad works the same way.
    - **Tactics cards: Track | Don't track**: switch a player to **Don't track** when you don't know or don't want to enter their tactics (for example your opponent's deck). Their Tactics and Played rows are hidden and you can save with just their units. The Played check, Draw a hand and Save this squad skip that player, and Stats leave their cards out (units, wins and VP still count). History shows "Tactics cards weren't tracked in this game". The app remembers each colour's last choice for the next game.
    - **Played**: tap to open the section under the squad, then tap each tactics card that was actually played. Played cards turn gold with a tick, and the heading counts them (for example "2 of 9 played"). Tap the heading again to close it. Stats use this to show which cards earn their place. (If you use **Draw a hand**, the hand does this for you: see below.)
    - If you entered a squad by hand, tick **Save this squad to my Squads list** and give it a name to keep it for next time.
@@ -382,7 +382,8 @@ Build a squad once, then pick it whenever you log a game.
 
 - Each squad in the list shows its unit pictures, its record and how many Attack, Command and Response cards it has. **Tap a squad** to view it: its record, unit and tactics card pictures (tap one to enlarge) and notes. Tap **Edit** to change it.
 - **New squad**: give it a name, tap **Units** and **Tactics** to choose 3 units and 9 tactics cards in the card picker, add notes (how it plays, combos to remember), then **Save squad**. Pick units first: the trait rule depends on them, and cards that can't go in the squad are moved to **Unavailable**.
-- **Start from a tournament squad**: pick one of your registered squads and untick 1 unit and 3 tactics cards to make a 3 + 9 squad from it.
+- **Squad list** (3v3 only): **3 units + 9 tactics**, or **4 units + 12 tactics**. When you pick a 4 + 12 squad in Log game, you untick the 1 unit and 3 tactics cards you didn't play, and the game can't be saved until 3 + 9 are left. This is separate from tournament lists. On the Squads page, tap **3v3** to show only **3 + 9** or **4 + 12** squads.
+- **Start from a tournament squad**: pick one of your registered squads and untick 1 unit and 3 tactics cards to make a 3 + 9 squad from it, or choose **4 units + 12 tactics** to copy all of it.
 - Units and tactics cards in each saved squad are listed alphabetically.
 - Each squad shows its **win/loss record** from the games it was used in.
 - **Edit**, **Copy** (handy for trying a variation), **PDF** and **Delete** on each squad, in the list and on the squad's page.
@@ -578,7 +579,7 @@ For the app's owner, an **Inbox** appears in the menu (with a count of new repor
 
 **Friendly squads (Squads tab and Friendly games)**
 
-- Exactly **3 units** and **9 tactics cards**. There are no points.
+- Exactly **3 units** and **9 tactics cards**, or **4 units** and **12 tactics cards** for a saved 4 + 12 squad. Every game is played with 3 + 9, and the rules are checked again on the cards you keep. There are no points.
 - A unit can only be in a squad once, **unless it's Mass Produced**. Mass Produced units can be repeated. Units are compared by card number, so the three Gundams (ST01-U01, PA01-U01, DX01-U01) are different units.
 - Each tactics card can only be in a squad once (by name, so a reprint in another set counts as the same card).
 - A tactics card with a **trait** needs at least one unit in the squad with that trait. In 5v5, the Carrier counts too (White Base is Earth Federation, Musai is Zeon).
