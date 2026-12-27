@@ -166,7 +166,7 @@ function vRd(ev){var n=ev.r.length;if(!n){var w=why(ev);return '<p class="mute">
  h+=R.map(function(m,k){var side=function(id,z){var pt=P0[id]?P0[id].mp:0,win=m.w===z;return '<span class="evp'+(win?" w":"")+'"><span>'+esc(nm(ev,id))+'</span>'+(typeof m["v"+z]==="number"?'<b>'+m["v"+z]+'</b>':"")+(!m.b?"":'<small>'+(win?"Winner":m.w==="d"?"Draw":m.w?(m.x==="ns"?"No-show":m.x==="con"?"Conceded":"Lost"):EVT[ev.ty].st?pt+(pt===1?" pt":" pts"):"")+'</small>')+'</span>'};
   if(!m.b)return '<div class="card evm"><p><b>'+(ev.ty==="fb"&&R.length===2?"Sits out":"Bye")+'</b> <span class="mute">'+(EVT[ev.ty].st?"counts as a win, 3 points":"no game this round")+'</span></p><div>'+side(m.a,"")+'</div></div>';
   return '<div class="card evm"><p><b>Table '+(k+1)+'</b> <span class="mute">'+esc(ev.tb[k]||"")+'</span></p><div>'+side(m.a,"a")+'<i>v</i>'+side(m.b,"b")+'</div><button class="'+(m.w?"sm":"go")+'" data-a="evres" data-v="'+k+'" aria-label="'+(m.w?"Change":"Enter")+' result for table '+(k+1)+'">'+(m.w?"Change result":"Enter result")+'</button></div>'}).join("");
- if(rd===n-1){if(done(R))h+=n<ev.rn?cta("go","Pair Round "+(n+1),pls(act(ev).length)+(act(ev).length%2?", one gets a bye":""),"evgo1"):EVT[ev.ty].st?cta("cup","See final standings",ev.rn+" rounds played","evfin"):'<p class="rec">That’s all '+ev.rn+' rounds. A Friendly Battle has no final standings.</p>';
+ if(rd===n-1){if(done(R))h+=n<ev.rn?cta("go","Pair Round "+(n+1),pls(act(ev).length)+(act(ev).length%2?", one gets a bye":""),"evgo1"):EVT[ev.ty].st?cta("cup","See final standings",ev.rn+" rounds played","evfin"):'<p class="rec">That’s all '+ev.rn+' rounds. A Friendly Battle has no final standings.</p>'+files(ev);
   h+='<p class="acts evfoot"><button class="sm" data-a="evund">'+(armd==="und"?"Sure? This clears Round "+n:"Undo Round "+n+" pairing")+'</button></p>'}
  return h}
 
@@ -195,31 +195,58 @@ function vSt(ev){if(!ev.r.length)return '<p class="empty">Standings appear once 
  +'<p class="mute">'+(fin?"Final · "+ev.rn+" rounds played":"After "+ev.r.filter(done).length+" of "+ev.rn+" rounds"+(done(ev.r[ev.r.length-1])?"":", with Round "+ev.r.length+" results so far"))+'</p>'
  +(fin&&tie.length?'<div class="card evcd"><h3>Players still tied</h3><p class="mute">'+esc(tie.map(function(x){return x.n}).join(", "))+(tie.length===1?" is":" are")+' level on points, OMW and OOMW. Bandai settles that with a random draw.</p><button class="go evs" data-a="evtie">'+ic("dice")+'Draw at random</button></div>':"")
  +'<div class="card evt"><table><thead><tr><th></th><th>Player</th><th>W-D-L</th><th>Pts</th><th>OMW</th><th>OOMW</th></tr></thead><tbody>'+T.map(function(x){var p=P(ev,x.id);return '<tr><td>'+(x.tie&&fin?"=":"")+x.pos+'</td><td><b>'+esc(x.n)+'</b>'+(p.dr?'<small>Dropped</small>':"")+(fin&&x.dr?'<small>Placed by draw</small>':"")+'</td><td>'+x.w+"-"+x.d+"-"+x.l+'</td><td><b>'+x.mp+'</b></td><td>'+pc(x.omw)+'</td><td>'+pc(x.oomw)+'</td></tr>'}).join("")+'</tbody></table></div>'
- +'<p class="acts"><button class="go" data-a="evpic">Share as picture</button> <button class="sm" data-a="evpdf">Save as PDF</button></p><p id="evmsg" class="mute" role="status"></p><p class="acts" id="evout"></p>'
+ +files(ev)
  +'<p class="mute">Win 3 points, draw 1, bye 3. Equal points are split by OMW % (how well your opponents did), then OOMW % (how well theirs did). Bandai doesn’t publish its exact formula, so BTG could order tied players differently.</p>'}
 
-// the table as a picture (canvas) or PDF; sw.js hands the file out from the ga-export cache, as in pdf.js
-function rows(ev){return EVX.table(ev).map(function(x){return[String(x.pos),x.n,x.w+"-"+x.d+"-"+x.l,String(x.mp),pc(x.omw),pc(x.oomw)]})}
-function fname(ev,x){return(ev.n.replace(/[^A-Za-z0-9 _-]+/g,"").trim().replace(/\s+/g,"-")||"event")+"-standings."+x}
-function sub(ev){return [EVT[ev.ty].n,UI.fd(ev.d),over(ev)?"Final standings":"Standings after "+ev.r.filter(done).length+" of "+ev.rn+" rounds"].filter(Boolean).join(" · ")}
-function picture(ev){var L=rows(ev),w=1080,rh=74,h=300+L.length*rh+70,c=document.createElement("canvas"),x=c.getContext("2d");c.width=w;c.height=h;var CF='"Barlow Condensed",Impact,sans-serif',BF="Barlow,sans-serif";
- var cut=function(t,m){if(x.measureText(t).width<=m)return t;while(t.length>1&&x.measureText(t+"…").width>m)t=t.slice(0,-1);return t+"…"};
- return Promise.race([document.fonts?Promise.all([document.fonts.load("700 40px "+CF),document.fonts.load("600 30px "+BF)]).catch(function(){}):0,new Promise(function(ok){setTimeout(ok,1500)})]).then(function(){
-  x.fillStyle="#fff";x.fillRect(0,0,w,h);x.fillStyle="#16202e";x.fillRect(0,0,w,190);["#c4161c","#e8a900","#0a58ad"].forEach(function(k,i){x.fillStyle=k;x.fillRect(48+i*60,156,52,10)});
-  x.textBaseline="middle";x.fillStyle="#fff";x.font="700 68px "+CF;x.fillText(cut(ev.n,w-96),48,66);x.font="600 28px "+BF;x.fillStyle="#c9d1db";x.fillText(cut(sub(ev),w-96),48,122);
-  var X=[48,120,650,760,890,1032],hd=["","Player","W-D-L","Pts","OMW","OOMW"];x.font="600 26px "+BF;x.fillStyle="#5d6b7c";hd.forEach(function(t,i){x.textAlign=i<2?"left":"right";x.fillText(t,X[i],236)});
-  L.forEach(function(r,j){var y=300+j*rh;if(j%2===0){x.fillStyle="#eceff3";x.fillRect(24,y-rh/2,w-48,rh)}r.forEach(function(t,i){x.textAlign=i<2?"left":"right";x.fillStyle="#16202e";x.font=(i===1||i===3?"600 34px ":"400 32px ")+BF;x.fillText(i===1?cut(t,400):t,X[i],y)})});
-  x.textAlign="left";x.fillStyle="#5d6b7c";x.font="400 24px "+BF;x.fillText("GA SQUADS",48,h-36);
+// two files: the standings as a picture (canvas), or a full report PDF. A Friendly Battle has no standings, so only the report
+function files(ev){var st=EVT[ev.ty].st;return '<div class="card evfl"><h3>Save or share</h3><p class="mute">'+(st?"A picture of the standings, or a PDF with the standings, every round’s pairings and results, and the squad lists.":"A PDF with every round’s pairings and results, and the squad lists.")+'</p><p class="acts">'+(st?'<button class="go" data-a="evpic">Standings picture</button> ':"")+'<button class="go" data-a="evpdf">Full report PDF</button></p><p id="evmsg" class="mute" role="status"></p><p class="acts" id="evout"></p></div>'}
+// sw.js hands the file out from the ga-export cache, as in pdf.js
+function rows(ev){var fin=over(ev);return EVX.table(ev).map(function(x){return[(x.tie&&fin?"=":"")+x.pos,x.n,x.w+"-"+x.d+"-"+x.l,String(x.mp),pc(x.omw),pc(x.oomw)]})}
+function fname(ev,k){return(ev.n.replace(/[^A-Za-z0-9 _-]+/g,"").trim().replace(/\s+/g,"-")||"event")+(k==="png"?"-standings.png":"-report.pdf")}
+function sub(ev){var st=EVT[ev.ty].st,n=ev.r.filter(done).length;return [EVT[ev.ty].n,UI.fd(ev.d),over(ev)?(st?"Final standings":ev.rn+" rounds played"):(st?"Standings after ":"After ")+n+" of "+ev.rn+" rounds"].filter(Boolean).join(" · ")}
+// Some Android phones drop most of the text from a canvas drawn on the graphics chip (Liam's did). So this one is drawn without it
+// (willReadFrequently), and every piece of text is looked for afterwards: if one is missing it is redrawn in a system font, then given up on
+function draw(ev,CF,BF){var L=rows(ev),w=1080,rh=74,h=300+L.length*rh+70,c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d",{willReadFrequently:true}),ok=true;
+ var put=function(t,X,Y,m){t=String(t);while(t.length>1&&x.measureText(t).width>m)t=t.replace(/…$/,"").slice(0,-1)+"…";if(!t.trim())return;x.fillText(t,X,Y);
+  var tw=Math.max(4,Math.min(m,Math.ceil(x.measureText(t).width))),d=x.getImageData(Math.max(0,x.textAlign==="right"?X-tw:X),Y-22,tw,44).data;for(var i=4;i<d.length;i+=4)if(d[i]!==d[0]||d[i+1]!==d[1]||d[i+2]!==d[2])return;ok=false};
+ x.fillStyle="#fff";x.fillRect(0,0,w,h);x.fillStyle="#16202e";x.fillRect(0,0,w,190);["#c4161c","#e8a900","#0a58ad"].forEach(function(k,i){x.fillStyle=k;x.fillRect(48+i*60,156,52,10)});
+ x.textBaseline="middle";x.fillStyle="#fff";x.font="700 68px "+CF;put(ev.n,48,66,w-96);x.font="600 28px "+BF;x.fillStyle="#c9d1db";put(sub(ev),48,122,w-96);
+ var X=[48,120,650,760,890,1032],W=[66,400,140,100,120,130],hd=["","Player","W-D-L","Pts","OMW","OOMW"];x.font="600 26px "+BF;x.fillStyle="#5d6b7c";hd.forEach(function(t,i){x.textAlign=i<2?"left":"right";put(t,X[i],236,W[i])});
+ L.forEach(function(r,j){var y=300+j*rh;if(j%2===0){x.fillStyle="#eceff3";x.fillRect(24,y-rh/2,w-48,rh)}r.forEach(function(t,i){x.textAlign=i<2?"left":"right";x.fillStyle="#16202e";x.font=(i===1||i===3?"600 34px ":"400 32px ")+BF;put(t,X[i],y,W[i])})});
+ x.textAlign="left";x.fillStyle="#5d6b7c";x.font="400 24px "+BF;put("GA SQUADS",48,h-36,400);return ok?c:null}
+function picture(ev){var CF='"Barlow Condensed",Impact,sans-serif',BF="Barlow,sans-serif",f=document.fonts;
+ return Promise.race([f?Promise.all(["700 68px "+CF,"600 34px "+BF,"400 32px "+BF].map(function(k){return f.load(k)})).catch(function(){}):0,new Promise(function(ok){setTimeout(ok,1500)})]).then(function(){
+  var c=draw(ev,CF,BF)||draw(ev,"sans-serif","sans-serif");if(!c)throw{say:"This phone couldn’t draw the picture. Use Full report PDF instead."};
   // not toBlob: Chrome runs it when idle, and it could sit there for seconds
   var d=atob(c.toDataURL("image/png").split(",")[1]),u=new Uint8Array(d.length),k;for(k=0;k<u.length;k++)u[k]=d.charCodeAt(k);return new Blob([u],{type:"image/png"})})}
-function pdf(ev){return PDF.lib().then(function(js){var d=new js.jsPDF({unit:"mm",format:"a4"}),t=PDF.txt,X=[15,25,120,140,165,195],y=26;d.setProperties({title:t(ev.n),creator:"GA SQUADS"});
- d.setTextColor(22,32,46);d.setFont("helvetica","bold");d.setFontSize(20);d.text(d.splitTextToSize(t(ev.n),180)[0],15,y);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(93,107,124);d.text(t(sub(ev)),15,y+7);y+=20;
- var line=function(r,b){r.forEach(function(v,i){d.setFont("helvetica",b||i===1||i===3?"bold":"normal");var s=t(v);if(i===1)s=d.splitTextToSize(s,88)[0]||"";d.text(s,X[i],y,i<2?{}:{align:"right"})});d.setDrawColor(207,214,223);d.line(15,y+2.5,195,y+2.5);y+=8};
- var hd=["","Player","W-D-L","Points","OMW %","OOMW %"];d.setFontSize(10);line(hd,1);d.setTextColor(22,32,46);d.setFontSize(11);
- rows(ev).forEach(function(r){if(y>280){d.addPage();y=20;line(hd,1)}line(r)});return d.output("blob")})}
+
+// the full report: standings, then every round, then each player's registered squad
+function pdf(ev){return PDF.lib().then(function(js){var d=new js.jsPDF({unit:"mm",format:"a4"}),t=PDF.txt,INK=[22,32,46],MUTE=[93,107,124],y=26,st=EVT[ev.ty].st;d.setProperties({title:t(ev.n)+" report",creator:"GA SQUADS"});
+ // one line of text cut to w mm; at = left edge, or right edge with al "right"
+ var put=function(s,at,w,bold,col,size,al){d.setFont("helvetica",bold?"bold":"normal");d.setFontSize(size||10);d.setTextColor.apply(d,col||INK);s=t(String(s));if(d.getTextWidth(s)>w){while(s.length>1&&d.getTextWidth(s+"...")>w)s=s.slice(0,-1);s+="..."}d.text(s,at,y,al?{align:al}:{})};
+ var rule=function(){d.setDrawColor(207,214,223);d.line(15,y+2.5,195,y+2.5);y+=7.5};
+ var room=function(h,again){if(y+h<=282)return;d.addPage();y=20;if(again)again()};
+ var head=function(s){put(s,15,180,1,INK,14);y+=8};
+ put(ev.n,15,180,1,INK,20);y+=7;put(sub(ev)+" · "+pls(ev.p.length),15,180,0,MUTE,10);y+=13;
+ if(st){head(over(ev)?"Final standings":"Standings");var X=[15,25,120,140,165,195],hd=function(){["","Player","W-D-L","Points","OMW %","OOMW %"].forEach(function(s,i){put(s,X[i],85,1,MUTE,9,i<2?"":"right")});rule()};hd();
+  rows(ev).forEach(function(r){room(6,hd);r.forEach(function(s,i){put(s,X[i],i===1?72:24,i===1||i===3,INK,10.5,i<2?"":"right")});rule()});y+=6}
+ ev.r.forEach(function(R,n){var hd=function(){[["Table",15],["Scenario",28],["Player",80],["Result",137],["Player",153]].forEach(function(c){put(c[0],c[1],50,1,MUTE,9,c[0]==="Result"?"center":"")});rule()};
+  room(30);head("Round "+(n+1));hd();
+  R.forEach(function(m,k){room(6,hd);if(!m.b){put(ev.ty==="fb"&&R.length===2?"Sits out":"Bye",28,48,0,MUTE);put(nm(ev,m.a),80,46,1);if(st)put("3 pts",137,24,0,INK,10,"center");return rule()}
+   var vp=typeof m.va==="number"&&typeof m.vb==="number",res=!m.w?"Not played":m.x==="ns"?"No-show":m.x==="con"?"Conceded":vp?m.va+" - "+m.vb:m.w==="d"?"Draw":m.w==="a"?"beat":"lost to";
+   put(k+1,15,10);put(ev.tb[k]||"-",28,50);put(nm(ev,m.a),80,44,m.w==="a");put(res,137,24,0,INK,10,"center");put(nm(ev,m.b),153,42,m.w==="b");rule()});y+=6});
+ room(60);head("Squad lists");put(ev.lk?"Squads were locked when Round 1 was paired.":"Squads could change between rounds, so these are the last ones registered.",15,180,0,MUTE,9);y+=8;
+ var card=function(n){var m=/^(.*) [\[(]([A-Z0-9]+-[UT]\d+A?)[\])]$/.exec(String(n||""));return m?m[2]+"  "+m[1]:n||"Empty slot or custom card"};
+ ev.p.forEach(function(p){var q=read(p.sq),pr=q?probs(ev,q):[];room(q?38+pr.length*4.5:14);put(p.n,15,80,1,INK,11.5);put(sqLine(ev,p)+(p.dr?" · Dropped":""),195,95,0,MUTE,10,"right");y+=6;
+  if(q){var top=y,big=y,col=function(ttl,L,x,w){y=top;put(ttl,x,w,1,MUTE,9);y+=5;L.forEach(function(n){var c=card(n),z=9.5;d.setFont("helvetica","normal");for(;z>7;z-=.5){d.setFontSize(z);if(d.getTextWidth(t(c))<=w)break}put(c,x,w,0,INK,z);y+=5});big=Math.max(big,y)};
+   var U=q.u.slice(),T=q.t.slice();while(U.length<3)U.push("");while(T.length<9)T.push("");col("Units",U,15,62);col("Tactics cards",T.slice(0,5),80,56);col("",T.slice(5),139,56);y=big;
+   pr.forEach(function(s){put("Not valid: "+s,15,180,0,[180,20,26],9);y+=4.5})}
+  y-=2;rule();y+=1});
+ var N=d.getNumberOfPages();for(var i=1;i<=N;i++){d.setPage(i);y=290;put("GA SQUADS",15,60,0,MUTE,8);put("Page "+i+" of "+N,195,60,0,MUTE,8,"right")}
+ return d.output("blob")})}
 function make(kind){var ev=E();if(!ev)return;msg("Making the "+(kind==="png"?"picture":"PDF")+"…");$("#evout").innerHTML="";
  (kind==="png"?picture(ev):pdf(ev)).then(function(b){var f=fname(ev,kind);out={b:b,f:f,url:"",ty:kind==="png"?"image/png":"application/pdf"};return PDF.stash(out,out.ty)}).then(function(){var o=$("#evout");if(!o)return;
-  msg("Ready: "+out.f);o.innerHTML=(navigator.share?'<button class="go" data-a="evshr">Share</button> ':"")+'<button class="sm" data-a="evsav">Save to phone</button>'}).catch(function(){msg("That didn’t work. Open the app once with a connection, then try again.")})}
+  msg("Ready: "+out.f);o.innerHTML=(navigator.share?'<button class="go" data-a="evshr">Share</button> ':"")+'<button class="sm" data-a="evsav">Save to phone</button>'}).catch(function(e){msg(e&&e.say||"That didn’t work. Open the app once with a connection, then try again.")})}
 function share(){if(!out)return;var f=new File([out.b],out.f,{type:out.ty});if(navigator.canShare&&!navigator.canShare({files:[f]}))return msg("This phone can’t share the file from here. Use Save to phone.");
  navigator.share({files:[f],title:out.f}).catch(function(e){if(e&&e.name!=="AbortError")msg("Sharing didn’t work here. Use Save to phone.")})}
 function down(){if(!out)return;if(out.url){var i=document.createElement("iframe");i.hidden=true;i.src=out.url;document.body.appendChild(i);setTimeout(function(){i.remove()},60000)}else{var a=document.createElement("a");a.href=URL.createObjectURL(out.b);a.download=out.f;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},60000)}msg("Saving "+out.f+" to Downloads.")}

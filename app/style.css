@@ -1227,3 +1227,4 @@ body[data-tab=ev] .szl{font-size:.9rem;margin:14px 0 0}body[data-tab=ev] .szl+.s
 .sheet.evscan>.evsb{position:absolute;left:0;right:0;bottom:0;max-width:none;background:none;box-shadow:none;color:#fff;text-align:center;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px))}.evsb p+p{margin-top:12px}.evscan .sm{color:#fff;border-color:#aab4c0;background:rgba(11,14,19,.6);min-height:44px;padding:0 16px}.evscan .sm[aria-pressed=true]{background:#f2c230;color:#16202e}
 :root[data-theme=dark] .evok{color:#5fc77a}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .evok{color:#5fc77a}}
 @media(max-width:380px){body[data-tab=ev] .evt td,body[data-tab=ev] .evt th{padding-left:3px;padding-right:3px;font-size:.8rem;letter-spacing:0}body[data-tab=ev] .evt th{font-size:.7rem}}
+.evfl .mute{margin:0 0 10px}.evfl #evmsg:empty,.evfl #evout:empty{display:none}.evfl #evmsg{margin:10px 0 0}
