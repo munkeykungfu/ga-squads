@@ -121,7 +121,7 @@ function preview(d){got=d;var gaps=d.miss.length||d.short,sz=d.sz,nu=d.x4?4:sz,n
  dlg("Import squad",'<div class="gh"><strong>Import squad</strong><button class="sm" data-a="lbx">Close</button></div>'
   +'<label>Squad name<input id="shn" value="'+esc(d.name)+'" autocomplete="off"></label>'
   +(dup?'<p class="mute">You already have a squad with this name. It will be saved as a new one alongside it.</p>':'')
-  +'<p class="shmeta">'+(sz===5?'<i class="szt s5">5v5'+(d.cr?" + Carrier":"")+'</i>':'<i class="szt">3v3'+(d.x4?" · 4+12":"")+'</i>')+' <span class="mute">'+pl(d.u.filter(Boolean).length,"unit")+' · '+d.t.filter(Boolean).length+' tactics'+(gaps?"":" · all cards found")+'</span></p>'
+  +'<p class="shmeta">'+(sz===5?'<i class="szt s5">5v5'+(d.cr?" + Carrier":"")+'</i>':'<i class="szt">3v3'+(d.x4?" · 4+12":" · 3+9")+'</i>')+' <span class="mute">'+pl(d.u.filter(Boolean).length,"unit")+' · '+d.t.filter(Boolean).length+' tactics'+(gaps?"":" · all cards found")+'</span></p>'
   +(d.miss.length?'<div class="shwarn"><b>'+(d.miss.length===1?"1 card":d.miss.length+" cards")+' can’t be added:</b><ul>'+d.miss.map(function(x){return"<li>"+esc(x.w)+"</li>"}).join("")+'</ul>The squad will be saved with '+(d.miss.length===1?"that slot":"those slots")+' empty so you can fill '+(d.miss.length===1?"it":"them")+' in.</div>':'')
   +(d.short&&!d.miss.length?'<p class="shwarn">This squad isn’t finished (it has fewer than '+nu+' units or '+nt+' tactics). You can fill the rest in after saving.</p>':'')
   +'<h3>Units</h3>'+grid(pad(d.u,nu),"tu",d.x4?4:3,"unit")+(sz===5?'<h3>Carrier</h3>'+grid([d.cr],"tu",3,"Carrier"):'')

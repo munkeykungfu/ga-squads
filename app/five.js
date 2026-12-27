@@ -24,7 +24,7 @@ function tN(c){return c==="sq"&&x4f()?12:9}       // tactics cards this side nee
 function tS(c){return c==="sq"?12:9}              // tactics slots in the form
 // squad editor, 4 + 12 chosen: a tournament squad fills the whole squad instead of showing tick boxes
 function x4Fill(){var f=$("#sf"),q=x4f()&&poolReg("sq");if(!q)return;fillSide(f,"sq",q.u,q.t,"");f.elements.sqts.value="";refreshPool("sq")}
-function szTag(q){return q12(q)?'<i class="szt">3v3 · 4+12</i>':qsz(q)===5?'<i class="szt s5">5v5'+(q.cr?" + Carrier":"")+'</i>':'<i class="szt">3v3</i>'}
+function szTag(q){return q12(q)?'<i class="szt">3v3 · 4+12</i>':qsz(q)===5?'<i class="szt s5">5v5'+(q.cr?" + Carrier":"")+'</i>':'<i class="szt">3v3 · 3+9</i>'}
 
 // Built-in squads every user sees, signed in or not. They are not saved data, so sync can't remove them. Copy makes an editable one.
 // From the Operation Star One scenario book. The book lists Zeonic Devotion as DX01-T27; the card itself is DX01-T24.
