@@ -137,6 +137,7 @@ function paint(){paintPl();document.querySelectorAll(".pkrow").forEach(function(
  if(b.classList.contains("pl")){var t=vals(f,p,"t",9),n=0;for(var i=0;i<9;i++){var s=f.elements[p+"t"+i],c=f.elements[p+"pl"+i];if(s&&s.value&&c&&c.checked)n++}
   b.innerHTML='<span class="pkl"><b>Played</b><span>'+(t.length?(sideBad(p).length?"Fix the squad problems first":n?n+(n===1?" card":" cards")+" played":"Tap to mark the cards you played"):"Choose tactics first")+'</span></span>'+ic("chev");b.disabled=!t.length||sideBad(p).length>0;return}
  var N=+b.dataset.n,v=vals(f,p,k,N),cls=k==="t"?"tt":"tu",th="";
+ if(k==="t"&&f.id!=="gf")v=tSort(v.map(function(x){return{v:x}}),function(e){return e.v}).map(function(e){return e.v}); // the squad being built: same order as the picker
 // a tactic that can't be used here (trait no unit has, wrong scenario in Log game, outside the Challenger Cup pool) gets a red warning triangle
  var flag=function(x){var t0=thumb(x,cls),bad=k==="t"?tBad(f,p,x):"";return bad?'<span class="cw" title="'+esc(bad)+'">'+t0+'<b class="bd" aria-hidden="true">'+TRI+'</b></span>':t0};
  if(b.classList.contains("big")){for(var j=0;j<N;j++)th+=v[j]?flag(v[j]):'<span class="'+cls+' empt">'+ic("plus")+'</span>'}
@@ -144,6 +145,9 @@ function paint(){paintPl();document.querySelectorAll(".pkrow").forEach(function(
  b.innerHTML='<span class="pkl"><b>'+esc(b.dataset.l)+'</b><span>'+v.length+' of '+N+(v.length<N?" · tap to choose":"")+'</span></span>'+(b.classList.contains("big")?"":ic("chev"))+(th?'<span class="pth '+k+'">'+th+'</span>':"")})}
 
 // ---------- full-screen picker ----------
+// order of the tactics cards while building a squad, kept on this phone. Same choices and groups as the squad card (squadcard.js)
+var tso="trait",GN={trait:["Signature","Trait","Generic"],type:["Attack","Command","Response"]};try{tso=localStorage.getItem("ga-pick-sort")||tso}catch(e){}if(tso!=="type"&&tso!=="az")tso="trait";
+function tSort(L,get){return L.map(function(e){return{e:e,x:SQK.info(get(e))}}).sort(function(a,b){return SQK.sorter(tso)(a.x,b.x)}).map(function(z){z.e.g=SQK.group(tso,z.x);return z.e})}
 var P=null;
 function els(){var f=document.getElementById(P.f);if(!f)return[];var r=f.querySelector('.pkrow[data-p="'+P.p+'"][data-k="'+P.k+'"]');if(r)P.n=+r.dataset.n; // fewer slots once extra cards are taken out
  var a=[];for(var i=0;i<P.n;i++){var s=f.elements[P.p+P.k+i];if(s)a.push(s)}return a}
@@ -175,12 +179,15 @@ function renderPick(){var E=els();if(!E.length){close();return""}var f=document.
  var tile=function(e){var on=e.c>0,dim=!on&&full,cls=P.k==="t"?"tt":"tu";
   return '<div class="pt'+(on?" on":"")+(dim?" dim":"")+(e.bad?" bad":"")+'"><button data-a="pkt" data-v="'+esc(e.v)+'" aria-pressed="'+on+'"'+(dim?' disabled aria-label="'+esc(cname(e.v))+', squad full"':' aria-label="'+esc(cname(e.v))+(key(e.v)?", "+esc(key(e.v)):"")+(e.bad?", not valid: "+esc(e.bad):"")+'"')+'>'+thumb(e.v,cls)+(e.bad?'<span class="bd" aria-hidden="true">'+TRI+'</span>':on?'<span class="tick">'+ic("check")+'</span>':"")+(e.c>1?'<span class="cnt">×'+e.c+'</span>':"")+'</button><span class="ptn">'+esc(cname(e.v))+(window.CW&&CW.isN(e.v)?' <i class="ccb">Custom</i>':'')+(key(e.v)?'<span class="pkno">'+esc(key(e.v))+'</span>':'')+'</span>'+(e.bad?'<span class="ptbad">'+esc(e.bad)+' · tap to remove</span>':"")+(e.mp&&!full?'<button class="sm add" data-a="pkadd" data-v="'+esc(e.v)+'">+ Another</button>':e.own&&!full?'<span class="pkown">'+esc(e.own)+'</span>':"")+'</div>'};
  var ut=function(e){var u=/^In /.test(e.w);return '<div class="pu'+(u?" used":"")+'"><span class="pui">'+thumb(e.v,P.k==="t"?"tt":"tu")+(u?'<span class="tick">'+ic("check")+'</span>':"")+'</span><b>'+esc(cname(e.v))+'</b>'+(key(e.v)?'<span class="pkno">'+esc(key(e.v))+'</span>':'')+'<span>'+(u?"Chosen: ":"")+esc(e.w)+'</span></div>'};
+ if(P.k==="t"){av=tSort(av,function(e){return e.v});un=tSort(un,function(e){return e.v})}
+ // a line and the group's name above each group, unless every card is in the same one
+ var grp=P.k==="t"&&av.some(function(e){return e.g!==av[0].g}),div=function(e,i){return grp&&(!i||e.g!==av[i-1].g)?'<h3 class="pgh">'+((GN[tso]||[])[+e.g]||"Other")+'</h3>':""};
  un.sort(function(a,b){return(/^In /.test(b.w)?1:0)-(/^In /.test(a.w)?1:0)});
- var filt=P.k==="t"?'<div class="pkty">'+[["","All"],["A","Attack"],["C","Command"],["R","Response"]].map(function(x){return '<button class="sm seg'+(x[0]?" ty-"+x[0]:"")+'" data-a="pkty" data-v="'+x[0]+'" aria-pressed="'+(P.ty===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>':"";
+ var filt=P.k==="t"?'<div class="pkty">'+[["","All"],["A","Attack"],["C","Command"],["R","Response"]].map(function(x){return '<button class="sm seg'+(x[0]?" ty-"+x[0]:"")+'" data-a="pkty" data-v="'+x[0]+'" aria-pressed="'+(P.ty===x[0])+'">'+x[1]+'</button>'}).join("")+'<select class="pks" id="pks" aria-label="Sort tactics cards by">'+SQK.SO.map(function(x){return '<option value="'+x[0]+'"'+(tso===x[0]?" selected":"")+'>Sort: '+x[1]+'</option>'}).join("")+'</select></div>':"";
  var cchip=P.f==="sf"||P.f==="tf"?'<div class="cchip"><div><b>My collection only</b><span>'+esc(colSum())+' · set them in Collection</span></div>'+swBtn(colOn(),"colpk","My collection only")+'</div>':"";
  return head()+'<div class="pkc"><input type="search" id="pkq" aria-label="Search cards" placeholder="Search by name, pack number, trait or card text" value="'+esc(P.q)+'" autocomplete="off">'+cchip+filt
  +'<p class="pkn"><b>Available <span class="mute">('+av.length+')</span></b><span><b class="'+(full?"okc":"cr")+'">'+chosen+' of '+E.length+'</b> chosen</span></p>'
- +(av.length?'<div class="pg '+P.k+'">'+av.map(tile).join("")+'</div>':'<p class="empty">No cards match.</p>')
+ +(av.length?'<div class="pg '+P.k+'">'+av.map(function(e,i){return div(e,i)+tile(e)}).join("")+'</div>':'<p class="empty">No cards match.</p>')
  +(un.length?'<button class="unh" data-a="pkun" aria-expanded="'+P.un+'"><span><b>Unavailable <span class="mute">('+un.length+')</span></b><span>'+(P.un?"Tap to hide":"Cards you can’t add right now. Tap to see why.")+'</span></span>'+ic(P.un?"up":"down")+'</button>'+(P.un?'<div class="ugr '+P.k+'">'+un.map(ut).join("")+'</div>':""):"")
  +'</div><div class="pkf"><span>'+(full?"All "+E.length+" chosen.":"Pick "+empty.length+" more.")+'</span><button class="go" data-a="pkx">Done</button></div>'}
 function tap(v,add){var E=els(),i;
@@ -222,7 +229,7 @@ document.addEventListener("click",function(e){
  if(a==="plt"){var c=$("#gf").elements[P.p+"pl"+b.dataset.i];if(c){c.checked=!c.checked;fire(c)}return render()}
 });
 document.addEventListener("input",function(e){if(e.target.id==="pkq"&&P){P.q=e.target.value;render();var q=$("#pkq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
-document.addEventListener("change",function(){setTimeout(paint,0)});
+document.addEventListener("change",function(e){if(e.target.id==="pks"&&P){tso=e.target.value;try{localStorage.setItem("ga-pick-sort",tso)}catch(x){}render();var s=$("#pks");if(s)s.focus({preventScroll:true})}setTimeout(paint,0)});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(P)done();else if(!$("#drawer").hidden)drawer(false)});
 window.addEventListener("popstate",function(){if(P)close()});
 if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintTheme)}catch(e){}
