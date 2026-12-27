@@ -289,12 +289,15 @@ function scan(ev,pid){stop();lbx();var p=pid&&P(ev,pid),el=document.createElemen
 function light(b){var t=CAM&&CAM.st&&CAM.st.getVideoTracks()[0];if(!t)return;CAM.lit=!CAM.lit;t.applyConstraints({advanced:[{torch:CAM.lit}]}).then(function(){b.setAttribute("aria-pressed",String(CAM&&CAM.lit))}).catch(function(){b.hidden=true})}
 function paste(eid,pid){SC={ev:eid,p:pid};stop();dlg("Paste a code",'<div class="gh"><strong>Paste a squad code</strong>'+close()+'</div><label>Code or link<textarea id="evpc" class="shcode" rows="4" placeholder="GA1-…"></textarea></label><p class="chk" id="evmsg" role="status"></p><p class="acts"><button class="go" data-a="evpok">Check squad</button></p>');$("#evpc").focus()}
 function check(eid,pid,code){var ev=by(eid),d=SH.decode(code);if(!ev||!d)return;SC={ev:eid,p:pid,code:code};var pr=probs(ev,d),dup=ev.p.filter(function(p){return p.sq===code&&p.id!==pid})[0],join=canJoin(ev),A=act(ev).filter(function(p){return!locked(ev,p)}),free=A.filter(function(p){return!p.sq}).concat(A.filter(function(p){return p.sq}));
+ // a squad that breaks a rule can't be registered: show what's wrong and offer another scan
+ if(pr.length){var who=P(ev,pid);return dlg("Can’t register this squad",'<div class="gh"><strong>Can’t register this squad</strong>'+close()+'</div><p class="mute">'+(who?esc(who.n):"The player")+' needs to fix it in their app, then show you the new code.</p>'+squad(ev,d,pr)
+  +'<p class="acts"><button class="go" data-a="evscan" data-i="'+esc(pid)+'">Scan again</button> <button class="sm" data-a="lbx">Cancel</button></p>')}
  dlg("Register squad",'<div class="gh"><strong>Register squad</strong>'+close()+'</div><label>Player<select id="evsp">'+(join?'<option value="">New player…</option>':"")+free.map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===pid?" selected":"")+'>'+esc(p.n)+(p.sq?" (replace squad)":"")+'</option>'}).join("")+'</select></label>'
   +(join?'<label id="evspw">New player’s name<input id="evspn" maxlength="40" autocomplete="off" list="evnames2"></label>'+opts("evnames2",plist().filter(function(n){return!same(ev,n)})):"")
   +(dup?'<p class="shwarn">'+esc(dup.n)+' already has this exact squad. Check you scanned the right phone.</p>':"")+squad(ev,d,pr)
-  +'<p class="chk" id="evmsg" role="status"></p><p class="acts"><button class="go" data-a="evreg">'+(pr.length?"Register anyway":"Register squad")+'</button> <button class="sm" data-a="evscan" data-i="'+esc(pid)+'">Scan again</button></p>');spw()}
+  +'<p class="chk" id="evmsg" role="status"></p><p class="acts"><button class="go" data-a="evreg">Register squad</button> <button class="sm" data-a="evscan" data-i="'+esc(pid)+'">Scan again</button></p>');spw()}
 function spw(){var s=$("#evsp"),w=$("#evspw");if(w)w.hidden=!!s.value}
-function register(){var ev=SC&&by(SC.ev),s=$("#evsp");if(!ev||!s)return;var p=s.value&&P(ev,s.value);if(p&&locked(ev,p))return msg("That squad is locked now that the player has been paired.");
+function register(){var ev=SC&&by(SC.ev),s=$("#evsp");if(!ev||!s||probs(ev,read(SC.code)).length)return;var p=s.value&&P(ev,s.value);if(p&&locked(ev,p))return msg("That squad is locked now that the player has been paired.");
  if(!p){var n=(($("#evspn")||{}).value||"").trim();if(!n)return msg("Type the player’s name.");if(same(ev,n))return msg("There’s already a player called "+n+".");p=addP(ev,n)}
  p.sq=SC.code;keep(ev);SC=null;lbx();tb="pl";go("ev",p.n+"’s squad is registered.")}
 
