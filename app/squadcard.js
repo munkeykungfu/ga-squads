@@ -14,8 +14,8 @@ function info(n){var k=UI.key(n),c=k&&window.CD&&CD[k],h=!c&&window.CW&&CW.isN(n
  // the model number is left off: there's no room, and the card number says which unit it is
  return{no:no,n:cname(n).replace(/^GUNDAM/,"Gundam").replace(/\s*\([^()]*[\d-][^()]*\)$/,function(m){return k?"":m}),hp:c&&c.hp,vp:c&&c.vp,tl:c&&c.tl,sig:c&&c.sig,tr:c&&c.tr&&c.tr[0]||"",ty:ty(n)}}
 // order of the tactics cards: "type" = Attack, Command, Response; "trait" = signature cards, then cards that need a trait, then the rest; "az" = by name. Each group is A to Z
-function sorter(by){var g=by==="type"?function(x){return"ACR".indexOf(x.ty)<0?"9":String("ACR".indexOf(x.ty))}:by==="trait"?function(x){return x.sig?"0":x.tr?"1":"2"}:function(){return""};
- return function(a,b){return g(a).localeCompare(g(b))||a.n.localeCompare(b.n)}}
+function group(by,x){return by==="type"?"ACR".indexOf(x.ty)<0?"9":String("ACR".indexOf(x.ty)):by==="trait"?x.sig?"0":x.tr?"1":"2":""}
+function sorter(by){return function(a,b){return group(by,a).localeCompare(group(by,b))||a.n.localeCompare(b.n)}}
 function size(q){return qsz(q)===5?"5v5"+(q.cr?" + Carrier":""):"3v3"+(q12(q)?" · 4 + 12":"")}
 // a finished squad of official cards has a short code. Any other squad gets the long link, and no code on the card
 function link(q){var s=SH.short(q);return{code:s?SQC.show(s):"",url:SH.link(s?s+"_"+SH.x.nmEnc(q.name):SH.encode(q).code)}}
@@ -24,9 +24,9 @@ function qrSvg(Q,url){var c=Q(0,"M"),d="",x,y,w,n;c.addData(url,"Byte");c.make()
  return '<svg class="kqs" viewBox="0 0 '+(n+6)+" "+(n+6)+'" shape-rendering="crispEdges"><path d="'+d+'"/></svg>'}
 // o: look "a"/"v"/"d", sort "type"/"trait"/"az", by = player, code, qr = svg, art = {name in the squad: picture}, head = app icon
 function html(q,o){var U=q.u.filter(Boolean),all=U.concat(q.cr&&qsz(q)===5?[q.cr]:[]).map(function(n){var x=info(n);x.art=o.art&&o.art[n];return x}),T=q.t.filter(Boolean).map(info),cnt=function(k){return T.filter(function(x){return x.ty===k}).length};
- T.sort(sorter(o.sort||"trait"));
+ var so=o.sort||"trait";T.sort(sorter(so));
  var bd=function(k){return '<b class="kty'+(k?" k"+k:"")+'">'+(k||"?")+'</b>'},st=function(x){return '<span class="ksv">'+[["HP",x.hp],["VP",x.vp],["TL",x.tl]].map(function(v){return v[1]==null||v[1]===""?"":'<i>'+v[0]+'</i><b>'+esc(v[1])+'</b>'}).join("")+'</span>'};
- var tac='<div class="kts">'+T.map(function(x){return '<div class="ktc">'+bd(x.ty)+(x.no?'<span class="kno">'+esc(x.no)+'</span>':"")+'<span class="ktn">'+tidy(x.n)+'</span>'+(x.sig?STAR:"")+'</div>'}).join("")+'</div>';
+ var tac='<div class="kts">'+T.map(function(x,i){return '<div class="ktc'+(i&&group(so,x)!==group(so,T[i-1])?" kdv":"")+'">'+bd(x.ty)+(x.no?'<span class="kno">'+esc(x.no)+'</span>':"")+'<span class="ktn">'+tidy(x.n)+'</span>'+(x.sig?STAR:"")+'</div>'}).join("")+'</div>';
  var lg='<div class="klg">'+["A","C","R"].filter(cnt).map(function(k){return '<span>'+bd(k)+cnt(k)+" "+TN[k]+'</span>'}).join("")+(T.some(function(x){return x.sig})?'<span>'+STAR+'Signature</span>':"")+'</div>';
  var code=o.code?'<div class="kcd">'+esc(o.code)+'</div>':"",by=tidy(o.by),f=qsz(q)===5?5:q12(q)?4:3,cls="sqk k"+(o.look==="v"?"a kv":o.look)+" kf"+f;
  if(o.look==="d")return '<div class="'+cls+'"><div class="khd"><div class="khl"><div class="kti">'+tidy(q.name)+'</div><div class="ksu">'+size(q)+(by?" · "+by:"")+'</div><div class="kbl">'+PIPS+'<span class="kbr">GA SQUADS</span></div>'+code+'</div><div class="kqr">'+o.qr+'</div></div>'
