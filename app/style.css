@@ -1236,4 +1236,5 @@ body[data-tab=ev] .szl{font-size:.9rem;margin:14px 0 0}body[data-tab=ev] .szl+.s
 /* Squad card box (squadcard.js) */
 .skp{display:grid;place-items:center;aspect-ratio:88/63;max-width:520px;margin:0 auto;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.skp:has(.skd,.skv){aspect-ratio:auto}
 .lbi .skp img{display:block;border-radius:3.4%/4.8%;box-shadow:0 2px 10px rgba(0,0,0,.28)}.lbi .skp img.skv{max-width:330px;border-radius:4.8%/3.4%}.lbi .skp img.skd{max-width:330px;border-radius:0}
+.sko{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 12px;font-weight:600;font-size:.9rem}.sko .segc{flex:1 1 220px;margin:0}
 .skc{white-space:nowrap;font-variant-numeric:tabular-nums}
