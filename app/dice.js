@@ -2,7 +2,8 @@
 // with the dice button on Log game and the score tracker, so you never leave the game.
 // Two tabs:
 //  Quick roll  : any number of D10s, animated, with hits (4+), crits (9-10, or 7-10 with Zero System)
-//                and a count per face. Tap a die to re-roll it.
+//                and a count per face, with an Accuracy modifier (-6 to +6, added to any from cards).
+//                Tap a die to re-roll it.
 //  Attack roll : attacker, weapon and target from the game in progress (or any units without a game),
 //                Strength and Accuracy modifiers, terrain the scenario's map has (SCN[].ter), target
 //                Shields / damage reduction / Fracture, attacker Disarmed. Rolls with the same animation
@@ -23,10 +24,10 @@ var PK="ga-dice";
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function $(s,r){return (r||document).querySelector(s)}
 function ld(){try{return JSON.parse(localStorage.getItem(PK)||"{}")||{}}catch(e){return{}}}
-function sv(){try{localStorage.setItem(PK,JSON.stringify({n:Q.n,h:Q.hits,ab:Q.ab,t:TAB}))}catch(e){}}
+function sv(){try{localStorage.setItem(PK,JSON.stringify({n:Q.n,ac:Q.acc,h:Q.hits,ab:Q.ab,t:TAB}))}catch(e){}}
 var P=ld();
 var TAB=P.t==="atk"?"atk":"quick",MODE="",HOST=null; // MODE "page" (Dice tab) or "ovl" (over a game)
-var Q={n:P.n>0&&P.n<=30?P.n:6,hits:P.h!==false,ab:Array.isArray(P.ab)?P.ab:P.z?[{id:"ST01-U02:1",x:1}]:[],res:[],hist:[],used:{}};
+var Q={n:P.n>0&&P.n<=30?P.n:6,acc:P.ac>=-6&&P.ac<=6?Math.round(P.ac):0,hits:P.h!==false,ab:Array.isArray(P.ab)?P.ab:P.z?[{id:"ST01-U02:1",x:1}]:[],res:[],hist:[],used:{}};
 var PICK=null; // after-roll ability in use: {w:"q"|"a", id, n, t:"sc"|"rm", left, done}
 // attack settings: the Dice page keeps its own (any units), a game gets fresh ones each time Dice is opened from it
 function fresh(){return{side:"red",att:"",w:0,tgt:"",str:0,xs:0,elev:0,ter:{w:[0,0],d:[0,0],m:[0,0]},adj:false,ab:[],xa:0,sh:0,red:0,dis:false,fra:false,hp:null,all:false,allc:false,sk:"",gsig:""}}
@@ -153,12 +154,12 @@ function critFx(w,crits,dis){var c=w.c||"",bonus=0,extra=0,num=false,m;
 
 // ---------- drawing ----------
 function seg(k,opts,v){return '<div class="dkseg" role="group">'+opts.map(function(o){return '<button type="button" data-dk="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(String(v)===String(o[0]))+'">'+o[1]+(o[2]?'<small>'+o[2]+'</small>':'')+'</button>'}).join("")+'</div>'}
-function step(k,v,name,sub,sign){return '<div class="dkrow"><div><b>'+name+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><div class="dkms"><button type="button" class="dkrb" data-dk="m" data-k="'+k+'" data-d="-1" aria-label="'+esc(name)+' minus 1">−</button><output>'+(sign&&v>0?"+"+v:v)+'</output><button type="button" class="dkrb p" data-dk="m" data-k="'+k+'" data-d="1" aria-label="'+esc(name)+' plus 1">+</button></div></div>'}
+function step(k,v,name,sub,sign){return '<div class="dkrow"><div><b>'+name+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><div class="dkms"><button type="button" class="dkrb" data-dk="m" data-k="'+k+'" data-d="-1" aria-label="'+esc(name)+' minus 1">−</button><output>'+(sign&&v>0?"+"+v:v<0?"−"+-v:v)+'</output><button type="button" class="dkrb p" data-dk="m" data-k="'+k+'" data-d="1" aria-label="'+esc(name)+' plus 1">+</button></div></div>'}
 function sw(k,v,name,sub,dis){return '<div class="dkrow"><div><b>'+name+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><button type="button" class="dksw" role="switch" data-dk="sw" data-k="'+k+'" aria-checked="'+!!v+'" aria-label="'+esc(name)+'"'+(dis?" disabled":"")+'></button></div>'}
-function QM(){var m=mods(Q.ab);CM=m.cm;m.mark=Q.hits||Q.ab.length>0;m.n=Math.max(1,Q.n+m.str);return m}
+function QM(){var m=mods(Q.ab);CM=m.cm;m.mark=Q.hits||Q.ab.length>0;m.n=Math.max(1,Q.n+m.str);m.cards=m.acc;m.acc+=Q.acc;return m}
 function quick(){var qm=QM();
  return '<div class="dkc"><p class="dkl">Number of dice <span>D10</span></p><div class="dkstep"><button type="button" class="dkrb" data-dk="qn" data-d="-1" aria-label="One less die">−</button><output class="dkbig">'+Q.n+'</output><button type="button" class="dkrb p" data-dk="qn" data-d="1" aria-label="One more die">+</button></div>'+
-  '<div class="dkqc">'+[3,4,5,6,7,8,10,13].map(function(v){return '<button type="button" data-dk="qv" data-v="'+v+'" aria-pressed="'+(v===Q.n)+'">'+v+'</button>'}).join("")+'</div></div>'+
+  '<div class="dkqc">'+[3,4,5,6,7,8,10,13].map(function(v){return '<button type="button" data-dk="qv" data-v="'+v+'" aria-pressed="'+(v===Q.n)+'">'+v+'</button>'}).join("")+'</div>'+(qm.mark?'<div class="dkqa">'+step("qacc",Q.acc,"Accuracy modifier","Hit on "+need(qm.acc)+(qm.cards?" with your cards ("+(qm.cards>0?"+":"−")+Math.abs(qm.cards)+")":""),1)+'</div>':'')+'</div>'+
   '<div class="dktray" id="dkqt" aria-live="polite">'+(Q.res.length?dice(Q.res,qm.acc,qm.mark):'<p class="mute">Tap Roll to roll '+qm.n+' dice</p>')+'</div>'+
   '<div class="dkc" id="dkqs"'+(Q.res.length?'':' hidden')+'>'+(Q.res.length?qsum():'')+'</div>'+
   '<div class="dkc">'+sw("hits",Q.hits,"Count hits and crits","Hit on "+need(qm.acc)+", crit on "+CM+"–10, 1 always misses")+'</div>'+abCard("q",Q.ab,"","Abilities and tactics cards")+
@@ -207,7 +208,7 @@ function atk(){setup();var u=cd(A.att),T=tot(),o=opp(A.side),h="";
   step("hp",hp0(),"Target HP before this attack","Starts at "+cd(A.tgt).hp+". Only used to show if it's defeated")+'</div>';
  return h}
 function body(){return '<div class="dktabs" role="tablist">'+[["quick","Quick roll"],["atk","Attack roll"]].map(function(x){return '<button type="button" role="tab" data-dk="tab" data-v="'+x[0]+'" aria-selected="'+(TAB===x[0])+'">'+x[1]+'</button>'}).join("")+'</div><div id="dkb">'+(TAB==="quick"?quick():atk())+'</div>'}
-function bar(){if(TAB==="quick"){var qm=QM();return '<p>'+qm.n+' × D10'+(qm.str?' ('+Q.n+' + '+qm.str+' from abilities)':'')+(Q.ab.length?' · hit on '+need(qm.acc)+' · crit on '+CM+'–10':'')+'</p><button type="button" class="go wide dkgo" data-dk="roll">'+ICO+'Roll '+qm.n+(qm.n===1?" die":" dice")+'</button>'}
+function bar(){if(TAB==="quick"){var qm=QM();return '<p>'+qm.n+' × D10'+(qm.str?' ('+Q.n+' + '+qm.str+' from abilities)':'')+(Q.ab.length||qm.mark&&Q.acc?' · hit on '+need(qm.acc)+' · crit on '+CM+'–10':'')+'</p><button type="button" class="go wide dkgo" data-dk="roll">'+ICO+'Roll '+qm.n+(qm.n===1?" die":" dice")+'</button>'}
  var T=tot();return '<p><b>'+T.dice+(T.dice===1?" die":" dice")+'</b> · hit on '+need(T.acc)+' · crit on '+CM+'–10</p><button type="button" class="go wide dkgo" data-dk="roll"'+(T.dice?"":" disabled")+'>'+ICO+'Roll attack</button>'}
 function page(){MODE="page";A=AP;setup();return '<h2>Dice</h2><div class="dkw">'+body()+'<div class="dkbar" id="dkbar">'+bar()+'</div></div>'}
 function draw(){var y=HOST?HOST.scrollTop:window.scrollY;
@@ -311,7 +312,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-dk]"
  if(k==="ter"){n=b.dataset.k;A.ter[n][+v]=A.ter[n][+v]?0:1;return draw()}
  if(k==="allt"){A.all=true;return draw()}
  if(k==="allc"){A.allc=!A.allc;return draw()}
- if(k==="m"){n=b.dataset.k;var d=+b.dataset.d;if(n==="hp")A.hp=Math.max(1,Math.min(cd(A.tgt).hp,hp0()+d));else A[n]=Math.max(n==="xa"||n==="xs"?-6:0,Math.min(20,A[n]+d));return draw()}
+ if(k==="m"){n=b.dataset.k;var d=+b.dataset.d;if(n==="qacc")Q.acc=Math.max(-6,Math.min(6,Q.acc+d));else if(n==="hp")A.hp=Math.max(1,Math.min(cd(A.tgt).hp,hp0()+d));else A[n]=Math.max(n==="xa"||n==="xs"?-6:0,Math.min(20,A[n]+d));return draw()}
 });
 // using an after-roll ability: tap dice to set them to Crit, or misses to re-roll them
 function pickBar(){var w=$("#dkpkw"+PICK.w);if(w)w.innerHTML=pickHtml()}

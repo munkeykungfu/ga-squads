@@ -330,14 +330,14 @@ Once you start filling in a game (a player, a squad, a hand or the tracker), the
 ### Dice
 
 <p>
-<img src="docs/screenshots/dice-1-quick.jpg" width="200" alt="Quick roll: pick how many dice, roll, and see hits, crits and a count for each face.">
+<img src="docs/screenshots/dice-1-quick.jpg" width="200" alt="Quick roll: pick how many dice and an Accuracy modifier, roll, and see hits, crits and a count for each face.">
 <img src="docs/screenshots/dice-2-attack.jpg" width="200" alt="Attack roll: attacker, weapon and target from the game in progress.">
 <img src="docs/screenshots/dice-3-result.jpg" width="200" alt="The attack result: damage taken, how it was worked out, and the effects to carry out.">
 </p>
 
 Open it from the side menu (**Dice**, under Play), or tap **Dice** at the top of Log game or the Score tracker to roll without leaving your game. Back closes it.
 
-**Quick roll**: choose 1 to 30 dice (or tap a common number) and tap **Roll**, or shake the phone. The dice tumble in and colour up: dark = hit (4+), gold = crit (9–10), faded = miss, and a 1 is struck through. Underneath are the hits, crits and misses and a count for each face. Turn off **Count hits and crits** for a plain roller (total and highest). **Abilities and tactics cards**: add any unit ability or tactics card that changes the dice (listed as ability: unit » model » unit ID » set). Zero System changes the crit range, Accuracy and Strength cards change what hits and how many dice you roll, and after-the-roll ones (Newtype Reflexes, Permet Burst, Inspiring Presence, Target Reacquisition, Veteran Swing) become buttons: tap one, then tap the dice to set to Crit or the misses to re-roll. Tap any die to re-roll just that one.
+**Quick roll**: choose 1 to 30 dice (or tap a common number) and tap **Roll**, or shake the phone. The dice tumble in and colour up: dark = hit (4+), gold = crit (9–10), faded = miss, and a 1 is struck through. Underneath are the hits, crits and misses and a count for each face. **Accuracy modifier**: tap − or + (−6 to +6) and what counts as a hit changes, before or after you roll; it adds to any Accuracy from the cards you pick below. A 1 always misses and a crit always hits. Turn off **Count hits and crits** for a plain roller (total and highest). **Abilities and tactics cards**: add any unit ability or tactics card that changes the dice (listed as ability: unit » model » unit ID » set). Zero System changes the crit range, Accuracy and Strength cards change what hits and how many dice you roll, and after-the-roll ones (Newtype Reflexes, Permet Burst, Inspiring Presence, Target Reacquisition, Veteran Swing) become buttons: tap one, then tap the dice to set to Crit or the misses to re-roll. Tap any die to re-roll just that one.
 
 <img src="docs/screenshots/dice-w0-ability.jpg" width="200" alt="Quick roll with Zero System added: 7s and 8s count as crits.">
 
