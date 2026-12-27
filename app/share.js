@@ -6,6 +6,8 @@
 // Card workshop custom cards (HB-…) and cards this phone doesn't know yet come in as empty slots.
 // Tournament lists (3 squads of 4 + 12, tour.js): GAT1-cc_<list name>_<squad name>_<units>_<tactics> for each squad.
 // To keep the QR code small, cards are sorted by number and a card number drops its set when it's the same as the card before it: DX01-U01.U02.U03.
+// Short squad codes (shortcode.js, on the squad card): 7KQ2-M4TD-0XWB-9R3F, in a link as #sq=7KQ2M4TD0XWB9R3F_<name>. find() turns one into the long
+// code above, so everything that reads a squad code reads both.
 // Link: the app's address + #sq=<code> (squad), #ts=<code> (tournament list) or #gm=<code> (a logged game, sharegame.js). Loaded after pdf.js and before app.js; lib/qrcode.min.js loads on first use.
 var SH=(function(){
 var RX=/GA1-([345])_([A-Z0-9.+-]*)_([A-Z0-9.-]*)_([A-Za-z0-9%+_-]*)/i,UK=/\[([A-Z0-9]+-U\d+A?)\]$/,TK=/\(([A-Z0-9]+-T\d+)\)$/;
@@ -49,13 +51,22 @@ function maps(){var u={},t={};
  (window.SEED||[]).concat(S.lib.u||[]).forEach(function(n){var k=uKey(n);if(k&&!u[k])u[k]=n});
  (window.SEEDT||[]).concat(S.lib.t||[]).forEach(function(n){var k=tKey(n);if(k&&!t[k])t[k]=n});
  return{u:u,t:t}}
-function find(txt){return RX.exec(String(txt||""))}
+// a short code: in a link, on its own (with or without hyphens), or with its hyphens inside a message
+var RXL=/#sq=([0-9A-Z]{20}|[0-9A-Z]{16})(?![0-9A-Z])(?:_([A-Za-z0-9%+_-]*))?/i,RXS=/(?:^|[^0-9A-Z-])((?:[0-9A-Z]{4}-){3,4}[0-9A-Z]{4})(?![0-9A-Z-])/ig;
+function long(d,nm){return "GA1-"+d.f+"_"+d.u.join(".")+(d.cr?"+"+d.cr:"")+"_"+d.t.join(".")+"_"+(nm||"")}
+function shortIn(s){var m=RXL.exec(s),d;if(m&&(d=SQC.dec(m[1])))return long(d,m[2]);
+ m=/^\s*#?([0-9A-Z\s-]{16,40}?)(?:_([A-Za-z0-9%+_-]*))?\s*$/i.exec(s);if(m&&(d=SQC.dec(m[1])))return long(d,m[2]);
+ RXS.lastIndex=0;while((m=RXS.exec(s)))if((d=SQC.dec(m[1])))return long(d);return""}
+function find(txt){var s=String(txt||""),m=RX.exec(s);return m||RX.exec(shortIn(s))}
+// the short code of a finished squad of official cards, without hyphens; "" when it can't have one
+function short(q){return SQC.enc({f:q12(q)?4:qsz(q),u:q.u.filter(Boolean).map(function(n){return custom(n)?"":uKey(n)}),t:q.t.filter(Boolean).map(function(n){return custom(n)?"":tKey(n)}),cr:q.cr&&qsz(q)===5?custom(q.cr)?"?":uKey(q.cr)||"?":""})}
 // returns null when there's no code in the text, else {sz,name,u,cr,t,miss}; unknown cards are left out and listed in miss
 function decode(txt){var m=find(txt);if(!m)return null;var M=maps(),miss=[];
  function one(k,map,what){k=String(k||"").toUpperCase();if(!k)return"";
   if(k==="HB"||/^HB-/.test(k)){miss.push({k:"",w:"A custom "+what+" from the sender’s Card workshop (it only exists on their phone)."});return""}
   if(k==="X"){miss.push({k:"",w:"A "+what+" the sender typed in by hand, with no card number."});return""}
   if(map[k])return map[k];
+  if(/^NEW-/.test(k)){miss.push({k:"",w:"A "+what+" that is newer than your app. Close and reopen the app with a connection to update it, then try again."});return""}
   miss.push({k:k,w:k+" isn’t in your app yet. Close and reopen the app with a connection to update it, then try again."});return""}
  var x4=m[1]==="4",sz=x4?3:+m[1],nu=x4?4:sz,nt=x4?12:9,uf=m[2].split("+"),us=uf[0]?uf[0].split("."):[],ts=m[3]?m[3].split("."):[];
  var u=us.slice(0,nu).map(function(k){return one(k,M.u,"unit")}),cr=sz===5&&uf[1]?one(uf[1],M.u,"Carrier"):"";
@@ -110,9 +121,9 @@ function share(){if(!job)return;navigator.share({title:job.title,text:job.text,u
 // ---------- import ----------
 function box(){got=null;
  dlg("Import",'<div class="gh"><strong>Import</strong><button class="sm" data-a="lbx">Close</button></div>'
-  +'<label>Paste a code or link<textarea id="shin" class="shcode" rows="4" placeholder="GA1-…, GAT1-… or GAG1-…"></textarea></label>'
+  +'<label>Paste a code or link<textarea id="shin" class="shcode" rows="4" placeholder="GA1-…, or the code on a squad card"></textarea></label>'
   +'<p class="acts"><button class="go" data-a="shck">Check code</button></p><p id="shst" role="status"></p>'
-  +'<p class="mute">You can paste a whole message. The app finds the code in it. A squad code (GA1-…) becomes a squad, a tournament list code (GAT1-…) becomes a tournament list, and a game code (GAG1-…) goes in your History. Ask the other player to tap <b>Share code</b> on their squad or tournament list, or <b>Send to opponent</b> on the game.</p>');
+  +'<p class="mute">You can paste a whole message. The app finds the code in it. A squad code (GA1-…, or the short code printed on a squad card) becomes a squad, a tournament list code (GAT1-…) becomes a tournament list, and a game code (GAG1-…) goes in your History. Ask the other player to tap <b>Share code</b> on their squad or tournament list, or <b>Send to opponent</b> on the game.</p>');
  var i=$("#shin");if(i)i.focus()}
 function slot(n,cls,what){return n?UI.thumb(n,cls):'<span class="'+cls+' noimg shmiss">Missing<br>'+esc(what)+'</span>'}
 function grid(list,cls,cols,what){return '<div class="vg c'+cols+'">'+list.map(function(n){return '<span class="uc">'+slot(n,cls,what)+'<span>'+esc(n?cname(n):"Empty slot")+'</span></span>'}).join("")+'</div>'}
@@ -157,8 +168,11 @@ function keepTs(){var d=got;if(!d||!d.regs)return;var nm=(($("#shn")||{}).value|
 function full(){var b=$("#shqr");if(b)b.classList.toggle("full")}
 
 // ---------- links: GA SQUADS opened at …#sq=<code> ----------
-function fromLink(){var h=location.hash||"";if(!/^#(sq|ts|gm)=/i.test(h))return;var c=h.slice(4);try{c=decodeURIComponent(c)}catch(e){}
+function fromLink(){var h=location.hash||"";if(!/^#(sq|ts|gm)=/i.test(h))return;var c=h.slice(4);
+ // a link some app has encoded again is decoded, but not a good one: a dot or % in the name must stay encoded
+ if(!find(c)||/%2B/i.test(c)&&c.indexOf("+")<0)try{c=decodeURIComponent(c)}catch(e){}
  try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}
+ if(/^[0-9A-Z]{16,20}(_|$)/i.test(c))c="#sq="+c;
  var gm=SG.decode(c);if(gm)return SG.preview(gm);var dt=decodeTs(c),d=!dt&&decode(c);if(dt)previewTs(dt);else if(d)preview(d);else{box();var i=$("#shin");if(i)i.value=c;status("This link’s code looks cut off. Ask for the link again.")}}
 document.addEventListener("DOMContentLoaded",function(){setTimeout(fromLink,0)});
 window.addEventListener("hashchange",fromLink);
@@ -175,4 +189,4 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="shsavets")keepTs();
  if(a==="shfull")full()});
 
-return{encode:encode,decode:decode,encodeTs:encodeTs,decodeTs:decodeTs,link:link,open:open,openTs:openTs,box:box,show:show,x:{nmEnc:nmEnc,nmDec:nmDec,uKey:uKey,tKey:tKey,maps:maps,find:find}}})();
+return{encode:encode,short:short,decode:decode,encodeTs:encodeTs,decodeTs:decodeTs,link:link,open:open,openTs:openTs,box:box,show:show,x:{qrLib:qrLib,nmEnc:nmEnc,nmDec:nmDec,uKey:uKey,tKey:tKey,maps:maps,find:find}}})();

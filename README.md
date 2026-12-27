@@ -86,6 +86,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **Scenario guides**: maps, setup, scoring and special rules for each scenario, plus a **3D map** you can spin to see the terrain before you set up.
 - **Rules**: the Official Core Rulebook (v1.3) as easy-to-read topic pages with what's changed highlighted, Bandai's official Q&A under each rule and on each card, the official rule updates, a glossary and a search that shows the answers.
 - **PDF export** of your squads or tournament registration, as a tidy list or as real-size cards to print and cut out.
+- **Squad card**: your whole squad on one playing card, with a QR code and a short code that open it in the app. Save, share or print it, in full colour or low ink.
 - **Share squads** with a code, link or QR code that other players import in one tap.
 - **Report a bug or suggest a feature** with screenshots, and see the replies under **My reports**.
 - **Works offline**, and with an optional **Google sign-in** your data syncs between devices and is backed up online.
@@ -392,6 +393,7 @@ Build a squad once, then pick it whenever you log a game.
 - **Allow custom cards**: turn this on in the squad editor to add your own cards from the [Card workshop](#card-workshop). Squads with them show a **Non-official content** badge.
 - **Export all to PDF** puts every squad in one file.
 - **Share code** on a squad's page, or **Share** under it in the Squads list: gives a short squad code, a link and a QR code. Another player scans the QR code with their phone camera, opens the link, or taps **Import squad** on their Squads page and pastes the code (a whole message with the code in it works too). They see the cards first, then **Save to my squads**. Notes aren't shared. Card workshop custom cards, and cards their app doesn't have yet, come in as empty slots to fill.
+- **Squad card** on a squad's page puts the whole squad on one playing card (88 × 63 mm): units with HP, VP and TL, tactics cards by type, your name if you want it, a QR code and a short code such as `9WFY-0WNV-7FZE-5GXK`. Pick **Full colour** (sideways, with pictures) or **Low ink** (upright, no pictures), then **Save picture**, **Share** or **Print**. Print gives one A4 page with cut lines: print at 100%. Another player scans the QR code, or types the short code into **Import squad** (it says which cards are in the squad, not its name). Squads that aren't finished, or have custom cards or cards with no number, get a card with a QR code but no short code.
 - **Share code** on a tournament list (Tournament page): one code, link and QR code for all 3 squads (4 units + 12 tactics each). The QR code is bigger; tap it for full screen. The other player taps **Import** on Tournament or Squads (one box takes squad codes `GA1-…` and tournament list codes `GAT1-…`), checks the preview (Valid / Not valid yet, the same checks as the Tournament page) and taps **Save to tournament lists**. To keep the code short, cards are sorted by number and the set is written only when it changes (`DX01-U02.U03.PA01-U01`).
 
 A game only counts towards a squad's record if the squad was picked from **Saved squad** and the units and cards weren't changed.
@@ -680,6 +682,8 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       ui.js              side menu, theme, Home, game details, squad and registration views, card picker, test draw
       feedback.js        Report a bug / Suggest a feature, My reports, the owner's Inbox and the page footer link
       sharegame.js       send a logged game as a code, link or QR code, and import one
+      shortcode.js       short squad codes for the squad card. New cards go at the END of its lists, or old cards stop working
+      squadcard.js       Squad card: a whole squad drawn on one playing card, to save, share or print
       share.js           squad and tournament list codes, the share and import boxes, links into the app
       events.js          Events page (being tested, only the owner and chosen testers see it): players, squad QR scanning, table scenarios, pairings, results, standings, the standings picture and the report PDF (EVX = the pairing and standings maths, no page code)
       stats.js           Stats: Matchups and Going first, and Who went first? on Log game
@@ -715,6 +719,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
     tools/               scripts that rebuild app/rules.js, app/qa.js and app/img/rules/
     tools/practice-test.mjs  checks for Practice v AI: a test per rule, card and scenario, then whole games ("maps 40" = 40 games on every scenario, "maps 40 1 operation-star-one" = on one, "rates 60" = win rates between levels, "mix 200" = mixed squads, "mixrates 40" = win rates with mixed squads)
     tools/events-test.js  checks for the Events page's pairings, byes, tiebreaks and table scenarios over random events
+    tools/squad-code-test.js  checks for short squad codes: run it after adding new cards
     tools/map3d/         scripts that rebuild app/map3d-data.js and app/img/scn3d/
     firestore.rules      Firestore security rules (pasted into the Firebase console)
     docs/screenshots/    pictures for this README

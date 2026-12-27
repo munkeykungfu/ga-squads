@@ -34,8 +34,12 @@ function make(spec,o){clear();var G={},want={},plan=function(){return spec.list.
    +p.c.map(function(c){return card(c,G)}).join("")+cuts(p)+'<p class="pline pl4">GA SQUADS · Page '+n+' of '+tot+'</p></section>'})});
   var d=document.createElement("div");d.id="prt";d.setAttribute("aria-hidden","true");d.innerHTML='<style>@page{size:A4 portrait;margin:0}</style>'+h;document.body.appendChild(d);d.querySelectorAll(".pcd").forEach(PCARD.fit);
   return Promise.all([].map.call(d.querySelectorAll("img"),function(i){return i.decode?i.decode().catch(function(){}):null})).then(function(){return{pages:n,bad:bad}})})}
+// one page with one picture of w x h mm at the top, with cut lines (the squad card)
+function one(img,n,w,h){clear();var x=(210-w)/2,y=20,d=document.createElement("div");d.id="prt";d.setAttribute("aria-hidden","true");
+ d.innerHTML='<style>@page{size:A4 portrait;margin:0}</style><section class="ppg"><p class="pline pl1">'+esc(n)+'</p><p class="pline pl2">Print at 100% (actual size)</p><div class="pcard" style="left:'+x+'mm;top:'+y+'mm;width:'+w+'mm;height:'+h+'mm"><img alt="'+esc(n)+'" src="'+img+'"></div>'+cuts({xs:[x,x+w],ys:[y,y+h]})+'<p class="pline pl4">GA SQUADS</p></section>';
+ document.body.appendChild(d);var i=d.querySelector("img");return i.decode?i.decode().catch(function(){}):Promise.resolve()}
 // the file name browsers suggest for Save as PDF is the page title
 function print(name){if(!document.getElementById("prt"))return;document.body.classList.add("prting");if(!old)old=document.title;document.title=name;window.print()}
 // put the title back afterwards; the pages stay until the box closes, because Android prints them later than it says
 window.addEventListener("afterprint",function(){if(old){document.title=old;old=""}});
-return{make:make,print:print,clear:clear}})();
+return{make:make,one:one,print:print,clear:clear}})();
