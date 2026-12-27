@@ -344,6 +344,9 @@
 .sqk .knm{overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
 .sqk .ksv{display:flex;align-items:baseline;gap:4px;white-space:nowrap}.sqk .ksv i{font-size:19px;color:#4c596a}.sqk .ksv b{font-size:27px;line-height:1;margin-right:7px}
 .sqk .ktc{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}
+/* a line above the first tactics card of each group. Not at the top of the second column, where the section line already is */
+.sqk .ktc{position:relative}.sqk .kdv::before{content:"";position:absolute;left:0;right:0;top:0;border-top:2px solid #7b8794}
+.ka:not(.kv).kf3 .kdv:nth-child(6)::before,.ka:not(.kv).kf5 .kdv:nth-child(6)::before,.ka.kf4:not(.kv) .kdv:nth-child(7)::before{display:none}
 .sqk .ktn{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .sqk .kty{flex:none;display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:5px;font-size:19px;font-weight:700;line-height:1;background:#6e7479;color:#fff}
 .sqk .kst{flex:none;width:21px;height:21px;fill:#b98500}
