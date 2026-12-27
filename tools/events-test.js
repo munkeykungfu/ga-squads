@@ -26,8 +26,8 @@ t("dropped players aren't paired",()=>{const e=evt(5);e.p[3].dr=1;const R=EVX.pa
 t("tables: even spread, kept tables stay, new ones use the least-used scenario",()=>{for(let n=1;n<17;n++)for(let k=1;k<4;k++){const S="ABC".slice(0,k).split(""),L=EVX.tables(n,S),q=S.map(s=>L.filter(x=>x===s).length);assert.equal(L.length,n);assert(Math.max(...q)-Math.min(...q)<=1)}
  const L=EVX.tables(4,["A","B","C"],null,["A","A","B"]);assert.deepEqual(J(L),["A","A","B","C"]);assert.deepEqual(J(EVX.tables(3,[])),[])});
 t("squad check numbers",()=>assert.deepEqual([3,4,8,40,41].map(EVX.checkN),[3,4,4,4,5]));
-t("backup cleaning keeps a good event and drops bad parts",()=>{const e={id:"e1",m:5,n:"Cup",d:"2027-01-09",ty:"fc",rn:3,lk:1,lt:0,sm:"rand",sc:["A"],p:[{id:"p0",n:"Al",sq:"GA1-3_X_Y_Z"},{id:"p1",n:"Bo",dr:1}],tb:["A"],r:[[{a:"p0",b:"p1",w:"a",va:10,vb:2}]],dt:{},ck:["p0"]};
- assert.deepEqual(J(EV.clean([J(e)])),[e]);assert.deepEqual(J(EV.clean("x")),[]);
+t("backup cleaning keeps a good event and drops bad parts",()=>{const e={id:"e1",m:5,n:"Cup",d:"2027-01-09",ty:"fc",rn:3,x4:0,lk:1,lt:0,sm:"rand",sc:["A"],p:[{id:"p0",n:"Al",sq:"GA1-3_X_Y_Z"},{id:"p1",n:"Bo",dr:1}],tb:["A"],r:[[{a:"p0",b:"p1",w:"a",va:10,vb:2}]],dt:{},ck:["p0"]};
+ assert.deepEqual(J(EV.clean([J(e)])),[e]);const old=J(e);delete old.x4;assert.deepEqual(J(EV.clean([old])),[e]);assert.equal(EV.clean([{...J(e),ty:"own",x4:1}])[0].x4,1);assert.deepEqual(J(EV.clean("x")),[]);
  const b=J(EV.clean([{id:"x",ty:"constructor",sm:"rand",sc:3,p:[{id:"p0"},{id:"p0"},null],r:[[{a:"p0",b:"nope",w:"a"},{a:"p0",b:"",w:"<b>"}]],rn:"zz"},{n:"no id"}]));
  assert.equal(b.length,1);assert.deepEqual([b[0].ty,b[0].sm,b[0].rn,b[0].p.length],["own","none",3,1]);assert.deepEqual(b[0].r,[[{a:"p0",b:"",w:"bye"}]])});
 t("whole random events: everyone paired once a round, no repeats or second byes in 3 rounds",()=>{const N=+process.argv[2]||60;let slow=0,ev=0;

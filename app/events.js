@@ -1,7 +1,7 @@
 // Events (owner only): run an event from the phone. Players, squad QR scan, table scenarios, Swiss pairings, results and standings.
 // Only the app's owner sees the page (FB.own in feedback.js: Firestore admins/{uid}, remembered on this phone so it opens with no signal).
 // Data: S.ev, one entry per event, synced and backed up like squads (mergeData and clean in app.js):
-//  {id, m (last change), n name, d date, ty type (EVT below), rn rounds, lk squads locked at Round 1, lt latecomers allowed,
+//  {id, m (last change), n name, d date, ty type (EVT below), rn rounds, lk squads locked at Round 1, lt latecomers allowed, x4 takes 4 + 12 squads as well as 3 + 9,
 //   sm "rand"|"same"|"none", sc [scenario names], p [{id, n, sq squad code GA1-…, j rounds missed before joining, dr 1 = dropped}],
 //   tb [scenario of table 1, 2, …], r [rounds: [{a, b player ids, w "a"|"b"|"d"|"bye"|"" (not played), va, vb VP, x "ns" no-show|"con" conceded}]],
 //   dt {player id: random number, for a tie on everything}, ck [player ids drawn for a squad check]}
@@ -47,11 +47,11 @@ function checkN(n){return Math.min(n,Math.max(4,Math.ceil(n/10)))}
 return{stats:stats,table:table,pair:pair,tables:tables,shuf:shuf,checkN:checkN,cmp:cmp}})();
 
 var EV=(function(){
-// what each event type sets. lk: squads locked (null = you choose), lt: latecomers (null = you choose), back: can return after dropping, st: standings
+// what each event type sets (a new type must set x4 too). x4: 1 = players register 4 + 12 squads, or a 3 + 9; 0 = only 3 + 9; null = you choose. lk: squads locked (null = you choose), lt: latecomers (null = you choose), back: can return after dropping, st: standings
 var EVT={
- own:{n:"My own event",lk:null,lt:null,back:1,st:1,h:"You choose the rules."},
- fb:{n:"Friendly Battle",rn:3,lk:0,lt:1,back:1,st:0,h:"Bandai’s casual event: 3 rounds, squads can change every round, players can join late or come back. No standings, results only set the next pairings."},
- fc:{n:"Friendly Cup",rn:3,lk:1,lt:0,back:0,st:1,min:4,h:"Bandai’s cup: 3 rounds with one locked squad. Nobody can join once Round 1 is paired, and there’s no Top Cut."}};
+ own:{n:"My own event",x4:null,lk:null,lt:null,back:1,st:1,h:"You choose the rules."},
+ fb:{n:"Friendly Battle",x4:0,rn:3,lk:0,lt:1,back:1,st:0,h:"Bandai’s casual event: 3 rounds, squads can change every round, players can join late or come back. No standings, results only set the next pairings."},
+ fc:{n:"Friendly Cup",x4:0,rn:3,lk:1,lt:0,back:0,st:1,min:4,h:"Bandai’s cup: 3 rounds with one locked squad. Nobody can join once Round 1 is paired, and there’s no Top Cut."}};
 var CUP=["Sleeping Leviathan","Operation Lockdown","Operation Shattered Vortex"];
 var cur="",tb="pl",rd=0,ed=null,F=null,SC=null,RS=null,armd="",out=null;
 var I={cam:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h3v3H8zM14 9h2M14 12v3h2M8 15h3"/>',ok:'<path d="M5 12.5l4.500 4.500L19 7.500"/>',
@@ -79,21 +79,23 @@ function seg(list,v,a){return UI.seg(list,v,a)}
 function cta(i,t,s,a){return '<button class="cta" data-a="'+a+'"><span class="ci">'+ic(i)+'</span><span class="evc"><b>'+t+'</b><span>'+s+'</span></span></button>'}
 function close(){return '<button class="sm" data-a="lbx">Close</button>'}
 
-// ---------- squads: the code from the QR, and the checks for a 3 + 9 squad ----------
-function probs(ev,d){var p=[],uc={},tc={},u=d.u.filter(Boolean),t=d.t.filter(Boolean);
- if(d.sz===5)return["This is a 5v5 squad. Events here use 3v3 squads (3 units and 9 tactics cards)."];
- if(d.x4)return["This is a 4 + 12 squad. Events here use squads of 3 units and 9 tactics cards."];
+// ---------- squads: the code from the QR, and the checks for a 3 + 9 or 4 + 12 squad ----------
+function qn(d){return d.sz===5?[5,9]:d.x4?[4,12]:[3,9]}
+function qs(d){return d.sz===5?"5v5":d.x4?"4 + 12":"3 + 9"}
+function probs(ev,d){var N=qn(d),p=[],uc={},tc={},u=d.u.filter(Boolean),t=d.t.filter(Boolean);
+ if(d.sz===5)return["This is a 5v5 squad. This event uses 3v3 squads ("+(ev.x4?"4 + 12 or 3 + 9":"3 units and 9 tactics cards")+")."];
+ if(d.x4&&!ev.x4)return["This is a 4 + 12 squad. This event only takes 3 + 9 squads."];
  d.miss.forEach(function(x){p.push(x.w)});
- if(u.length+d.miss.filter(function(x){return/unit/.test(x.w)||/-U/.test(x.k)}).length<3)p.push("Only "+u.length+" of 3 units.");
- if(t.length+d.miss.filter(function(x){return/tactics/.test(x.w)||/-T/.test(x.k)}).length<9)p.push("Only "+t.length+" of 9 tactics cards.");
+ if(u.length+d.miss.filter(function(x){return/unit/.test(x.w)||/-U/.test(x.k)}).length<N[0])p.push("Only "+u.length+" of "+N[0]+" units.");
+ if(t.length+d.miss.filter(function(x){return/tactics/.test(x.w)||/-T/.test(x.k)}).length<N[1])p.push("Only "+t.length+" of "+N[1]+" tactics cards.");
  u.forEach(function(n){uc[n]=(uc[n]||0)+1;if(uc[n]===2&&!isMP(n))p.push(cname(n)+" is in the squad more than once and isn’t Mass Produced.");if(isCar(n))p.push(cname(n)+" is a Carrier. Carriers are only used in 5v5.")});
  t.forEach(function(n){var k=cname(n);tc[k]=(tc[k]||0)+1;if(tc[k]===2)p.push(k+" is in the squad more than once.");
   var s=tscn(n);if(s&&ev.sm!=="none"&&ev.sc.indexOf(s)<0)p.push(k+" only works in "+s+", which isn’t used in this event.")});
  // with a unit missing its traits aren't known, so the trait check would be a guess
- return u.length<3?p:p.concat(traitProbs(u,t,"the squad’s"))}
+ return u.length<N[0]?p:p.concat(traitProbs(u,t,"the squad’s"))}
 function read(code){return code?SH.decode(code):null}
 function find(txt){var s=String(txt||"");try{if(/%2[05B]/i.test(s)&&!/GA1-[345]_/.test(s))s=decodeURIComponent(s)}catch(e){}var m=SH.x.find(s);return m?m[0]:""}
-function sqLine(ev,p){if(!p.sq)return"No squad yet";var d=read(p.sq);return d?d.name:"Squad code can’t be read"}
+function sqLine(ev,p){if(!p.sq)return"No squad yet";var d=read(p.sq);return d?d.name+(ev.x4?" · "+qs(d):""):"Squad code can’t be read"}
 
 // ---------- pages ----------
 function page(){if(!FB.own())return '<h2>Events</h2><p class="mute">This page is only for the app’s owner. Sign in on Sync and backup with the owner’s Google account.</p>';
@@ -104,12 +106,13 @@ function home(){var L=list().slice().sort(function(a,b){return over(a)-over(b)||
  +'<p class="mute">Official Bandai events must also be run on BANDAI TABLETOP GAMES (BTG). Its pairings and standings are the ones that count.</p>'}
 
 // new event, or its settings (before Round 1 is paired)
-function start(ev){F=ev?JSON.parse(JSON.stringify(ev)):{id:"",n:"",d:today(),ty:"own",rn:3,lk:1,lt:1,sm:"rand",sc:CUP.slice(),p:[],tb:[],r:[]};ed=ev?ev.id:"new"}
+function start(ev){F=ev?JSON.parse(JSON.stringify(ev)):{id:"",n:"",d:today(),ty:"own",x4:0,rn:3,lk:1,lt:1,sm:"rand",sc:CUP.slice(),p:[],tb:[],r:[]};ed=ev?ev.id:"new"}
 function pool(){return S.lib.s.filter(function(n){return scnSz(n)!==5&&(CUP.indexOf(n)>=0||F.ty!=="fc")}).sort(function(a,b){return(CUP.indexOf(b)>=0)-(CUP.indexOf(a)>=0)||a.localeCompare(b)})}
 function form(){var T=EVT[F.ty],L=pool();
  return '<h2>'+(F.id?"Event settings":"New event")+'</h2><form id="evf"><label>Event name<input name="evn" maxlength="60" autocomplete="off" required value="'+esc(F.n)+'" placeholder="For example January Cup"></label><label>Date<input type="date" name="evd" required value="'+esc(F.d)+'"></label>'
  +'<p class="szl">Event type</p>'+seg([["own","My own"],["fb","Friendly Battle"],["fc","Friendly Cup"]],F.ty,"evty")+'<p class="mute evh">'+T.h+'</p>'
  +(T.rn?"":'<p class="szl">Rounds</p>'+seg([["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]],String(F.rn),"evrn"))
+ +(T.x4==null?'<p class="szl">Squad size</p>'+seg([["","3 + 9"],["1","4 + 12"]],F.x4?"1":"","evx4")+'<p class="mute evh">'+(F.x4?"Players register 4 units and 12 tactics cards, and leave out 1 unit and 3 tactics cards each game. A 3 + 9 squad can be registered too.":"3 units and 9 tactics cards. A 4 + 12 squad can’t be registered.")+'</p>':"")
  +(T.lk==null?'<p class="szl">Squads</p>'+seg([["1","Locked at Round 1"],["","Can change"]],F.lk?"1":"","evlk"):"")
  +(T.lt==null?'<p class="szl">Late players</p>'+seg([["1","Can join"],["","Can’t join"]],F.lt?"1":"","evlt")+'<p class="mute evh">Each round they missed counts as a loss.</p>':"")
  +'<p class="szl">Scenarios</p>'+seg([["rand","Random"],["same","Same for all"],["none","None"]],F.sm,"evsm")
@@ -119,13 +122,14 @@ function form(){var T=EVT[F.ty],L=pool();
 // keep typed text when a switch redraws the form
 function pull(){var f=$("#evf");if(!f)return;F.n=f.elements.evn.value;F.d=f.elements.evd.value;var b=f.querySelectorAll('[name="evs"]');if(b.length)F.sc=[].filter.call(b,function(x){return x.checked}).map(function(x){return x.value});if(f.elements.evs1)F.sc=[f.elements.evs1.value]}
 function submit(){pull();F.n=F.n.trim();if(!F.n)return msg("Give the event a name.");if(F.sm!=="none"&&!F.sc.length)return msg("Tick at least one scenario, or choose None.");
- var T=EVT[F.ty];if(T.rn)F.rn=T.rn;if(T.lk!=null)F.lk=T.lk;if(T.lt!=null)F.lt=T.lt;
+ var T=EVT[F.ty];if(T.rn)F.rn=T.rn;if(T.x4!=null)F.x4=T.x4;if(T.lk!=null)F.lk=T.lk;if(T.lt!=null)F.lt=T.lt;
+ if(F.id&&!F.x4){var big=F.p.filter(function(p){var d=read(p.sq);return d&&d.x4}).map(function(p){return p.n});if(big.length)return msg(big.join(", ")+(big.length===1?" has":" have")+" a 4 + 12 squad registered. Scan a 3 + 9 squad for "+(big.length===1?"them":"each of them")+" first, or keep this event on 4 + 12.")}
  if(!F.id){F.id=uid();list().push(F)}else{var i=list().map(function(e){return e.id}).indexOf(F.id);if(i<0||list()[i].r.length){ed=null;return go("ev","This event has started, so its settings can’t change.")}F.p=list()[i].p;F.tb=[];list()[i]=F}
  cur=F.id;tb="pl";ed=null;fit(F);keep(F);F=null;go("ev","")}
 
 function tabs(ev){var L=[["pl","Players"]];if(ev.sm!=="none")L.push(["tb","Tables"]);L.push(["rd","Rounds"]);if(EVT[ev.ty].st)L.push(["st","Standings"]);return L}
 function view(ev){var T=tabs(ev);if(!T.some(function(x){return x[0]===tb}))tb="pl";
- return '<p class="bk"><button class="sm" data-a="evback">'+ic("back")+'Events</button></p><h2>'+esc(ev.n)+'</h2><p class="mute">'+esc([EVT[ev.ty].n,UI.fd(ev.d),state(ev)].filter(Boolean).join(" · "))+'</p>'+seg(T,tb,"evtab")+({pl:vPl,tb:vTb,rd:vRd,st:vSt})[tb](ev)}
+ return '<p class="bk"><button class="sm" data-a="evback">'+ic("back")+'Events</button></p><h2>'+esc(ev.n)+'</h2><p class="mute">'+esc([EVT[ev.ty].n,ev.x4?"4 + 12 squads":"",UI.fd(ev.d),state(ev)].filter(Boolean).join(" · "))+'</p>'+seg(T,tb,"evtab")+({pl:vPl,tb:vTb,rd:vRd,st:vSt})[tb](ev)}
 
 function vPl(ev){var open=canJoin(ev),L=ev.p,ok=0,ck=ev.ck||[];
  var rows=L.map(function(p){var d=read(p.sq),b=p.sq&&(!d||probs(ev,d).length);if(p.sq&&!b)ok++;var can=!locked(ev,p)&&!p.dr&&!over(ev);
@@ -204,7 +208,7 @@ function files(ev){var st=EVT[ev.ty].st;return '<div class="card evfl"><h3>Save 
 // sw.js hands the file out from the ga-export cache, as in pdf.js
 function rows(ev){var fin=over(ev);return EVX.table(ev).map(function(x){return[(x.tie&&fin?"=":"")+x.pos,x.n,x.w+"-"+x.d+"-"+x.l,String(x.mp),pc(x.omw),pc(x.oomw)]})}
 function fname(ev,k){return(ev.n.replace(/[^A-Za-z0-9 _-]+/g,"").trim().replace(/\s+/g,"-")||"event")+(k==="png"?"-standings.png":"-report.pdf")}
-function sub(ev){var st=EVT[ev.ty].st,n=ev.r.filter(done).length;return [EVT[ev.ty].n,UI.fd(ev.d),over(ev)?(st?"Final standings":ev.rn+" rounds played"):(st?"Standings after ":"After ")+n+" of "+ev.rn+" rounds"].filter(Boolean).join(" · ")}
+function sub(ev){var st=EVT[ev.ty].st,n=ev.r.filter(done).length;return [EVT[ev.ty].n,ev.x4?"4 + 12 squads":"",UI.fd(ev.d),over(ev)?(st?"Final standings":ev.rn+" rounds played"):(st?"Standings after ":"After ")+n+" of "+ev.rn+" rounds"].filter(Boolean).join(" · ")}
 // Some Android phones drop most of the text from a canvas drawn on the graphics chip (Liam's did). So this one is drawn without it
 // (willReadFrequently), and every piece of text is looked for afterwards: if one is missing it is redrawn in a system font, then given up on
 function draw(ev,CF,BF){var L=rows(ev),w=1080,rh=74,h=300+L.length*rh+70,c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d",{willReadFrequently:true}),ok=true;
@@ -238,9 +242,9 @@ function pdf(ev){return PDF.lib().then(function(js){var d=new js.jsPDF({unit:"mm
    put(k+1,15,10);put(ev.tb[k]||"-",28,50);put(nm(ev,m.a),80,44,m.w==="a");put(res,137,24,0,INK,10,"center");put(nm(ev,m.b),153,42,m.w==="b");rule()});y+=6});
  room(60);head("Squad lists");put(ev.lk?"Squads were locked when Round 1 was paired.":"Squads could change between rounds, so these are the last ones registered.",15,180,0,MUTE,9);y+=8;
  var card=function(n){var m=/^(.*) [\[(]([A-Z0-9]+-[UT]\d+A?)[\])]$/.exec(String(n||""));return m?m[2]+"  "+m[1]:n||"Empty slot or custom card"};
- ev.p.forEach(function(p){var q=read(p.sq),pr=q?probs(ev,q):[];room(q?38+pr.length*4.5:14);put(p.n,15,80,1,INK,11.5);put(sqLine(ev,p)+(p.dr?" · Dropped":""),195,95,0,MUTE,10,"right");y+=6;
+ ev.p.forEach(function(p){var q=read(p.sq),pr=q?probs(ev,q):[];var N=q?qn(q):[3,9],hf=Math.ceil(N[1]/2);room(q?13+hf*5+pr.length*4.5:14);put(p.n,15,80,1,INK,11.5);put(sqLine(ev,p)+(p.dr?" · Dropped":""),195,95,0,MUTE,10,"right");y+=6;
   if(q){var top=y,big=y,col=function(ttl,L,x,w){y=top;put(ttl,x,w,1,MUTE,9);y+=5;L.forEach(function(n){var c=card(n),z=9.5;d.setFont("helvetica","normal");for(;z>7;z-=.5){d.setFontSize(z);if(d.getTextWidth(t(c))<=w)break}put(c,x,w,0,INK,z);y+=5});big=Math.max(big,y)};
-   var U=q.u.slice(),T=q.t.slice();while(U.length<3)U.push("");while(T.length<9)T.push("");col("Units",U,15,62);col("Tactics cards",T.slice(0,5),80,56);col("",T.slice(5),139,56);y=big;
+   var U=q.u.slice(),T=q.t.slice();while(U.length<N[0])U.push("");while(T.length<N[1])T.push("");col("Units",U,15,62);col("Tactics cards",T.slice(0,hf),80,56);col("",T.slice(hf),139,56);y=big;
    pr.forEach(function(s){put("Not valid: "+s,15,180,0,[180,20,26],9);y+=4.5})}
   y-=2;rule();y+=1});
  var N=d.getNumberOfPages();for(var i=1;i<=N;i++){d.setPage(i);y=290;put("GA SQUADS",15,60,0,MUTE,8);put("Page "+i+" of "+N,195,60,0,MUTE,8,"right")}
@@ -261,9 +265,9 @@ function player(ev,id){var p=P(ev,id);if(!p)return;var d=read(p.sq),pr=d?probs(e
   +'<p class="chk" id="evmsg" role="status"></p><p class="acts">'+(!locked(ev,p)&&!p.dr&&!over(ev)?'<button class="go evs" data-a="evscan" data-i="'+esc(id)+'">'+ic("cam")+(p.sq?"Scan a new squad":"Scan squad")+'</button> ':"")
   +(p.dr?(T.back&&!over(ev)?'<button class="sm" data-a="evdrop" data-i="'+esc(id)+'">Bring back</button>':'<span class="mute">'+(over(ev)?"":"A player who drops from a Friendly Cup can’t come back.")+'</span>'):been?(over(ev)?"":'<button class="sm" data-a="evdrop" data-i="'+esc(id)+'">'+(armd==="p"+id?"Sure? Drop player":"Drop from event")+'</button>'):'<button class="sm" data-a="evrem" data-i="'+esc(id)+'">'+(armd==="p"+id?"Sure? Remove player":"Remove player")+'</button>')+'</p>'
   +(locked(ev,p)&&!over(ev)?'<p class="mute">Squads locked when Round 1 was paired.</p>':""))}
-function squad(ev,d,pr){var g=function(L,c,k,n){var a=L.slice();while(a.length<n)a.push("");return '<div class="vg c'+k+'">'+a.map(function(x){return '<span class="uc">'+(x?UI.thumb(x,c):'<span class="'+c+' noimg shmiss">Missing</span>')+'<span>'+esc(x?cname(x):"Empty slot")+'</span></span>'}).join("")+'</div>'};
- return '<p><b>'+esc(d.name)+'</b> <i class="szt">'+d.sz+"v"+d.sz+'</i></p>'+(pr.length?'<div class="shwarn"><b>Not valid:</b><ul>'+pr.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ul></div>':'<p class="evok">'+ic("ok")+'Valid: 3 units, 9 tactics, traits match</p>')
-  +'<h3>Units</h3>'+g(d.u,"tu",3,d.sz)+'<h3>Tactics cards</h3>'+g(d.t,"tt",5,9)}
+function squad(ev,d,pr){var N=qn(d),g=function(L,c,k,n){var a=L.slice();while(a.length<n)a.push("");return '<div class="vg c'+k+'">'+a.map(function(x){return '<span class="uc">'+(x?UI.thumb(x,c):'<span class="'+c+' noimg shmiss">Missing</span>')+'<span>'+esc(x?cname(x):"Empty slot")+'</span></span>'}).join("")+'</div>'};
+ return '<p><b>'+esc(d.name)+'</b> <i class="szt">'+qs(d)+'</i></p>'+(pr.length?'<div class="shwarn"><b>Not valid:</b><ul>'+pr.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ul></div>':'<p class="evok">'+ic("ok")+'Valid: '+N[0]+' units, '+N[1]+' tactics, traits match</p>')
+  +'<h3>Units</h3>'+g(d.u,"tu",N[0]===4?4:3,N[0])+'<h3>Tactics cards</h3>'+g(d.t,"tt",N[1]===12?6:5,N[1])}
 
 // ---------- scan: camera, then check the squad and register it to a player ----------
 var CAM=null;
@@ -311,7 +315,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="evopen"){cur=i;ev=E();tb=ev&&ev.r.length?over(ev)&&EVT[ev.ty].st?"st":"rd":"pl";rd=99;return go("ev")}
  if(a==="evback"){cur="";return go("ev")}
  if(a==="evcan"){ed=null;F=null;return go("ev")}
- if(ed){pull();if(a==="evty"){F.ty=v;if(v==="fc")F.sc=CUP.slice()}if(a==="evrn")F.rn=+v;if(a==="evlk")F.lk=v?1:0;if(a==="evlt")F.lt=v?1:0;if(a==="evsm"){F.sm=v;if(v==="rand"&&F.sc.length<2)F.sc=CUP.slice();if(v==="same")F.sc=F.sc.slice(0,1)}return R()}
+ if(ed){pull();if(a==="evty"){F.ty=v;if(v==="fc")F.sc=CUP.slice()}if(a==="evrn")F.rn=+v;if(a==="evx4")F.x4=v?1:0;if(a==="evlk")F.lk=v?1:0;if(a==="evlt")F.lt=v?1:0;if(a==="evsm"){F.sm=v;if(v==="rand"&&F.sc.length<2)F.sc=CUP.slice();if(v==="same")F.sc=F.sc.slice(0,1)}return R()}
  if(a==="evsx")return stop();
  if(a==="evlight")return light(b);
  if(a==="evpaste"&&CAM)return paste(CAM.ev,CAM.p);
@@ -353,7 +357,7 @@ document.addEventListener("visibilitychange",function(){if(document.hidden)stop(
 
 // ---------- backups: check the shape of events from a file ----------
 function clean(L){var str=function(v,n){return(typeof v==="string"||typeof v==="number"?String(v):"").slice(0,n||80)},obj=function(v){return v&&typeof v==="object"&&!Array.isArray(v)},arr=function(v){return Array.isArray(v)?v:[]},num=function(v){return typeof v==="number"&&isFinite(v)};
- return arr(L).filter(function(e){return obj(e)&&str(e.id)}).map(function(e){var ids={},o={id:str(e.id),m:num(e.m)?e.m:0,n:str(e.n,60)||"Event",d:str(e.d,10),ty:Object.prototype.hasOwnProperty.call(EVT,e.ty)?e.ty:"own",rn:Math.max(1,Math.min(9,Math.floor(+e.rn)||3)),lk:e.lk?1:0,lt:e.lt?1:0,sm:["rand","same","none"].indexOf(e.sm)>=0?e.sm:"none",sc:arr(e.sc).map(function(s){return str(s)}).filter(Boolean)};
+ return arr(L).filter(function(e){return obj(e)&&str(e.id)}).map(function(e){var ids={},o={id:str(e.id),m:num(e.m)?e.m:0,n:str(e.n,60)||"Event",d:str(e.d,10),ty:Object.prototype.hasOwnProperty.call(EVT,e.ty)?e.ty:"own",rn:Math.max(1,Math.min(9,Math.floor(+e.rn)||3)),x4:e.x4?1:0,lk:e.lk?1:0,lt:e.lt?1:0,sm:["rand","same","none"].indexOf(e.sm)>=0?e.sm:"none",sc:arr(e.sc).map(function(s){return str(s)}).filter(Boolean)};
   if(!o.sc.length)o.sm="none";
   o.p=arr(e.p).filter(function(p){return obj(p)&&str(p.id)&&!ids[str(p.id)]&&(ids[str(p.id)]=1)}).map(function(p){var q={id:str(p.id),n:str(p.n,40)||"Player"};if(find(p.sq))q.sq=find(p.sq);if(num(p.j)&&p.j>0)q.j=Math.floor(p.j);if(p.dr)q.dr=1;return q});
   o.tb=arr(e.tb).map(function(s){return str(s)});
