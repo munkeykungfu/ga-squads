@@ -3,7 +3,7 @@
 // Drawn as HTML (.sqk in cards.css, 10 px = 1 mm) onto a 600 dpi canvas with CW.paint, so the preview, the saved picture
 // and the print are the same image. Printing uses the #prt pages of cardprint.js.
 var SQK=(function(){
-var DPI=600,job=null,run=0,tm=0,TN={A:"Attack",C:"Command",R:"Response"},SZ={a:[880,630],v:[630,880],d:[630,880]},LK=[["a","Colour, sideways"],["v","Colour, upright"],["d","Low ink"]],SO=[["type","Type"],["trait","Traits"],["az","A to Z"]];
+var DPI=600,job=null,run=0,tm=0,TN={A:"Attack",C:"Command",R:"Response"},SZ={a:[880,630],v:[630,880],d:[630,880]},LK=[["a","Colour, sideways"],["v","Colour, upright"],["d","Low ink"]],SO=[["trait","Traits"],["type","Type"],["az","A to Z"]];
 var STAR='<svg class="kst" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg>',PIPS='<span class="kpi"><i></i><i></i><i></i></span>';
 function get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -13,8 +13,8 @@ function info(n){var k=UI.key(n),c=k&&window.CD&&CD[k],h=!c&&window.CW&&CW.isN(n
  if(h){c=CW.byNo(no);return{no:no,n:c&&c.name||n.replace(/\s*[\[(]HB-[UT]\d+[\])]$/,""),hp:c&&c.hp,vp:c&&c.vp,tl:c&&c.tl,sig:c&&c.rq==="sig",tr:c&&c.rq!=="none"&&c.tr||"",ty:ty(n),h:c}}
  // the model number is left off: there's no room, and the card number says which unit it is
  return{no:no,n:cname(n).replace(/^GUNDAM/,"Gundam").replace(/\s*\([^()]*[\d-][^()]*\)$/,function(m){return k?"":m}),hp:c&&c.hp,vp:c&&c.vp,tl:c&&c.tl,sig:c&&c.sig,tr:c&&c.tr&&c.tr[0]||"",ty:ty(n)}}
-// order of the tactics cards: "type" = Attack, Command, Response; "trait" = signature cards, then trait cards (trait by trait), then the rest; "az" = by name
-function sorter(by){var g=by==="type"?function(x){return"ACR".indexOf(x.ty)<0?"9":String("ACR".indexOf(x.ty))}:by==="trait"?function(x){return x.sig?"0":x.tr?"1"+x.tr:"2"}:function(){return""};
+// order of the tactics cards: "type" = Attack, Command, Response; "trait" = signature cards, then cards that need a trait, then the rest; "az" = by name. Each group is A to Z
+function sorter(by){var g=by==="type"?function(x){return"ACR".indexOf(x.ty)<0?"9":String("ACR".indexOf(x.ty))}:by==="trait"?function(x){return x.sig?"0":x.tr?"1":"2"}:function(){return""};
  return function(a,b){return g(a).localeCompare(g(b))||a.n.localeCompare(b.n)}}
 function size(q){return qsz(q)===5?"5v5"+(q.cr?" + Carrier":""):"3v3"+(q12(q)?" · 4 + 12":"")}
 // a finished squad of official cards has a short code. Any other squad gets the long link, and no code on the card
@@ -24,7 +24,7 @@ function qrSvg(Q,url){var c=Q(0,"M"),d="",x,y,w,n;c.addData(url,"Byte");c.make()
  return '<svg class="kqs" viewBox="0 0 '+(n+6)+" "+(n+6)+'" shape-rendering="crispEdges"><path d="'+d+'"/></svg>'}
 // o: look "a"/"v"/"d", sort "type"/"trait"/"az", by = player, code, qr = svg, art = {name in the squad: picture}, head = app icon
 function html(q,o){var U=q.u.filter(Boolean),all=U.concat(q.cr&&qsz(q)===5?[q.cr]:[]).map(function(n){var x=info(n);x.art=o.art&&o.art[n];return x}),T=q.t.filter(Boolean).map(info),cnt=function(k){return T.filter(function(x){return x.ty===k}).length};
- T.sort(sorter(o.sort||"type"));
+ T.sort(sorter(o.sort||"trait"));
  var bd=function(k){return '<b class="kty'+(k?" k"+k:"")+'">'+(k||"?")+'</b>'},st=function(x){return '<span class="ksv">'+[["HP",x.hp],["VP",x.vp],["TL",x.tl]].map(function(v){return v[1]==null||v[1]===""?"":'<i>'+v[0]+'</i><b>'+esc(v[1])+'</b>'}).join("")+'</span>'};
  var tac='<div class="kts">'+T.map(function(x){return '<div class="ktc">'+bd(x.ty)+(x.no?'<span class="kno">'+esc(x.no)+'</span>':"")+'<span class="ktn">'+tidy(x.n)+'</span>'+(x.sig?STAR:"")+'</div>'}).join("")+'</div>';
  var lg='<div class="klg">'+["A","C","R"].filter(cnt).map(function(k){return '<span>'+bd(k)+cnt(k)+" "+TN[k]+'</span>'}).join("")+(T.some(function(x){return x.sig})?'<span>'+STAR+'Signature</span>':"")+'</div>';
@@ -56,7 +56,7 @@ function draw(q,look,by,sort){var L=link(q),names=look!=="d"?q.u.concat(q.cr||[]
 
 // ---------- the box ----------
 function pick(L,v){return L.some(function(x){return x[0]===v})?v:L[0][0]}
-function open(q){job={q:q,look:pick(LK,get("ga-card-look","a")),sort:pick(SO,get("ga-card-sort","type")),img:""};var L=link(q),e=SH.encode(q);
+function open(q){job={q:q,look:pick(LK,get("ga-card-look","a")),sort:pick(SO,get("ga-card-sort","")),img:""};var L=link(q),e=SH.encode(q);
  dlg("Squad card",'<div class="gh"><strong>Squad card</strong><button class="sm" data-a="lbx">Close</button></div>'
   +'<div class="segc" role="group" aria-label="Card look">'+LK.map(function(x){return '<button data-a="skl" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'
   +'<div class="sko"><span id="sksl">Sort tactics cards by</span><div class="segc" role="group" aria-labelledby="sksl">'+SO.map(function(x){return '<button data-a="sks" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div></div>'
