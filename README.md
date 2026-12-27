@@ -681,7 +681,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       feedback.js        Report a bug / Suggest a feature, My reports, the owner's Inbox and the page footer link
       sharegame.js       send a logged game as a code, link or QR code, and import one
       share.js           squad and tournament list codes, the share and import boxes, links into the app
-      events.js          Events page, only shown to the owner: players, squad QR scanning, table scenarios, pairings, results, standings, the standings picture and the report PDF (EVX = the pairing and standings maths, no page code)
+      events.js          Events page (being tested, only the owner and chosen testers see it): players, squad QR scanning, table scenarios, pairings, results, standings, the standings picture and the report PDF (EVX = the pairing and standings maths, no page code)
       stats.js           Stats: Matchups and Going first, and Who went first? on Log game
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
@@ -724,7 +724,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
 - Sharp card images are loaded from Bandai's site and cached by the service worker.
 - `sw.js` caches the app for offline use and serves it from the phone first. Bump `V` in it whenever you change files in `app/`; the `Publish app` workflow also stamps the cache name with the commit so every publish reaches phones.
 - Data lives in `localStorage` (key `gat1`): the collection in `S.col`, custom cards in `S.cc`, events in `S.ev` (the format is described at the top of `events.js`; squads are kept as share codes). Custom card pictures are in IndexedDB (`ga-cc`) and are never synced. A Log game in progress (form, hands and score tracker) is kept in `ga-hand`. Score tracker games save the tracker's event log as `g.tk` and each side's breakdown as `side.sc` ({u, g, o:[phase 1, phase 2], x, k:[[unit, times defeated]]}).
-- Reports this phone has sent are listed in `ga-reps` (id, status, reply); reports waiting for a connection, pictures included, are in `ga-rq`. `ga-own` holds the owner's User UID once the online check has said yes, so Events still opens at a venue with no signal; it is cleared on sign-out.
+- Reports this phone has sent are listed in `ga-reps` (id, status, reply); reports waiting for a connection, pictures included, are in `ga-rq`. `ga-own` holds the owner's or tester's User UID once the online check has said yes, so Events still opens at a venue with no signal; it is cleared on sign-out.
 - Run the scripts in `tools/` from the repo root.
 
 ### Updating the rules and Q&A
@@ -754,4 +754,4 @@ Reports go to Firestore too (no sign-in needed): `reports/{id}` holds the text a
 
 To make yourself the owner (shows the Inbox and the Events page): sign in to the app once with your Google account, find your **User UID** in the Firebase console under Authentication > Users, then in Firestore create a collection `admins` with a document whose id is that UID (no fields needed). Publish the rules from `firestore.rules` first.
 
-To let someone else open a page that is still being tested (Practice v AI), do the same in a collection called `testers`: a document whose id is their User UID, with no fields needed. It opens only the test page, not the Inbox or Events. Delete the document to take it away again.
+To let someone else open a page that is still being tested (Practice v AI and Events), do the same in a collection called `testers`: a document whose id is their User UID, with no fields needed. It opens only the test pages, not the Inbox. Delete the document to take it away again.

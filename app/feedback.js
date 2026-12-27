@@ -195,7 +195,7 @@ return{page:page,mine:mine,inbox:inbox,after:after,flush:flush,
  // sync.js tells us who is signed in, so the Inbox shows only for the owner
  // may this person see Practice v AI while it is being tested? The owner, and anyone listed in Firestore testers/{uid} (menu, and prac() in app.js)
  prac:function(){return admin||tester},
- // the owner, for Events: remembered on this phone (ga-own) so the page still opens with no signal. It is forgotten on
- // signing out, with another account, or when Firestore says this account isn’t the owner; not when the check just failed
- own:function(){return!!own},
- auth:function(isAdmin,isTester,uid){var o=own;if(isAdmin)own=uid||"1";else if(isAdmin!==null||own!==uid)own="";if(o!==own){if(own)lsSet(OWN,own);else try{localStorage.removeItem(OWN)}catch(e){}if(tab==="ev"&&!!o!==!!own)R()}var was=admin||tester;admin=!!isAdmin;tester=!!isTester;menu();if(was!==(admin||tester)&&tab==="prac")R();if(admin&&!box)load();if(!admin){box=null;nnew=0}if(tab==="fbi")R();flush();refresh()}}})();
+ // may this person use Events while it is being tested? The owner and testers too, but remembered on this phone (ga-own) so the page still opens with no signal. It is forgotten on
+ // signing out, with another account, or when Firestore says this account is neither; not when either check just failed
+ evt:function(){return!!own},
+ auth:function(isAdmin,isTester,uid){var o=own;if(isAdmin||isTester)own=uid||"1";else if((isAdmin!==null&&isTester!==null)||own!==uid)own="";if(o!==own){if(own)lsSet(OWN,own);else try{localStorage.removeItem(OWN)}catch(e){}if(tab==="ev"&&!!o!==!!own)R()}var was=admin||tester;admin=!!isAdmin;tester=!!isTester;menu();if(was!==(admin||tester)&&tab==="prac")R();if(admin&&!box)load();if(!admin){box=null;nnew=0}if(tab==="fbi")R();flush();refresh()}}})();
