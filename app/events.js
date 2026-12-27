@@ -95,7 +95,7 @@ function probs(ev,d){var N=qn(d),p=[],uc={},tc={},u=d.u.filter(Boolean),t=d.t.fi
  // with a unit missing its traits aren't known, so the trait check would be a guess
  return u.length<N[0]?p:p.concat(traitProbs(u,t,"the squad’s"))}
 function read(code){return code?SH.decode(code):null}
-function find(txt){var s=String(txt||"");try{if(/%2[05B]/i.test(s)&&!/GA1-[345]_/.test(s))s=decodeURIComponent(s)}catch(e){}var m=SH.x.find(s);return m?m[0]:""}
+function find(txt){var s=String(txt||"");try{if(/%2[05B]/i.test(s)&&!SH.x.find(s))s=decodeURIComponent(s)}catch(e){}var m=SH.x.find(s);return m?m[0]:""}
 function sqLine(ev,p){if(!p.sq)return"No squad yet";var d=read(p.sq);return d?d.name+(ev.x4?" · "+qs(d):""):"Squad code can’t be read"}
 
 // ---------- pages ----------
@@ -285,7 +285,7 @@ function scan(ev,pid){stop();lbx();var p=pid&&P(ev,pid),el=document.createElemen
  document.body.appendChild(el);var s=CAM={el:el,ev:ev.id,p:pid||"",off:0},v=el.querySelector("video"),c=document.createElement("canvas"),seen="";
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return hint("This browser can’t use the camera here. Paste the code instead.");
  Promise.all([navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}}).then(function(st){if(s.off){st.getTracks().forEach(function(t){t.stop()});throw new Error("closed")}s.st=st;v.srcObject=st;return v.play()}),reader()]).then(function(a){
-  if(s.off)return;hint("Point the camera at the QR code on their Share squad screen.");var tr=s.st.getVideoTracks()[0],cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.torch)el.querySelector('[data-a="evlight"]').hidden=false;
+  if(s.off)return;hint("Point the camera at the QR code on their Share squad screen or squad card.");var tr=s.st.getVideoTracks()[0],cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.torch)el.querySelector('[data-a="evlight"]').hidden=false;
   (function look(){if(s.off)return;if(!document.body.contains(el))return stop();// closed with the phone's Back
    var again=function(){setTimeout(look,120)};if(!v.videoWidth)return again();
    a[1](v,c).then(function(t){if(s.off)return;if(!t||t===seen)return again();var k=find(t);
@@ -293,7 +293,7 @@ function scan(ev,pid){stop();lbx();var p=pid&&P(ev,pid),el=document.createElemen
     seen=t;hint(/GAT1-/i.test(t)?"That’s a tournament list with 3 squads. This event uses one squad: ask for Share squad on the Squads page.":/GAG1-/i.test(t)?"That’s a logged game, not a squad. Ask for Share squad on the Squads page.":"That QR code isn’t a GA SQUADS squad.");again()}).catch(function(){hint("The scanner stopped. Paste the code instead.")})})()})
  .catch(function(e){if(s.off)return;var n=e&&e.name;hint(n==="NotAllowedError"||n==="SecurityError"?"The camera is blocked. Allow it for this app in your phone’s site settings, or paste the code.":n==="NotFoundError"||n==="OverconstrainedError"?"No camera found. Paste the code instead.":n==="NotReadableError"?"Another app is using the camera. Close it and try again.":"The scanner didn’t start. Open the app once with a connection, or paste the code.")})}
 function light(b){var t=CAM&&CAM.st&&CAM.st.getVideoTracks()[0];if(!t)return;CAM.lit=!CAM.lit;t.applyConstraints({advanced:[{torch:CAM.lit}]}).then(function(){b.setAttribute("aria-pressed",String(CAM&&CAM.lit))}).catch(function(){b.hidden=true})}
-function paste(eid,pid){SC={ev:eid,p:pid};stop();dlg("Paste a code",'<div class="gh"><strong>Paste a squad code</strong>'+close()+'</div><label>Code or link<textarea id="evpc" class="shcode" rows="4" placeholder="GA1-…"></textarea></label><p class="chk" id="evmsg" role="status"></p><p class="acts"><button class="go" data-a="evpok">Check squad</button></p>');$("#evpc").focus()}
+function paste(eid,pid){SC={ev:eid,p:pid};stop();dlg("Paste a code",'<div class="gh"><strong>Paste a squad code</strong>'+close()+'</div><label>Code or link<textarea id="evpc" class="shcode" rows="4" placeholder="GA1-…, or the code on a squad card"></textarea></label><p class="chk" id="evmsg" role="status"></p><p class="acts"><button class="go" data-a="evpok">Check squad</button></p>');$("#evpc").focus()}
 function check(eid,pid,code){var ev=by(eid),d=SH.decode(code);if(!ev||!d)return;SC={ev:eid,p:pid,code:code};var pr=probs(ev,d),dup=ev.p.filter(function(p){return p.sq===code&&p.id!==pid})[0],join=canJoin(ev),A=act(ev).filter(function(p){return!locked(ev,p)}),free=A.filter(function(p){return!p.sq}).concat(A.filter(function(p){return p.sq}));
  // a squad that breaks a rule can't be registered: show what's wrong and offer another scan
  if(pr.length){var who=P(ev,pid);return dlg("Can’t register this squad",'<div class="gh"><strong>Can’t register this squad</strong>'+close()+'</div><p class="mute">'+(who?esc(who.n):"The player")+' needs to fix it in their app, then show you the new code.</p>'+squad(ev,d,pr)
@@ -325,7 +325,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="evset"&&!ev.r.length){start(ev);return go("ev")}
  if(a==="evdel"){if(was!=="del"){armd="del";return R()}S.del[ev.id]=now();S.ev=list().filter(function(x){return x.id!==ev.id});cur="";save();return go("ev","Event deleted.")}
  if(a==="evscan"){if(i&&locked(ev,P(ev,i)))return;return scan(ev,i||"")}
- if(a==="evpok"){var k=find(($("#evpc")||{}).value);if(!k||!SH.decode(k))return msg("This doesn’t look like a full squad code. It starts with GA1-.");return check(SC.ev,SC.p,k)}
+ if(a==="evpok"){var k=find(($("#evpc")||{}).value);if(!k||!SH.decode(k))return msg("This doesn’t look like a full squad code. It starts with GA1-, or it’s the 16 or 20 characters on a squad card.");return check(SC.ev,SC.p,k)}
  if(a==="evreg")return register();
  if(a==="evpl")return player(ev,i);
  if(a==="evrem"||a==="evdrop"){var p=P(ev,i);if(!p)return;if(a==="evdrop"&&p.dr){delete p.dr;fit(ev);keep(ev);lbx();return go("ev",p.n+" is back in from the next round.")}

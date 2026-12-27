@@ -488,6 +488,6 @@ fontsReady().then(function(){fitIn(document)});
 
 return{page:page,after:function(){if(tab==="cw")fitIn($("#app"));else if(document.querySelector("#app .cc:not([data-fit])"))fitIn($("#app"));if(E&&tab==="cw"&&!$("#cwf"))E=null},
  fitIn:fitIn,reg:reg,us:us,ts:ts,isN:isN,isK:isK,has:has,gHas:gHas,thumb:thumb,viewer:viewer,badge:badge,note:note,block:block,probs:probs,logWarn:logWarn,sqToggle:sqToggle,
- stOk:stOk,stToggle:stToggle,clean:clean,fixNos:fixNos,jpeg:jpeg,icon:I,css:res,fontsReady:fontsReady,paint:paint,picsOut:picsOut,picsIn:picsIn,hasPics:hasPics,meter:meter,html:html,svg:svg,byNo:byNo,tx:T,
+ stOk:stOk,stToggle:stToggle,clean:clean,fixNos:fixNos,jpeg:jpeg,icon:I,css:res,fontsReady:fontsReady,paint:paint,pic:picData,picsOut:picsOut,picsIn:picsIn,hasPics:hasPics,meter:meter,html:html,svg:svg,byNo:byNo,tx:T,
  leave:function(){if(SY){SY=null;symPaint()}if(ADJ){ADJ=null;adjPaint()}}};
 })();
