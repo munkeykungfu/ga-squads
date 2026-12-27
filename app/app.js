@@ -176,13 +176,13 @@ function fillLog(){var g=S.games.filter(function(x){return x.id===ge})[0],f=$("#
 
 function vHist(){
  if(hv){var dv=UI.detail(hv);if(dv)return dv}
- if(!S.games.length)return '<h2>History</h2><p class="empty">No games yet. Log your first game on the Log game tab.</p>';
+ if(!S.games.length)return '<h2>History</h2><p class="empty">No games yet. Log your first game on the Log game tab, or import one your opponent sent you.</p><p class="acts"><button class="sm" data-a="shimp">Import game</button></p>';
  var g=S.games.filter(function(x){return(!hft||gfmt(x)===hft)&&(!hfp||x.red.p===hfp||x.blue.p===hfp)&&(!hfs||x.red.sq===hfs||x.blue.sq===hfs)}).sort(function(a,b){return b.d<a.d?-1:b.d>a.d?1:b.id<a.id?-1:1});
  var G0,sd=function(c,x,z){var q=x.sq&&sqBy(x.sq);return '<div class="hs '+c+(z===c?" won":"")+'"><b>'+esc(x.p)+"</b>"+(z===c?' <i class="tag">Winner</i>':"")+(x.v!=null?" <strong>"+x.v+" VP</strong>":"")+(q?'<p class="sqn">Squad: '+esc(q.name)+"</p>":"")+(x.ts&&tsBy(x.ts)?'<p class="sqn">Tournament list: '+esc(tsBy(x.ts).name)+(sqOf(x.ts,G0,c)?" · "+esc(qn(sqOf(x.ts,G0,c),tsBy(x.ts).regs.indexOf(sqOf(x.ts,G0,c)))):"")+"</p>":"")+(x.u.length?"<p>"+x.u.map(up).join("<br>")+"</p>":"")+(x.t.length?"<p>"+(function(){var rp=(x.pl||[]).slice();return x.t.map(function(n){var j=rp.indexOf(n),pd=j>=0;if(pd)rp.splice(j,1);return '<span class="chip ty-'+ty(n)+(pd?' pld" title="Played':'')+'">'+(pd?"✓ ":"")+esc(n)+"</span>"}).join("")})()+"</p>"+(x.pl?'<p class="mute">✓ played this game</p>':""):"")+"</div>"};
  var pl=plist(),filt='<div class="filt"><label>Game type'+ftSel("hft",hft)+'</label><label>Player<select id="hfp"><option value="">All players</option>'+pl.map(function(p){return '<option'+(p===hfp?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select></label>'+(allSq().length?'<label>Squad<select id="hfs"><option value="">All squads</option>'+abcBy(allSq(),"name").map(function(q){return '<option value="'+esc(q.id)+'"'+(q.id===hfs?" selected":"")+'>'+esc(q.name)+'</option>'}).join("")+'</select></label>':'')+'</div>';
  var sum="";if(hfp){var w=0,l=0,d=0;g.forEach(function(x){var z=win(x),c=x.red.p===hfp?"red":"blue";if(z===c)w++;else if(z==="draw")d++;else if(z)l++});sum='<p class="rec">'+esc(hfp)+": "+w+" won, "+l+" lost"+(d?", "+d+" drawn":"")+"</p>"}
  if(hfs)sum+='<p class="rec">'+esc((sqBy(hfs)||{}).name)+": "+recTxt(sqRec(hfs))+"</p>";
- return "<h2>History</h2>"+filt+sum+(g.length?'<div class="rl">'+g.map(UI.row).join("")+'</div>':'<p class="empty">No games match these filters.</p>')}
+ return '<h2>History</h2><p class="acts"><button class="sm" data-a="shimp">Import game</button></p>'+filt+sum+(g.length?'<div class="rl">'+g.map(UI.row).join("")+'</div>':'<p class="empty">No games match these filters.</p>')}
 
 function vSq(){
  if(sqe===null&&sqv){var sv0=UI.sqView(sqv);if(sv0)return sv0}
@@ -335,7 +335,7 @@ document.addEventListener("submit",function(e){
    return o};
   var g={id:ge||ago(),m:now(),d:v("d"),s:v("s"),red:side("red","Red"),blue:side("blue","Blue")};if(window.CW&&(CW.has(g.red.u,g.red.t)||CW.has(g.blue.u,g.blue.t)))g.cc=1;if(v("note"))g.note=v("note");g.fmt=fm;g.mode=fm==="cc"?"tour":"std";if(rd)g.rd=rd;if(v("fst"))g.fst=v("fst");if(tq&&g.red.v!=null&&g.red.v===g.blue.v)g[fm==="fr"?"last":"sec"]=v("last");if(window.ST&&ST.use())g.tk=ST.log();if(fm!=="cc"&&fsz("red")===5)g.sz=5;
   if(ge)S.games=S.games.map(function(x){return x.id===ge?g:x});else S.games.push(g);
-  var was=ge;ge="";if(window.HD)HD.clear();save();go("hist",was?"Game updated.":"Game saved.")}
+  var was=ge;ge="";if(window.HD)HD.clear();save();go("hist",was?"Game updated.":"Game saved. Open it to send a copy to your opponent.")}
  if(f.id==="sf"){var p2=deck("sq");if(p2.length)return say("Fix the squad problems shown before saving.");if(recBy(sqe))return say("Built-in squads can’t be changed. Copy it first.");
   var sp=poolReg("sq"),s={id:sqe||ago(),m:now(),name:v("sqn"),u:abc(sp?poolPick("sq","u"):pick(f,"sq",MAXU,"u")),t:abc(sp?poolPick("sq","t"):pick(f,"sq",9,"t"))};if(!sp&&fsz("sq")===5){s.sz=5;s.cr=crOf(f,"sq")}if(v("sqnote"))s.note=v("sqnote");if(v("sqcc")==="1")s.cc=1;
   if(sqe)S.squads=S.squads.map(function(x){return x.id===sqe?s:x});else S.squads.push(s);

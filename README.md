@@ -19,7 +19,11 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 
 Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step).
 
-### What's new (14 December 2026)
+### What's new (27 December 2026)
+
+- **Send a game to your opponent**: open a game in History and tap **Send to opponent**. They scan the QR code, open the link or paste the code, and the game goes in their History too. [More](#history)
+
+### Earlier (14 December 2026)
 
 - **Dice**: a new page under Play, and a **Dice** button on Log game and the Score tracker. **Quick roll** rolls any number of D10s with an animation. **Attack roll** uses the squads from your game: pick the attacker, weapon and target, add Strength Upgrades, elevation, terrain, Shields and more, and it works out the damage and every effect of the attack. [More](#dice) · [Walkthrough](#roll-an-attack-in-a-game)
 - **Dice abilities and cards**: add the abilities and tactics cards that change the dice (Zero System, Newtype Reflexes, Permet Burst, Target Reacquisition, Limiter Release and more), grouped by what they do. After-the-roll ones become buttons: tap one, then tap the dice. In a game the list shows only your squad's abilities and the tactics cards in both decks.
@@ -360,6 +364,10 @@ Every game, newest first, one row each: the players, who won, the game type, sce
 **Tap a game** for its details: the score, both players and squads, your notes, and a **Red / Blue** switch that shows that player's units and tactics cards as pictures. Cards that were played have a **Played** badge. If the game was logged with **Draw a hand**, the others say **Drawn, not played** or **Not drawn**. Games kept with the **Score tracker** show a **VP breakdown** (Units, Garrisons, Objectives per Phase, Other) and which units each player defeated. Games with custom cards are marked **Non-official content**.
 
 - **Filters** at the top: **Game type** (Friendly or Challenger Cup), **Player**, and **Squad**. Picking a player shows their won/lost/drawn record; picking a squad shows its record.
+- **Send to opponent** on the game details: gives a game code, a link and a QR code, so only one of you has to log the game. The other player scans the QR code, opens the link, or taps **Import game** on their History page and pastes the code (a whole message with the code in it works too). They see the game first, choose the names they use for each player, then **Save to History**. It counts in their Stats, and towards a saved squad's record when the units and cards match.
+  - Sent: date, scenario, game type and round, who went first, the tie-break, both players' names, VP, units, tactics cards (played and drawn) and the VP breakdown. Not sent: your notes, squad names and the Score tracker's step-by-step log. If the other player later edits the game on their phone, its VP breakdown is dropped; the VP stay.
+  - Opening the same link twice doesn't add the game twice. If you fix the game and send it again, their app offers **Update my copy** and keeps their notes. If they had already logged the game themselves, the app warns them.
+  - Custom cards from the Card workshop arrive as names only.
 - On the game details, **Edit** opens the game in the Log game form so you can fix anything. **Delete** asks "Sure?" before it removes the game.
 - Tap a scenario name to open its overview.
 - "(tie-break)" next to the result means the VP were level and the tie-break decided it.
@@ -670,6 +678,8 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       nav.js             back button handling, update bar and app version
       ui.js              side menu, theme, Home, game details, squad and registration views, card picker, test draw
       feedback.js        Report a bug / Suggest a feature, My reports, the owner's Inbox and the page footer link
+      sharegame.js       send a logged game as a code, link or QR code, and import one
+      share.js           squad and tournament list codes, the share and import boxes, links into the app
       stats.js           Stats: Matchups and Going first, and Who went first? on Log game
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
