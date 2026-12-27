@@ -94,7 +94,7 @@ S.squads=S.squads||[];S.tsq=S.tsq||[];S.lib.p=S.lib.p||[];S.del=S.del||{};
 function now(){return Date.now()}
 function mergeData(a,b){var del={},k;[a.del||{},b.del||{}].forEach(function(d){for(k in d)if(!(del[k]>=d[k]))del[k]=d[k]});
  var un=function(x,y){var m={},o=[];(x||[]).concat(y||[]).forEach(function(it){var c=m[it.id];if(!c){m[it.id]=it;o.push(it.id)}else if((it.m||0)>(c.m||0))m[it.id]=it});return o.map(function(i){return m[i]}).filter(function(it){return!(del[it.id]>=(it.m||0))})};
- var r=JSON.parse(JSON.stringify((b.libm||0)>(a.libm||0)?b:a));r.games=un(a.games,b.games);r.squads=un(a.squads,b.squads);r.tsq=un(a.tsq,b.tsq);r.del=del;if(a.cc||b.cc){r.cc={u:un((a.cc||{}).u,(b.cc||{}).u),t:un((a.cc||{}).t,(b.cc||{}).t)};if(window.CW)CW.fixNos(r)}
+ var r=JSON.parse(JSON.stringify((b.libm||0)>(a.libm||0)?b:a));r.games=un(a.games,b.games);r.squads=un(a.squads,b.squads);r.tsq=un(a.tsq,b.tsq);if(a.ev||b.ev)r.ev=un(a.ev,b.ev);r.del=del;if(a.cc||b.cc){r.cc={u:un((a.cc||{}).u,(b.cc||{}).u),t:un((a.cc||{}).t,(b.cc||{}).t)};if(window.CW)CW.fixNos(r)}
  var ca=a.col||{},cb=b.col||{};if(a.col||b.col)r.col=JSON.parse(JSON.stringify((cb.m||0)>(ca.m||0)?cb:ca));
  r.lib.p=(a.lib.p||[]).slice();(b.lib.p||[]).forEach(function(n){if(r.lib.p.indexOf(n)<0)r.lib.p.push(n)});if(!r.sv1)sv1(r);if(!r.dx5)dx5(r);return r}
 // adds Operation Shattered Vortex to the scenario list. It doesn't touch libm, so it never makes this device's lists win a sync over newer edits from another device;
@@ -216,6 +216,7 @@ function clean(x){var str=function(v){return typeof v==="string"||typeof v==="nu
  x.squads=(Array.isArray(x.squads)?x.squads:[]).filter(function(q){if(!obj(q))return false;q.id=str(q.id);q.name=str(q.name);q.u=arr(q.u);q.t=arr(q.t);if(q.note!=null)q.note=str(q.note);if(q.cr!=null)q.cr=str(q.cr);if(q.sz!==5)delete q.sz;delete q.rec;return!!q.id&&!recBy(q.id)});
  x.tsq=(Array.isArray(x.tsq)?x.tsq:[]).filter(function(r){if(!obj(r)||!Array.isArray(r.regs))return false;r.id=str(r.id);r.name=str(r.name);r.regs=r.regs.filter(obj);r.regs.forEach(function(q){q.u=arr(q.u);q.t=arr(q.t);if(q.n!=null)q.n=str(q.n)});return!!r.id});
  if(x.col!=null){if(!obj(x.col))delete x.col;else{var cs={};if(obj(x.col.s))Object.keys(x.col.s).forEach(function(k){var n=Math.floor(+x.col.s[k]);if(/^[A-Z]+\d+$/.test(k)&&n>0)cs[k]=Math.min(9,n)});x.col={s:cs,on:x.col.on===true,m:typeof x.col.m==="number"?x.col.m:0}}}
+ if(x.ev!=null)x.ev=EV.clean(x.ev);
  if(x.cc!=null)x.cc=window.CW?CW.clean(x.cc):{u:[],t:[]};
  ["p","u","t","s"].forEach(function(k){x.lib[k]=arr(x.lib[k])});if(!obj(x.del))x.del={};return x}
 function load(txt){var x;try{x=clean(JSON.parse(txt))}catch(e){x=null}
@@ -258,7 +259,7 @@ function scr(){var f=$("#gf"),e=$("#scr");if(!f||!e)return;var z=scnBy(f.element
 
 function R(){
  if(window.CW)CW.reg();
- $("#app").innerHTML=({cw:function(){return CW.page()},home:UI.home,log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,rules:function(){return RV.view()},lib:vLib,col:vCol,fb:FB.page,fbm:FB.mine,fbi:FB.inbox,guide:GD.page,dice:DK.page,prac:prac})[tab]();
+ $("#app").innerHTML=({cw:function(){return CW.page()},home:UI.home,log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,rules:function(){return RV.view()},lib:vLib,col:vCol,fb:FB.page,fbm:FB.mine,fbi:FB.inbox,guide:GD.page,dice:DK.page,prac:prac,ev:EV.page})[tab]();
  if(tab==="rules")RV.after();
  if(tab==="log"){fmtUI();if(ge)fillLog();gszUI();deck("red");deck("blue");vp();scr();scnErr();if(window.ST)ST.form();if(window.HD)HD.form();UI.paint()}
  if(tab==="sq"&&sqe!==null){fillSq();deck("sq")}

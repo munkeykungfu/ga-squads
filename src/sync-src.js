@@ -72,7 +72,7 @@ function paint() {
 
 // a different account signed in on a phone that holds someone's data: sync waits until they choose (paint shows the choice)
 function asking() { return !!user && meta.ask === user.uid; }
-function hasData(x) { return !!x && ((x.games || []).length || (x.squads || []).length || (x.tsq || []).length); }
+function hasData(x) { return !!x && ((x.games || []).length || (x.squads || []).length || (x.tsq || []).length || (x.ev || []).length); }
 
 if (!cfg) {
   window.GAsync = { changed() {}, replaced() {}, paint };
@@ -148,10 +148,11 @@ if (!cfg) {
     async set(id, patch) { await updateDoc(doc(db, "reports", id), Object.assign({}, patch, { rt: serverTimestamp() })); },
   };
   // admins/{uid}: the owner. testers/{uid}: may open pages that are still being tested, and nothing else.
-  const listed = async (list, u) => { try { return (await getDoc(doc(db, list, u.uid))).exists(); } catch (e) { return false; } };
+  // null = the check failed (no signal), so the app keeps what it remembers
+  const listed = async (list, u) => { try { return (await getDoc(doc(db, list, u.uid))).exists(); } catch (e) { return null; } };
   const owner = async (u) => {
     const [ok, test] = u ? await Promise.all([listed("admins", u), listed("testers", u)]) : [false, false];
-    if (user === u && window.FB) window.FB.auth(ok, test);
+    if (user === u && window.FB) window.FB.auth(ok, test, u ? u.uid : "");
   };
 
   document.addEventListener("click", async (e) => {
@@ -162,7 +163,7 @@ if (!cfg) {
     if (a === "cswap" && asking()) {
       // start from an empty phone (card lists kept) so the sync below brings in only this account's data
       const base = JSON.parse(JSON.stringify(window.S));
-      base.games = []; base.squads = []; base.tsq = []; base.del = {}; base.lib.p = []; base.libm = 0;
+      base.games = []; base.squads = []; base.tsq = []; base.ev = []; base.del = {}; base.lib.p = []; base.libm = 0;
       window.S = base;
       try { localStorage.setItem("gat1", JSON.stringify(base)); } catch (e) {}
       delete meta.ask; meta.replace = false; keep();
