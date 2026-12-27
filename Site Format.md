@@ -67,7 +67,7 @@ Used as a left stripe on chips, dropdowns, table cells and card thumbnails (`.ty
 
 Custom cards are printed objects, so they look the same in light and dark mode. Colours follow the official cards.
 
-The **squad card** (`squadcard.js`, `.sqk` in `cards.css`) is also a printed object: 10 px = 1 mm, 88 × 63 mm sideways in full colour (`.ka`) or upright in low ink (`.kd`). No text under 19 px (5.4 pt). Navy `#16202e` lines and text, `#4c596a` small text, steel paper `#cfd6df` / `#dfe4ea` / `#cbd3dc`, tactics `#c4161c` / `#232b78` / `#e67300`, signature star `#b98500`. Low ink uses no colour except the three bars: Attack is a filled square, Command an outlined square, Response a circle.
+The **squad card** (`squadcard.js`, `.sqk` in `cards.css`) is also a printed object: 10 px = 1 mm, 88 × 63 mm sideways in full colour (`.ka`), or 63 × 88 mm upright in full colour (`.ka.kv`) or low ink (`.kd`). No text under 19 px (5.4 pt). Navy `#16202e` lines and text, `#4c596a` small text, steel paper `#cfd6df` / `#dfe4ea` / `#cbd3dc`, tactics `#c4161c` / `#232b78` / `#e67300`, signature star `#b98500`. Low ink uses no colour except the three bars: Attack is a filled square, Command an outlined square, Response a circle.
 
 | Variable / class | Use | Value |
 |---|---|---|
