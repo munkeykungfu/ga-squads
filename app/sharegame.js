@@ -97,7 +97,9 @@ function preview(d){got=d;var g=d.g,have=by(g.id),eq=have&&sameGame(have,g),tw=!
  dlg("Import game",h)}
 // link each side to a squad or tournament list saved on this phone when the cards match, so its record counts the game
 function own(g){CS.forEach(function(c){var s=g[c];if(s.nt||!s.u.length||!s.t.length)return;
-  if(g.fmt==="fr"){var q=S.squads.concat(allSq().filter(function(x){return x.rec})).filter(function(x){return same(x.u,s.u)&&same(x.t,s.t)&&(x.cr||"")===(s.cr||"")})[0];if(q)s.sq=q.id;return}
+  if(g.fmt==="fr"){var q=S.squads.concat(allSq().filter(function(x){return x.rec})).filter(function(x){return same(x.u,s.u)&&same(x.t,s.t)&&(x.cr||"")===(s.cr||"")})[0];
+   // else the one saved 4 + 12 squad that holds these 3 + 9
+   if(!q&&!s.cr&&g.sz!==5){var L=S.squads.filter(function(x){return q12(x)&&x4Has(x,s)});if(L.length===1)q=L[0]}if(q)s.sq=q.id;return}
   var hit=[],inn=function(a,b){return a.every(function(x){return b.indexOf(x)>=0})};
   (S.tsq||[]).forEach(function(r){if(tsOk(r))r.regs.forEach(function(q,i){if(inn(s.u,q.u)&&inn(s.t,q.t))hit.push([r.id,i])})});
   if(hit.length===1){s.ts=hit[0][0];s.tq=hit[0][1]}})}

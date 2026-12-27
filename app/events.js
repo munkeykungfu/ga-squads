@@ -82,6 +82,7 @@ function close(){return '<button class="sm" data-a="lbx">Close</button>'}
 // ---------- squads: the code from the QR, and the checks for a 3 + 9 squad ----------
 function probs(ev,d){var p=[],uc={},tc={},u=d.u.filter(Boolean),t=d.t.filter(Boolean);
  if(d.sz===5)return["This is a 5v5 squad. Events here use 3v3 squads (3 units and 9 tactics cards)."];
+ if(d.x4)return["This is a 4 + 12 squad. Events here use squads of 3 units and 9 tactics cards."];
  d.miss.forEach(function(x){p.push(x.w)});
  if(u.length+d.miss.filter(function(x){return/unit/.test(x.w)||/-U/.test(x.k)}).length<3)p.push("Only "+u.length+" of 3 units.");
  if(t.length+d.miss.filter(function(x){return/tactics/.test(x.w)||/-T/.test(x.k)}).length<9)p.push("Only "+t.length+" of 9 tactics cards.");
@@ -91,7 +92,7 @@ function probs(ev,d){var p=[],uc={},tc={},u=d.u.filter(Boolean),t=d.t.filter(Boo
  // with a unit missing its traits aren't known, so the trait check would be a guess
  return u.length<3?p:p.concat(traitProbs(u,t,"the squad’s"))}
 function read(code){return code?SH.decode(code):null}
-function find(txt){var s=String(txt||"");try{if(/%2[05B]/i.test(s)&&!/GA1-[35]_/.test(s))s=decodeURIComponent(s)}catch(e){}var m=SH.x.find(s);return m?m[0]:""}
+function find(txt){var s=String(txt||"");try{if(/%2[05B]/i.test(s)&&!/GA1-[345]_/.test(s))s=decodeURIComponent(s)}catch(e){}var m=SH.x.find(s);return m?m[0]:""}
 function sqLine(ev,p){if(!p.sq)return"No squad yet";var d=read(p.sq);return d?d.name:"Squad code can’t be read"}
 
 // ---------- pages ----------

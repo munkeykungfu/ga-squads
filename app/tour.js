@@ -128,13 +128,18 @@ function tChk(){var f=$("#tf");if(!f)return null;tOpts(f);var c=regCheck(readTf(
 
 // Log game: Challenger Cup pool (the round's 4 + 12, untick 1 unit and 3 tactics)
 // Pools: a registered squad's 4 + 12 shown as tick boxes, used by Challenger Cup games,
-// Friendly games that pick a tournament squad, and the Squads editor ("sq")
+// Friendly games that pick a tournament squad or a saved 4 + 12 squad, and the Squads editor ("sq")
 function pform(c){return $(c==="sq"?"#sf":"#gf")}
 function tsqOpts(){var h="";(S.tsq||[]).forEach(function(r){r.regs.forEach(function(q,i){if(q.u.length||q.t.length)h+='<option value="ts|'+esc(r.id)+'|'+i+'">'+esc(r.name+" · "+qn(q,i))+'</option>'})});return h}
 function tsqPick(v){var m=/^ts\|(.+)\|(\d)$/.exec(v||"");if(!m)return null;var r=tsBy(m[1]);return r&&r.regs[+m[2]]||null}
 function poolKey(c){var f=pform(c);if(!f)return"";if(c==="sq")return(f.elements.sqts||{}).value||"";if(f.elements.fmt.value==="cc"){var s=f.elements[c+"ts"],w=f.elements[c+"tq"];return(s&&s.value||"")+"|"+(w&&w.value||"")}var q=f.elements[c+"sq"];return q?q.value:""}
+// the saved 4 + 12 squad (five.js) picked for a Log game side, or null
+function poolSq(c){var f=pform(c);if(!f||c==="sq"||f.elements.fmt.value==="cc"||!f.elements[c+"sq"])return null;var q=sqBy(f.elements[c+"sq"].value);return q12(q)?q:null}
+// true when a game side's cards all come from that squad (false once the squad was edited since)
+function x4Has(q,x){var rest=q.u.concat(q.t);return x.u.concat(x.t).every(function(n){var j=rest.indexOf(n);if(j<0)return false;rest.splice(j,1);return true})}
 function poolReg(c){var f=pform(c);if(!f)return null;
  if(c==="sq")return f.elements.sqts?tsqPick(f.elements.sqts.value):null;
+ var s4=poolSq(c);if(s4)return{n:s4.name,u:s4.u,t:s4.t};
  if(f.elements.fmt.value!=="cc")return f.elements[c+"sq"]?tsqPick(f.elements[c+"sq"].value):null;
  var s=f.elements[c+"ts"],w=f.elements[c+"tq"];if(!s||!s.value||!w||w.value==="")return null;var r=tsBy(s.value);return r&&tsUse(r,c)?r.regs[+w.value]||null:null}
 // Log game: the Squad dropdown under Tournament list, filled from the chosen list; v = squad index to select
@@ -155,11 +160,13 @@ function poolDeck(c){var f=pform(c),p=[],us=poolPick(c,"u"),nt=c!=="sq"&&ntOn(c)
  if(c!=="sq"){var ps=f.elements[c+"p"],pn=f.elements[c+"pn"];pn.hidden=ps.value!=="__new";if(!(ps.value==="__new"?pn.value.trim():ps.value))p.push("Choose a player or enter a new name.")}
  if(us.length!==3)p.push("Tick 3 units ("+us.length+" ticked).");if(!nt&&ts.length!==9)p.push("Tick 9 tactics cards ("+ts.length+" ticked).");
  p=p.concat(traitProbs(us,ts,"your chosen"));p=p.concat(carProbs(us));
+ if(c!=="sq"&&fsz(c)===5)p.push("This is a 3v3 squad, and this is a 5v5 game. Pick a 5v5 squad.");
+ if(c!=="sq"&&window.CW){p=p.concat(CW.probs(c,us,ts));CW.logWarn(c,us,ts)}
  if(c!=="sq"&&f.elements.fmt.value==="cc"){var id=f.elements[c+"ts"].value;rd=f.elements.rd.value;dup=S.games.filter(function(g){return g.id!==ge&&g.rd===rd&&(g.red.ts===id||g.blue.ts===id)})[0]}
  var dn=dup?"\nNote: "+RDN[rd]+" for this tournament list is already logged ("+dup.d+").":"";if(c!=="sq")return gameChk(c,p,ts,dn);
  var e=$("#chk-"+c);e.textContent=(p.length?p.join("\n"):"Squad is valid.")+dn;e.className="chk"+(p.length?"":" ok");return p}
 // "save this squad" box in Log game: hidden when the side is exactly a squad from the Squads list
-function svUI(c){var f=$("#gf"),w=$("#svw-"+c);if(!f||!w)return;var s=f.elements[c+"sq"],q=s&&sqBy(s.value),same0=q&&!poolReg(c)&&same(q.u,pick(f,c,MAXU,"u"))&&same(q.t,pick(f,c,9,"t"))&&(q.cr||"")===crOf(f,c);w.hidden=!!same0;
+function svUI(c){var f=$("#gf"),w=$("#svw-"+c);if(!f||!w)return;var s=f.elements[c+"sq"],q=s&&sqBy(s.value),same0=q&&!poolReg(c)&&same(q.u,pick(f,c,MAXU,"u"))&&same(q.t,pick(f,c,9,"t"))&&(q.cr||"")===crOf(f,c);w.hidden=!!same0||!!poolSq(c);
  f.elements[c+"svn"].hidden=!f.elements[c+"sv"].checked}
 // show the right squad source and tie question for the game type
 function fmtUI(){var f=$("#gf");if(!f)return;var cc=f.elements.fmt.value==="cc";$("#rdw").hidden=!cc;
@@ -179,7 +186,7 @@ document.addEventListener("change",function(e){var t=e.target;
  if(t.id==="hft"){hft=t.value;return R()}
  if(t.id==="sft"){sft=t.value;return R()}
  if(t.form&&t.form.id==="tf"){if(t.dataset.a==="tfrom"){var s=sqBy(t.value),f=t.form,q=t.dataset.q,k;if(s){for(k=0;k<4;k++)f.elements["q"+q+"u"+k].value=s.u[k]||"";for(k=0;k<12;k++)f.elements["q"+q+"t"+k].value=s.t[k]||"";if(!f.elements["q"+q+"n"].value)f.elements["q"+q+"n"].value=s.name}t.value=""}tChk();return}
- if(t.form&&t.form.id==="sf"&&t.name==="sqts"){refreshPool("sq");deck("sq");return}
+ if(t.form&&t.form.id==="sf"&&t.name==="sqts"){x4Fill();refreshPool("sq");deck("sq");return}
  if(t.form&&t.form.id==="sf"&&/^p[ut]-sq-\d+$/.test(t.name||"")){deck("sq");return}
  if(t.form&&t.form.id==="gf"){if(t.dataset.a==="usq"){refreshPool(t.dataset.c);setTimeout(function(){svUI(t.dataset.c)});return}
   var sm=/^(red|blue)(sv|[ut]\d)$/.exec(t.name||"");if(sm)svUI(sm[1]);

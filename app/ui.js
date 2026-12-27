@@ -84,7 +84,7 @@ function mix(t){var c={A:0,C:0,R:0};t.forEach(function(n){if(c[ty(n)]!=null)c[ty
 function sqView(id){var q=sqBy(id);if(!q){sqv="";return null}var r=sqRec(q.id);
  return '<p class="bk"><button class="sm" data-a="sqback">'+ic("back")+' Squads</button></p><div class="vh"><h2>'+esc(q.name)+szTag(q)+'</h2>'+(q.rec?'':'<button class="go" data-a="sqedit" data-i="'+esc(q.id)+'">'+ic("edit")+' Edit</button>')+'</div>'+(q.rec?'<p class="mute">Built-in squad'+(q.scn?' for '+esc(q.scn)+(q.side?' ('+(q.side==="red"?"Red":"Blue")+' player)':''):'')+'. Copy it to make your own version.</p>':'')
  +'<p class="rec">'+recTxt(r)+'</p>'+colNote(q.u,q.t)+(window.CW?CW.note(q.u,q.t):"")
- +'<h3>Units</h3>'+grid(q.u,"tu",3)+(q.cr?'<h3>Carrier</h3>'+grid([q.cr],"tu",3):'')+'<div class="hrow"><h3>Tactics cards</h3><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t,"tt",3)
+ +'<h3>Units</h3>'+grid(q.u,"tu",q12(q)?4:3)+(q.cr?'<h3>Carrier</h3>'+grid([q.cr],"tu",3):'')+'<div class="hrow"><h3>Tactics cards</h3><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t,"tt",3)
  +(function(){var L=q.t.filter(tscn);return L.length?'<p class="scnote">'+L.map(function(t){return '<b>'+esc(cname(t))+'</b>'}).join(", ")+(L.length>1?" need ":" needs ")+esc(tscn(L[0]))+'. Fine for Friendly games on that scenario, but not allowed in Challenger Cup.</p>':""})()
  +(q.note?'<p class="gnote">'+esc(q.note)+'</p>':"")
  +'<div class="acts"><button class="go" data-a="shopen" data-i="'+esc(q.id)+'">Share code</button><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button>'+(q.rec?'':'<button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button>')+'</div>'+tdView(q)}
@@ -96,7 +96,7 @@ function shuffle(l){var a=l.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1)
 function tdFor(q){var sig=q.id+"|"+q.t.join("|");if(!TD||TD.sig!==sig)TD={sig:sig,deck:shuffle(q.t),hand:[],pl:[]};return TD}
 function tdView(q){if(!q.t.length)return"";var d=tdFor(q),left=d.deck.length,np=d.pl.filter(Boolean).length,keys=d.hand.map(key).filter(Boolean);
  var hand=d.hand.map(function(n,i){var p=d.pl[i];return '<div class="tdc'+(p?" used":"")+'"><button class="tdi" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'" aria-label="Enlarge '+esc(cname(n))+'"><i class="tdn">'+(i+1)+'</i>'+thumb(n,"tt")+(p?'<span class="tick">'+ic("check")+'</span>':"")+'</button><span class="tdl">'+esc(cname(n))+'</span><button class="tdp" data-a="tdplay" data-i="'+i+'" aria-pressed="'+!!p+'">'+(p?ic("check")+"Played":"Play")+'</button></div>'}).join("");
- return '<section class="td" id="td"><h3>Test draw</h3><p class="mute">A shuffled deck of this squad’s tactics cards. Cards stay in your hand until you reshuffle. Tap Play to mark a card played.</p>'
+ return '<section class="td" id="td"><h3>Test draw</h3><p class="mute">A shuffled deck of this squad’s tactics cards. Cards stay in your hand until you reshuffle. Tap Play to mark a card played.'+(q12(q)?" This draws from all 12 cards; in a game you leave 3 out.":"")+'</p>'
  +'<div class="tdk"><div class="tdpile'+(left?"":" empty")+'" aria-label="'+left+' left in deck"><span class="tdb"></span><span class="tdb"></span><span class="tdb"><b>'+left+'</b><small>left in deck</small></span></div>'
  +'<div class="tdbs"><button class="sm" data-a="tdraw" data-n="1"'+(left<1?" disabled":"")+'>Draw 1</button><button class="sm" data-a="tdraw" data-n="3"'+(left<3?" disabled":"")+'>Draw 3</button><button class="sm" data-a="tdraw" data-n="'+left+'"'+(left<1?" disabled":"")+'>'+(d.hand.length?"Draw the rest ("+left+")":"Draw all ("+left+")")+'</button></div></div>'
  +'<div class="hrow"><h4>Your hand · '+d.hand.length+(d.hand.length===1?" card":" cards")+'</h4>'+(d.hand.length?'<span class="mute">'+np+' played</span>':"")+'</div>'
@@ -145,7 +145,8 @@ function paint(){paintPl();document.querySelectorAll(".pkrow").forEach(function(
 
 // ---------- full-screen picker ----------
 var P=null;
-function els(){var f=document.getElementById(P.f);if(!f)return[];var a=[];for(var i=0;i<P.n;i++){var s=f.elements[P.p+P.k+i];if(s)a.push(s)}return a}
+function els(){var f=document.getElementById(P.f);if(!f)return[];var r=f.querySelector('.pkrow[data-p="'+P.p+'"][data-k="'+P.k+'"]');if(r)P.n=+r.dataset.n; // fewer slots once extra cards are taken out
+ var a=[];for(var i=0;i<P.n;i++){var s=f.elements[P.p+P.k+i];if(s)a.push(s)}return a}
 function why(o){var m=/\(([^)]*)\)\s*$/.exec(o.textContent||""),r=m?m[1]:"not allowed";return r.charAt(0).toUpperCase()+r.slice(1)}
 function subOf(f,p){var e=f.elements,g=function(n){var x=e[n];if(!x)return"";if(x.value==="__new")return(e[p+"pn"]||{}).value||"";return x.value||""};
  if(f.id==="gf")return g(p+"p")||(p==="red"?"Red player":"Blue player");if(f.id==="sf")return g("sqn")||"New squad";var m=/^q(\d)$/.exec(p);return m?(g(p+"n")||"Squad "+(+m[1]+1))+(g("tn")?" · "+g("tn"):""):""}
