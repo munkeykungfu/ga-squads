@@ -93,4 +93,4 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="sksv")keep();
  if(a==="sksh")share();
  if(a==="skpr")print()});
-return{open:open,draw:draw,link:link}})();
+return{open:open,draw:draw,link:link,info:info,group:group,sorter:sorter,SO:SO}})();

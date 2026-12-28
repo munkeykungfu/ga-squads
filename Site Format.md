@@ -187,7 +187,7 @@ Accent borders: stat tiles and the test draw panel have a 4px gold top border; R
 | **Tag** (`.tag`) | Gold background, navy text, radius 4px |
 | **Chip** (`.chip`) | `--panel`, radius 4px, 5px left stripe in the card type colour |
 | **Inputs** | `--panel`, 1px `--line`, radius 6px, 16px text |
-| **Card picker** | Grid of card images with type filters; cards that can't be used are greyed out (`grayscale(1)`, opacity .45) with a reason, and sit in a collapsed "Unavailable (N)" section |
+| **Card picker** | Grid of card images with type filters. Tactics cards have a **Sort** drop-down to the right of the filters (Traits, Type, A to Z) with a line and a small heading (`.pgh`) between groups; cards that can't be used are greyed out (`grayscale(1)`, opacity .45) with a reason, and sit in a collapsed "Unavailable (N)" section |
 | **Played tick** | Small gold circle with a navy check |
 | **Status message** (`#msg`) | Sticky under the top bar, muted text |
 | **Page footer link** (`.fbfoot`) | Every page except Home and the report pages: hairline above, speech-bubble icon, "Something not right on this page?" with blue Report a bug · Suggest a feature links |
