@@ -86,7 +86,7 @@ function tsRec(id,q){var r={n:0,w:0,l:0,d:0};S.games.forEach(function(g){var z=w
 function leftOut(reg,q){var m={},n=0;S.games.forEach(function(g){["red","blue"].forEach(function(c){var x=g[c];if(x.ts!==reg.id||sqOf(reg,g,c)!==q)return;n++;
  var rest=x.u.concat(x.t);q.u.concat(q.t).forEach(function(k){var j=rest.indexOf(k);if(j>=0)rest.splice(j,1);else m[k]=(m[k]||0)+1})})});
  return{n:n,top:Object.keys(m).sort(function(a,b){return m[b]-m[a]||a.localeCompare(b)}).slice(0,4).map(function(k){return cname(k)+" ×"+m[k]})}}
-function rdSel(name,list,v){return '<select name="'+name+'">'+list.map(function(rd){return '<option value="'+rd+'"'+(rd===v?" selected":"")+'>'+RDN[rd]+'</option>'}).join("")+'</select>'}
+function rdSel(name,list,v){return '<select name="'+name+'">'+list.map(function(rd){return '<option value="'+rd+'"'+(rd===v?" selected":"")+'>'+RDN[rd]+'</option>'}).join("")+(window.SM?SM.options():"")+'</select>'}
 function chips(a){return a.map(function(n){return '<span class="chip ty-'+ty(n)+'">'+esc(n)+"</span>"}).join("")}
 
 function vTour(){
@@ -170,7 +170,7 @@ function svUI(c){var f=$("#gf"),w=$("#svw-"+c);if(!f||!w)return;var s=f.elements
  f.elements[c+"svn"].hidden=!f.elements[c+"sv"].checked}
 // show the right squad source and tie question for the game type
 function fmtUI(){var f=$("#gf");if(!f)return;var cc=f.elements.fmt.value==="cc";$("#rdw").hidden=!cc;
- ["red","blue"].forEach(function(c){var a=$("#sqw-"+c),b=$("#tsw-"+c);if(a)a.hidden=cc;if(b)b.hidden=!cc;refreshPool(c);deck(c);svUI(c)});gszUI()}
+ ["red","blue"].forEach(function(c){var a=$("#sqw-"+c),b=$("#tsw-"+c);if(a)a.hidden=cc;if(b)b.hidden=!cc;refreshPool(c);deck(c);svUI(c)});if(window.SM)SM.logUI();gszUI()}
 
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  if(b.dataset.t){tse=null;return}

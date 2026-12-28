@@ -8,7 +8,7 @@
 // To keep the QR code small, cards are sorted by number and a card number drops its set when it's the same as the card before it: DX01-U01.U02.U03.
 // Short squad codes (shortcode.js, on the squad card): 7KQ2-M4TD-0XWB-9R3F, in a link as #sq=7KQ2M4TD0XWB9R3F_<name>. find() turns one into the long
 // code above, so everything that reads a squad code reads both.
-// Link: the app's address + #sq=<code> (squad), #ts=<code> (tournament list) or #gm=<code> (a logged game, sharegame.js). Loaded after pdf.js and before app.js; lib/qrcode.min.js loads on first use.
+// Link: the app's address + #sq=<code> (squad), #ts=<code> (tournament list) #gm=<code> (a logged game, sharegame.js) or #sn=<code> (a custom scenario, scenmaker.js). Loaded after pdf.js and before app.js; lib/qrcode.min.js loads on first use.
 var SH=(function(){
 var RX=/GA1-([345])_([A-Z0-9.+-]*)_([A-Z0-9.-]*)_([A-Za-z0-9%+_-]*)/i,UK=/\[([A-Z0-9]+-U\d+A?)\]$/,TK=/\(([A-Z0-9]+-T\d+)\)$/;
 var RXT=/GAT1-(cc)_([A-Za-z0-9%+-]*)((?:_[A-Za-z0-9%+-]*_[A-Z0-9.-]*_[A-Z0-9.-]*){1,3})/i;
@@ -123,7 +123,7 @@ function box(){got=null;
  dlg("Import",'<div class="gh"><strong>Import</strong><button class="sm" data-a="lbx">Close</button></div>'
   +'<label>Paste a code or link<textarea id="shin" class="shcode" rows="4" placeholder="GA1-…, or the code on a squad card"></textarea></label>'
   +'<p class="acts"><button class="go" data-a="shck">Check code</button></p><p id="shst" role="status"></p>'
-  +'<p class="mute">You can paste a whole message. The app finds the code in it. A squad code (GA1-…, or the short code printed on a squad card) becomes a squad, a tournament list code (GAT1-…) becomes a tournament list, and a game code (GAG1-…) goes in your History. Ask the other player to tap <b>Share code</b> on their squad or tournament list, or <b>Send to opponent</b> on the game.</p>');
+  +'<p class="mute">You can paste a whole message. The app finds the code in it. A squad code (GA1-…, or the short code printed on a squad card) becomes a squad, a tournament list code (GAT1-…) becomes a tournament list, a game code (GAG1-…) goes in your History, and a scenario code (GAS1-…) goes in your Card workshop. Ask the other player to tap <b>Share code</b> on their squad or tournament list, <b>Share</b> on the scenario, or <b>Send to opponent</b> on the game.</p>');
  var i=$("#shin");if(i)i.focus()}
 function slot(n,cls,what){return n?UI.thumb(n,cls):'<span class="'+cls+' noimg shmiss">Missing<br>'+esc(what)+'</span>'}
 function grid(list,cls,cols,what){return '<div class="vg c'+cols+'">'+list.map(function(n){return '<span class="uc">'+slot(n,cls,what)+'<span>'+esc(n?cname(n):"Empty slot")+'</span></span>'}).join("")+'</div>'}
@@ -140,7 +140,7 @@ function preview(d){got=d;var gaps=d.miss.length||d.short,sz=d.sz,nu=d.x4?4:sz,n
   +'<p class="acts"><button class="go" data-a="shsave">'+(gaps?"Save and fill gaps":"Save to my squads")+'</button> <button class="sm" data-a="lbx">Cancel</button></p>')}
 function pl(n,w){return n+" "+w+(n===1?"":"s")}
 function pad(a,n){a=a.slice();while(a.length<n)a.push("");return a}
-function check(){var v=($("#shin")||{}).value;if(SG.is(v)){var gm=SG.decode(v);return gm?SG.preview(gm):status("This game code is cut off or has a mistake in it. Copy the whole code or link and try again.")}var dt=decodeTs(v);if(dt)return previewTs(dt);var d=decode(($("#shin")||{}).value);if(!d)return status("This doesn’t look like a full code. Copy the whole code or link and try again.");preview(d)}
+function check(){var v=($("#shin")||{}).value;if(SM.is(v))return SM.take(v,function(){status("This scenario code is cut off or has a mistake in it. Copy the whole code or link and try again.")});if(SG.is(v)){var gm=SG.decode(v);return gm?SG.preview(gm):status("This game code is cut off or has a mistake in it. Copy the whole code or link and try again.")}var dt=decodeTs(v);if(dt)return previewTs(dt);var d=decode(($("#shin")||{}).value);if(!d)return status("This doesn’t look like a full code. Copy the whole code or link and try again.");preview(d)}
 function keep(){var d=got;if(!d)return;var nm=(($("#shn")||{}).value||"").trim()||d.name;
  var q={id:ago()+"i",name:nm,u:d.u.filter(Boolean),t:d.t.filter(Boolean),note:"",m:now()};
  if(d.sz===5)q.sz=5;if(d.x4)q.x4=1;if(d.cr)q.cr=d.cr;
@@ -168,11 +168,12 @@ function keepTs(){var d=got;if(!d||!d.regs)return;var nm=(($("#shn")||{}).value|
 function full(){var b=$("#shqr");if(b)b.classList.toggle("full")}
 
 // ---------- links: GA SQUADS opened at …#sq=<code> ----------
-function fromLink(){var h=location.hash||"";if(!/^#(sq|ts|gm)=/i.test(h))return;var c=h.slice(4);
+function fromLink(){var h=location.hash||"";if(!/^#(sq|ts|gm|sn)=/i.test(h))return;var c=h.slice(4);
  // a link some app has encoded again is decoded, but not a good one: a dot or % in the name must stay encoded
  if(!find(c)||/%2B/i.test(c)&&c.indexOf("+")<0)try{c=decodeURIComponent(c)}catch(e){}
  try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}
  if(/^[0-9A-Z]{16,20}(_|$)/i.test(c))c="#sq="+c;
+ if(SM.is(h)){SM.take(h,function(){SM.take(c,function(){box();var i=$("#shin");if(i)i.value=c;status("This link’s code looks cut off. Ask for the link again.")})});return}
  var gm=SG.decode(c);if(gm)return SG.preview(gm);var dt=decodeTs(c),d=!dt&&decode(c);if(dt)previewTs(dt);else if(d)preview(d);else{box();var i=$("#shin");if(i)i.value=c;status("This link’s code looks cut off. Ask for the link again.")}}
 document.addEventListener("DOMContentLoaded",function(){setTimeout(fromLink,0)});
 window.addEventListener("hashchange",fromLink);

@@ -82,6 +82,8 @@ The **squad card** (`squadcard.js`, `.sqk` in `cards.css`) is also a printed obj
 | Trait tags | e.g. `bfr` `#be2287`, `aar` `#7fae35`, `acd` `#3fa3bd` | |
 | Critical burst | yellow `#f6d21c` with red text | |
 
+**Custom scenarios** (`board.js`, `scenario.css`) are printed objects too. Every page has a purple `#8e2fb5` CUSTOM SCENARIO tag and "Fan-made scenario, not official Gundam Assemble content" at the foot, and no logo or emblem. Pages are A4 at 96 dpi (794 × 1123 px, or 1123 × 794 px on its side), navy `#16202e`, red `#c4161c`, gold `#e8a900`, blue `#0a58ad`. Red pieces have a red edge and blue pieces a blue one; the black and white Field sheet uses solid for red and outlined for blue. Map type colours (`LOOKS` in `board.js`) are for looks only and never carry a rule.
+
 ---
 
 ## 3. Typography

@@ -34,7 +34,7 @@ SEED.sort(function(a,b){return a.localeCompare(b)});
 function ctr(n){var m=/\(([A-Z0-9]+-T\d+)\)$/.exec(n);return m&&CT[m[1]]||""}
 function selT(n,a,ph){return '<select name="'+n+'" data-k="t" aria-label="'+esc(ph)+'"><option value="">'+esc(ph)+'</option>'+a.map(function(x,k){var t=ty(x);return '<option value="'+esc(x)+'" data-t="'+t+'" data-r="'+esc(ctr(x))+'" data-l="'+esc((EM[t]||"")+x)+'" data-n="'+esc(x)+'" data-i="'+k+'">'+(EM[t]||"")+esc(x)+'</option>'}).join("")+'</select>'}
 // Log game scenario dropdown: each scenario's size after its name ("Operation Lockdown · 3v3"); hand-typed names with no known size get none
-function scnSel(){return '<select name="s" aria-label="Choose scenario"><option value="">Choose scenario</option>'+abc(S.lib.s).map(function(x,k){var z=scnSz(x);return '<option value="'+esc(x)+'" data-n="'+esc(x)+'" data-i="'+k+'">'+esc(x)+(z?" · "+z+"v"+z:"")+'</option>'}).join("")+'</select>'}
+function scnSel(){return '<select name="s" aria-label="Choose scenario"><option value="">Choose scenario</option>'+abc(S.lib.s).map(function(x,k){var z=scnSz(x);return '<option value="'+esc(x)+'" data-n="'+esc(x)+'" data-i="'+k+'">'+esc(x)+(z?" · "+z+"v"+z:"")+'</option>'}).join("")+SM.options()+'</select>'}
 function sel(n,a,ph){return '<select name="'+n+'" aria-label="'+esc(ph)+'"><option value="">'+esc(ph)+'</option>'+a.map(function(x,k){return '<option value="'+esc(x)+'" data-n="'+esc(x)+'" data-i="'+k+'">'+esc(x)+'</option>'}).join("")+'</select>'}
 function vSt(){
  var G=S.games.filter(stG);
@@ -94,7 +94,7 @@ S.squads=S.squads||[];S.tsq=S.tsq||[];S.lib.p=S.lib.p||[];S.del=S.del||{};
 function now(){return Date.now()}
 function mergeData(a,b){var del={},k;[a.del||{},b.del||{}].forEach(function(d){for(k in d)if(!(del[k]>=d[k]))del[k]=d[k]});
  var un=function(x,y){var m={},o=[];(x||[]).concat(y||[]).forEach(function(it){var c=m[it.id];if(!c){m[it.id]=it;o.push(it.id)}else if((it.m||0)>(c.m||0))m[it.id]=it});return o.map(function(i){return m[i]}).filter(function(it){return!(del[it.id]>=(it.m||0))})};
- var r=JSON.parse(JSON.stringify((b.libm||0)>(a.libm||0)?b:a));r.games=un(a.games,b.games);r.squads=un(a.squads,b.squads);r.tsq=un(a.tsq,b.tsq);if(a.ev||b.ev)r.ev=un(a.ev,b.ev);r.del=del;if(a.cc||b.cc){r.cc={u:un((a.cc||{}).u,(b.cc||{}).u),t:un((a.cc||{}).t,(b.cc||{}).t)};if(window.CW)CW.fixNos(r)}
+ var r=JSON.parse(JSON.stringify((b.libm||0)>(a.libm||0)?b:a));r.games=un(a.games,b.games);r.squads=un(a.squads,b.squads);r.tsq=un(a.tsq,b.tsq);if(a.ev||b.ev)r.ev=un(a.ev,b.ev);r.del=del;if(a.cc||b.cc){r.cc={u:un((a.cc||{}).u,(b.cc||{}).u),t:un((a.cc||{}).t,(b.cc||{}).t),s:un((a.cc||{}).s,(b.cc||{}).s)};if(window.CW)CW.fixNos(r)}
  var ca=a.col||{},cb=b.col||{};if(a.col||b.col)r.col=JSON.parse(JSON.stringify((cb.m||0)>(ca.m||0)?cb:ca));
  r.lib.p=(a.lib.p||[]).slice();(b.lib.p||[]).forEach(function(n){if(r.lib.p.indexOf(n)<0)r.lib.p.push(n)});if(!r.sv1)sv1(r);if(!r.dx5)dx5(r);return r}
 // adds Operation Shattered Vortex to the scenario list. It doesn't touch libm, so it never makes this device's lists win a sync over newer edits from another device;
@@ -170,7 +170,7 @@ function ntUI(c){var f=$("#gf"),s=f&&f.querySelector(".side."+c),on=ntOn(c);if(!
 function ntSet(c,v){var f=$("#gf"),e=f&&f.elements[c+"nt"];if(!e)return;e.value=v?"1":"";try{var o=JSON.parse(localStorage.getItem("ga-nt")||"{}");o[c]=v?1:0;localStorage.setItem("ga-nt",JSON.stringify(o))}catch(x){}
  deck(c);svUI(c);vp();e.dispatchEvent(new Event("change",{bubbles:true}))}
 function fillLog(){var g=S.games.filter(function(x){return x.id===ge})[0],f=$("#gf");if(!g||!f)return;
- f.elements.d.value=g.d||"";f.elements.s.value=g.s||"";f.elements.note.value=g.note||"";f.elements.fmt.value=gfmt(g);f.elements.rd.value=g.rd||"";f.elements.last.value=(isCut(g.rd)?g.sec:g.last)||"";if(f.elements.gsz)f.elements.gsz.value=g.sz===5?"5":"3";f.elements.fst.value=SX.firstOf(g);fmtUI();
+ f.elements.d.value=g.d||"";f.elements.s.value=g.s||"";SM.logOld(g);f.elements.note.value=g.note||"";f.elements.fmt.value=gfmt(g);f.elements.rd.value=g.rd||"";f.elements.last.value=(isCut(g.rd)?g.sec:g.last)||"";if(f.elements.gsz)f.elements.gsz.value=g.sz===5?"5":"3";f.elements.fst.value=SX.firstOf(g);fmtUI();
  ["red","blue"].forEach(function(c){var x=g[c],ps=f.elements[c+"p"];ps.value=x.p;if(ps.value!==x.p){ps.value="__new";f.elements[c+"pn"].value=x.p}
   f.elements[c+"v"].value=x.v==null?"":x.v;if(x.sq&&f.elements[c+"sq"]&&(!q12(sqBy(x.sq))||x4Has(sqBy(x.sq),x)))f.elements[c+"sq"].value=x.sq;if(f.elements[c+"nt"])f.elements[c+"nt"].value=x.nt?"1":"";fillSide(f,c,x.u,x.t,x.cr);setPlayed(c,x.pl);if(x.ts&&f.elements[c+"ts"]){f.elements[c+"ts"].value=x.ts;var oq=sqOf(x.ts,g,c),tr=tsBy(x.ts);tqFill(c,tr&&oq?tr.regs.indexOf(oq):x.tq);refreshPool(c,x.u,x.t,x.pl)}else if(poolSq(c))refreshPool(c,x.u,x.nt?null:x.t,x.pl);svUI(c)})}
 
@@ -217,7 +217,7 @@ function clean(x){var str=function(v){return typeof v==="string"||typeof v==="nu
  x.tsq=(Array.isArray(x.tsq)?x.tsq:[]).filter(function(r){if(!obj(r)||!Array.isArray(r.regs))return false;r.id=str(r.id);r.name=str(r.name);r.regs=r.regs.filter(obj);r.regs.forEach(function(q){q.u=arr(q.u);q.t=arr(q.t);if(q.n!=null)q.n=str(q.n)});return!!r.id});
  if(x.col!=null){if(!obj(x.col))delete x.col;else{var cs={};if(obj(x.col.s))Object.keys(x.col.s).forEach(function(k){var n=Math.floor(+x.col.s[k]);if(/^[A-Z]+\d+$/.test(k)&&n>0)cs[k]=Math.min(9,n)});x.col={s:cs,on:x.col.on===true,m:typeof x.col.m==="number"?x.col.m:0}}}
  if(x.ev!=null)x.ev=EV.clean(x.ev);
- if(x.cc!=null)x.cc=window.CW?CW.clean(x.cc):{u:[],t:[]};
+ if(x.cc!=null)x.cc=window.CW?CW.clean(x.cc):{u:[],t:[],s:[]};
  ["p","u","t","s"].forEach(function(k){x.lib[k]=arr(x.lib[k])});if(!obj(x.del))x.del={};return x}
 function load(txt){var x;try{x=clean(JSON.parse(txt))}catch(e){x=null}
  if(!x)return say("That isn’t a valid backup. Use a file from Download backup file, or the full text from Show backup.");
@@ -227,17 +227,17 @@ function dl2(o){var b=new Blob([JSON.stringify(o)],{type:"application/json"}),a=
 
 // Scenario overviews (data in scenarios.js)
 var scv="";
-function scnBy(n){n=String(n||"").trim().toLowerCase();if(!n||typeof SCN==="undefined")return null;for(var i=0;i<SCN.length;i++)if(SCN[i].n.toLowerCase()===n||SCN[i].k===n)return SCN[i];return null}
+function scnBy(n){n=String(n||"").trim().toLowerCase();if(!n||typeof SCN==="undefined")return null;for(var i=0;i<SCN.length;i++)if(SCN[i].n.toLowerCase()===n||SCN[i].k===n)return SCN[i];return window.SM?SM.by(n):null}
 function scLink(n){return scnBy(n)?'<button class="lnk" data-a="scgo" data-v="'+esc(n)+'" title="Open scenario overview">'+esc(n)+'</button>':esc(n)}
 function scnRec(z){var r={n:0,r:0,b:0,d:0,v:0,vn:0,m:0,mn:0};S.games.forEach(function(g){var gz=scnBy(g.s);if(!gz||gz.k!==z.k)return;r.n++;var w=win(g);if(w==="red")r.r++;else if(w==="blue")r.b++;else if(w==="draw")r.d++;
   if(typeof g.red.v==="number"&&typeof g.blue.v==="number"){r.v+=g.red.v+g.blue.v;r.vn+=2;r.m+=Math.abs(g.red.v-g.blue.v);r.mn++}});return r}
 // a changed map gets a new file name (mv in scenarios.js): the service worker keeps images it already has
-function scnMap(z){return "img/scn/"+z.k+"-map"+(z.mv?"-"+z.mv:"")+".jpg"}
+function scnMap(z){return z.cus?SM.img(z):"img/scn/"+z.k+"-map"+(z.mv?"-"+z.mv:"")+".jpg"}
 function scnBody(z){var r=scnRec(z),f1=function(x){return Math.round(x*10)/10},li=function(a){return a.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")},map=scnMap(z);
- return '<div class="scb"><p class="scm"><span>'+esc(z.set)+'</span><span>'+z.pl+' players</span><span>'+z.u+' units each</span><span>About '+z.min+' min</span></p>'
- +'<div class="mis"><b>Mission: '+esc(z.mission)+'</b><p>'+esc(z.brief)+'</p></div>'
+ return '<div class="scb"><p class="scm"><span>'+esc(z.set)+'</span><span>'+z.pl+' players</span><span>'+z.u+' units each</span>'+(z.min?'<span>About '+esc(z.min)+' min</span>':'')+'</p>'
+ +(z.story?'<p class="sn-story">'+esc(z.story)+'</p>':'')+(z.mission||z.brief?'<div class="mis"><b>Mission: '+esc(z.mission)+'</b><p>'+esc(z.brief)+'</p></div>':'')
  +'<div class="scmap">'+(window.M3?M3.sw(z.k):"")+'<div class="m3flat"><button class="gi" data-a="scimg" data-v="'+map+'" data-n="'+esc(z.n)+' game board" aria-label="Enlarge the '+esc(z.n)+' game board"><img alt="'+esc(z.n)+' game board with token positions'+(z.noel?'':' and elevation markers')+'" loading="lazy" decoding="async" src="'+map+'"></button>'
- +'<p class="acts"><button class="sm" data-a="scimg" data-v="'+map+'" data-n="'+esc(z.n)+' game board">Enlarge map</button> <a class="sm btnl" href="img/scn/'+z.k+'-sheet.jpg" target="_blank" rel="noopener">Full scenario sheet</a></p><p class="mute">'+(z.noel?'This map has no elevation: every hex is level 0.':'White triangles show elevation: one triangle is level 1, two triangles are level 2.')+'</p></div></div>'
+ +'<p class="acts"><button class="sm" data-a="scimg" data-v="'+map+'" data-n="'+esc(z.n)+' game board">Enlarge map</button> '+(z.cus?SM.extra(z):'<a class="sm btnl" href="img/scn/'+z.k+'-sheet.jpg" target="_blank" rel="noopener">Full scenario sheet</a>')+'</p><p class="mute">'+(z.noel?'This map has no elevation: every hex is level 0.':'White triangles show elevation: one triangle is level 1, two triangles are level 2.')+'</p></div></div>'
  +'<h3>Scoring</h3><p>'+esc(z.goal)+'</p><table class="vpt"><tbody>'+z.vp.map(function(v){return "<tr><td>"+esc(v[0])+"</td><td><b>"+esc(v[1])+"</b></td></tr>"}).join("")+'</tbody></table><p class="mute">'+esc(z.when)+' Defeating enemy units and Garrisons scores VP as normal.</p>'
  +(z.rules||[]).map(function(x){return "<h3>"+esc(x.h)+"</h3>"+(x.p||[]).map(function(t){return "<p>"+esc(t)+"</p>"}).join("")+(x.b?"<ul>"+li(x.b)+"</ul>":"")}).join("")
  +'<h3>Victory</h3><p>'+esc(z.win)+'</p>'+(z.tip?'<p class="mute">'+esc(z.tip)+'</p>':'')
@@ -246,16 +246,18 @@ function scnBody(z){var r=scnRec(z),f1=function(x){return Math.round(x*10)/10},l
  +(z.rec?'<details><summary>Recommended starter squads</summary>'+z.rec.map(function(q){return "<p><b>"+esc(q.s)+":</b> "+esc(q.u.join(", "))+'</p><p class="mute">Tactics: '+esc(q.t)+"</p>"}).join("")+'</details>':'')
  +'<h3>Your games</h3>'+(r.n?'<div class="tiles"><div class="tile"><b>'+r.n+'</b><span>Games logged</span></div><div class="tile"><b>'+r.r+' / '+r.b+(r.d?' / '+r.d:'')+'</b><span>Red / Blue wins'+(r.d?' / draws':'')+'</span></div><div class="tile"><b>'+(r.vn?f1(r.v/r.vn):"n/a")+'</b><span>Avg VP per player</span></div><div class="tile"><b>'+(r.mn?f1(r.m/r.mn):"n/a")+'</b><span>Avg winning margin</span></div></div>':'<p class="empty">No games logged on this scenario yet.</p>')+'</div>'}
 function vScn(){var z=scv&&scnBy(scv);
- if(z)return '<p><button class="sm" data-a="scback">← '+esc(fromLbl("scn","All scenarios"))+'</button></p><h2>'+esc(z.n)+scnTag(z.n)+'</h2>'+scnBody(z);
+ if(z)return '<p><button class="sm" data-a="scback">← '+esc(fromLbl("scn","All scenarios"))+'</button></p><h2><span>'+esc(z.n)+scnTag(z.n)+(z.cus?' <i class="ccb">Custom</i>':'')+'</span></h2>'+scnBody(z);
  var more=abc(S.lib.s.filter(function(n){return!scnBy(n)}));
- return '<h2>Scenarios</h2><p class="mute">Tap a scenario for its map, setup, scoring and special rules.</p><div class="scg">'+abcBy(SCN,"n").map(function(x){var r=scnRec(x),vs=[];x.vp.forEach(function(v){var t=v[1].replace(" each","");if(vs.indexOf(t)<0)vs.push(t)});
-  return '<button class="scc" data-a="sco" data-v="'+x.k+'"><img alt="" loading="lazy" decoding="async" src="'+scnMap(x)+'"><span class="sct"><b>'+esc(x.n)+scnTag(x.n)+'</b><span class="mute">'+esc(x.set)+'</span><span>'+esc(x.mission)+' · '+vs.join(" / ")+' · '+x.min+' min</span><span class="rec">'+(r.n?r.n+(r.n===1?" game":" games")+" logged":"Not played yet")+'</span></span></button>'}).join("")+'</div>'
+ return '<h2>Scenarios</h2><p class="mute">Tap a scenario for its map, setup, scoring and special rules.</p><div class="scg">'+scnTiles(SCN)+'</div>'
+  +'<h2>Custom scenarios</h2>'+(SM.list().length?'<div class="scg">'+scnTiles(SM.all())+'</div>':'<p class="mute">Make your own map and rules in the Card workshop, then print it or play it here.</p>')+'<p class="acts"><button class="sm" data-a="scmk">Make a scenario</button></p>'
   +(more.length?'<p class="mute">No overview yet for: '+more.map(esc).join(", ")+'.</p>':'')}
+function scnTiles(L){return abcBy(L,"n").map(function(x){var r=scnRec(x),vs=[];x.vp.forEach(function(v){var t=v[1].replace(" each","");if(vs.indexOf(t)<0)vs.push(t)});
+  return '<button class="scc" data-a="sco" data-v="'+x.k+'"><img alt="" loading="lazy" decoding="async" src="'+scnMap(x)+'"><span class="sct"><b>'+esc(x.n)+scnTag(x.n)+'</b><span class="mute">'+esc(x.set)+'</span><span>'+[esc(x.mission),vs.join(" / "),x.min?esc(x.min)+' min':''].filter(Boolean).join(" · ")+'</span><span class="rec">'+(r.n?r.n+(r.n===1?" game":" games")+" logged":"Not played yet")+'</span></span></button>'}).join("")}
 function dlg(n,html){lbx();var d=document.createElement("div");d.id="lb";d.setAttribute("role","dialog");d.setAttribute("aria-label",n);d.innerHTML='<div class="lbi lbw">'+html+'</div>';document.body.appendChild(d)}
 function scnModal(z){dlg(z.n,'<div class="gh"><strong>'+esc(z.n)+'</strong><button class="sm" data-a="lbx">Close</button></div>'+scnBody(z)+'<p><button class="sm" data-a="lbx">Close</button></p>')}
-function lbImg(src,n){dlg(n||"Image",'<img alt="'+esc(n)+'" src="'+esc(src)+'"><p class="acts"><a class="sm btnl" href="'+esc(src)+'" target="_blank" rel="noopener">Open full size</a> <button class="sm" data-a="lbx">Close</button></p>')}
+function lbImg(src,n){dlg(n||"Image",'<img alt="'+esc(n)+'" src="'+esc(src)+'"><p class="acts">'+(/^blob:/.test(src)?'':'<a class="sm btnl" href="'+esc(src)+'" target="_blank" rel="noopener">Open full size</a> ')+'<button class="sm" data-a="lbx">Close</button></p>')}
 function scr(){var f=$("#gf"),e=$("#scr");if(!f||!e)return;var z=scnBy(f.elements.s.value);if(!z){e.hidden=true;e.innerHTML="";return}
- e.hidden=false;e.innerHTML='<span><b>Scoring:</b> '+z.vp.map(function(v){return esc(v[0])+" "+esc(v[1])}).join(" · ")+'</span><button type="button" class="sm" data-a="scni">Scenario details</button>'}
+ e.hidden=false;e.innerHTML='<span><b>Scoring:</b> '+z.vp.map(function(v){return esc(v[0])+(/\d$/.test(v[0])?": ":" ")+esc(v[1])}).join(" · ")+'</span><button type="button" class="sm" data-a="scni">Scenario details</button>'}
 
 function R(){
  if(window.CW)CW.reg();
@@ -305,6 +307,7 @@ document.addEventListener("click",function(e){
  if(a==="dbc"){dbq="";dbk="all";dbt="";dbs="";R()}
  if(a==="dbo"){if(window.CV)CV.open(b.dataset.k,dbL);else lb(b.dataset.k)}
  if(a==="lbx")lbx();
+ if(a==="scmk"){CW.seg("s");SM.home();delete FROM.cw;return go("cw")}
  if(a==="sco"){delete FROM.scn;scv=b.dataset.v;go("scn")}
  if(a==="scback"){if(!fromBack("scn")){scv="";go("scn")}}
  if(a==="plno"||a==="plyes"){var ps=$("#plsh");if(ps)ps.remove();var pf=$("#gf");if(a==="plyes"&&pf){pf.dataset.np="1";if(pf.requestSubmit)pf.requestSubmit();else pf.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))}return}
@@ -336,7 +339,7 @@ document.addEventListener("submit",function(e){
    if(nt)o.nt=1;else{var pd=playedOf(c);if(pd.length)o.pl=pd;var dw=window.HD&&HD.drawn(c);if(dw&&dw.length)o.dw=dw}if(window.ST&&ST.use())o.sc=ST.side(c);
    if(d.get(c+"sv")&&!o.sq&&u.length&&t.length){var ns={id:ago()+c[0],m:now(),name:v(c+"svn")||(o.p+" "+v("d")),u:abc(u),t:abc(t)};if(fsz(c)===5){ns.sz=5;if(cr)ns.cr=cr}S.squads.push(ns);o.sq=ns.id}
    return o};
-  var g={id:ge||ago(),m:now(),d:v("d"),s:v("s"),red:side("red","Red"),blue:side("blue","Blue")};if(window.CW&&(CW.has(g.red.u,g.red.t)||CW.has(g.blue.u,g.blue.t)))g.cc=1;if(v("note"))g.note=v("note");g.fmt=fm;g.mode=fm==="cc"?"tour":"std";if(rd)g.rd=rd;if(v("fst"))g.fst=v("fst");if(tq&&g.red.v!=null&&g.red.v===g.blue.v)g[fm==="fr"?"last":"sec"]=v("last");if(window.ST&&ST.use())g.tk=ST.log();if(fm!=="cc"&&fsz("red")===5)g.sz=5;
+  var g={id:ge||ago(),m:now(),d:v("d"),s:v("s"),red:side("red","Red"),blue:side("blue","Blue")};if(window.CW&&(CW.has(g.red.u,g.red.t)||CW.has(g.blue.u,g.blue.t)))g.cc=1;if(SM.gameC(g.s,ge&&S.games.filter(function(x){return x.id===ge})[0]))g.cs=1;if(v("note"))g.note=v("note");g.fmt=fm;g.mode=fm==="cc"?"tour":"std";if(rd)g.rd=rd;if(v("fst"))g.fst=v("fst");if(tq&&g.red.v!=null&&g.red.v===g.blue.v)g[fm==="fr"?"last":"sec"]=v("last");if(window.ST&&ST.use())g.tk=ST.log();if(fm!=="cc"&&fsz("red")===5)g.sz=5;
   if(ge)S.games=S.games.map(function(x){return x.id===ge?g:x});else S.games.push(g);
   var was=ge;ge="";if(window.HD)HD.clear();save();go("hist",was?"Game updated.":"Game saved. Open it to send a copy to your opponent.")}
  if(f.id==="sf"){var p2=deck("sq");if(p2.length)return say("Fix the squad problems shown before saving.");if(recBy(sqe))return say("Built-in squads can’t be changed. Copy it first.");

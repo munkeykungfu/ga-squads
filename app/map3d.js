@@ -32,7 +32,7 @@ function fail(){say3(navigator.onLine===false?"This 3D map needs the internet th
 function show(){var me=++run;busy(true);return (mod?Promise.resolve(mod):import("./map3d-view.js")).then(function(m){mod=m;if(me!==run||!box)return;
   if(!B){var c=document.createElement("canvas");c.tabIndex=0;c.setAttribute("role","img");B=new m.Board(c,tapped)}
   B.cv.setAttribute("aria-label","3D map of "+z.n+". Drag, or use the left and right arrow keys, to spin.");
-  return B.show(z.k,stand).then(function(done){if(!done||me!==run||!box)return;var t=m.MAPS[z.k].tok;
+  return (z.cus?SM.prep(m,B,z):Promise.resolve()).then(function(){return me===run&&box?B.show(z.k,stand):false}).then(function(done){if(!done||me!==run||!box)return;var t=m.MAPS[z.k].tok;
    steps=m.ORDER.split("").filter(function(k){return k==="X"||Object.keys(t).some(function(x){return x[0]===k})});if(si<0||si>=steps.length)si=steps.length-1;
    B.attach(q(".m3c"));busy(false);step();say3(HINT);press('[data-m3="tok"]',function(b){return (b.dataset.v==="stand")===stand})})}).catch(function(e){console.error(e);if(me===run&&box)fail()})}
 function open(wrap,k){close();z=scnBy(k);if(!z)return;on=k;si=-1;mount(wrap)}
@@ -54,5 +54,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&full){e.sto
 // the page was drawn again (a sync, a theme change) or left: put the 3D map back, or let go of it
 new MutationObserver(function(){if(!box||box.isConnected)return;var b=document.querySelector('#app .m3sw [data-k="'+on+'"],#lb .m3sw [data-k="'+on+'"]');
  if(b)mount(b.closest(".scmap"));else{run++;if(full)setFull(false);box=null;on=""}}).observe(document.body,{childList:true,subtree:true});
-return{sw:sw,full:function(){return full},exit:function(){setFull(false)}}
+// a map being edited has changed: draw it again
+function refresh(k){if(!box||on!==k)return;z=scnBy(k);if(z){si=99;show()}}
+return{sw:sw,flat:close,refresh:refresh,full:function(){return full},exit:function(){setFull(false)}}
 })();

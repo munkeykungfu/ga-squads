@@ -82,7 +82,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **Challenger Cup registrations**: register 3 tournament squads (4 units and 12 tactics each), with all the cross-squad rules checked. Any tournament squad can also be cut down to a 3 + 9 squad for Friendly games.
 - **Card library**: every unit, tactics card and token, with sharp images you can zoom, the unit's rules side and model photo, the full card text and the attack area of Special range weapons.
 - **Collection**: tick off which sets you own and, if you like, build squads only from cards you have.
-- **Card workshop**: make your own homebrew unit and tactics cards with the official symbols and colours, save them as images or print them, and use them in Friendly squads.
+- **Card workshop**: make your own homebrew unit and tactics cards with the official symbols and colours, save them as images or print them, and use them in Friendly squads. You can also build your own **scenarios and maps**, see them in 3D, print them and play them in Log game.
 - **Scenario guides**: maps, setup, scoring and special rules for each scenario, plus a **3D map** you can spin to see the terrain before you set up.
 - **Rules**: the Official Core Rulebook (v1.3) as easy-to-read topic pages with what's changed highlighted, Bandai's official Q&A under each rule and on each card, the official rule updates, a glossary and a search that shows the answers.
 - **PDF export** of your squads or tournament registration, as a tidy list or as real-size cards to print and cut out.
@@ -182,6 +182,7 @@ The app has the same walkthroughs, and more, under **Help > User guide**: pick a
 - [Build a squad](#build-a-squad)
 - [Log a game with a tactics hand and the Score tracker](#log-a-game-with-a-tactics-hand-and-the-score-tracker)
 - [Make a custom card](#make-a-custom-card)
+- [Make a scenario](#make-a-scenario)
 - [Build from your collection](#build-from-your-collection)
 - [Look up a rule or a Q&A answer](#look-up-a-rule-or-a-qa-answer)
 - [See who's winning](#see-whos-winning)
@@ -210,6 +211,13 @@ The app has the same walkthroughs, and more, under **Help > User guide**: pick a
 <tr><td width="210" valign="top"><img src="docs/screenshots/cw-1-start.jpg" width="200" alt="Open Card workshop and tap New unit card (or switch to Tactics)."><br><sub><b>1.</b> Open <b>Card workshop</b> and tap <b>New unit card</b> (or switch to Tactics).</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-2-basics.jpg" width="200" alt="Basics: the name and model number. The card preview updates as you type."><br><sub><b>2.</b> <b>Basics</b>: the name and model number. The card preview updates as you type.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-3-stats.jpg" width="200" alt="Stats & traits: HP, VP, TL, the signature trait and shared traits."><br><sub><b>3.</b> <b>Stats & traits</b>: HP, VP, TL, the signature trait and shared traits.</sub></td></tr>
 <tr><td width="210" valign="top"><img src="docs/screenshots/cw-4-weapons.jpg" width="200" alt="Weapons: Timeline, Range, Strength and text. For Special range, tap hexes to mark the attack area."><br><sub><b>4.</b> <b>Weapons</b>: Timeline, Range, Strength and text. For Special range, tap hexes to mark the attack area.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-5-abilities.jpg" width="200" alt="Abilities: a type (Command, Response or Ongoing) and an Energy cost."><br><sub><b>5.</b> <b>Abilities</b>: a type (Command, Response or Ongoing) and an Energy cost.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-6-adjust.jpg" width="200" alt="Look: add a picture, then Adjust picture to frame it."><br><sub><b>6.</b> <b>Look</b>: add a picture, then <b>Adjust picture</b> to frame it.</sub></td></tr>
 <tr><td width="210" valign="top"><img src="docs/screenshots/cw-7-look.jpg" width="200" alt="Pick a template (Standard, Datasheet or Print) and tap Save card."><br><sub><b>7.</b> Pick a template (Standard, Datasheet or Print) and tap <b>Save card</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-8-saved.jpg" width="200" alt="The saved card: Save as image, Print PDF, Copy or Edit."><br><sub><b>8.</b> The saved card: <b>Save as image</b>, <b>Print PDF</b>, <b>Copy</b> or <b>Edit</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/cw-9-list.jpg" width="200" alt="Your cards are listed in the workshop, with Export all and Print all."><br><sub><b>9.</b> Your cards are listed in the workshop, with <b>Export all</b> and <b>Print all</b>.</sub></td></tr>
+</table>
+
+### Make a scenario
+
+<table>
+<tr><td width="210" valign="top"><img src="docs/screenshots/sn-start.jpg" width="200" alt="Open Card workshop, tap Scenarios, then New scenario."><br><sub><b>1.</b> Open <b>Card workshop</b>, tap <b>Scenarios</b>, then <b>New scenario</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/sn-board.jpg" width="200" alt="Board: pick a map type, the size and a starting layout."><br><sub><b>2.</b> <b>Board</b>: pick a map type, the size and a starting layout.</sub></td><td width="210" valign="top"><img src="docs/screenshots/sn-ground.jpg" width="200" alt="Ground: tap or drag to raise terrain or add water. Symmetry copies it for the other side."><br><sub><b>3.</b> <b>Ground</b>: tap or drag to raise terrain or add water. <b>Symmetry</b> copies it for the other side.</sub></td></tr>
+<tr><td width="210" valign="top"><img src="docs/screenshots/sn-objectives.jpg" width="200" alt="Place the Bases, Garrisons, Objectives and extras."><br><sub><b>4.</b> Place the Bases, <b>Garrisons</b>, <b>Objectives</b> and extras.</sub></td><td width="210" valign="top"><img src="docs/screenshots/sn-details.jpg" width="200" alt="Details: write the mission, VP and special rules, then Save."><br><sub><b>5.</b> <b>Details</b>: write the mission, VP and special rules, then <b>Save</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/sn-pdf.jpg" width="200" alt="Save as PDF, Share it, or pick it in Log game."><br><sub><b>6.</b> <b>Save as PDF</b>, <b>Share</b> it, or pick it in <b>Log game</b>.</sub></td></tr>
 </table>
 
 ### Build from your collection
@@ -368,7 +376,7 @@ Every game, newest first, one row each: the players, who won, the game type, sce
 - **Send to opponent** on the game details: gives a game code, a link and a QR code, so only one of you has to log the game. The other player scans the QR code, opens the link, or taps **Import game** on their History page and pastes the code (a whole message with the code in it works too). They see the game first, choose the names they use for each player, then **Save to History**. It counts in their Stats, and towards a saved squad's record when the units and cards match.
   - Sent: date, scenario, game type and round, who went first, the tie-break, both players' names, VP, units, tactics cards (played and drawn) and the VP breakdown. Not sent: your notes, squad names and the Score tracker's step-by-step log. If the other player later edits the game on their phone, its VP breakdown is dropped; the VP stay.
   - Opening the same link twice doesn't add the game twice. If you fix the game and send it again, their app offers **Update my copy** and keeps their notes. If they had already logged the game themselves, the app warns them.
-  - Custom cards from the Card workshop arrive as names only.
+  - Custom cards and custom scenarios from the Card workshop arrive as names only. Share the scenario itself from the Card workshop.
 - On the game details, **Edit** opens the game in the Log game form so you can fix anything. **Delete** asks "Sure?" before it removes the game.
 - Tap a scenario name to open its overview.
 - "(tie-break)" next to the result means the VP were level and the tie-break decided it.
@@ -463,6 +471,8 @@ Tap one to see:
 - **Scoring** (what scores VP and when), **Victory**, **Table setup**, **Squad setup** and any special rules.
 - **Your games** on that scenario.
 
+Scenarios you make in the [Card workshop](#custom-scenarios-and-maps) are listed underneath, with a purple **Custom** label.
+
 ### Cards
 
 <img src="docs/screenshots/cards-2-search.jpg" width="240" alt="Cards tab"> <img src="docs/screenshots/cards-3-viewer.jpg" width="240" alt="Card viewer">
@@ -524,6 +534,26 @@ Make your own homebrew **unit** and **tactics** cards. They use the official sym
 - **Stats** leaves out games with custom cards unless you turn on **Include games with custom cards**.
 
 Custom cards are saved on your phone and sync if you're signed in. Backup files include them, and can include their pictures too if you tick **Include custom card pictures**.
+
+#### Custom scenarios and maps
+
+<img src="docs/screenshots/sn-ground.jpg" width="240" alt="Painting the ground of a custom map"> <img src="docs/screenshots/sn-3d.jpg" width="240" alt="A custom map in 3D"> <img src="docs/screenshots/sn-pdf.jpg" width="240" alt="Save a custom scenario as a PDF">
+
+Step by step: [Make a scenario](#make-a-scenario). Tap **Scenarios** at the top of the Card workshop, then **New scenario**.
+
+- **Board**: 3v3 (15 × 14 hexes) or 5v5 (19 × 18), with eight map types: Desert, Grassland, Space, Urban, Badlands, Jungle, Snow and Lunar. The map type only changes how the map looks. You can start from a blank board or from an official scenario's layout.
+- **Ground, Bases (or Carriers), Garrisons, Objectives, Extras**: pick a piece, then tap hexes. Drag to paint ground. Two fingers move and zoom the map, and **Undo** takes back the last change.
+- **Symmetry**: **Turned** copies each piece to the same spot seen from the other player's seat, **Mirrored** copies it straight across the middle line, and **Off** places only what you tap.
+- **Details**: name, mission briefing, opening story, goals, VP for each Objective, how the game is won and up to 8 special rules.
+- **Check** lists anything missing or uneven between the two sides. It's advice: only the name is needed to save.
+- **3D**: switch **Flat map** to **3D** above the map at any step.
+- **Save as PDF** has three designs: **Mission briefing** (A4 pages with the story, map, setup, scoring and rules), **Battle map** (one A4 page on its side with a big map) and **Field sheet** (one black and white A4 page). Long rules run on to extra pages.
+- **Share** gives a code, a link and a QR code. The other player opens the link or scans the code, or taps **Import a code**.
+- **Operation Broken Relay** is a finished 3v3 example. Tap **Add it** to play it or change it.
+
+**Playing a custom scenario.** It's in the scenario list in **Log game**, under **Custom scenarios**, for Friendly games only. The Score tracker uses its Garrisons and Objective VP. Points from a special rule go in as **Other VP**. The game is marked **Non-official content**, and Stats leaves it out unless you turn on **Include games with custom cards**. Custom scenarios can't be used in Challenger Cup games, Events or Practice v AI. Renaming a scenario renames it in your games too, and deleting one keeps its games.
+
+Custom scenarios sync and go in backup files like custom cards do.
 
 ### Rules
 
@@ -695,6 +725,9 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       dice.js            Dice page and overlay: quick roll and the attack roller
       collection.js      Collection page and "build from my collection" checks
       custom.js          Card workshop: card renderer, editor, pictures, PNG/PDF export
+      board.js           custom maps: draws a map, map types, and its short saved form
+      scenmaker.js       Card workshop > Scenarios: step-by-step editor, sharing, and custom scenarios in the rest of the app
+      scenpages.js, scenario.css  printed pages of a custom scenario (three PDF designs)
       cards.css, fonts/  styles and fonts for custom cards and playing-card units
       tour.js            Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker
       cardview.js        card viewer

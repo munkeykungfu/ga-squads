@@ -1,0 +1,31 @@
+/* The printed pages of a custom scenario (scenpages.js): Mission briefing, Battle map and Field sheet. A4 at 96 dpi.
+   Drawn off screen inside a shadow root and turned into pictures for the PDF, so nothing here touches the app's own pages.
+   They are printed objects: the same colours in light and dark mode. */
+.pg{--n:#16202e;--r:#c4161c;--g:#e8a900;--b:#0a58ad;box-sizing:border-box;background:#fff;color:#16202e;font:13.5px/1.42 "CC Barlow",sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.pg *{box-sizing:border-box}.pg.p{width:794px;height:1122px;padding:38px 42px 30px}.pg.l{width:1122px;height:793px}
+.pg h1,.pg h2,.pg h3,.pg h4,.pg strong{font-family:"CC Barlow Condensed",sans-serif;font-weight:700;margin:0;line-height:1.05}
+.pg p{margin:0 0 8px}.pg ol{margin:0 0 12px;padding-left:20px}.pg li{margin:0 0 5px}.pg canvas{display:block}
+.pg .tag{font:700 11px "CC Barlow",sans-serif;letter-spacing:.06em;background:#8e2fb5;color:#fff;padding:3px 9px;align-self:flex-start;display:inline-block}
+.pg .pip{display:flex;gap:4px}.pg .pip u{width:34px;height:5px;background:var(--r)}.pg .pip u:nth-child(2){background:var(--g)}.pg .pip u:nth-child(3){background:var(--b)}
+.pg .fx{display:flex;gap:6px;flex-wrap:wrap}.pg .fx b{font:700 14px "CC Barlow Condensed",sans-serif;border:1.5px solid currentColor;padding:2px 9px}
+.pg h3{font-size:19px;margin:0 0 6px;padding-bottom:4px;border-bottom:2px solid var(--n)}.pg h4{font-size:16px;margin:0 0 2px}
+.pg .ky{display:flex;flex-wrap:wrap;gap:7px 16px;font-size:12.5px;align-items:center}.pg .k{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.pg .k canvas{width:25px;height:25px}.pg .tr{font:10px "CC Barlow",sans-serif;font-style:normal;letter-spacing:1px}.pg .sw{width:18px;height:18px;border:1px solid #16202e;display:inline-flex;align-items:center;justify-content:center;font-style:normal}
+.pg .g{display:flex;align-items:center;gap:8px;margin:0 0 6px}.pg .g span{display:flex;gap:3px;flex-wrap:wrap}.pg .g canvas{width:42px;height:42px}.pg .g strong{font-size:27px;white-space:nowrap}.pg .g em{font-style:normal;color:#4c596a}
+.pg footer{margin-top:auto;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#4c596a;padding-top:8px}.pg footer b{font:700 14px "CC Barlow Condensed",sans-serif;color:#16202e;white-space:nowrap}
+.brief header{background:var(--n);color:#fff;margin:-38px -42px 16px;padding:26px 150px 20px 42px;display:flex;flex-direction:column;gap:9px;position:relative}
+.brief header::after{content:"";position:absolute;right:0;top:0;bottom:0;width:118px;background:var(--r);clip-path:polygon(42% 0,100% 0,100% 100%,0 100%)}
+.brief h1{font-size:50px;text-transform:uppercase}.brief .st{font-size:14.5px;font-weight:600}
+.brief .ms{background:#eef1f5;border-top:4px solid var(--g);padding:11px 16px 5px;margin:2px 0 14px}.brief .ms h2{font-size:24px;margin-bottom:4px}
+.brief .bd{align-items:center;flex:1;min-height:0;display:flex;justify-content:center;margin-bottom:12px}
+.brief header.sm{padding:16px 150px 14px 42px;flex-direction:row;align-items:center;gap:18px;margin-bottom:22px}.brief header.sm h1{font-size:28px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;font-size:15px}.cols h3{margin-top:18px;font-size:23px}.cols>div>h3:first-child{margin-top:0}.cols h4{font-size:18px;margin-top:8px}
+.gc{border:2px solid var(--n);padding:0 16px 12px}.gc>i{display:block;background:var(--n);color:#fff;margin:0 -16px 12px;padding:7px 16px;font:700 17px "CC Barlow Condensed",sans-serif}.gc .g strong{font-size:36px}.gc .g canvas{width:46px;height:46px}.gc small{font-size:12.5px;color:#4c596a}
+.pg.poster{flex-direction:row;background:#fff}.poster .mp{height:793px;padding:0 0;background:var(--n);display:flex;align-items:center;justify-content:center;flex:none}
+.poster .rl{flex:1;min-width:0;padding:24px 24px 18px;display:flex;flex-direction:column}.poster h1{font-size:37px;text-transform:uppercase;margin:9px 0 8px}.poster .fx{margin:10px 0}.poster h3{margin-top:9px}.poster .ky{margin-top:auto;font-size:11.5px;gap:4px 11px;padding-top:9px;border-top:1px solid #cfd6df}.poster .k canvas{width:21px;height:21px}.poster footer{margin-top:0}.poster .rl{font-size:13px}
+.field header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #16202e;padding-bottom:9px;margin-bottom:9px;flex-wrap:wrap}.field h1{font-size:33px;flex:1 1 auto}.pg.field .tag{background:none;color:#16202e;border:1.5px solid #16202e;align-self:center}
+.field .bd{flex:1;min-height:0;display:flex;justify-content:center;margin-bottom:8px}.c3{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:20px;font-size:12px;border-top:1px solid #16202e;margin-top:9px;padding-top:9px}.c3 h3{font-size:16px;border:0;padding:0;margin-bottom:4px}.c3 .g canvas{width:30px;height:30px}.c3 .g strong{font-size:21px}.c3 li{margin-bottom:2px}.c3 ol{padding-left:16px;margin:0}
+
+.pg h1,.pg h2,.pg h3,.pg h4,.pg p,.pg li{overflow-wrap:anywhere}
+.cols{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.cols>div{min-height:0;overflow:hidden}.cols>div>section{margin:0 0 18px}.cols>div>section>h3{margin-top:0}.cols .gc{margin-bottom:18px}.cols h4{margin-top:0}
+.poster .rl{overflow:hidden;height:793px}.field .bd{min-height:440px}
+.tight,.tight.poster .rl{font-size:11px}.tight .st{font-size:11px!important}.tight.poster h1{font-size:26px}.tight.poster .g{margin:3px 0}.tight.poster .g canvas{width:32px;height:32px}.tight h3{font-size:14px!important}

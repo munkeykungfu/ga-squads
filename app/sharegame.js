@@ -39,7 +39,7 @@ function encSide(s,p){var t=byKey(s.t||[]),sc=s.sc,b="";
 function encode(g,ps){var z=scnBy(g.s),f=[gfmt(g)];
  if(g.rd)f.push("R"+g.rd);[["L","last"],["S","sec"],["F","fst"],["W","w"]].forEach(function(e){var w=ab(g[e[1]]);if(w)f.push(e[0]+w)});
  if(g.sz===5)f.push("Z5");if(window.CW&&CW.gHas(g))f.push("C");
- var body=[/^[A-Za-z0-9]{1,40}$/.test(g.id)?g.id:"",/^\d{4}-\d\d-\d\d$/.test(g.d||"")?g.d.replace(/-/g,""):"",z&&z.n===g.s?z.k:g.s?"-"+enc(g.s):"",f.join("."),encSide(g.red,ps&&ps.red),encSide(g.blue,ps&&ps.blue)].join("_");
+ var body=[/^[A-Za-z0-9]{1,40}$/.test(g.id)?g.id:"",/^\d{4}-\d\d-\d\d$/.test(g.d||"")?g.d.replace(/-/g,""):"",z&&!z.cus&&z.n===g.s?z.k:g.s?"-"+enc(g.s):"",f.join("."),encSide(g.red,ps&&ps.red),encSide(g.blue,ps&&ps.blue)].join("_");
  return"GAG1-"+body+"_"+chk(body)}
 function is(txt){return/GAG1-/i.test(String(txt||""))}
 // null when there's no whole code in the text, else {g: the game, miss: card numbers this phone doesn't know}
@@ -64,7 +64,7 @@ function vp(s){return s.v==null?"–":s.v}
 function open(g){var code=encode(g),url=SH.link(code,"gm"),a=g.red.p+" "+vp(g.red)+"–"+vp(g.blue)+" "+g.blue.p;
  SH.show({title:"GA SQUADS game: "+a,text:"Our game, "+a+(g.s?", "+g.s:"")+". Open the link in GA SQUADS to add it to your History, or paste this code in Import game: "+code,code:code,url:url},"Send this game",
   '<p><b>'+esc(a)+'</b> <span class="mute">'+esc([g.s,g.d?UI.fd(g.d):""].filter(Boolean).join(" · "))+'</span></p>'
-  +(window.CW&&CW.gHas(g)?'<p class="shwarn">Card workshop custom cards arrive as names only, without their pictures or text.</p>':"")
+  +(window.CW&&CW.gHas(g)?'<p class="shwarn">Card workshop content arrives as names only: custom cards without their pictures or text, a custom scenario without its map. Share the scenario itself from the Card workshop.</p>':"")
   +(g.note?'<p class="mute">Your notes on this game aren’t sent.</p>':""),"Game code","game",
   'The other player opens the link or scans the QR code, or taps <b>Import game</b> on their History page and pastes the code. Anyone with the link can see the game, player names included.')}
 
