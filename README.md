@@ -381,7 +381,7 @@ Step by step: [Build a squad](#build-a-squad).
 
 Build a squad once, then pick it whenever you log a game.
 
-- Each squad in the list shows its unit pictures, its record and how many Attack, Command and Response cards it has. **Tap a squad** to view it: its record, unit and tactics card pictures (tap one to enlarge) and notes. Tap **Edit** to change it.
+- Each squad in the list shows its unit pictures, its record and how many Attack, Command and Response cards it has. **Tap a squad** to view it: its record, unit and tactics card pictures (tap one to enlarge) and notes. **Sort** puts the tactics cards in groups by **Traits** or **Type**, or **A to Z**, the same as in the card picker (tournament lists have it too). Tap **Edit** to change it.
 - **New squad**: give it a name, tap **Units** and **Tactics** to choose 3 units and 9 tactics cards in the card picker, add notes (how it plays, combos to remember), then **Save squad**. Pick units first: the trait rule depends on them, and cards that can't go in the squad are moved to **Unavailable**.
 - **Squad list** (3v3 only): **3 units + 9 tactics**, or **4 units + 12 tactics**. When you pick a 4 + 12 squad in Log game, you untick the 1 unit and 3 tactics cards you didn't play, and the game can't be saved until 3 + 9 are left. This is separate from tournament lists. On the Squads page, tap **3v3** to show only **3 + 9** or **4 + 12** squads.
 - **Start from a tournament squad**: pick one of your registered squads and untick 1 unit and 3 tactics cards to make a 3 + 9 squad from it, or choose **4 units + 12 tactics** to copy all of it.
