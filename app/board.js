@@ -1,4 +1,4 @@
-// Custom scenario boards (Card workshop > Scenarios): one map object draws the flat map, the PDF map and the 3D board.
+// Custom scenario boards (Scenario workshop): one map object draws the flat map, the PDF map and the 3D board.
 // map = {nc,nr,look,lv:{"c,r":1|2},ter:{"c,r":"w"|"m"},tok:{"c,r":"Br"...}}: flat-top hexes, odd columns have one row fewer,
 // row 0 (Red's side) at the top. Tokens: B Base/Carrier and G Garrison + r/b, O Objective, U Upgrade, E Energy, X Impassable Terrain,
 // I Interaction Point. Objectives are numbered in the order they were placed.

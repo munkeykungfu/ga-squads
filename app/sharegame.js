@@ -64,7 +64,7 @@ function vp(s){return s.v==null?"–":s.v}
 function open(g){var code=encode(g),url=SH.link(code,"gm"),a=g.red.p+" "+vp(g.red)+"–"+vp(g.blue)+" "+g.blue.p;
  SH.show({title:"GA SQUADS game: "+a,text:"Our game, "+a+(g.s?", "+g.s:"")+". Open the link in GA SQUADS to add it to your History, or paste this code in Import game: "+code,code:code,url:url},"Send this game",
   '<p><b>'+esc(a)+'</b> <span class="mute">'+esc([g.s,g.d?UI.fd(g.d):""].filter(Boolean).join(" · "))+'</span></p>'
-  +(window.CW&&CW.gHas(g)?'<p class="shwarn">Card workshop content arrives as names only: custom cards without their pictures or text, a custom scenario without its map. Share the scenario itself from the Card workshop.</p>':"")
+  +(window.CW&&CW.gHas(g)?'<p class="shwarn">Custom content arrives as names only: custom cards without their pictures or text, a custom scenario without its map. Share the scenario itself from the Scenario workshop.</p>':"")
   +(g.note?'<p class="mute">Your notes on this game aren’t sent.</p>':""),"Game code","game",
   'The other player opens the link or scans the QR code, or taps <b>Import game</b> on their History page and pastes the code. Anyone with the link can see the game, player names included.')}
 

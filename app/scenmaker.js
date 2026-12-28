@@ -1,4 +1,4 @@
-// Scenario maker (Card workshop > Scenarios): make your own scenarios and maps, save them as a PDF, share them and use them in Log game.
+// Scenario maker (Scenario workshop page): make your own scenarios and maps, save them as a PDF, share them and use them in Log game.
 // Data: S.cc.s=[{id,m,name,by,min,mission,brief,story,goal,win,vp:[VP per Objective],rules:[[name,text]],map:{z,l,g,t}}] (board.js pack),
 // in the same saved data as everything else: about 1.5 KB each, synced and in backups. Pictures of the map are drawn when they are needed.
 // The rest of the app sees a custom scenario as an SCN-shaped entry (entry()), found by scnBy() in app.js. It has cus:1 and a key "cs-<id>".
@@ -49,14 +49,14 @@ function isC(n){var z=scnBy(n);return!!(z&&z.cus)}
 function img(z){var c=byId(z.id),v=(c?c.m:0)+":"+(CB.face.naturalWidth?1:0),p=PIC[z.k];if(p&&p.v===v)return p.u;var cv=document.createElement("canvas");CB.draw(cv,z.map,{s:z.u===5?54:66});
  var d=cv.toDataURL("image/jpeg",.88),b=atob(d.slice(d.indexOf(",")+1)),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
  if(p){var old=p.u;setTimeout(function(){URL.revokeObjectURL(old)},5000)}PIC[z.k]={v:v,u:URL.createObjectURL(new Blob([a],{type:"image/jpeg"}))};return PIC[z.k].u}
-CB.ready.then(function(ok){if(ok&&window.S&&list().length&&["scn","cw"].indexOf(tab)>=0&&!E)R()});
+CB.ready.then(function(ok){if(ok&&window.S&&list().length&&["scn","sw"].indexOf(tab)>=0&&!E)R()});
 // hand the 3D board (map3d-view.js) this map: its hexes and tokens, and the ground as the board picture
 var D3={},rev=0;
 function prep(mod,B,z){var v=z.k==="cs-edit"?"e"+rev:"s"+(byId(z.id)||{}).m;if(D3[z.k]===v&&mod.MAPS[z.k])return Promise.resolve();
  var c=document.createElement("canvas"),u="img/scn3d/"+z.k+".jpg",old=B.pics[u];mod.MAPS[z.k]=CB.to3d(z.map,c);var d=c.toDataURL("image/jpeg",.9);
  return B.pic(d).then(function(t){delete B.pics[d];B.pics[u]=Promise.resolve(t);if(B.k===z.k)B.k=null;D3[z.k]=v;if(old)old.then(function(o){o.dispose()})})}
 
-// ---------- Card workshop > Scenarios ----------
+// ---------- Scenario workshop ----------
 function tile(z){return '<button class="scc" data-sn="open" data-i="'+esc(z.id)+'"><img alt="" decoding="async" src="'+img(z)+'"><span class="sct"><b>'+esc(z.n)+tag(z)+'</b>'+(z.mission?'<span>'+esc(z.mission)+'</span>':'')+'<span class="mute">'+CB.LOOKS[z.map.look].n+' · '+z.sc.o.length+(z.sc.o.length===1?" Objective":" Objectives")+(z.min?' · '+esc(z.min)+' min':'')+'</span></span></button>'}
 function tag(z){return '<i class="szt'+(z.u===5?" s5":"")+'">'+z.u+"v"+z.u+(z.cr?" + Carrier":"")+'</i>'}
 function draft(){try{var d=JSON.parse(localStorage.getItem("ga-sndraft")||"null");if(d&&d.c&&d.p)return d}catch(e){}return null}
@@ -64,17 +64,18 @@ function drop(){try{localStorage.removeItem("ga-sndraft")}catch(e){}}
 function keep(){if(!E)return;try{localStorage.setItem("ga-sndraft",JSON.stringify({c:E.c,p:CB.pack(E.map),step:E.step,sym:E.sym,isNew:E.isNew}))}catch(e){}}
 function hasEx(){return list().some(function(c){return c.name===EX.name})}
 function section(){var d=draft(),L=abcBy(all(),"n");
- return (d?'<div class="cw-draft"><span><b>Unsaved scenario:</b> '+esc(d.c.name||"Untitled")+'</span><span><button class="go" data-sn="draft">Continue</button> <button class="sm" data-sn="draftx">'+(arm3==="dx"?"Sure? Discard it":"Discard")+'</button></span></div>':'')
+ return '<h2>Scenario workshop</h2><p class="mute">Make your own scenarios and maps. They are saved on this phone (and synced if you sign in) and can be played in Friendly games from <b>Log game</b>. Games on them are marked <b>Non-official content</b>.</p>'
+ +(d?'<div class="cw-draft"><span><b>Unsaved scenario:</b> '+esc(d.c.name||"Untitled")+'</span><span><button class="go" data-sn="draft">Continue</button> <button class="sm" data-sn="draftx">'+(arm3==="dx"?"Sure? Discard it":"Discard")+'</button></span></div>':'')
  +'<p class="acts"><button class="go" data-sn="new">'+UI.ic("plus")+' New scenario</button> <button class="sm" data-a="shimp">Import a code</button></p>'
  +(L.length?'<div class="scg">'+L.map(tile).join("")+'</div>':'<p class="empty">No custom scenarios yet. Build a map step by step, add your rules, then print it or play it in Log game.</p>')
- +(hasEx()?'':'<div class="card sn-ex"><div><b>'+esc(EX.name)+'</b><span class="mute">A finished 3v3 scenario to play, or to change and learn from.</span></div><button class="sm" data-sn="ex">Add it</button></div>')}
+ +(hasEx()?'':'<div class="card sn-ex"><div><b>'+esc(EX.name)+'</b><span class="mute">A finished 3v3 scenario to play, or to change and learn from.</span></div><button class="sm" data-sn="ex">Add it</button></div>')+CW.meter()}
 function one(){var c=byId(cur);if(!c){view="list";return ""}var z=entry(c),n=S.games.filter(function(g){return g.s===c.name}).length;
- return '<p class="bk"><button class="sm" data-a="cwback">'+UI.ic("back")+' '+esc(fromLbl("cw","Card workshop"))+'</button></p><div class="vh"><h2><span>'+esc(z.n)+tag(z)+' <i class="ccb">Custom</i></span></h2><button class="go" data-sn="edit" data-i="'+esc(c.id)+'">'+UI.ic("edit")+' Edit</button></div>'
+ return '<p class="bk"><button class="sm" data-sn="back">'+UI.ic("back")+' '+esc(fromLbl("sw","Scenario workshop"))+'</button></p><div class="vh"><h2><span>'+esc(z.n)+tag(z)+' <i class="ccb">Custom</i></span></h2><button class="go" data-sn="edit" data-i="'+esc(c.id)+'">'+UI.ic("edit")+' Edit</button></div>'
  +'<div class="acts">'+tools(z)+'<button class="sm" data-sn="copy" data-i="'+esc(c.id)+'">Copy</button><button class="sm" data-sn="del" data-i="'+esc(c.id)+'">'+(arm3==="d"+c.id?"Sure? Delete it":"Delete")+'</button></div>'
  +(arm3==="d"+c.id&&n?'<p class="cw-warn">'+WARN+'<span>You’ve logged '+n+(n===1?" game":" games")+' on this scenario. They keep its name and scores, but the map and rules go.</span></p>':'')+scnBody(z)}
 function tools(z){return '<button class="go" data-sn="pdf" data-i="'+esc(z.id)+'">Save as PDF</button><button class="sm" data-sn="share" data-i="'+esc(z.id)+'">Share</button>'}
 // shown by scnBody() in app.js where official scenarios link to their sheet
-function extra(z){return tab==="cw"?"":' <button class="sm" data-sn="pdf" data-i="'+esc(z.id)+'">Save as PDF</button> <button class="sm" data-sn="open" data-i="'+esc(z.id)+'">Open in Card workshop</button>'}
+function extra(z){return tab==="sw"?"":' <button class="sm" data-sn="pdf" data-i="'+esc(z.id)+'">Save as PDF</button> <button class="sm" data-sn="open" data-i="'+esc(z.id)+'">Open in Scenario workshop</button>'}
 
 // ---------- editor ----------
 function start(c,m,o){o=o||{};var sy="turn";try{sy=localStorage.getItem("ga-snsym")||sy}catch(e){}
@@ -128,7 +129,7 @@ function icon(c){var x=c.getContext("2d"),t=c.dataset.ic,w=c.width;x.clearRect(0
 function icons(){var f=$("#snf");if(!f)return;f.querySelectorAll("[data-ic]").forEach(icon);f.querySelectorAll("[data-ob]").forEach(function(c){CB.token(c.getContext("2d"),"O",48,48,92,CB.face,c.dataset.ob)});
  f.querySelectorAll("[data-lk]").forEach(function(c){CB.draw(c,{nc:3,nr:3,look:c.dataset.lk,lv:{"1,0":1,"1,1":2},ter:{},tok:{}},{s:26,bare:1})})}
 // called by CW.after() when the page has been drawn
-function after(){if(!E||tab!=="cw"||!$("#snfr"))return;bind();icons();paint();if(!CB.face.naturalWidth)CB.ready.then(function(){if(E&&$("#snfr")){icons();paint()}});
+function after(){if(!E||tab!=="sw"||!$("#snfr"))return;bind();icons();paint();if(!CB.face.naturalWidth)CB.ready.then(function(){if(E&&$("#snfr")){icons();paint()}});
  var s=document.querySelector(".cw-steps"),c=s&&s.querySelector('[aria-current="true"]');if(c)s.scrollLeft=Math.max(0,c.offsetLeft-s.offsetLeft-60)}
 function refresh(){var f=$("#snf");if(f){f.innerHTML=panel();icons()}var z=$("#snsz");if(z)z.textContent=five(E.map)?"5v5":"3v3";paint()}
 
@@ -175,8 +176,8 @@ function saveE(){var c=E.c,nm=String(c.name||"").trim(),t=nm?taken(nm,c.id):"",e
  if(er){if(E.step!==6){E.step=6;R()}var e=$("#snerr"),i=document.querySelector('[data-snf="name"]');if(e)e.textContent=er;if(i)i.focus();return}
  c.name=nm;c.rules=c.rules.filter(function(r){return r[0].trim()||r[1].trim()});c.map=CB.pack(E.map);var o=tidy(c),L=list(),j=L.map(function(x){return x.id}).indexOf(o.id);o.m=now();
  if(j>=0){var was=L[j].name;L[j]=o;if(was!==o.name)S.games.forEach(function(g){if(g.cs&&g.s===was){g.s=o.name;g.m=o.m}})}else L.push(o);
- save();E=null;drop();view="one";cur=o.id;arm3="";go("cw","Scenario saved. It’s in Log game and on the Scenarios page.")}
-function add(c,m){c=tidy(c);c.id=newId();c.m=now();list().push(c);save();view="one";cur=c.id;CW.seg("s");lbx();go("cw",m||"Scenario added.")}
+ save();E=null;drop();view="one";cur=o.id;arm3="";go("sw","Scenario saved. It’s in Log game and on the Scenarios page.")}
+function add(c,m){c=tidy(c);c.id=newId();c.m=now();list().push(c);save();view="one";cur=c.id;lbx();go("sw",m||"Scenario added.")}
 
 // ---------- PDF ----------
 var JOB=null;
@@ -202,7 +203,7 @@ function decode(t){var m=RX.exec(String(t||""));if(!m||chk(m[1]+m[2])!==m[3])ret
  .then(function(u){var a=JSON.parse(new TextDecoder().decode(u)),p=a[10]||[];return tidy({name:a[0],by:a[1],min:a[2],mission:a[3],brief:a[4],story:a[5],goal:a[6],win:a[7]===0?win0():a[7],vp:a[8],rules:a[9],map:{z:p[0],l:p[1],g:p[2],t:p[3]}})}).catch(function(){return null})}
 function share(id){var c=byId(id);if(!c)return;encode(c).then(function(code){var big=code.length>2100;
  SH.show({title:c.name,text:c.name+", a custom scenario for GA SQUADS. Open the link, or paste this code in Import: "+code,code:code,url:SH.link(code,"sn")},"Share scenario",'<p><b>'+esc(c.name)+'</b> <span class="mute">map, scoring and rules</span></p>'+(big?'<p class="shwarn">This scenario has a lot of text, so its QR code may not scan. The link and code still work.</p>':''),"Scenario code","scenario",
-  "The other player opens the link or scans the QR code, or taps <b>Import a code</b> in Card workshop &gt; Scenarios and pastes the code.")})}
+  "The other player opens the link or scans the QR code, or taps <b>Import a code</b> in the Scenario workshop and pastes the code.")})}
 function same(a,b){a=copy(a);b=copy(b);a.id=b.id="";a.m=b.m=0;return JSON.stringify(a)===JSON.stringify(b)}
 // opened from share.js: preview first, nothing is saved until Save
 function take(t,bad){return decode(t).then(function(c){if(!c)return bad();got=c;var have=list().filter(function(x){return same(tidy(x),c)})[0],nm=c.name;for(var i=2;taken(nm,"");i++)nm=c.name.slice(0,56)+" "+i;
@@ -225,18 +226,19 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
  if(a==="new"){start(blank(),CB.blank(3,"rock"),{isNew:1});R();return window.scrollTo(0,0)}
  if(a==="draft"){var d=draft();if(!d)return;var t=tidy(Object.assign({},d.c,{map:d.p}));if(!String(d.c.name||"").trim())t.name="";t.id=d.c.id;start(t,CB.unpack(d.p),d);E.step=Math.max(0,Math.min(LAST,+d.step||0));setTool();return R()}
  if(a==="draftx"){if(arm3!=="dx"){arm3="dx";return R()}arm3="";drop();return R()}
- if(a==="open"){if(tab!=="cw")FROM.cw=fromSnap();else delete FROM.cw;lbx();E=null;view="one";cur=i;arm3="";CW.seg("s");return go("cw")}
+ if(a==="back"){view="list";arm3="";if(fromBack("sw"))return;return go("sw")}
+ if(a==="open"){if(tab!=="sw")FROM.sw=fromSnap();else delete FROM.sw;lbx();E=null;view="one";cur=i;arm3="";return go("sw")}
  if(a==="ex")return add(EX,"Scenario added. Tap Edit to change it.");
  if(a==="edit"&&(c=byId(i))){start(c,CB.unpack(c.map));R();return window.scrollTo(0,0)}
  if(a==="copy"&&(c=byId(i))){c=copy(c);var n0=c.name.slice(0,48);c.name=n0+" (copy)";for(var q=2;taken(c.name,"");q++)c.name=n0+" (copy "+q+")";return add(c,"Copied.")}
- if(a==="del"&&(c=byId(i))){if(arm3!=="d"+i){arm3="d"+i;return R()}arm3="";S.cc.s=list().filter(function(x){return x.id!==i});S.del[i]=now();if(PIC["cs-"+i]){URL.revokeObjectURL(PIC["cs-"+i].u);delete PIC["cs-"+i]}save();view="list";return go("cw","Scenario deleted.")}
+ if(a==="del"&&(c=byId(i))){if(arm3!=="d"+i){arm3="d"+i;return R()}arm3="";S.cc.s=list().filter(function(x){return x.id!==i});S.del[i]=now();if(PIC["cs-"+i]){URL.revokeObjectURL(PIC["cs-"+i].u);delete PIC["cs-"+i]}save();view="list";return go("sw","Scenario deleted.")}
  if(a==="pdf")return pdfOpen(i);
  if(a==="pk"&&JOB){JOB.k=v;try{localStorage.setItem("ga-snpdf",v)}catch(x){}return make()}
  if(a==="share")return share(i);
  if(a==="take"&&got){var nm=(($("#snnm")||{}).value||"").trim(),tk=nm&&taken(nm,"");if(!nm||tk){$("#shst").textContent=nm?"That name is already used by "+tk+". Choose a different name.":"Give the scenario a name.";return}got.name=nm;c=got;got=null;return add(c,"Imported "+nm+".")}
  if(!E)return;
  if(a==="step"){E.step=Math.max(0,Math.min(LAST,+v));setTool();arm3="";keep();R();var ed=document.querySelector(".sn-ed");if(ed&&ed.getBoundingClientRect().top<0)ed.scrollIntoView();return}
- if(a==="cancel"){if(arm3!=="cx"&&(E.undo.length||E.dirty)){arm3="cx";return R()}arm3="";view=E.isNew?"list":"one";if(!E.isNew)cur=E.c.id;E=null;drop();return go("cw")}
+ if(a==="cancel"){if(arm3!=="cx"&&(E.undo.length||E.dirty)){arm3="cx";return R()}arm3="";view=E.isNew?"list":"one";if(!E.isNew)cur=E.c.id;E=null;drop();return go("sw")}
  if(a==="save")return saveE();
  if(a==="undo")return undo();
  if(a==="zoom"){zoom(+v>0?1.5:1/1.5);return paint()}
@@ -251,10 +253,10 @@ document.addEventListener("input",function(e){var t=e.target,d=t.dataset;if(!E||
  if(d.snf){if(d.snf==="min"){var n=t.value.replace(/\D/g,"");if(n!==t.value)t.value=n}E.c[d.snf]=t.value}else if(d.snr){var q=d.snr.split(",");E.c.rules[+q[0]][+q[1]]=t.value}else return;E.dirty=1;keep()});
 document.addEventListener("change",function(e){if(E&&e.target.id==="snfrom"&&e.target.value)fromMap(e.target.value);if(e.target.name==="fmt"&&e.target.form&&e.target.form.id==="gf")logUI()});
 document.addEventListener("submit",function(e){if(e.target.id==="snf")e.preventDefault()},true);
-window.addEventListener("resize",function(){if(E&&tab==="cw")paint()});
+window.addEventListener("resize",function(){if(E&&tab==="sw")paint()});
 
 // ---------- a finished scenario to start from ----------
 var EX={"name":"Operation Broken Relay","by":"","min":"60","mission":"Restore the signal","story":"The relay on the ridge went silent at dawn. Whoever wakes it first will see every ship that crosses the valley tonight.","brief":"A long-range relay station has been knocked out in the fighting. Push through the broken badlands, take the station on the high ground and the four signal posts around the valley, and hold them until the link comes back.","goal":"Control the relay station (Objective 1) and the signal posts (Objectives 2 to 5).","win":win0(),"vp":[8,5,5,5,5],"rules":[["Relay online","While you control Objective 1, your units get Accuracy +1 against targets within 3 hexes of any Objective you control."],["Cold start","Objective 1 can’t be controlled before round 5 of Phase 1."]],"map":{"z":3,"l":"rock","g":"000101w0100010101100w012001102100ww0110000010000ww010000101101w00110011001100012001010121101000001012221010000010112101010021000110011001100w101101000010ww0000100000110ww001201100210w0011010100010w101000","t":"...............R........B.....2.U...5..U.....BX...R......R..E...B.......U...XU.................r.R...1...B.b.................UX...U.......R...E..B......B...XR.....U..4...U.3.....R........B..............."}};
 
 return{list:list,clean:clean,by:by,all:all,isC:isC,img:img,prep:prep,extra:extra,options:options,logUI:logUI,logOld:logOld,gameC:gameC,is:is,take:take,encode:encode,decode:decode,after:after,
- page:function(){return E?editor():view==="one"?one():""},home:function(){view="list";arm3=""},section:section,EX:EX}})();
+ page:function(){return E?editor():view==="one"&&one()||section()},home:function(){view="list";arm3=""},EX:EX}})();

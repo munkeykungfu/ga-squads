@@ -249,7 +249,7 @@ function vScn(){var z=scv&&scnBy(scv);
  if(z)return '<p><button class="sm" data-a="scback">← '+esc(fromLbl("scn","All scenarios"))+'</button></p><h2><span>'+esc(z.n)+scnTag(z.n)+(z.cus?' <i class="ccb">Custom</i>':'')+'</span></h2>'+scnBody(z);
  var more=abc(S.lib.s.filter(function(n){return!scnBy(n)}));
  return '<h2>Scenarios</h2><p class="mute">Tap a scenario for its map, setup, scoring and special rules.</p><div class="scg">'+scnTiles(SCN)+'</div>'
-  +'<h2>Custom scenarios</h2>'+(SM.list().length?'<div class="scg">'+scnTiles(SM.all())+'</div>':'<p class="mute">Make your own map and rules in the Card workshop, then print it or play it here.</p>')+'<p class="acts"><button class="sm" data-a="scmk">Make a scenario</button></p>'
+  +'<h2>Custom scenarios</h2>'+(SM.list().length?'<div class="scg">'+scnTiles(SM.all())+'</div>':'<p class="mute">Make your own map and rules in the Scenario workshop, then print it or play it here.</p>')+'<p class="acts"><button class="sm" data-a="scmk">Make a scenario</button></p>'
   +(more.length?'<p class="mute">No overview yet for: '+more.map(esc).join(", ")+'.</p>':'')}
 function scnTiles(L){return abcBy(L,"n").map(function(x){var r=scnRec(x),vs=[];x.vp.forEach(function(v){var t=v[1].replace(" each","");if(vs.indexOf(t)<0)vs.push(t)});
   return '<button class="scc" data-a="sco" data-v="'+x.k+'"><img alt="" loading="lazy" decoding="async" src="'+scnMap(x)+'"><span class="sct"><b>'+esc(x.n)+scnTag(x.n)+'</b><span class="mute">'+esc(x.set)+'</span><span>'+[esc(x.mission),vs.join(" / "),x.min?esc(x.min)+' min':''].filter(Boolean).join(" · ")+'</span><span class="rec">'+(r.n?r.n+(r.n===1?" game":" games")+" logged":"Not played yet")+'</span></span></button>'}).join("")}
@@ -261,7 +261,7 @@ function scr(){var f=$("#gf"),e=$("#scr");if(!f||!e)return;var z=scnBy(f.element
 
 function R(){
  if(window.CW)CW.reg();
- $("#app").innerHTML=({cw:function(){return CW.page()},home:UI.home,log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,rules:function(){return RV.view()},lib:vLib,col:vCol,fb:FB.page,fbm:FB.mine,fbi:FB.inbox,guide:GD.page,dice:DK.page,prac:prac,ev:EV.page})[tab]();
+ $("#app").innerHTML=({cw:function(){return CW.page()},sw:function(){return SM.page()},home:UI.home,log:vLog,hist:vHist,sq:vSq,tour:vTour,stats:vStats,scn:vScn,db:vDb,rules:function(){return RV.view()},lib:vLib,col:vCol,fb:FB.page,fbm:FB.mine,fbi:FB.inbox,guide:GD.page,dice:DK.page,prac:prac,ev:EV.page})[tab]();
  if(tab==="rules")RV.after();
  if(tab==="log"){fmtUI();if(ge)fillLog();gszUI();deck("red");deck("blue");vp();scr();scnErr();if(window.ST)ST.form();if(window.HD)HD.form();UI.paint()}
  if(tab==="sq"&&sqe!==null){fillSq();deck("sq")}
@@ -282,7 +282,7 @@ document.addEventListener("click",function(e){
  if(e.target.id==="lb")return lbx();
  var b=e.target.closest("button");if(!b)return;
  if(b.dataset.a==="ntsw")return ntSet(b.dataset.c,!!b.dataset.v);
- if(b.dataset.t){FROM={};ge="";sqe=null;scv="";if(window.CW)CW.leave();if(b.dataset.t==="rules"&&window.RV)RV.reset();return go(b.dataset.t)}
+ if(b.dataset.t){FROM={};ge="";sqe=null;scv="";if(window.CW)CW.leave();if(window.SM)SM.home();if(b.dataset.t==="rules"&&window.RV)RV.reset();return go(b.dataset.t)}
  var a=b.dataset.a,i=b.dataset.i;
  if(a==="gdel"||a==="sqdel"){var k=(a==="gdel"?"g":"s")+i;if(arm!==k){arm=k;return R()}
   S.del[i]=now();if(a==="gdel")S.games=S.games.filter(function(g){return g.id!==i});else{S.squads=S.squads.filter(function(q){return q.id!==i});if(hfs===i)hfs=""}
@@ -307,7 +307,7 @@ document.addEventListener("click",function(e){
  if(a==="dbc"){dbq="";dbk="all";dbt="";dbs="";R()}
  if(a==="dbo"){if(window.CV)CV.open(b.dataset.k,dbL);else lb(b.dataset.k)}
  if(a==="lbx")lbx();
- if(a==="scmk"){CW.seg("s");SM.home();delete FROM.cw;return go("cw")}
+ if(a==="scmk"){SM.home();delete FROM.sw;return go("sw")}
  if(a==="sco"){delete FROM.scn;scv=b.dataset.v;go("scn")}
  if(a==="scback"){if(!fromBack("scn")){scv="";go("scn")}}
  if(a==="plno"||a==="plyes"){var ps=$("#plsh");if(ps)ps.remove();var pf=$("#gf");if(a==="plyes"&&pf){pf.dataset.np="1";if(pf.requestSubmit)pf.requestSubmit();else pf.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))}return}
