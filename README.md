@@ -509,7 +509,7 @@ Make your own homebrew **unit** and **tactics** cards. They use the official sym
 
 - **New unit card** or **New tactics card** opens the editor, with a live preview of the card at the top. Fill it in step by step (for units: Basics, Stats and traits, Weapons, Abilities). Custom cards are numbered HB-U01, HB-T01 and so on.
 - **Templates**: three for each kind. Units: **Standard**, **Datasheet** and **Print**. Tactics: **Standard**, **Frame** and **Text card**.
-- **Symbols**: tap **+ Symbol** to add keywords such as [After Attack Roll] or [Strength +1]. Values and boosts take any plus or minus number.
+- **Symbols**: tap **+ Symbol** to add keywords such as [After Attack Roll], [Strength +1] or [Response]. Every symbol used in the text of the official unit and tactics cards is there. Values and boosts take any plus or minus number.
 - **Weapons** have Timeline, Range and Strength, effect and Critical text, and a hex attack area you mark by tapping hexes. Each **ability** has a type (Command, Response or Ongoing) and an Energy cost.
 - **Tactics cards** can need a trait: **No trait required**, **Signature trait required** (black box) or **Shared trait required** (white box).
 - **Pictures**: **Upload**, **Camera** or an **Image URL**, then **Adjust picture** (drag, pinch to zoom, Fit, Fill or Reset) to frame it. Pictures are shrunk to a small copy kept on your phone, and aren't uploaded when you sync.

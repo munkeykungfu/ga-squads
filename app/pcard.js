@@ -5,11 +5,12 @@ var PCARD=(function(){
 // [Keyword] tags: class, icon, 1 = a value (shown as just the icon when it has no number)
 var KW={"before attack roll":["bar","bar"],"after attack roll":["aar","aar"],"after combat damage":["acd","acd"],
  range:["v","rng",1],damage:["v","dmg",1],timeline:["v","tl",1],accuracy:["v","acc",1],strength:["str","str",1],speed:["spd","spd",1],shield:["shd","shd"],
- slow:["st","slow"],disarm:["st","dis"],fracture:["st","frac"],energy:["en","en",1],crit:["cr","crit"],critical:["cr","crit"]};
+ slow:["st","slow"],disarm:["st","dis"],fracture:["st","frac"],fractures:["st","frac"],energy:["en","en",1],crit:["cr","crit"],critical:["cr","crit"]};
 var KIND={command:["cmd","Command"],response:["rsp","Response"],ongoing:["ong","Ongoing"]};
 var WMM=63,HMM=88,WW=148,WH=105,MM=96/25.4,DPI=300;
 function I(n){return CW.icon(n)}
-function tx(s){return esc(s||"").replace(/\[([^\]]+)\]/g,function(m,w){var p=w.trim().match(/^([A-Za-z][A-Za-z ]*?)\s*([+-]?\s*\d+)?$/),key=p&&p[1].toLowerCase().replace(/\s+/g," "),k=p&&KW[key];
+function tx(s){return esc(s||"").replace(/\[([^\]]+)\]/g,function(m,w){var p=w.trim().match(/^([A-Za-z][A-Za-z ]*?)\s*([+-]?\s*\d+)?$/),key=p&&p[1].toLowerCase().replace(/\s+/g," "),k=p&&KW[key],t=p&&!p[2]&&KIND[key];
+ if(t)return '<span class="pkd k-'+t[0]+'">'+I(t[0])+t[1]+'</span>';
  if(!k)return '<span class="pk k-v">'+w+'</span>';var n=p[2]?p[2].replace(/\s/g,""):"";if(k[2]&&!n)return '<span class="pk k-'+k[0]+' k-io">'+I(k[1])+'</span>';
  return '<span class="pk k-'+k[0]+'">'+I(k[1])+(key==="crit"?"Critical":key.replace(/\b\w/g,function(c){return c.toUpperCase()}))+(n?" "+n:"")+'</span>'})}
 // "Gundam Barbatos Lupus Rex ASW-G-08": the model number is the last word with a digit or dash

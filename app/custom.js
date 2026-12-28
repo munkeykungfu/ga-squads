@@ -43,7 +43,8 @@ function I(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+P[
 var KW={"before attack roll":['k tr bfr','bar'],"after attack roll":['k tr aar','aar'],"after combat damage":['k tr acd','acd'],
  range:['k v','rng',1],damage:['k v','dmg',1],timeline:['k v','tl',1],accuracy:['k v','acc',1],
  strength:['k ch str','str',1],speed:['k ch spd','spd',1],shield:['k ch shd','shd'],
- slow:['k ch st','slow'],disarm:['k ch st','dis'],fracture:['k ch st','frac'],energy:['k en','en',1],crit:['k cr','crit'],critical:['k cr','crit']};
+ slow:['k ch st','slow'],disarm:['k ch st','dis'],fracture:['k ch st','frac'],fractures:['k ch st','frac'],
+ command:['k ak ak-cmd','cmd'],response:['k ak ak-rsp','rsp'],ongoing:['k ak ak-ong','ong'],energy:['k en','en',1],crit:['k cr','crit'],critical:['k cr','crit']};
 var KN={crit:"Critical"};
 function tx(s){return s.replace(/\[([^\]]+)\]/g,function(m,w){var p=w.trim().match(/^([A-Za-z][A-Za-z ]*?)\s*([+-]?\s*\d+)?$/);if(!p)return m;
  var key=p[1].toLowerCase().replace(/\s+/g," "),k=KW[key];if(!k)return m;var name=KN[key]||key.replace(/\b\w/g,function(c){return c.toUpperCase()}),n=p[2]?p[2].replace(/\s/g,''):'';
@@ -54,7 +55,8 @@ function T(s){return tx(esc(s||""))}
 var SYM=[["Timing",[["Before Attack Roll","Before Attack Roll"],["After Attack Roll","After Attack Roll"],["After Combat Damage","After Combat Damage"]]],
  ["Values",[["Range","Range",1],["Damage","Damage",1],["Timeline","Timeline",1],["Accuracy","Accuracy",1]]],
  ["Boosts",[["Strength","Strength",1],["Speed","Speed",1],["Shield","Shield"]]],
- ["Status",[["Slow","Slow"],["Disarm","Disarm"],["Fracture","Fracture"]]],
+ ["Status",[["Slow","Slow"],["Disarm","Disarm"],["Fracture","Fracture"],["Fractures","Fractures"]]],
+ ["Ability types",[["Response","Response"],["Command","Command"],["Ongoing","Ongoing"]]],
  ["Energy and Critical",[["Energy","Energy",1],["Critical","Crit"]]]];
 
 // ---------- card templates ----------
