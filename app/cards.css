@@ -60,8 +60,8 @@
 .cc .aoe .t{fill:#d42032}
 .cc.u1{width:560px;height:400px;border-radius:14px;background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .cc.u1 .hex{position:absolute;inset:0;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08z' fill='none' stroke='%23d6dade' stroke-width='1'/%3E%3C/svg%3E")}
-.cc.u1 .band{position:absolute;left:0;right:0;top:0;height:124px;background:#14161b;clip-path:polygon(0 0,100% 0,100% 124px,276px 124px,248px 100px,0 100px)}
-.cc.u1 .pic{right:0;top:0;width:62%;height:124px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 34%);mask:linear-gradient(90deg,transparent 0,#000 34%);clip-path:polygon(0 0,100% 0,100% 124px,63px 124px,35px 100px,0 100px)}
+.cc.u1 .band{position:absolute;left:0;right:0;top:0;height:124px;background:#14161b}
+.cc.u1 .pic{right:0;top:0;width:62%;height:124px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 34%);mask:linear-gradient(90deg,transparent 0,#000 34%)}
 .cc.u1 .stat{position:absolute;left:0;top:0;height:44px;padding:0 34px 0 14px;display:flex;align-items:flex-end;gap:12px;background:var(--atk);color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%)}
 .cc.u1 .stat b{font:700 34px/1 "CC Barlow Condensed",sans-serif;padding-bottom:3px}
 .cc.u1 .stat i{font:700 13px "CC Barlow Condensed",sans-serif;font-style:normal;margin-right:3px;vertical-align:4px}
@@ -70,7 +70,12 @@
 .cc.u1 .nm{position:absolute;left:18px;top:50px;color:#fff}
 .cc.u1 .nm small{display:block;font:600 10px "CC Barlow";letter-spacing:.08em;opacity:.85}
 .cc.u1 .nm b{font:700 30px/1 "CC Barlow Condensed",sans-serif;letter-spacing:.01em}
-.cc.u1 .trs{position:absolute;left:14px;top:105px;display:flex}
+/* the hex paper behind the traits is the row's own background, so it always ends just after the last trait (2px below the dark
+   band, so no dark hairline shows when the card is scaled). custom.js fitTraits()
+   adds .full when the row reaches the edge of the card, and .cut when long traits still don't fit at the smallest size */
+.cc.u1 .trs{position:absolute;left:0;top:100px;height:26px;max-width:560px;padding:5px 26px 0 14px;display:flex;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5'%3E%3Cpath d='M14 0l14 8.08v16.17L14 32.33 0 24.25V8.08z' fill='none' stroke='%23d6dade' stroke-opacity='.5' stroke-width='1'/%3E%3C/svg%3E") 0 -100px,var(--paper);clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,0 100%)}
+.cc.u1 .trs:empty{display:none}
+.cc.u1 .trs.full{width:560px;padding-right:14px;clip-path:none}
 .cc .tg{font:700 9.5px/1 "CC Barlow",sans-serif;padding:4px 11px;background:#fff;color:#15171c;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%)}
 .cc .tg.sig{background:#15171c;color:#fff;box-shadow:inset 0 0 0 1px #fff}
 .cc.u1 .ws{position:absolute;left:14px;right:14px;top:132px;height:142px;display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
@@ -257,6 +262,8 @@
 .cc.u1 .tg:not(.sig)::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;clip-path:polygon(2.227px 1px,calc(100% - 8.449px) 1px,calc(100% - 1.338px) 9px,calc(100% - 8.449px) 17px,2.227px 17px,9.338px 9px)}
 .cc.u1 .tg+.tg{margin-left:-2px}
 .cc.u1 .tg>i{transform:translateY(-.75px)}
+.cc.u1 .trs.cut .tg{min-width:0}
+.cc.u1 .trs.cut .tg>i{display:block;overflow:hidden;text-overflow:ellipsis;padding:2px 0;margin:-2px 0}
 
 /* Official units on a playing card (63 x 88 mm), drawn by pcard.js for the squad PDF only. The design Liam picked:
    picture header, then every weapon and ability. Sizes are mm/pt because this is print. */
