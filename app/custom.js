@@ -206,12 +206,12 @@ function getP(o,p){return p.split(".").reduce(function(x,k){return x==null?x:x[k
 
 // ---------- the Card workshop page ----------
 function seg2(list,cur,a,f){return '<div class="segc" role="group">'+list.map(function(x){return '<button type="button" data-a="'+a+'"'+(f?' data-f="'+f+'"':'')+' data-v="'+x[0]+'" aria-pressed="'+(String(x[0])===String(cur))+'"'+(x[2]?' class="'+x[2]+'"':'')+'>'+x[1]+'</button>'}).join("")+'</div>'}
-function page(){var sn=seg==="s"&&SM.page();if(sn)return sn;if(E)return editor();if(view==="card"){var c=byId(cur);if(c)return cardPage(c);view="list"}return list()}
-function list(){var L=seg==="s"?[]:cc()[seg].slice().sort(function(a,b){return a.no.localeCompare(b.no)}),d=draft();
- return '<h2>Card workshop</h2><p class="mute">'+(seg==="s"?'Make your own scenarios and maps. They are saved on this phone (and synced if you sign in) and can be played in Friendly games from <b>Log game</b>. Games on them are marked <b>Non-official content</b>.':'Make your own unit and tactics cards. They are saved on this phone (and synced if you sign in) and can be used in squads when you turn on <b>Allow custom cards</b>. Squads and games with them are marked <b>Non-official content</b> and can’t be used in the Challenger Cup.')+'</p>'
+function page(){if(E)return editor();if(view==="card"){var c=byId(cur);if(c)return cardPage(c);view="list"}return list()}
+function list(){var L=cc()[seg].slice().sort(function(a,b){return a.no.localeCompare(b.no)}),d=draft();
+ return '<h2>Card workshop</h2><p class="mute">'+'Make your own unit and tactics cards. They are saved on this phone (and synced if you sign in) and can be used in squads when you turn on <b>Allow custom cards</b>. Squads and games with them are marked <b>Non-official content</b> and can’t be used in the Challenger Cup.</p>'
  +(d?'<div class="cw-draft"><span><b>Unsaved card:</b> '+esc(d.c.name||"Untitled")+'</span><span><button class="go" data-a="cwdraft">Continue</button> <button class="sm" data-a="cwdraftx">'+(arm2==="dx"?"Sure? Discard it":"Discard")+'</button></span></div>':'')
- +seg2([["u","Units ("+cc().u.length+")"],["t","Tactics ("+cc().t.length+")"],["s","Scenarios ("+cc().s.length+")"]],seg,"cwseg")
- +(seg==="s"?SM.section()+meter():cards(L))}
+ +seg2([["u","Units ("+cc().u.length+")"],["t","Tactics ("+cc().t.length+")"]],seg,"cwseg")
+ +cards(L)}
 // the Units or Tactics part of the page
 function cards(L){return '<p class="acts"><button class="go" data-a="cwnew" data-v="'+seg+'">'+UI.ic("plus")+(seg==="u"?" New unit card":" New tactics card")+'</button></p>'
  +(L.length?'<div class="cw-grid '+seg+'">'+L.map(function(c){return '<button class="cw-tile" data-a="cwopen" data-i="'+esc(c.id)+'">'+svg(c,seg)+'<span><b>'+esc(c.name||"Untitled")+'</b><span class="pill">'+esc(c.no)+'</span></span></button>'}).join("")+'</div>'
@@ -440,12 +440,12 @@ document.addEventListener("click",function(e){var hx=e.target.closest&&e.target.
  var b=e.target.closest("button");if(!b)return;var a=b.dataset.a,i=b.dataset.i;if(!a||a.indexOf("cw")&&a!=="sqcc"&&a!=="stcc")return;
  if(a==="sqcc"){var f0=$("#sf"),h=f0&&f0.elements.sqcc;if(!h)return;var on=h.value!=="1";h.value=on?"1":"0";b.classList.toggle("on",on);b.setAttribute("aria-checked",on);deck("sq");UI.paint();return}
  if(a==="stcc"){stcc=!stcc;try{localStorage.setItem("ga-stcc",stcc?"1":"0")}catch(er){}return R()}
- if(a==="cwseg"){seg=b.dataset.v;SM.home();return R()}
+ if(a==="cwseg"){seg=b.dataset.v;return R()}
  if(a==="cwnew"){arm2="";return start(b.dataset.v,blank(b.dataset.v),true)}
  if(a==="cwdraft"){E=draft();arm2="";if(E&&E.pk)picGet(E.pk).then(function(x){if(x&&!PU[E.pk])PU[E.pk]=URL.createObjectURL(x);R()});return R()}
  if(a==="cwdraftx"){if(arm2!=="dx"){arm2="dx";return R()}var d=draft();if(d&&d.pk&&d.pk!==d.c.id)picDel(d.pk);else if(d&&d.isNew)picDel(d.c.id);drop();arm2="";return R()}
  if(a==="cwopen"||a==="cwgo"){if(a==="cwgo"&&tab!=="cw")FROM.cw=fromSnap();else delete FROM.cw;lbx();view="card";cur=i;arm2="";var c0=byId(i);if(c0)seg=kOf(c0);return go("cw")}
- if(a==="cwback"){view="list";arm2="";SM.home();if(fromBack("cw"))return;arm2="";return go("cw")}
+ if(a==="cwback"){view="list";arm2="";if(fromBack("cw"))return;arm2="";return go("cw")}
  if(a==="cwedit"){var c1=byId(i);if(c1){arm2="";start(kOf(c1),c1,false)}return}
  if(a==="cwcopy"){var c2=byId(i);if(!c2)return;var k2=kOf(c2),n=JSON.parse(JSON.stringify(c2));n.id=newId();n.no=nextNo(k2);n.name=(c2.name+" (copy)").slice(0,60);n.m=now();cc()[k2].push(n);reg();save();
   picGet(c2.id).then(function(x){return x?picPut(n.id,x):null}).catch(function(){}).then(function(){cur=n.id;go("cw","Copied as "+n.no+".")});return}
@@ -503,7 +503,7 @@ if(window.CV&&CV.open){var cvo=CV.open;CV.open=function(k,L){if(isK(k))return vi
 loadPics().then(function(){if(Object.keys(PU).length&&["cw","sq","hist","log"].indexOf(window.tab)>=0)R()});
 fontsReady().then(function(){fitIn(document)});
 
-return{deliver:deliver,stat:stat,seg:function(k){seg=k},page:page,after:function(){SM.after();if(tab==="cw")fitIn($("#app"));else if(document.querySelector("#app .cc:not([data-fit])"))fitIn($("#app"));if(E&&tab==="cw"&&!$("#cwf"))E=null},
+return{deliver:deliver,stat:stat,meter:meter,page:page,after:function(){SM.after();if(tab==="cw")fitIn($("#app"));else if(document.querySelector("#app .cc:not([data-fit])"))fitIn($("#app"));if(E&&tab==="cw"&&!$("#cwf"))E=null},
  fitIn:fitIn,reg:reg,us:us,ts:ts,isN:isN,isK:isK,has:has,gHas:gHas,thumb:thumb,viewer:viewer,badge:badge,note:note,block:block,probs:probs,logWarn:logWarn,sqToggle:sqToggle,
  stOk:stOk,stToggle:stToggle,clean:clean,fixNos:fixNos,jpeg:jpeg,icon:I,css:res,fontsReady:fontsReady,paint:paint,pic:picData,picsOut:picsOut,picsIn:picsIn,hasPics:hasPics,meter:meter,html:html,svg:svg,byNo:byNo,tx:T,
  leave:function(){if(SY){SY=null;symPaint()}if(ADJ){ADJ=null;adjPaint()}}};

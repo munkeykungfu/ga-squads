@@ -24,7 +24,7 @@ function $q(s){return document.querySelector(s)}
 // going back to a page a link was opened from (ui.js fromBack): drop that page from the tab list
 // instead of adding the page we are leaving, so the next Back carries on from there
 window.NAV={to:function(t){if(t!==tab&&stack[stack.length-1]===t)stack.pop();busy=1;go(t);busy=0}};
-var SUB='#app [data-a="hback"],#app [data-a="sqback"],#app [data-a="tsback"],#app [data-a="scback"],#app [data-a="cwback"],#app [data-a="evback"],#app [data-a="evcan"],#app [data-rv="back"],#app .rup';
+var SUB='#app [data-a="hback"],#app [data-a="sqback"],#app [data-a="tsback"],#app [data-a="scback"],#app [data-a="cwback"],#app [data-sn="back"],#app [data-a="evback"],#app [data-a="evcan"],#app [data-rv="back"],#app .rup';
 function overlay(){if(window.M3&&M3.full())return true;var d=document.getElementById("drawer");return d&&!d.hidden||!!$q(".sheet")||!!document.getElementById("lb")}
 // how many presses of back the app can use right now, plus one for the Home warning
 // guard: on Log game with a game in progress, the first back press only says the game is saved

@@ -1,6 +1,6 @@
 // One board: how to make a custom scenario. Screens come from scenario.js.
-module.exports=[{id:'custom-scenario-journey',area:'Card workshop',title:'Make your own scenario and map',lead:'Build a map step by step, write the mission, then see it in 3D, print it, play it and send it to a friend.',steps:[
-['jsn-01-start','Start a scenario','Open Card workshop, tap Scenarios, then New scenario. Add it gives you a finished example.'],
+module.exports=[{id:'custom-scenario-journey',area:'Scenario workshop',title:'Make your own scenario and map',lead:'Build a map step by step, write the mission, then see it in 3D, print it, play it and send it to a friend.',steps:[
+['jsn-01-start','Start a scenario','Open Scenario workshop and tap New scenario. Add it gives you a finished example.'],
 ['jsn-02-board','Pick the board','Choose one of eight map types, 3v3 or 5v5, and a blank or official layout to start from.'],
 ['jsn-03-ground','Shape the ground','Tap or drag to raise terrain, add water or paint Minovsky Particles.'],
 ['jsn-04-garrisons','Keep it fair','Place Bases and Garrisons. Symmetry copies each piece to the other side, colours swapped.'],

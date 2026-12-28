@@ -58,6 +58,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
   - [Cards](#cards)
   - [Collection](#collection)
   - [Card workshop](#card-workshop)
+  - [Scenario workshop](#scenario-workshop)
   - [Rules](#rules)
   - [Sync and backup](#sync-and-backup)
 - [Report a bug or suggest a feature](#report-a-bug-or-suggest-a-feature)
@@ -82,7 +83,8 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **Challenger Cup registrations**: register 3 tournament squads (4 units and 12 tactics each), with all the cross-squad rules checked. Any tournament squad can also be cut down to a 3 + 9 squad for Friendly games.
 - **Card library**: every unit, tactics card and token, with sharp images you can zoom, the unit's rules side and model photo, the full card text and the attack area of Special range weapons.
 - **Collection**: tick off which sets you own and, if you like, build squads only from cards you have.
-- **Card workshop**: make your own homebrew unit and tactics cards with the official symbols and colours, save them as images or print them, and use them in Friendly squads. You can also build your own **scenarios and maps**, see them in 3D, print them and play them in Log game.
+- **Card workshop**: make your own homebrew unit and tactics cards with the official symbols and colours, save them as images or print them, and use them in Friendly squads.
+- **Scenario workshop**: build your own scenarios and maps, see them in 3D, print them and play them in Log game.
 - **Scenario guides**: maps, setup, scoring and special rules for each scenario, plus a **3D map** you can spin to see the terrain before you set up.
 - **Rules**: the Official Core Rulebook (v1.3) as easy-to-read topic pages with what's changed highlighted, Bandai's official Q&A under each rule and on each card, the official rule updates, a glossary and a search that shows the answers.
 - **PDF export** of your squads or tournament registration, as a tidy list or as real-size cards to print and cut out.
@@ -159,7 +161,7 @@ Every page has a slim bar at the top with the GA SQUADS logo. Tap **☰** (top l
 
 - **Home**
 - **Play:** Log game · Dice · History
-- **Build:** Squads · Tournament · Cards · Collection · Card workshop
+- **Build:** Squads · Tournament · Cards · Collection · Card workshop · Scenario workshop
 - **Learn:** Scenarios · Rules · Stats
 - **Help:** Report a bug · Suggest a feature · My reports
 
@@ -216,7 +218,7 @@ The app has the same walkthroughs, and more, under **Help > User guide**: pick a
 ### Make a scenario
 
 <table>
-<tr><td width="210" valign="top"><img src="docs/screenshots/sn-start.jpg" width="200" alt="Open Card workshop, tap Scenarios, then New scenario."><br><sub><b>1.</b> Open <b>Card workshop</b>, tap <b>Scenarios</b>, then <b>New scenario</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/sn-board.jpg" width="200" alt="Board: pick a map type, the size and a starting layout."><br><sub><b>2.</b> <b>Board</b>: pick a map type, the size and a starting layout.</sub></td><td width="210" valign="top"><img src="docs/screenshots/sn-ground.jpg" width="200" alt="Ground: tap or drag to raise terrain or add water. Symmetry copies it for the other side."><br><sub><b>3.</b> <b>Ground</b>: tap or drag to raise terrain or add water. <b>Symmetry</b> copies it for the other side.</sub></td></tr>
+<tr><td width="210" valign="top"><img src="docs/screenshots/sn-start.jpg" width="200" alt="Open Scenario workshop and tap New scenario."><br><sub><b>1.</b> Open <b>Scenario workshop</b> and tap <b>New scenario</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/sn-board.jpg" width="200" alt="Board: pick a map type, the size and a starting layout."><br><sub><b>2.</b> <b>Board</b>: pick a map type, the size and a starting layout.</sub></td><td width="210" valign="top"><img src="docs/screenshots/sn-ground.jpg" width="200" alt="Ground: tap or drag to raise terrain or add water. Symmetry copies it for the other side."><br><sub><b>3.</b> <b>Ground</b>: tap or drag to raise terrain or add water. <b>Symmetry</b> copies it for the other side.</sub></td></tr>
 <tr><td width="210" valign="top"><img src="docs/screenshots/sn-objectives.jpg" width="200" alt="Place the Bases, Garrisons, Objectives and extras."><br><sub><b>4.</b> Place the Bases, <b>Garrisons</b>, <b>Objectives</b> and extras.</sub></td><td width="210" valign="top"><img src="docs/screenshots/sn-details.jpg" width="200" alt="Details: write the mission, VP and special rules, then Save."><br><sub><b>5.</b> <b>Details</b>: write the mission, VP and special rules, then <b>Save</b>.</sub></td><td width="210" valign="top"><img src="docs/screenshots/sn-pdf.jpg" width="200" alt="Save as PDF, Share it, or pick it in Log game."><br><sub><b>6.</b> <b>Save as PDF</b>, <b>Share</b> it, or pick it in <b>Log game</b>.</sub></td></tr>
 </table>
 
@@ -376,7 +378,7 @@ Every game, newest first, one row each: the players, who won, the game type, sce
 - **Send to opponent** on the game details: gives a game code, a link and a QR code, so only one of you has to log the game. The other player scans the QR code, opens the link, or taps **Import game** on their History page and pastes the code (a whole message with the code in it works too). They see the game first, choose the names they use for each player, then **Save to History**. It counts in their Stats, and towards a saved squad's record when the units and cards match.
   - Sent: date, scenario, game type and round, who went first, the tie-break, both players' names, VP, units, tactics cards (played and drawn) and the VP breakdown. Not sent: your notes, squad names and the Score tracker's step-by-step log. If the other player later edits the game on their phone, its VP breakdown is dropped; the VP stay.
   - Opening the same link twice doesn't add the game twice. If you fix the game and send it again, their app offers **Update my copy** and keeps their notes. If they had already logged the game themselves, the app warns them.
-  - Custom cards and custom scenarios from the Card workshop arrive as names only. Share the scenario itself from the Card workshop.
+  - Custom cards and custom scenarios arrive as names only. Share the scenario itself from the Scenario workshop.
 - On the game details, **Edit** opens the game in the Log game form so you can fix anything. **Delete** asks "Sure?" before it removes the game.
 - Tap a scenario name to open its overview.
 - "(tie-break)" next to the result means the VP were level and the tie-break decided it.
@@ -471,7 +473,7 @@ Tap one to see:
 - **Scoring** (what scores VP and when), **Victory**, **Table setup**, **Squad setup** and any special rules.
 - **Your games** on that scenario.
 
-Scenarios you make in the [Card workshop](#custom-scenarios-and-maps) are listed underneath, with a purple **Custom** label.
+Scenarios you make in the [Scenario workshop](#scenario-workshop) are listed underneath, with a purple **Custom** label.
 
 ### Cards
 
@@ -535,11 +537,11 @@ Make your own homebrew **unit** and **tactics** cards. They use the official sym
 
 Custom cards are saved on your phone and sync if you're signed in. Backup files include them, and can include their pictures too if you tick **Include custom card pictures**.
 
-#### Custom scenarios and maps
+### Scenario workshop
 
 <img src="docs/screenshots/sn-ground.jpg" width="240" alt="Painting the ground of a custom map"> <img src="docs/screenshots/sn-3d.jpg" width="240" alt="A custom map in 3D"> <img src="docs/screenshots/sn-pdf.jpg" width="240" alt="Save a custom scenario as a PDF">
 
-Step by step: [Make a scenario](#make-a-scenario). Tap **Scenarios** at the top of the Card workshop, then **New scenario**.
+Step by step: [Make a scenario](#make-a-scenario). It's in the side menu under **Build**.
 
 - **Board**: 3v3 (15 × 14 hexes) or 5v5 (19 × 18), with eight map types: Desert, Grassland, Space, Urban, Badlands, Jungle, Snow and Lunar. The map type only changes how the map looks. You can start from a blank board or from an official scenario's layout.
 - **Ground, Bases (or Carriers), Garrisons, Objectives, Extras**: pick a piece, then tap hexes. Drag to paint ground. Two fingers move and zoom the map, and **Undo** takes back the last change.
@@ -665,7 +667,7 @@ The text list and offline PDF are made on the phone itself, so they work offline
 
 ## Using it offline
 
-After you've opened the app once with internet, it works fully offline: logging games (including drawing hands and the score tracker), squads, registrations, stats, the card library, scenarios (each 3D map once you've opened it), rules, your collection, the Card workshop and PDF export. It opens straight from your phone, so a weak signal doesn't leave you with a blank screen.
+After you've opened the app once with internet, it works fully offline: logging games (including drawing hands and the score tracker), squads, registrations, stats, the card library, scenarios (each 3D map once you've opened it), rules, your collection, the Card and Scenario workshops and PDF export. It opens straight from your phone, so a weak signal doesn't leave you with a blank screen.
 
 Things that need internet:
 
@@ -726,7 +728,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       collection.js      Collection page and "build from my collection" checks
       custom.js          Card workshop: card renderer, editor, pictures, PNG/PDF export
       board.js           custom maps: draws a map, map types, and its short saved form
-      scenmaker.js       Card workshop > Scenarios: step-by-step editor, sharing, and custom scenarios in the rest of the app
+      scenmaker.js       Scenario workshop: step-by-step editor, sharing, and custom scenarios in the rest of the app
       scenpages.js, scenario.css  printed pages of a custom scenario (three PDF designs)
       cards.css, fonts/  styles and fonts for custom cards and playing-card units
       tour.js            Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker

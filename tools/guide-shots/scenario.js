@@ -5,9 +5,9 @@ const L=require('../readme-shots/lib.js');
 const top=s=>p.evaluate(s=>{const e=document.querySelector(s);scrollTo(0,e.getBoundingClientRect().top+scrollY-76)},s);
 // open the editor at a step with only the pieces placed up to that step
 const at=async(step,lv,tk)=>{await p.evaluate(([lv,tk])=>{const c=JSON.parse(JSON.stringify(SM.EX));const m=c.map;delete c.map;if(!lv)m.g=m.g.replace(/./g,'0');m.t=[...m.t].map(x=>tk.includes(x)?x:'0').join('');c.id='guide';localStorage.setItem('ga-sndraft',JSON.stringify({c,p:m,step:0,sym:'turn',isNew:true}));},[lv,tk]);
- await p.reload();await W(900);await p.evaluate(()=>go('cw'));await p.click('[data-a=cwseg][data-v=s]');await p.click('[data-sn=draft]');await W();await p.click('.cw-steps [data-v="'+step+'"]');await W(300)};
+ await p.reload();await W(900);await p.evaluate(()=>go('sw'));await p.click('[data-sn=draft]');await W();await p.click('.cw-steps [data-v="'+step+'"]');await W(300)};
 const s=n=>L.shot(p,'jsn-'+n,{wait:300});
-await p.evaluate(()=>go('cw'));await p.click('[data-a=cwseg][data-v=s]');await s('01-start');
+await p.evaluate(()=>go('sw'));await s('01-start');
 await at(0,0,'rb');await top('#snfr');await s('02-board');
 await at(1,1,'rb');await p.click('[data-sn=tool][data-v="1"]');await top('#snfr');await s('03-ground');
 await at(3,1,'rbRB');await top('#snfr');await p.evaluate(()=>scrollBy(0,130));await s('04-garrisons');
