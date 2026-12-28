@@ -107,13 +107,17 @@ function html(c,k,x){return k==="u"?unit(c,x):tac(c,x)}
 function svg(c,k,cls){var w=k==="u"?UPW:TPW,h=k==="u"?UPH:TPH;
  return '<svg class="ccv '+(cls||"")+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(c.name||"Custom card")+'"><foreignObject x="0" y="0" width="'+w+'" height="'+h+'">'+html(c,k,1)+'</foreignObject></svg>'}
 // long text shrinks until it fits its box
-// Standard unit: the paper behind the traits grows with them. A row too long for the card (560 px, 14 px margins) gets smaller text first.
-function fitTraits(card){var t=card.classList.contains("u1")&&card.querySelector(".trs"),g=t?[].slice.call(t.children):[];if(!g.length)return;
- t.classList.remove("full","cut");g.forEach(function(x){x.style.fontSize=x.style.paddingRight=""});
- var l=g[g.length-1],end=function(){return l.offsetLeft+l.offsetWidth},s=9.5,p=13;
- while(end()>546&&s>7){s-=.25;p=Math.max(9.5,p-.5);g.forEach(function(x){x.style.fontSize=s+"px";x.style.paddingRight=p+"px"})}
- var e=end();t.classList.toggle("full",e>520);t.classList.toggle("cut",e>546)}
-function fit(card){fitTraits(card);card.querySelectorAll(".fz").forEach(function(r){var ps=r.querySelectorAll("p");if(!ps.length)return;
+// Unit traits stay on one row: a row too long for the card gets smaller text and tighter tags first, then names end in "…" (.cut).
+// Per template: where the row must end, tag padding (px) from and to, both sides? On Standard (u1) the paper grows with the row.
+var TRF={u1:[546,13,9.5,0],u2:[466,11,8,1],u3:[532,9,6,1]};
+function fitTraits(card){var k=Object.keys(TRF).filter(function(x){return card.classList.contains(x)})[0],t=k&&card.querySelector(".trs"),g=t?[].slice.call(t.children):[];if(!g.length)return;
+ t.classList.remove("full","cut");g.forEach(function(x){x.style.fontSize=x.style.paddingLeft=x.style.paddingRight=""});
+ var F=TRF[k],l=g[g.length-1],end=function(){return l.offsetLeft+l.offsetWidth},s=9.5,p=F[1];
+ while(end()>F[0]&&s>7){s-=.25;p=Math.max(F[2],p-.5);g.forEach(function(x){x.style.fontSize=s+"px";x.style.paddingRight=p+"px";if(F[3])x.style.paddingLeft=p+"px"})}
+ var e=end();t.classList.toggle("full",k==="u1"&&e>520);t.classList.toggle("cut",e>F[0])}
+// Print: the name sits between the numbers and the picture, so a long one gets smaller before it ends in "…"
+function fitName(card){var b=card.classList.contains("u3")&&card.querySelector(".nm b"),s=28;if(!b)return;b.style.fontSize="";while(b.scrollWidth>b.clientWidth&&s>18){s--;b.style.fontSize=s+"px"}}
+function fit(card){fitTraits(card);fitName(card);card.querySelectorAll(".fz").forEach(function(r){var ps=r.querySelectorAll("p");if(!ps.length)return;
  var base=[].map.call(ps,function(p){p.style.fontSize="";return parseFloat(getComputedStyle(p).fontSize)}),n=0;
  while(r.scrollHeight>r.clientHeight+1&&n<12){n++;[].forEach.call(ps,function(p,i){p.style.fontSize=(base[i]*(1-n*.05)).toFixed(2)+"px"})}});card.dataset.fit="1"}
 function fitIn(root){(root||document).querySelectorAll(".cc").forEach(fit)}
