@@ -79,12 +79,14 @@ function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g
  return h}
 
 // ---------- read-only views of a squad and a registration (Edit button to change) ----------
-function grid(list,cls,cols){var keys=list.map(key).filter(Boolean);return '<div class="vg c'+cols+'">'+list.map(function(n){return '<button class="uc" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'">'+thumb(n,cls)+'<span>'+esc(cname(n))+(cls==="tu"&&key(n)?'<span class="pkno">'+esc(key(n))+'</span>':'')+'</span></button>'}).join("")+'</div>'}
+// the tactics cards of a saved squad, in the order picked with the Sort drop-down (tSort, shared with the picker), with a line between groups
+function tgrid(list,cols){var L=tSort(list.map(function(n){return{v:n}}),function(e){return e.v}),h=tDiv(L);return grid(L.map(function(e){return e.v}),"tt",cols,function(n,i){return h(L[i],i)})}
+function grid(list,cls,cols,pre){var keys=list.map(key).filter(Boolean);return '<div class="vg c'+cols+'">'+list.map(function(n,i){return(pre?pre(n,i):"")+'<button class="uc" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'">'+thumb(n,cls)+'<span>'+esc(cname(n))+(cls==="tu"&&key(n)?'<span class="pkno">'+esc(key(n))+'</span>':'')+'</span></button>'}).join("")+'</div>'}
 function mix(t){var c={A:0,C:0,R:0};t.forEach(function(n){if(c[ty(n)]!=null)c[ty(n)]++});return["A","C","R"].filter(function(k){return c[k]}).map(function(k){return '<span class="mx ty-'+k+'"><i></i>'+c[k]+" "+TN[k]+'</span>'}).join("")}
 function sqView(id){var q=sqBy(id);if(!q){sqv="";return null}var r=sqRec(q.id);
  return '<p class="bk"><button class="sm" data-a="sqback">'+ic("back")+' Squads</button></p><div class="vh"><h2>'+esc(q.name)+szTag(q)+'</h2>'+(q.rec?'':'<button class="go" data-a="sqedit" data-i="'+esc(q.id)+'">'+ic("edit")+' Edit</button>')+'</div>'+(q.rec?'<p class="mute">Built-in squad'+(q.scn?' for '+esc(q.scn)+(q.side?' ('+(q.side==="red"?"Red":"Blue")+' player)':''):'')+'. Copy it to make your own version.</p>':'')
  +'<p class="rec">'+recTxt(r)+'</p>'+colNote(q.u,q.t)+(window.CW?CW.note(q.u,q.t):"")
- +'<h3>Units</h3>'+grid(q.u,"tu",q12(q)?4:3)+(q.cr?'<h3>Carrier</h3>'+grid([q.cr],"tu",3):'')+'<div class="hrow"><h3>Tactics cards</h3><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t,"tt",3)
+ +'<h3>Units</h3>'+grid(q.u,"tu",q12(q)?4:3)+(q.cr?'<h3>Carrier</h3>'+grid([q.cr],"tu",3):'')+'<div class="hrow"><h3>Tactics cards</h3>'+sortSel()+'</div><p class="mxs">'+mix(q.t)+'</p>'+tgrid(q.t,3)
  +(function(){var L=q.t.filter(tscn);return L.length?'<p class="scnote">'+L.map(function(t){return '<b>'+esc(cname(t))+'</b>'}).join(", ")+(L.length>1?" need ":" needs ")+esc(tscn(L[0]))+'. Fine for Friendly games on that scenario, but not allowed in Challenger Cup.</p>':""})()
  +(q.note?'<p class="gnote">'+esc(q.note)+'</p>':"")
  +'<div class="acts"><button class="go" data-a="shopen" data-i="'+esc(q.id)+'">Share code</button><button class="sm" data-a="skopen" data-i="'+esc(q.id)+'">Squad card</button><button class="sm" data-a="sqcopy" data-i="'+esc(q.id)+'">Copy</button><button class="sm" data-a="pdfsq" data-i="'+esc(q.id)+'">PDF</button>'+(q.rec?'':'<button class="sm" data-a="sqdel" data-i="'+esc(q.id)+'">'+(arm==="s"+q.id?"Sure? Delete it":"Delete")+'</button>')+'</div>'+tdView(q)}
@@ -107,7 +109,7 @@ function tsView(id){var r=tsBy(id);if(!r){tsv="";return null}var ok=tsOk(r);
  return '<p class="bk"><button class="sm" data-a="tsback">'+ic("back")+' Tournament</button></p><div class="vh"><h2>'+esc(r.name)+'</h2><button class="go" data-a="tsedit" data-i="'+esc(r.id)+'">'+ic("edit")+' Edit</button></div>'
  +'<p><span class="'+(ok?"rec":"bad")+'">'+(ok?"Valid":"Not valid yet: tap Edit to fix it")+'</span> · <span class="rec">'+recTxt(tsRec(r.id))+'</span></p>'
  +r.regs.map(function(q,i){var lo=leftOut(r,q);return '<section class="card tv"><div class="vh"><h3>'+esc(qn(q,i))+'</h3></div><p class="rec">'+recTxt(tsRec(r.id,q))+'</p>'
-  +colNote(q.u.filter(Boolean),q.t.filter(Boolean))+'<p class="vl">Units</p>'+grid(q.u.filter(Boolean),"tu",4)+'<div class="hrow"><p class="vl">Tactics cards</p><span class="mxs">'+mix(q.t)+'</span></div>'+grid(q.t.filter(Boolean),"tt",4)
+  +colNote(q.u.filter(Boolean),q.t.filter(Boolean))+'<p class="vl">Units</p>'+grid(q.u.filter(Boolean),"tu",4)+'<div class="hrow"><p class="vl">Tactics cards</p>'+sortSel()+'</div><p class="mxs">'+mix(q.t)+'</p>'+tgrid(q.t.filter(Boolean),4)
   +(lo.n&&lo.top.length?'<p class="mute">Left out most: '+lo.top.map(esc).join(", ")+'</p>':'')+'<p><button class="sm" data-a="ts2sq" data-v="ts|'+esc(r.id)+'|'+i+'">Save as squad</button></p></section>'}).join("")
  +(r.note?'<p class="gnote">'+esc(r.note)+'</p>':'')
  +'<div class="acts"><button class="go" data-a="shts" data-i="'+esc(r.id)+'">Share code</button><button class="sm" data-a="tscopy" data-i="'+esc(r.id)+'">Copy</button><button class="sm" data-a="pdfts" data-i="'+esc(r.id)+'">PDF</button><button class="sm" data-a="tsdel" data-i="'+esc(r.id)+'">'+(arm==="t"+r.id?"Sure? Delete it":"Delete")+'</button></div>'}
@@ -148,6 +150,9 @@ function paint(){paintPl();document.querySelectorAll(".pkrow").forEach(function(
 // order of the tactics cards while building a squad, kept on this phone. Same choices and groups as the squad card (squadcard.js)
 var tso="trait",GN={trait:["Signature","Trait locked","Generic"],type:["Attack","Command","Response"]};try{tso=localStorage.getItem("ga-pick-sort")||tso}catch(e){}if(tso!=="type"&&tso!=="az")tso="trait";
 function tSort(L,get){return L.map(function(e){return{e:e,x:SQK.info(get(e))}}).sort(function(a,b){return SQK.sorter(tso)(a.x,b.x)}).map(function(z){z.e.g=SQK.group(tso,z.x);return z.e})}
+// a line and the group's name above each group of a sorted list, unless every card is in the same one
+function tDiv(L){var many=L.some(function(e){return e.g!==L[0].g});return function(e,i){return many&&(!i||e.g!==L[i-1].g)?'<h3 class="pgh">'+((GN[tso]||[])[+e.g]||"Other")+'</h3>':""}}
+function sortSel(){return '<select class="pks" aria-label="Sort tactics cards by">'+SQK.SO.map(function(x){return '<option value="'+x[0]+'"'+(tso===x[0]?" selected":"")+'>Sort: '+x[1]+'</option>'}).join("")+'</select>'}
 var P=null;
 function els(){var f=document.getElementById(P.f);if(!f)return[];var r=f.querySelector('.pkrow[data-p="'+P.p+'"][data-k="'+P.k+'"]');if(r)P.n=+r.dataset.n; // fewer slots once extra cards are taken out
  var a=[];for(var i=0;i<P.n;i++){var s=f.elements[P.p+P.k+i];if(s)a.push(s)}return a}
@@ -180,10 +185,9 @@ function renderPick(){var E=els();if(!E.length){close();return""}var f=document.
   return '<div class="pt'+(on?" on":"")+(dim?" dim":"")+(e.bad?" bad":"")+'"><button data-a="pkt" data-v="'+esc(e.v)+'" aria-pressed="'+on+'"'+(dim?' disabled aria-label="'+esc(cname(e.v))+', squad full"':' aria-label="'+esc(cname(e.v))+(key(e.v)?", "+esc(key(e.v)):"")+(e.bad?", not valid: "+esc(e.bad):"")+'"')+'>'+thumb(e.v,cls)+(e.bad?'<span class="bd" aria-hidden="true">'+TRI+'</span>':on?'<span class="tick">'+ic("check")+'</span>':"")+(e.c>1?'<span class="cnt">×'+e.c+'</span>':"")+'</button><span class="ptn">'+esc(cname(e.v))+(window.CW&&CW.isN(e.v)?' <i class="ccb">Custom</i>':'')+(key(e.v)?'<span class="pkno">'+esc(key(e.v))+'</span>':'')+'</span>'+(e.bad?'<span class="ptbad">'+esc(e.bad)+' · tap to remove</span>':"")+(e.mp&&!full?'<button class="sm add" data-a="pkadd" data-v="'+esc(e.v)+'">+ Another</button>':e.own&&!full?'<span class="pkown">'+esc(e.own)+'</span>':"")+'</div>'};
  var ut=function(e){var u=/^In /.test(e.w);return '<div class="pu'+(u?" used":"")+'"><span class="pui">'+thumb(e.v,P.k==="t"?"tt":"tu")+(u?'<span class="tick">'+ic("check")+'</span>':"")+'</span><b>'+esc(cname(e.v))+'</b>'+(key(e.v)?'<span class="pkno">'+esc(key(e.v))+'</span>':'')+'<span>'+(u?"Chosen: ":"")+esc(e.w)+'</span></div>'};
  if(P.k==="t"){av=tSort(av,function(e){return e.v});un=tSort(un,function(e){return e.v})}
- // a line and the group's name above each group, unless every card is in the same one
- var grp=P.k==="t"&&av.some(function(e){return e.g!==av[0].g}),div=function(e,i){return grp&&(!i||e.g!==av[i-1].g)?'<h3 class="pgh">'+((GN[tso]||[])[+e.g]||"Other")+'</h3>':""};
+ var div=P.k==="t"?tDiv(av):function(){return""};
  un.sort(function(a,b){return(/^In /.test(b.w)?1:0)-(/^In /.test(a.w)?1:0)});
- var filt=P.k==="t"?'<div class="pkty">'+[["","All"],["A","Attack"],["C","Command"],["R","Response"]].map(function(x){return '<button class="sm seg'+(x[0]?" ty-"+x[0]:"")+'" data-a="pkty" data-v="'+x[0]+'" aria-pressed="'+(P.ty===x[0])+'">'+x[1]+'</button>'}).join("")+'<select class="pks" id="pks" aria-label="Sort tactics cards by">'+SQK.SO.map(function(x){return '<option value="'+x[0]+'"'+(tso===x[0]?" selected":"")+'>Sort: '+x[1]+'</option>'}).join("")+'</select></div>':"";
+ var filt=P.k==="t"?'<div class="pkty">'+[["","All"],["A","Attack"],["C","Command"],["R","Response"]].map(function(x){return '<button class="sm seg'+(x[0]?" ty-"+x[0]:"")+'" data-a="pkty" data-v="'+x[0]+'" aria-pressed="'+(P.ty===x[0])+'">'+x[1]+'</button>'}).join("")+sortSel()+'</div>':"";
  var cchip=P.f==="sf"||P.f==="tf"?'<div class="cchip"><div><b>My collection only</b><span>'+esc(colSum())+' · set them in Collection</span></div>'+swBtn(colOn(),"colpk","My collection only")+'</div>':"";
  return head()+'<div class="pkc"><input type="search" id="pkq" aria-label="Search cards" placeholder="Search by name, pack number, trait or card text" value="'+esc(P.q)+'" autocomplete="off">'+cchip+filt
  +'<p class="pkn"><b>Available <span class="mute">('+av.length+')</span></b><span><b class="'+(full?"okc":"cr")+'">'+chosen+' of '+E.length+'</b> chosen</span></p>'
@@ -229,7 +233,8 @@ document.addEventListener("click",function(e){
  if(a==="plt"){var c=$("#gf").elements[P.p+"pl"+b.dataset.i];if(c){c.checked=!c.checked;fire(c)}return render()}
 });
 document.addEventListener("input",function(e){if(e.target.id==="pkq"&&P){P.q=e.target.value;render();var q=$("#pkq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}});
-document.addEventListener("change",function(e){if(e.target.id==="pks"&&P){tso=e.target.value;try{localStorage.setItem("ga-pick-sort",tso)}catch(x){}render();var s=$("#pks");if(s)s.focus({preventScroll:true})}setTimeout(paint,0)});
+document.addEventListener("change",function(e){if(e.target.matches("select.pks")){var pk=e.target.closest("#pk"),n=[].indexOf.call(document.querySelectorAll("#app .pks"),e.target);tso=e.target.value;try{localStorage.setItem("ga-pick-sort",tso)}catch(x){}
+  if(pk)render();else R();var s=pk?$("#pk .pks"):document.querySelectorAll("#app .pks")[n];if(s)s.focus({preventScroll:true})}setTimeout(paint,0)});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(P)done();else if(!$("#drawer").hidden)drawer(false)});
 window.addEventListener("popstate",function(){if(P)close()});
 if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintTheme)}catch(e){}
