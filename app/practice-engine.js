@@ -620,7 +620,7 @@ export function odds(s,u,w0,from,x,T){const w=eff(s,u,w0),P=prof(s,u,w,from,T||[
  return out}
 
 // ---------- the AI: every value is in VP ----------
-const W0={tl:.85,dmg:.75,obj:.75,near:.22,gar:.1,up:1.1,en:.9,risk:.1,card:1};
+export const W0={tl:.85,dmg:.75,obj:.75,near:.22,gar:.1,up:1.1,en:.9,risk:.1,card:1};
 const left=s=>s.ph===1?2:1,far=s=>W0.obj*(left(s)===2?1.5:1),crV=s=>B.sc.cr?B.sc.cr.v*far(s):0;
 // what side c gains by holding Objective i. Shattered Vortex: the Singularity gives data cores, the Nodes a bonus once all four are held
 const objVal=(s,i,c)=>{let v=B.ov[i]*far(s);const N=B.sc.nb;if(!N)return v;if(!i)return v+(s.pu<4?2:0);if(!s.nb[c])v+=[.3,.8,2,N.v][N.o.filter(j=>j!==i&&s.o[j]===c).length];return v};

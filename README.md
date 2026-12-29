@@ -723,6 +723,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       score.js           Score tracker in Log game
       practice.js        Practice v AI page (loaded when it is opened; being tested, only the owner and chosen testers see it)
       practice-lab.js    Practice v AI: the squad tester (many AI v AI games in workers, then a report)
+      practice-guide.js  Practice v AI: the two picture guides (how the squad tester works, how the AI picks a turn)
       practice-engine.js Practice v AI: game rules, every scenario and card’s effects, Carrier movement and the computer player, no page code
       dice.js            Dice page and overlay: quick roll and the attack roller
       collection.js      Collection page and "build from my collection" checks
