@@ -1266,3 +1266,12 @@ body[data-tab=ev] .szl{font-size:.9rem;margin:14px 0 0}body[data-tab=ev] .szl+.s
 .sn-pk button{line-height:1.1;padding:4px}
 .sn-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}.sn-pages img{width:100%;border:1px solid var(--line);display:block}.sn-pages img.l{grid-column:1/-1}
 .sn-pv{width:100%;border-radius:8px;display:block;margin:8px 0;aspect-ratio:.95;background:var(--line)}
+/* Practice v AI: the two picture guides (practice-guide.js) */
+.pgb{display:grid;grid-template-columns:1fr 1fr;max-width:480px}.pgb .sec{min-width:0;min-height:44px;padding:8px 12px;text-align:center;text-wrap:balance}.gh:has(+.pgd){flex-wrap:nowrap;align-items:center}
+.pgd section{padding:16px 0 4px;border-top:1px solid var(--line)}.pgd h3{margin:0 0 6px}.pgd h4{margin:16px 0 6px;font:700 1.1rem/1.2 "Barlow Condensed",Impact,sans-serif}.pgd p{margin:0 0 10px}.pgd ul,.pgd ol{margin:0 0 10px;padding-left:22px}.pgd li{margin-bottom:6px}
+.pgd svg{display:block;width:100%;max-width:440px;height:auto;margin:6px 0 12px;overflow:visible}.pgr{max-width:440px}.pgr p{margin:0}.pgr svg{margin:2px 0 12px}
+.pgd text{fill:var(--ink);font:400 13px Barlow,sans-serif}.pgd .pzgb{font-weight:600;font-size:14px}.pgd .pzgm{fill:var(--mute)}.pgd .pzgn{font:700 21px "Barlow Condensed",Impact,sans-serif}.pgd .pzob{fill:var(--panel)}.pgd .pzon{fill:#16202e}
+.pgd .pzgg{fill:var(--gold)}.pgd .pzgh{fill:color-mix(in srgb,var(--gold) 35%,var(--panel))}.pgd .pzgt{fill:var(--line)}.pgd .pzgs{fill:var(--mute)}.pgd .pzgz{fill:var(--ink)}.pgd .pzgr{fill:var(--red)}.pgd .pzgu{fill:var(--blue)}
+.pgd path{fill:none;stroke-width:2}.pgd .pzgl{stroke:var(--mute)}.pgd .pzgk{stroke:var(--ink)}.pgd .pzgo{stroke:var(--gold)}.pgd .pzgw{stroke:var(--panel)}
+.pgd .pgs{list-style:none;padding:0}.pgs li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;margin:0;border-top:1px solid var(--line)}.pgs li:first-child{border:0}.pgs li b{display:block}.pgs i{flex:none;width:26px;height:26px;border-radius:50%;font:700 1.15rem/26px Barlow,sans-serif;text-align:center;background:var(--gold);color:#16202e}.pgs .dn i{background:var(--red);color:var(--panel)}
+.pgv{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
