@@ -2,8 +2,8 @@
 // Run: node tools/events-test.js [events per size]
 const fs=require("fs"),vm=require("vm"),assert=require("assert/strict"),path=require("path");
 let seed=7;const rnd=n=>{seed=(seed*1103515245+12345)%2147483648;return Math.floor(seed/2147483648*n)};
-const c=vm.createContext({console,document:{addEventListener(){}},window:{},UI:{rnd},Date,Math,Object,String,Array,SH:{x:{find:s=>/GA1-3_\S+/.exec(s)}}});
-vm.runInContext(fs.readFileSync(path.join(__dirname,"../app/events.js"),"utf8")+";this.EVX=EVX;this.EV=EV",c);const {EVX,EV}=c,J=x=>JSON.parse(JSON.stringify(x));
+const c=vm.createContext({console,document:{addEventListener(){}},window:{addEventListener(){}},UI:{rnd},Date,Math,Object,String,Array,SH:{x:{find:s=>/GA1-3_\S+/.exec(s)}}});
+vm.runInContext(["eventlive","events"].map(f=>fs.readFileSync(path.join(__dirname,"../app/"+f+".js"),"utf8")).join("\n")+";this.EVX=EVX;this.EV=EV;this.EL=EL",c);const {EVX,EV,EL}=c,J=x=>JSON.parse(JSON.stringify(x));
 const evt=n=>({p:Array.from({length:n},(_,i)=>({id:"p"+i,n:"P"+i})),r:[],tb:[],dt:{}}),m=(a,b,w)=>({a:"p"+a,b:b==null?"":"p"+b,w:b==null?"bye":w});
 let ok=0;const t=(name,f)=>{f();ok++;console.log("ok  "+name)};
 
@@ -30,6 +30,16 @@ t("backup cleaning keeps a good event and drops bad parts",()=>{const e={id:"e1"
  assert.deepEqual(J(EV.clean([J(e)])),[e]);const old=J(e);delete old.x4;assert.deepEqual(J(EV.clean([old])),[e]);assert.equal(EV.clean([{...J(e),ty:"own",x4:1}])[0].x4,1);assert.deepEqual(J(EV.clean("x")),[]);
  const b=J(EV.clean([{id:"x",ty:"constructor",sm:"rand",sc:3,p:[{id:"p0"},{id:"p0"},null],r:[[{a:"p0",b:"nope",w:"a"},{a:"p0",b:"",w:"<b>"}]],rn:"zz"},{n:"no id"}]));
  assert.equal(b.length,1);assert.deepEqual([b[0].ty,b[0].sm,b[0].rn,b[0].p.length],["own","none",3,1]);assert.deepEqual(b[0].r,[[{a:"p0",b:"",w:"bye"}]])});
+t("round timer: start, pause, add time, reset",()=>{const M=60000,e=evt(2);e.r=[[m(0,1,"")]];let x=EL.tm(e);assert(EL.fresh(x));assert.equal(EL.clock(EL.left(x,0)),"60:00");
+ x=EL.change(x,"go",1000);assert.equal(EL.left(x,1000+20*M),40*M);assert.equal(EL.clock(EL.left(x,1000+20*M+500)),"40:00");x=EL.change(x,"pause",1000+20*M);assert.equal(EL.left(x,99*M),40*M);
+ x=EL.change(x,"add",99*M);assert.deepEqual([x.left,x.len,x.at],[45*M,65*M,0]);x=EL.change(x,"go",100*M);assert.equal(EL.left(x,500*M),0);assert.equal(EL.clock(0),"0:00");
+ x=EL.change(x,"add",500*M);assert.equal(EL.left(x,501*M),4*M);x=EL.change(x,"reset",501*M);assert(EL.fresh(x));
+ // a clock slightly behind the one that started the timer never shows more time than there was
+ assert.equal(EL.left(EL.change(x,"go",1000),0),x.len);e.tm=x;e.r.push([m(0,1,"")]);assert.equal(EL.tm(e).left,60*M)});
+t("round timer: warnings at 30, 15 and 5 minutes, but not at the very start",()=>{const M=60000,x={r:0,len:60*M,left:60*M,at:1,m:1},at=k=>EL.warn(x,1+(60-k)*M);assert.deepEqual([31,30,29.5,29,15,5,4.5,3].map(at),[0,30,30,0,15,5,5,0]);assert.equal(EL.warn({...x,len:30*M,left:30*M},1),0);assert.equal(EL.next(x,1+40*M),15)});
+t("round timer: the newest timer and the newest event are kept separately",()=>{const A={id:"e",m:9,n:"new result",tm:{r:0,m:3}},B={id:"e",m:5,n:"old",tm:{r:0,m:8}},o=J(EL.merge([A],[A],[B]))[0];assert.deepEqual([o.n,o.tm.m],["new result",8]);assert.equal(A.tm.m,3);
+ const none={id:"e",m:9};assert.equal(EL.merge([none],[none],[B])[0].tm.m,8);assert.equal(EL.merge([none],[none],[{id:"e",m:1}])[0],none)});
+t("round timer: backups",()=>{const b={id:"e",mn:45,tm:{r:0,len:9,left:5,at:0,m:2}};assert.deepEqual(J(EV.clean([b]))[0].tm,b.tm);assert.equal(EV.clean([b])[0].mn,45);const c=EV.clean([{id:"e",mn:"x",tm:{r:0,len:"<b>"}}])[0];assert(!("tm" in c)&&!("mn" in c))});
 t("whole random events: everyone paired once a round, no repeats or second byes in 3 rounds",()=>{const N=+process.argv[2]||60;let slow=0,ev=0;
  for(let n=4;n<=64;n+=n<33?1:7)for(let k=0;k<N;k++){const e=evt(n);ev++;for(let r=0;r<3;r++){const t0=Date.now(),R=EVX.pair(e);slow=Math.max(slow,Date.now()-t0);const seen=R.ms.flatMap(x=>x.b?[x.a,x.b]:[x.a]);assert.equal(new Set(seen).size,n);assert.equal(seen.length,n);assert(!R.re,"repeat with "+n);
    if(r===0)assert(!R.ms.some(x=>x.w&&x.b));R.ms.forEach(x=>{if(x.b)x.w=rnd(9)?"ab"[rnd(2)]:"d"});e.r.push(R.ms)}

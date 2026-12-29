@@ -94,7 +94,7 @@ S.squads=S.squads||[];S.tsq=S.tsq||[];S.lib.p=S.lib.p||[];S.del=S.del||{};
 function now(){return Date.now()}
 function mergeData(a,b){var del={},k;[a.del||{},b.del||{}].forEach(function(d){for(k in d)if(!(del[k]>=d[k]))del[k]=d[k]});
  var un=function(x,y){var m={},o=[];(x||[]).concat(y||[]).forEach(function(it){var c=m[it.id];if(!c){m[it.id]=it;o.push(it.id)}else if((it.m||0)>(c.m||0))m[it.id]=it});return o.map(function(i){return m[i]}).filter(function(it){return!(del[it.id]>=(it.m||0))})};
- var r=JSON.parse(JSON.stringify((b.libm||0)>(a.libm||0)?b:a));r.games=un(a.games,b.games);r.squads=un(a.squads,b.squads);r.tsq=un(a.tsq,b.tsq);if(a.ev||b.ev)r.ev=un(a.ev,b.ev);r.del=del;if(a.cc||b.cc){r.cc={u:un((a.cc||{}).u,(b.cc||{}).u),t:un((a.cc||{}).t,(b.cc||{}).t),s:un((a.cc||{}).s,(b.cc||{}).s)};if(window.CW)CW.fixNos(r)}
+ var r=JSON.parse(JSON.stringify((b.libm||0)>(a.libm||0)?b:a));r.games=un(a.games,b.games);r.squads=un(a.squads,b.squads);r.tsq=un(a.tsq,b.tsq);if(a.ev||b.ev)r.ev=EL.merge(un(a.ev,b.ev),a.ev,b.ev);r.del=del;if(a.cc||b.cc){r.cc={u:un((a.cc||{}).u,(b.cc||{}).u),t:un((a.cc||{}).t,(b.cc||{}).t),s:un((a.cc||{}).s,(b.cc||{}).s)};if(window.CW)CW.fixNos(r)}
  var ca=a.col||{},cb=b.col||{};if(a.col||b.col)r.col=JSON.parse(JSON.stringify((cb.m||0)>(ca.m||0)?cb:ca));
  r.lib.p=(a.lib.p||[]).slice();(b.lib.p||[]).forEach(function(n){if(r.lib.p.indexOf(n)<0)r.lib.p.push(n)});if(!r.sv1)sv1(r);if(!r.dx5)dx5(r);return r}
 // adds Operation Shattered Vortex to the scenario list. It doesn't touch libm, so it never makes this device's lists win a sync over newer edits from another device;

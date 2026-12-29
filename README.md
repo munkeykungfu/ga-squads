@@ -718,6 +718,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       squadcard.js       Squad card: a whole squad drawn on one playing card, to save, share or print
       share.js           squad and tournament list codes, the share and import boxes, links into the app
       events.js          Events page (being tested, only the owner and chosen testers see it): players, squad QR scanning, table scenarios, pairings, results, standings, the standings picture and the report PDF (EVX = the pairing and standings maths, no page code)
+      eventlive.js       Events: the round timer and the second screen display (EL). Two devices on one account follow each other through GAsync.pull every 15 seconds
       stats.js           Stats: Matchups and Going first, and Who went first? on Log game
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       score.js           Score tracker in Log game
@@ -754,7 +755,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
     src/sync-src.js      source for app/sync.js
     tools/               scripts that rebuild app/rules.js, app/qa.js and app/img/rules/
     tools/practice-test.mjs  checks for Practice v AI: a test per rule, card and scenario, then whole games ("maps 40" = 40 games on every scenario, "maps 40 1 operation-star-one" = on one, "rates 60" = win rates between levels, "mix 200" = mixed squads, "mixrates 40" = win rates with mixed squads)
-    tools/events-test.js  checks for the Events page's pairings, byes, tiebreaks and table scenarios over random events
+    tools/events-test.js  checks for the Events page's pairings, byes, tiebreaks and table scenarios over random events, and the round timer
     tools/squad-code-test.js  checks for short squad codes: run it after adding new cards
     tools/map3d/         scripts that rebuild app/map3d-data.js and app/img/scn3d/
     firestore.rules      Firestore security rules (pasted into the Firebase console)

@@ -11,7 +11,7 @@ let meta = {};
 try { meta = JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) {}
 const keep = () => { try { localStorage.setItem(LS, JSON.stringify(meta)); } catch (e) {} };
 
-let user = null, busy = false, again = false, timer = null, err = "", ready = false, repGen = 0;
+let user = null, busy = false, again = false, timer = null, err = "", ready = false, repGen = 0, seen = "";
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const when = (t) => t ? new Date(t).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "never";
 
@@ -75,7 +75,7 @@ function asking() { return !!user && meta.ask === user.uid; }
 function hasData(x) { return !!x && ((x.games || []).length || (x.squads || []).length || (x.tsq || []).length || (x.ev || []).length); }
 
 if (!cfg) {
-  window.GAsync = { changed() {}, replaced() {}, paint };
+  window.GAsync = { changed() {}, replaced() {}, paint, pull: async () => "out" };
 } else {
   const app = initializeApp(cfg);
   const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
@@ -110,6 +110,7 @@ if (!cfg) {
       if (moved) again = true;
       // Redraw only on read-only views so a half-filled form is never wiped.
       if (before !== JSON.stringify(out) && ["hist", "sq", "stats", "lib"].includes(window.tab) && !(window.tab === "sq" && window.sqe !== null)) window.R();
+      if (before !== JSON.stringify(out) && window.EL) window.EL.synced();
     } catch (e) {
       err = navigator.onLine ? "Sync failed: " + (e && (e.code || e.message)) + ". Your data is still saved on this phone." : "";
     }
@@ -117,7 +118,40 @@ if (!cfg) {
     if (again) { again = false; sync(); }
   }
 
+  // Look for changes made on another device, without writing (the Events second screen asks every 15 seconds).
+  // First asks only when the document last changed (a few hundred bytes), and downloads it only if that moved.
+  // Answers "ok", "off" (no connection) or "out" (not signed in).
+  async function pull() {
+    if (!ready) return "";
+    if (!user || asking()) return "out";
+    if (!navigator.onLine) return "off";
+    if (busy) return "ok";
+    if (meta.dirty || meta.replace) { sync(); return "ok"; }
+    const me = user, gen = repGen;
+    try {
+      const r = await fetch("https://firestore.googleapis.com/v1/projects/" + cfg.projectId + "/databases/(default)/documents/users/" + me.uid + "?mask.fieldPaths=updated",
+        { headers: { Authorization: "Bearer " + (await me.getIdToken()) }, cache: "no-store" });
+      const at = r.ok ? (await r.json()).updateTime : "";
+      if (at && at === seen) return "ok";
+      const snap = await getDoc(doc(db, "users", me.uid));
+      if (user !== me || busy || meta.dirty || gen !== repGen) return "ok"; // something changed here meanwhile: the next look or sync deals with it
+      let remote = null;
+      if (snap.exists()) { try { remote = JSON.parse(snap.data().data); } catch (e) {} }
+      seen = at;
+      if (!remote) return "ok";
+      const before = JSON.stringify(window.S), out = window.mergeData(window.S, remote), after = JSON.stringify(out);
+      meta.last = Date.now(); keep();
+      if (before !== after) {
+        window.S = out;
+        try { localStorage.setItem("gat1", after); } catch (e) {}
+        if (window.EL) window.EL.synced();
+      }
+      return "ok";
+    } catch (e) { return "off"; }
+  }
+
   window.GAsync = {
+    pull,
     changed() { meta.dirty = true; keep(); clearTimeout(timer); timer = setTimeout(sync, 1500); paint(); },
     replaced() { meta.replace = true; repGen++; keep(); },
     async credential(idToken) {

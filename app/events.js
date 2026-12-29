@@ -5,7 +5,7 @@
 //  {id, m (last change), n name, d date, ty type (EVT below), rn rounds, lk squads locked at Round 1, lt latecomers allowed, x4 takes 4 + 12 squads as well as 3 + 9,
 //   sm "rand"|"same"|"none", sc [scenario names], p [{id, n, sq squad code GA1-…, j rounds missed before joining, dr 1 = dropped}],
 //   tb [scenario of table 1, 2, …], r [rounds: [{a, b player ids, w "a"|"b"|"d"|"bye"|"" (not played), va, vb VP, x "ns" no-show|"con" conceded}]],
-//   dt {player id: random number, for a tie on everything}, ck [player ids drawn for a squad check]}
+//   dt {player id: random number, for a tie on everything}, ck [player ids drawn for a squad check], mn and tm (round timer: see eventlive.js)}
 // Rules follow Bandai's Organised Play Reference Guide v1.0.1 and the Friendly Battle and Friendly Cup documents. Loaded before app.js.
 
 // ---------- pairing and standings (no page code; checked by tools/events-test.js) ----------
@@ -165,15 +165,16 @@ function why(ev){var A=act(ev),n=ev.r.length,L=[];if(A.length<2)return{stop:"Add
 function next(ev,sure){var w=why(ev);if(w.stop)return say(w.stop);
  if(w.warn.length&&!sure)return dlg("Pair Round 1",'<div class="gh"><strong>Before you pair Round 1</strong>'+close()+'</div><ul class="evul">'+w.warn.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ul><p class="acts"><button class="go" data-a="evgo1" data-v="1">Pair anyway</button> <button class="sm" data-a="lbx">Go back</button></p>');
  fit(ev);var r=EVX.pair(ev);if(!r)return say("These players can’t be paired.");lbx();ev.r.push(r.ms);ev.dt={};keep(ev);tb="rd";rd=ev.r.length-1;armd="";go("ev",r.re?"No way to avoid a repeat this round: at least one pair has already played.":"")}
-function vRd(ev){var n=ev.r.length;if(!n){var w=why(ev);return '<p class="mute">Round 1 is paired at random. After that, players on the same points meet, with no repeat opponents while that’s possible.</p>'+(w.stop?'<p class="empty">'+w.stop+'</p>':cta("go","Pair Round 1",pls(act(ev).length),"evgo1"))}
+function vRd(ev){var n=ev.r.length;if(!n){var w=why(ev);return '<p class="mute">Round 1 is paired at random. After that, players on the same points meet, with no repeat opponents while that’s possible.</p>'+(w.stop?'<p class="empty">'+w.stop+'</p>':cta("go","Pair Round 1",pls(act(ev).length),"evgo1"))+EL.link(ev)}
  if(rd>=n)rd=n-1;var R=ev.r[rd],P0=EVX.stats({p:ev.p,r:ev.r.slice(0,rd)}),c=R.filter(function(m){return m.w}).length,sg=[],i;for(i=0;i<ev.rn;i++)sg.push([String(i),(ev.rn>3?"R":"Round ")+(i+1)]);
  var h=seg(sg,String(rd),"evrd").replace(/data-v="(\d)"/g,function(m,x){return m+(+x>=n?" disabled":"")});
+ if(rd===n-1&&c<R.length)h+=EL.card(ev);
  h+='<p class="mute">'+(rd===n-1?(c===R.length?"All results are in.":c+" of "+R.length+" results in."):"Paired rounds after this one stay as they are if you change a result.")+'</p>';
  h+=R.map(function(m,k){var side=function(id,z){var pt=P0[id]?P0[id].mp:0,win=m.w===z;return '<span class="evp'+(win?" w":"")+'"><span>'+esc(nm(ev,id))+'</span>'+(typeof m["v"+z]==="number"?'<b>'+m["v"+z]+'</b>':"")+(!m.b?"":'<small>'+(win?"Winner":m.w==="d"?"Draw":m.w?(m.x==="ns"?"No-show":m.x==="con"?"Conceded":"Lost"):EVT[ev.ty].st?pt+(pt===1?" pt":" pts"):"")+'</small>')+'</span>'};
   if(!m.b)return '<div class="card evm"><p><b>'+(ev.ty==="fb"&&R.length===2?"Sits out":"Bye")+'</b> <span class="mute">'+(EVT[ev.ty].st?"counts as a win, 3 points":"no game this round")+'</span></p><div>'+side(m.a,"")+'</div></div>';
   return '<div class="card evm"><p><b>Table '+(k+1)+'</b> <span class="mute">'+esc(ev.tb[k]||"")+'</span></p><div>'+side(m.a,"a")+'<i>v</i>'+side(m.b,"b")+'</div><button class="'+(m.w?"sm":"go")+'" data-a="evres" data-v="'+k+'" aria-label="'+(m.w?"Change":"Enter")+' result for table '+(k+1)+'">'+(m.w?"Change result":"Enter result")+'</button></div>'}).join("");
  if(rd===n-1){if(done(R))h+=n<ev.rn?cta("go","Pair Round "+(n+1),pls(act(ev).length)+(act(ev).length%2?", one gets a bye":""),"evgo1"):EVT[ev.ty].st?cta("cup","See final standings",ev.rn+" rounds played","evfin"):'<p class="rec">That’s all '+ev.rn+' rounds. A Friendly Battle has no final standings.</p>'+files(ev);
-  h+='<p class="acts evfoot"><button class="sm" data-a="evund">'+(armd==="und"?"Sure? This clears Round "+n:"Undo Round "+n+" pairing")+'</button></p>'}
+  h+=EL.link(ev)+'<p class="acts evfoot"><button class="sm" data-a="evund">'+(armd==="und"?"Sure? This clears Round "+n:"Undo Round "+n+" pairing")+'</button></p>'}
  return h}
 
 // result box: tap the winner, or type both VP scores and the winner follows
@@ -337,7 +338,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="evtbs"&&!ev.r.length){ev.tb[+i]=v;keep(ev);lbx();return R()}
  if(a==="evgo1")return next(ev,v==="1");
  if(a==="evrd"){rd=+v;return go("ev")}
- if(a==="evund"){if(was!=="und"){armd="und";return R()}ev.r.pop();var n=ev.r.length;ev.p.forEach(function(x){if(x.j>n)x.j=n;if(!x.j)delete x.j});if(!n)delete ev.ck;ev.dt={};keep(ev);rd=99;return go("ev","Round "+(n+1)+" cleared.")}
+ if(a==="evund"){if(was!=="und"){armd="und";return R()}ev.r.pop();var n=ev.r.length;if(ev.tm)ev.tm={r:-1,len:0,left:0,at:0,m:Math.max(now(),ev.tm.m+1)};ev.p.forEach(function(x){if(x.j>n)x.j=n;if(!x.j)delete x.j});if(!n)delete ev.ck;ev.dt={};keep(ev);rd=99;return go("ev","Round "+(n+1)+" cleared.")}
  if(a==="evres")return result(ev,+v);
  if(a==="evfin"){tb="st";return go("ev")}
  if(a==="evtie"){var T=EVX.table(ev),o=EVX.shuf(T.filter(function(x){return x.tie}));ev.dt=ev.dt||{};o.forEach(function(x,z){ev.dt[x.id]=z+1});keep(ev);return R()}
@@ -363,5 +364,5 @@ function clean(L){var str=function(v,n){return(typeof v==="string"||typeof v==="
   o.p=arr(e.p).filter(function(p){return obj(p)&&str(p.id)&&!ids[str(p.id)]&&(ids[str(p.id)]=1)}).map(function(p){var q={id:str(p.id),n:str(p.n,40)||"Player"};if(find(p.sq))q.sq=find(p.sq);if(num(p.j)&&p.j>0)q.j=Math.floor(p.j);if(p.dr)q.dr=1;return q});
   o.tb=arr(e.tb).map(function(s){return str(s)});
   o.r=arr(e.r).slice(0,o.rn).map(function(R){return arr(R).filter(function(m){return obj(m)&&ids[m.a]&&(!m.b||ids[m.b])}).map(function(m){var q={a:str(m.a),b:str(m.b),w:m.b?(["a","b","d"].indexOf(m.w)>=0?m.w:""):"bye"};if(num(m.va))q.va=m.va;if(num(m.vb))q.vb=m.vb;if(m.x==="ns"||m.x==="con")q.x=m.x;return q})});
-  o.dt={};if(obj(e.dt))Object.keys(e.dt).forEach(function(k){if(ids[k]&&num(e.dt[k]))o.dt[k]=e.dt[k]});if(Array.isArray(e.ck))o.ck=e.ck.filter(function(k){return ids[k]});return o})}
-return{page:page,clean:clean,probs:probs}})();
+  o.dt={};if(obj(e.dt))Object.keys(e.dt).forEach(function(k){if(ids[k]&&num(e.dt[k]))o.dt[k]=e.dt[k]});if(Array.isArray(e.ck))o.ck=e.ck.filter(function(k){return ids[k]});return EL.clean(e,o)})}
+return{page:page,clean:clean,probs:probs,st:function(ev){return!!EVT[ev.ty].st}}})();
