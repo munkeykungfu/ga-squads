@@ -26,20 +26,22 @@ function commit(a,ans){const f=a[0]==="next"?z=>{const i=E.next(z);if(i>=0)E.beg
  G.s=r.s;G.seed=E.getSeed();G.n0=G.log.length;G.log.push(...r.log);G.q=null;view=null;return true}
 const snap=()=>{G.past.push({s:G.s,n:G.log.length});if(G.past.length>60)G.past.shift()};
 // Undo puts the position back but not the dice: whatever comes next gets new rolls. (Answering a question part-way through an action keeps its rolls, see commit.)
-function undo(){if(!G||!G.past.length)return;run++;think=false;const z=G.past.pop();G.s=z.s;G.seed=(Math.random()*4294967296)|0;G.log.length=z.n;G.q=null;G.plan=null;view=null;aim=null;tip=null;auto();store();paint();if(G.s.act<0)loop()}
+function undo(){if(!G||!G.past.length)return;run++;think=false;const z=G.past.pop();G.s=z.s;G.seed=(Math.random()*4294967296)|0;G.log.length=z.n;G.q=null;G.plan=null;view=null;aim=null;tip=null;again=false;auto();store();paint();if(G.s.act<0)loop()}
 const auto=()=>{nav=null;mode=mine()&&!G.s.x.adv&&!G.s.u[G.s.act].slow&&G.s.u[G.s.act].p>=0?["adv"]:null};
 function act(a){if(!mine()||G.q)return;follow(a);snap();aim=null;mode=null;if(commit(a))after();else{store();paint()}}
 // my action is complete: carry on, unless my unit was defeated in its own turn
-function after(){store();if(G.s.act>=0&&G.s.u[G.s.act].p<0){commit(["end"]);return loop()}if(G.s.act<0)return loop();auto();paint()}
-function answer(v){const q=G.q;if(!q)return;/* where I deploy can be undone */if(q.a[0]==="next"&&!q.ans.length)snap();if(commit(q.a,q.ans.concat([v]))){if(G.s.act>=0&&G.s.u[G.s.act].c!==G.me){if(G.plan)G.plan.shift();store();return loop()}return after()}store();paint()}
+function after(){const h=again;again=false;store();if(G.s.act>=0&&G.s.u[G.s.act].p<0){commit(["end"]);return loop()}if(G.s.act<0)return loop();auto();if(h){tip=null;return ask()}paint()}
+function answer(v){const q=G.q;if(!q)return;/* where I deploy can be undone */if(q.a[0]==="next"&&!q.ans.length)snap();const pr=G.s.x.pr;if(commit(q.a,q.ans.concat([v]))){if(G.s.act>=0&&G.s.u[G.s.act].c!==G.me){stepped(q.a,pr);store();return loop()}return after()}store();paint()}
+// the AI did step a of its plan. Once its main action or another roll is done, it looks at the board again and plans the rest of its turn (not on Easy)
+function stepped(a,pr){const s=G.s,u=s.u[s.act];if(!G.plan)return;G.plan.shift();if(u&&u.p>=0&&G.lv!=="easy"&&s.x.pr&&(!pr||E.unsure(s,a)))G.plan=null}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function loop(){const id=++run;for(;;){if(id!==run||tab!=="prac"||!G)return;if(G.q||G.s.over){store();return paint()}
   if(G.s.act<0){commit(["next"]);if(G.s.over){store();return paint()}if(G.q){store();return paint()}auto();store();/* nowhere to deploy */if(G.s.act>=0&&G.s.u[G.s.act].c===G.me&&G.s.u[G.s.act].p<0){commit(["end"]);continue}}
   const u=G.s.u[G.s.act];if(u.c===G.me)return paint();
   if(!G.plan){think=true;paint();const t0=Date.now(),st=await brain(G.s,G.lv);if(id!==run)return;await wait(Math.max(0,500-(Date.now()-t0)));if(id!==run)return;G.plan=st;think=false}
   if(!G.plan.length||u.p<0){G.plan=null;commit(["end"]);store();paint();await wait(500);continue}
-  const n0=G.log.length;if(!commit(G.plan[0])){store();return paint()}
-  G.plan.shift();store();paint();/* time to see a card the AI plays */await wait(G.log.slice(n0).some(l=>l.k)?2600:900)}}
+  const n0=G.log.length,a=G.plan[0],pr=G.s.x.pr;if(!commit(a)){store();return paint()}
+  stepped(a,pr);store();paint();/* time to see a card the AI plays */await wait(G.log.slice(n0).some(l=>l.k)?2600:900)}}
 // the AI thinks in a worker so the page stays smooth; if the phone can't start one it thinks here instead
 function brain(s,lv){const here=()=>{const r=E.getSeed();E.setSeed((Math.random()*4294967296)|0);const p=E.think(s,lv,900);E.setSeed(r);return p};
  if(W===false)return Promise.resolve(here());const id=++wid,fail=()=>{if(W)W.terminate();W=false;for(const k in jobs){const J=jobs[k];delete jobs[k];clearTimeout(J.t);J.ok(+k===wid?here():[])}};
@@ -181,17 +183,25 @@ function thrT(){const T=threats();if(!T)return"";const all=thr==="all",u=all?0:G
 // ---------- a hint: the rest of this turn as the Hard AI would play it ----------
 // tip: {st: the steps, left to do} or "wait"
 async function ask(){if(!mine()||view||G.q||tip==="wait")return;const id=run,n=++tips,s=G.s;tip="wait";mode=null;aim=null;paint();const st=await brain(s,"hint");if(n!==tips)return;tip=null;if(id===run&&G&&G.s===s&&mine()&&!view){tip={st};if(!G.s.x.adv)auto()}if(tab==="prac"&&G)paint()}
-// doing what the hint says ticks that step off; anything else takes the hint away
-function follow(a){if(!tip||tip==="wait"){tip=null;tips++;return}const b=tip.st[0],n=a[0]==="atk"?5:3;tip=b&&eq(a.slice(0,n).map(x=>x??null),b.slice(0,n).map(x=>x??null))&&tip.st.length>1?{st:tip.st.slice(1)}:null}
+// doing what the hint says ticks that step off; anything else takes the hint away. After a roll the rest of the hint may be out of date, so it is worked out again (again)
+let again=false;
+function follow(a){again=false;if(!tip||tip==="wait"){tip=null;tips++;return}const b=tip.st[0],n=a[0]==="atk"?5:3;tip=b&&eq(a.slice(0,n).map(x=>x??null),b.slice(0,n).map(x=>x??null))?{st:tip.st.slice(1)}:null;again=!!tip&&E.unsure(G.s,b);if(tip&&!tip.st.length)tip=null}
 // the hexes to mark on the board, in the order of the steps
-const tipHex=()=>!tip||tip==="wait"||!mine()||view?[]:tip.st.map((a,i)=>{const u=G.s.u[G.s.act],h=a[0]==="atk"?(a[2]>=0?a[2]:-1):a[0]==="cmd"||a[0]==="card"?a[2]??-1:a[0]==="nrg"||a[0]==="drop"?-1:a[1];return h==null||h<0?null:[E.isC(u)&&(a[0]==="adv"||a[0]==="dash")?Math.floor(h/6):h,i+1]}).filter(Boolean);
-function tipP(){if(tip==="wait")return '<div class="prq prtip" role="status"><h3>Hint</h3><p>Thinking about your turn…</p></div>';if(!tip)return"";const s0=G.s,me=s0.act,W=E.walk(s0,tip.st),end=W[W.length-1],u=end.u[me],why=[];
- const li=tip.st.map((a,i)=>{const s=W[i],q=s.u[me],n=W[i+1],r=n.u[me],m=E.occ(s),got=()=>{const o=[];if(E.hexes(r).some(h=>s.up[h]))o.push("an Upgrade");if(E.hexes(r).some(h=>s.en[h]))o.push("Energy");if(r.cr!=null&&q.cr==null)o.push("supply crate "+(r.cr+1));return o.length?", picking up "+list(o):""};if(q.p<0)return"";
+const tipHex=()=>!tip||tip==="wait"||!mine()||view?[]:tip.st.map((a,i)=>{const u=G.s.u[G.s.act],h=a[0]==="atk"?(a[2]>=0?a[2]:-1):a[0]==="cmd"||a[0]==="card"?a[2]??-1:a[0]==="nrg"||a[0]==="drop"?-1:a[1];if(h===-1&&(a[0]==="cmd"||a[0]==="card"))return putAt(tipW(),i).map(x=>[x,i+1]);return h==null||h<0?[]:[[E.isC(u)&&(a[0]==="adv"||a[0]==="dash")?Math.floor(h/6):h,i+1]]}).flat();
+let twk=null;const tipW=()=>{if(!twk||twk.t!==tip||twk.s!==G.s)twk={t:tip,s:G.s,W:E.walk(G.s,tip.st)};return twk.W};
+// where step i puts Remote Weapon Systems, Space Mines and Fusion Charges
+const putAt=(W,i)=>{if(W.roll[i])return[];const s=W[i],n=W[i+1];return[...n.w.filter((r,j)=>r.p>=0&&r.p!==s.w[j].p).map(r=>r.p),...n.m.slice(s.m.length).map(x=>x.p)]};
+// what a card or ability would do, worked out by playing it on a copy
+function does(W,i){const s=W[i],n=W[i+1],me=s.u[s.act].c,o=[],q=[];if(W.roll[i])return"";s.u.forEach((u,j)=>{const v=n.u[j];if(u.p<0)return;const nm=esc(u.nn);if(v.p<0){(u.c===me?q:o).push((u.c===me?"loses ":"defeats ")+nm);return}
+  if(v.hp<u.hp)(u.c===me?q:o).push(u.c===me?"costs "+nm+" "+(u.hp-v.hp)+" HP":"deals "+(u.hp-v.hp)+" damage to "+nm);if(v.hp>u.hp&&u.c===me)o.push("Repairs "+(v.hp-u.hp)+" HP on "+nm);if(u.c!==me){const st=[["slow","Slows "],["dis","Disarms "],["fr","Fractures "]].find(x=>v[x[0]]&&!u[x[0]]);if(st)o.push(st[1]+nm);if(v.t>u.t)o.push("makes "+nm+" act "+(v.t-u.t)+" later")}});
+ n.o.forEach((c,j)=>{if(c===me&&s.o[j]!==me)o.push("captures Objective "+(j+1))});const g=n.res[me]-s.res[me],d=n.gd[me]-s.gd[me];if(g>0)o.push("Rescues "+(g>1?g+" Garrisons":"a Garrison"));if(d>0)o.push("destroys "+(d>1?d+" Garrisons":"a Garrison"));const L=[...o,...q];return L.length?" It "+list(L)+".":""}
+function tipP(){if(tip==="wait")return '<div class="prq prtip" role="status"><h3>Hint</h3><p>Thinking about your turn…</p></div>';if(!tip)return"";const s0=G.s,me=s0.act,W=tipW(),end=W[W.length-1],u=end.u[me],why=[];
+ const li=tip.st.map((a,i)=>{const s=W[i],q=s.u[me],n=W[i+1],r=n.u[me],m=E.occ(s),got=()=>{const o=[];if(E.hexes(r).some(h=>s.up[h]))o.push("an Upgrade");if(E.hexes(r).some(h=>s.en[h]))o.push("Energy");if(r.cr!=null&&q.cr==null)o.push("supply crate "+(r.cr+1));return o.length?", picking up "+list(o):""},put=()=>{const k=putAt(W,i).length,r=n.w.filter((r,j)=>r.p>=0&&r.p!==s.w[j].p).map(r=>"the "+NM[r.k]);return k?", with "+(r.length?list(r):"what it places")+" on the hex"+(k>1?"es":"")+" marked "+(i+1):""};if(q.p<0)return"";
   switch(a[0]){case"base":return "Deploy from your other Base.";case"drop":return "Drop the supply crate.";
    case"adv":return q.slow?"Advance 0 hexes, to clear Slow.":"Advance to the hex marked "+(i+1)+got()+".";case"dash":return "Dash to the hex marked "+(i+1)+got()+".";
    case"nrg":return "Energize to gain 1 Energy.";case"res":return s.ev.includes(a[1])?"Rescue the Evacuation Launch for 5 VP.":"Rescue the Garrison for 2 VP.";
-   case"cmd":{const c=E.cmds(q,s).find(x=>x.id===a[1]);return "Use "+esc(c?c.n:"its ability")+(a[2]!=null?", moving to the hex marked "+(i+1):"")+"."}
-   case"card":return "Play "+esc(CD[a[1]].name)+(a[2]!=null?", moving to the hex marked "+(i+1):"")+".";
+   case"cmd":{const c=E.cmds(q,s).find(x=>x.id===a[1]);return "Use "+esc(c?c.n:"its ability")+(a[2]!=null?", moving to the hex marked "+(i+1):put())+"."+does(W,i)}
+   case"card":return "Play "+esc(CD[a[1]].name)+(a[2]!=null?", moving to the hex marked "+(i+1):put())+"."+does(W,i);
    case"atk":{const w=E.eff(s,q,a[4]?E.CARDS[a[4]]:E.U[q.k].w[a[1]]),L=E.tgts(s,q,w,q.p,a[2],a[3],m)||[];if(!L.length)return "Attack with "+esc(w.n)+".";const un=L.map(x=>{const o=m.get(x);return o.i!==undefined?{...s.u[o.i],p:x}:{o:1,g:o.g,p:x,h:x}}),z=E.clone(s),b=a[5]&&E.PRE[a[5]](s,q,L.map(x=>{const o=m.get(x);return o.i!==undefined?{u:s.u[o.i],h:x}:o.g?{g:1,h:x}:o.kp?{kp:1,h:x}:{r:s.w[o.w]}}));if(b){z.x.str=(z.x.str||0)+b[0];z.x.acc=(z.x.acc||0)+b[1]}
     const od=L.map((x,j)=>{const o=m.get(x),it=o.i===undefined,t=it?{p:x,hp:o.kp?s.kp:1,sh:0,fr:0}:un[j],d=E.odds(z,z.u[me],w,q.p,t,un),nm=o.kp?"the Command Post":o.g?"the Garrison":it?"the "+NM[s.w[o.w].k]:esc(t.nn);return[nm,pc(d.kill)+(it&&!o.kp?" to destroy it":" to defeat it")+(it&&!o.kp?"":", "+d.avg.toFixed(1)+" damage on average")]});
     const gs=od.filter(x=>x[0]==="the Garrison");if(gs.length>1){od.splice(0,od.length,...od.filter(x=>x[0]!=="the Garrison"),[gs.length+" Garrisons",gs[0][1].replace("destroy it","destroy each one")])}
@@ -199,7 +209,7 @@ function tipP(){if(tip==="wait")return '<div class="prq prtip" role="status"><h3
  if(u.p>=0){E.beside(end,u).forEach(i=>{const z=E.claim(end,u.c,i);if(z.r===1)why.push("ending there captures Objective "+(i+1));else if(z.r===0)why.push("ending there turns Objective "+(i+1)+" neutral");else if(z.r===2)why.push("it keeps a unit on Objective "+(i+1))});
   if(!why.length&&B.obj.length&&u.p!==s0.u[me].p){const f=p=>Math.min(...B.obj.map((o,i)=>end.o[i]===u.c?99:E.dist(o,p))),d0=f(s0.u[me].p<0?u.p:s0.u[me].p),d1=f(u.p);if(d1<d0){const i=B.obj.findIndex((o,i)=>end.o[i]!==u.c&&E.dist(o,u.p)===d1);why.push("it ends closer to Objective "+(i+1))}}
   if(!E.isC(u)&&!B.bs.has(u.p)){const n=foes().filter(i=>E.threat(end,i,me,u.p).a.length).map(i=>esc(end.u[i].nn));why.push(n.length?(n.length>1?list(n)+" could attack it there":n[0]+" could attack it there")+" next turn":"no enemy could attack it there next turn")}}
- const t=why.map(x=>x[0].toUpperCase()+x.slice(1)).join(". ");return '<div class="prq prtip"><h3>Hint</h3>'+(li.length?'<ol>'+li.map(x=>'<li>'+x+'</li>').join("")+'</ol>':'<p>Nothing more is worth doing. End your turn.</p>')+(t?'<p>'+t+'.</p>':"")+'<p class="mute">What the Hard AI would do in your place. It can’t see the AI’s hand, and the odds leave out Response cards.</p><div class="acts"><button class="sec" data-pr="notip">Hide hint</button></div></div>'}
+ const t=why.map(x=>x[0].toUpperCase()+x.slice(1)).join(". "),left=li.length?[]:E.spares(s0).map(x=>esc(x[1]));return '<div class="prq prtip"><h3>Hint</h3>'+(li.length?'<ol>'+li.map(x=>'<li>'+x+'</li>').join("")+'</ol>':'<p>'+(left.length?"The AI would end your turn here. You could still use "+list(left)+", but it doesn’t expect enough from "+(left.length>1?"them":"it")+" right now.":"Nothing more is worth doing. End your turn.")+'</p>')+(W.roll.some(x=>x)?'<p>After the roll, the hint is worked out again for the rest of your turn.</p>':"")+(t?'<p>'+t+'.</p>':"")+'<p class="mute">What the Hard AI would do in your place. It can’t see the AI’s hand, and the odds leave out Response cards.</p><div class="acts"><button class="sec" data-pr="notip">Hide hint</button></div></div>'}
 
 const dieH=(l)=>'<span class="prds">'+l.d.map(v=>'<i class="'+(v>=l.cr?"c":v===1?"m":v+(l.ac||0)>=4?"h":"")+'">'+v+'</i>').join("")+'</span>';
 const line=l=>'<p class="'+(l.hd?"hd ":"")+(l.c===0?"lr":l.c===1?"lb":"")+'">'+(l.hd||l.c<0?"":'<b>'+(l.c===G.me?"You":"AI")+':</b> ')+(l.k?'plays <button class="prlc" data-prc="'+l.k+'" aria-label="See '+esc(CD[l.k].name)+'"><img src="img/'+l.k+'.jpg" alt=""><span>'+esc(CD[l.k].name)+'</span></button>':esc(l.t))+(l.d?dieH(l):"")+'</p>';
