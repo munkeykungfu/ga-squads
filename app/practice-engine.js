@@ -293,6 +293,12 @@ function place(s,r,h){const was=r.p;r.p=h;say(r.c,(was<0?"deploys the ":"reposit
  if(r.k==="EX02-U03A"&&!s.nd[r.c]){const L=B.nb[h].filter(x=>{const q=at(s,x);return q&&q.c!==r.c}),x=pickFoe(s,r.c,L,"Beam Saber Drones: deal 1 damage to which enemy?");if(x!=null)zap(s,x,1,{c:r.c,u:s.u[r.o]})}}
 function rwsHex(s,r,L){const c=r.c,sc=h=>{let v=0;for(const q of s.u)if(q.p>=0){const d=du(q,h);if(r.k==="EX02-U01A")v+=d===1?(q.c===c?1:.9):0;else if(q.c!==c)v+=d===1?2+(q.hp<=1?5:0):d===2?.3:0;else if(d===1)v-=.1}return v};let b=L[0],v=-9;for(const h of L){const x=sc(h);if(x>v){v=x;b=h}}return{h:b,v}}
 
+// Bit Assault, for the AI. Every Remote Weapon System hits at once, so together they can defeat a unit with no more HP and Shields than there are of them: bitAim is the one worth most.
+const bitAim=(s,c,L)=>{const n=L.filter(r=>r.p>=0).length;return s.u.filter(q=>q.c!==c&&q.p>=0&&q.hp+q.sh<=n).sort((a,b)=>U[b.k].vp-U[a.k].vp)[0]};
+// Where one of them goes: next to that unit while it needs more hits, else to a good place that still hits an enemy. A rival's goes far from everyone when it isn't needed
+function bitHex(s,c,r,o,L){const f=bitAim(s,c,L),O=[r.p,...o],by=h=>du(f,h)===1;if(f&&L.filter(x=>x!==r&&x.p>=0&&du(f,x.p)===1&&L.indexOf(x)<L.indexOf(r)).length<f.hp+f.sh){const z=O.filter(by);if(z.length)return r.c===c?rwsHex(s,r,z).h:z[0]}
+ const hit=h=>Math.max(0,...B.nb[h].map(x=>at(s,x)).filter(q=>q&&q.c!==c).map(q=>U[q.k].vp/U[q.k].hp));return r.c===c?best(O,h=>rwsHex(s,r,[h]).v*.5+hit(h)):best(O,h=>Math.min(9,...s.u.filter(q=>q.p>=0).map(q=>dist(q.p,h))))}
+
 // ---------- attacks ----------
 const xOf=(s,u)=>s.act>=0&&s.u[s.act]===u?s.x:{};
 // the weapon as it is right now, after Command abilities and cards
@@ -585,8 +591,8 @@ function card(s,u,a,m){const c=u.c,k=a[1],src={c,u};if(!cardOk(s,u,k))return fal
  case"DX01-T23":s.x.nx=(s.x.nx||0)+2;s.x.nlos=1;break;
  case"DX01-T24":for(const q of live(s,c))if(tr(q,"Zeon")&&q.p>=0){const h=pickFoe(s,c,foesIn(s,c,q.p,2),"Zeonic Devotion: "+q.nn+" deals 1 damage to");if(h!=null)zap(s,h,1,{c,u:q})}break;
  case"DX01-T29":{const h=pickFoe(s,c,pushable(s,u),"Shoulder Bash: Push 2 which enemy?");shove(s,thing(s,h,m.get(h)),u.p,2,false,c,{u});break}
- case"EX02-T01":{const L=s.w.filter(r=>r.p>=0),all=r=>{const m=occ(s);return B.H.map((_,h)=>h).filter(h=>empty(s,h,m))};for(const r of L)if(r.p>=0){const o=all(),h=ask(s,c,{k:"hex",o,skip:1,t:"Bit Assault: move the "+(r.c===c?"":"enemy ")+NM[r.k]+" to"},()=>r.c===c?rwsHex(s,r,o).h:best(o,h=>Math.min(9,...s.u.filter(q=>q.p>=0).map(q=>dist(q.p,h)))));if(h!=null)place(s,r,h)}
-  const Z=[];for(const r of L)if(r.p>=0){const o=B.nb[r.p].filter(x=>{const q=at(s,x);return q&&q.c!==c}),h=pickFoe(s,c,o,"Bit Assault: "+NM[r.k]+" deals 1 damage to");if(h!=null)Z.push(at(s,h))}/* all at once (Q46): one total for each unit */new Set(Z).forEach(q=>hurt(s,q,Z.filter(x=>x===q).length,src));break}
+ case"EX02-T01":{const L=s.w.filter(r=>r.p>=0),all=r=>{const m=occ(s);return B.H.map((_,h)=>h).filter(h=>empty(s,h,m))};for(const r of L)if(r.p>=0){const o=all(),h=ask(s,c,{k:"hex",o,skip:1,t:"Bit Assault: move the "+(r.c===c?"":"enemy ")+NM[r.k]+" to"},()=>bitHex(s,c,r,o,L));if(h!=null&&h!==r.p)place(s,r,h)}
+  const Z=[];for(const r of L)if(r.p>=0){const o=B.nb[r.p].filter(x=>{const q=at(s,x);return q&&q.c!==c}),h=ask(s,c,{k:"hex",o,t:"Bit Assault: "+NM[r.k]+" deals 1 damage to"},()=>{const f=bitAim(s,c,L);return o.find(x=>f&&at(s,x)===f)??byVp(s,o)});if(h!=null)Z.push(at(s,h))}/* all at once (Q46): one total for each unit */new Set(Z).forEach(q=>hurt(s,q,Z.filter(x=>x===q).length,src));break}
  case"EX02-T02":coraxed(s,u).forEach(q=>later(s,c,q,1));break;
  case"EX02-T03":{const r=myRws(s,u);if(r&&r.p>=0){const L=B.nb[r.p].filter(h=>!m.has(h)&&!B.imp.has(h)),h=ask(s,c,{k:"hex",o:L,skip:1,t:"Iśvara Assault: reposition Darilbalde to"},()=>{const f=h=>{const o=clone(s);o.u[s.act].p=h;return posVal(s,u,h)+Math.max(0,...atks(o,o.u[s.act],U[u.k].w).map(x=>x.v-x.w.tl*W0.tl))},b=best(L,f);return b!=null&&f(b)>f(u.p)?b:null});if(h!=null)go(s,u,h,"repositions",1,true)}s.x.dm=(s.x.dm||0)+2;break}
  case"EX02-T04":{const L=s.u.filter(q=>q.c!==c&&q.p>=0&&cnt(q)&&rwsBy(s,q.p,c,"",q)),q=at(s,ask(s,c,{k:"hex",o:L.map(q=>q.p),t:"Dismantle: destroy all Upgrades on"},()=>best(L,q=>upV(q)).p));q.st=q.sp=q.sh=q.sd=0;say(c,"destroys every Upgrade on "+q.nn);break}
@@ -673,14 +679,17 @@ function prims(s,u,from,m){const c=u.c,o=[],ws=U[u.k].w.map((q,i)=>[q,i,null]);f
  o.push({v:W0.en*(u.e?.3:1)-2*W0.tl,a:["nrg"]});return o}
 function around(s,u){const m=occ(s);if(!s.x.blk)m.delete(u.p);if(B.bs.has(u.p))m.set(u.p,{c:u.c,b:1});return m}
 // the same for a Carrier. A place is p*6+d; the Carrier is put there for a moment to see what it could do
-function coreC(s,lite,dash){const u=s.u[s.act],z0=u.p*6+u.d,out=[],mem=new Map,V=z=>{let v=mem.get(z);if(v===undefined){v=carV(s,u,Math.floor(z/6),z%6);mem.set(z,v)}return v},on=(z,f)=>{const p=u.p,d=u.d;u.p=Math.floor(z/6);u.d=z%6;try{return f()}finally{u.p=p;u.d=d}};
+function coreC(s,lite,dash){if(s.x.pr)return spare(s);const u=s.u[s.act],z0=u.p*6+u.d,out=[],mem=new Map,V=z=>{let v=mem.get(z);if(v===undefined){v=carV(s,u,Math.floor(z/6),z%6);mem.set(z,v)}return v},on=(z,f)=>{const p=u.p,d=u.d;u.p=Math.floor(z/6);u.d=z%6;try{return f()}finally{u.p=p;u.d=d}};
  const adv=s.x.adv||u.slow?[]:[...reachC(s,u,advN(u,s)).keys()].sort((a,b)=>V(b)-V(a)),slow=u.slow&&!s.x.adv?[["adv",z0]]:[],bA=adv.length&&V(adv[0])>V(z0)?adv[0]:z0;
  for(const q of prims(s,u,u.p,occ(s)))out.push({v:q.v+V(bA),st:[...slow,q.a,...(bA!==z0?[["adv",bA]]:[])]});
  for(const z of adv.slice(0,lite?6:24)){if(crashAt(s,u,z)){out.push({v:V(z),st:[["adv",z]]});continue}for(const q of on(z,()=>prims(s,u,u.p,occ(s))))out.push({v:V(z)+q.v,st:[["adv",z],q.a]})}
  if(dash)for(const z of[z0,...adv.filter(z=>!crashAt(s,u,z)).slice(0,lite?2:6)])for(const d of on(z,()=>[...reachC(s,u,dashN(u,s)).keys()]))out.push({v:V(d)-2*W0.tl,st:[...(z!==z0?[["adv",z]]:slow),["dash",d]]});
  return out}
+// the Primary Action is done: all that is left is to Advance, or not
+function spare(s){const u=s.u[s.act],C=isC(u);if(u.p<0)return[{v:0,st:[]}];const at0=C?pv(s,u):B.bs.has(u.p)?-5:posVal(s,u,u.p),o=[{v:at0,st:[]}];if(s.x.adv)return o;if(u.slow)return[...o,{v:at0+.4,st:[["adv",C?u.p*6+u.d:u.p]]}];
+ if(C)for(const z of reachC(s,u,advN(u,s)).keys())o.push({v:carV(s,u,Math.floor(z/6),z%6),st:[["adv",z]]});else for(const h of reach(s,u,u.p,advN(u,s),around(s,u)))o.push({v:posVal(s,u,h),st:[["adv",h]]});return o}
 // Advance and a Primary Action, in either order, or a Dash
-function core(s,lite,dash){const u=s.u[s.act],c=u.c;if(isC(u))return coreC(s,lite,dash);const from=u.p,atB=B.bs.has(from),m=around(s,u),out=[],mem=new Map,PV=h=>{let v=mem.get(h);if(v===undefined){v=B.bs.has(h)?-5:posVal(s,u,h);mem.set(h,v)}return v};
+function core(s,lite,dash){if(s.x.pr)return spare(s);const u=s.u[s.act],c=u.c;if(isC(u))return coreC(s,lite,dash);const from=u.p,atB=B.bs.has(from),m=around(s,u),out=[],mem=new Map,PV=h=>{let v=mem.get(h);if(v===undefined){v=B.bs.has(h)?-5:posVal(s,u,h);mem.set(h,v)}return v};
  const adv=s.x.adv||u.slow?[]:reach(s,u,from,advN(u,s),m),slow=u.slow&&!s.x.adv?[["adv",from]]:[],tail=q=>q.an?[q.a,["cmd","an"]]:[q.a];let bA=from;for(const h of adv)if(PV(h)>PV(bA))bA=h;
  if(!s.x.blk)for(const q of prims(s,u,from,m)){out.push({v:q.v+PV(bA),st:[...slow,...tail(q),...(bA!==from?[["adv",bA]]:[])]});if(bA!==from&&!atB)out.push({v:q.v+PV(from),st:tail(q)})}
  const by=adv.map(h=>[PV(h),h]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),ds=lite?by.slice(0,dash?14:10):adv;
@@ -688,10 +697,10 @@ function core(s,lite,dash){const u=s.u[s.act],c=u.c;if(isC(u))return coreC(s,lit
  if(dash){const gap=h=>Math.min(99,...[...B.obj.filter((_,i)=>s.o[i]!==c),...(c===1?s.ev:[]),...s.cr.filter(x=>x>=0)].map(o=>dist(o,h))),far=ds.slice().sort((a,b)=>gap(a)-gap(b)).slice(0,3);
   for(const h of new Set([...(s.x.blk?[]:[from]),...by.slice(0,lite?3:6),...far]))for(const d of reach(s,u,h,dashN(u,s),m))out.push({v:(s.cr.length?posVal(s,u,d,1):PV(d))+(h!==from&&(s.up[h]||s.en[h])?1:0)-2*W0.tl,st:[...(h!==from?[["adv",h]]:slow),["dash",d]]})}
  return out}
-const HEXC=["fc","ex","av"],DICE=["DX01-T03","DX01-T08","PA01-T02","ST01-T10","EX02-T01"],LATER={"DX01-T06":1,"DX01-T31":1,"DX01-T23":1,"EX02-T03":1,"EX01-T04":1,fp:1,cm:1,lra:1,sat:1};
-// abilities and cards the unit could use before its main action
+const HEXC=["fc","ex","av"],DICE=["an","DX01-T03","DX01-T08","PA01-T02","ST01-T10","EX02-T01"],LATER={"DX01-T06":1,"DX01-T31":1,"DX01-T23":1,"EX02-T03":1,"EX01-T04":1,fp:1,cm:1,lra:1,sat:1};
+// abilities and cards the unit could use now
 function preps(s,u,lite){const o=[],c=u.c,near2=h=>reach(s,u,u.p,2,occ(s)).map(h=>[posVal(s,u,h),h]).sort((a,b)=>b[0]-a[0]).slice(0,lite?2:5).map(x=>x[1]);
- if(s.x.blk)return o;for(const C of cmds(u,s))if(!["mt","mp","an"].includes(C.id)&&cmdOk(s,u,C.id)&&!(C.id==="ex"&&u.hp<=6)){if(HEXC.includes(C.id))near2().forEach(h=>o.push(["cmd",C.id,h]));else o.push(["cmd",C.id])}
+ if(s.x.blk)return o;for(const C of cmds(u,s))if(!["mt","mp"].includes(C.id)&&cmdOk(s,u,C.id)&&!(C.id==="ex"&&u.hp<=6)){if(HEXC.includes(C.id))near2().forEach(h=>o.push(["cmd",C.id,h]));else o.push(["cmd",C.id])}
  if(!s.cu[c])for(const k of new Set(s.hand[c]))if(cardOk(s,u,k)){if(k==="ST01-T14")near2().forEach(h=>o.push(["card",k,h]));else o.push(["card",k])}
  return o}
 // every sensible turn for the active unit, best first. Each ability or card is tried on a copy with fresh dice, and kept if the board is better for it
@@ -699,8 +708,12 @@ export function plans(s,lite){const L=LOG,seed=rs;LOG=null;rs=(Math.imul(seed,16
  /* two Bases: plan from each */if(s.x.dep&&B.bs.has(u.p)){const a=[];for(const b of B.base[c]){const z=clone(s);delete z.x.dep;z.u[z.act].p=b;for(const p of plans(z,lite))a.push(b===u.p?p:{v:p.v,st:[["base",b],...p.st]})}LOG=L;rs=seed;return a.sort((x,y)=>y.v-x.v)}
  const out=core(s,lite,true);let top=0,from=null,pre=[],gain0=0;for(const p of out)if(p.v>top||!from){top=p.v;from=p}
  for(let r=0,z0=null;r<(lite?1:3);r++){const base=z0||s,b=base.u[base.act];if(b.p<0)break;let P=preps(base,b,lite);if(!P.length)break;if(!z0)z0=guess(s,c);const j0=judge(z0,c);let win=null;if(lite)P=P.slice(0,4);
-  for(const a of P){const N=DICE.includes(a[1])?3:1;let j=0,z;for(let i=0;i<N;i++){const y=clone(z0);if(!step(y,a)){z=null;break}j+=judge(y,c)-j0;z=y}if(!z||z.u[z.act].p<0)continue;j=j/N+gain0;if(j-gain0<-3.5)continue;let bv=-99;for(const x of core(z,lite||r>0,!!LATER[a[1]])){const v=x.v+j;if(v>bv)bv=v;out.push({v,st:[...pre,a,...x.st]})}if(bv>top){top=bv;win={a,z,j}}}
+  for(const a of P){const N=DICE.includes(a[1])?s.x.pr?8:3:1;let j=0,z;for(let i=0;i<N;i++){const y=clone(z0);if(!step(y,a)){z=null;break}j+=judge(y,c)-j0;z=y}if(!z||z.u[z.act].p<0)continue;j=j/N+gain0;if(j-gain0<-3.5)continue;let bv=-99;for(const x of core(z,lite||r>0,!!LATER[a[1]])){const v=x.v+j;if(v>bv)bv=v;out.push({v,st:[...pre,a,...x.st]})}if(bv>top){top=bv;win={a,z,j}}}
   if(!win)break;pre=[...pre,win.a];z0=win.z;gain0=win.j}
+ /* some only work from where the unit goes: Advance first, then use them */
+ if(!lite&&!s.x.adv&&!u.slow&&!isC(u)){const H=[];for(const p of out.slice().sort((a,b)=>b.v-a.v)){const a=p.st[0];if(a&&a[0]==="adv"&&!H.includes(a[1])){H.push(a[1]);if(H.length>=(s.x.pr?6:3))break}}
+  for(const h of H){const z1=guess(s,c);if(!step(z1,["adv",h])||z1.u[z1.act].p<0)continue;const b1=z1.u[z1.act],j1=judge(z1,c),lost=posVal(s,u,h)-posVal(z1,b1,h);
+   for(const a of preps(z1,b1,true)){const N=DICE.includes(a[1])?s.x.pr?8:3:1;let j=0,z;for(let i=0;i<N;i++){const y=clone(z1);if(!step(y,a)){z=null;break}j+=judge(y,c)-j1;z=y}if(!z||z.u[z.act].p<0)continue;j/=N;if(j<-3.5)continue;for(const x of core(z,true,!!LATER[a[1]]))out.push({v:x.v+j+lost,st:[["adv",h],a,...x.st]})}}}
  LOG=L;rs=seed;return out.sort((a,b)=>b.v-a.v)}
 export const bad={n:0,ok:0};
 // carry out one part of an AI turn. If its Advance is no longer possible (the attack changed the board) it picks the best one left
@@ -715,8 +728,16 @@ export function search(s,K,N,D,ms){const c=s.u[s.act].c,L=LOG,t0=Date.now(),seen
  for(const p of plans(s,false)){const k=JSON.stringify(p.st);if(!seen.has(k)){seen.add(k);cand.push(p)}if(cand.length>=K)break}
  const sc=cand.map(()=>0);let n=0;for(;n<N&&!(n>1&&ms&&Date.now()-t0>ms);n++){const base=guess(s,c);cand.forEach((p,i)=>{const g=clone(base);exec(g,p.st);for(let d=0;d<D;d++){const j=next(g);if(j<0)break;begin(g,j);exec(g,plans(g,true)[0].st)}if(g.over)sc[i]+=g.vp[c]-g.vp[1-c]+(winner(g)===c?15:-15);else sc[i]+=judge(g,c)})}
  LOG=L;let b=0;const val=i=>sc[i]/n+cand[i].v*.15;sc.forEach((_,i)=>{if(val(i)>val(b))b=i});return cand[b].st}
+// once the main action is done the dice are known, so everybody plans the rest of the turn again from there. Each ability or card has to be worth a little more than leaving it
+export function rest(s){let b=null,v=-1e9;for(const p of plans(s)){const x=p.v-.1*p.st.filter(a=>a[0]!=="adv").length;if(x>v){v=x;b=p}}return b?b.st:[]}
+// does a step end with something nobody could know beforehand? Then what comes after it is planned again
+export const unsure=(s,a)=>a[0]==="atk"||a[0]==="cmd"&&a[1]==="an"||a[0]==="card"&&DICE.includes(a[1]);
+// the cards and Command abilities the active unit could still use: [card key or null, ability name]
+export function spares(s){const u=s.u[s.act];return[...cmds(u,s).filter(C=>cmdOk(s,u,C.id)).map(C=>[null,C.n]),...(s.cu[u.c]?[]:[...new Set(s.hand[u.c])].filter(k=>cardOk(s,u,k)).map(k=>[k,CD[k].name]))]}
+// one whole AI turn. f(state) is called after every step
+export function turn(s,lv,f){let st=think(s,lv);while(st.length&&s.u[s.act].p>=0){const a=st.shift(),pr=s.x.pr;act(s,a);if(f)f(s);if(lv!=="easy"&&s.x.pr&&(!pr||unsure(s,a))&&s.u[s.act].p>=0)st=rest(s)}finish(s)}
 // Easy: any reasonable turn. Normal: the best-looking turn. Hard: tries its six best turns against 12 possible futures
-export function think(s,lv,ms){if(lv==="hint")return hint(s,ms);if(lv==="hard")return search(s,6,12,6,ms);const p=plans(s,lv==="easy");if(lv!=="easy")return p[0].st;const k=p.filter(x=>x.v>p[0].v-3).slice(0,25);return k[Math.floor(rnd()*k.length)].st}
+export function think(s,lv,ms){if(lv==="hint")return hint(s,ms);if(s.x.pr&&lv!=="easy")return rest(s);if(lv==="hard")return search(s,6,12,6,ms);const p=plans(s,lv==="easy");if(lv!=="easy")return p[0].st;const k=p.filter(x=>x.v>p[0].v-3).slice(0,25);return k[Math.floor(rnd()*k.length)].st}
 
 // ---------- help for the person playing ----------
 // Where enemy unit i could attack on its next turn: an Advance, then an attack. g: the unit that is deciding where to stop (its index, or -1).
@@ -739,19 +760,18 @@ export function threat(s0,i,g,only){const s=clone(s0),e=s.u[i],a=[],b=[];if(e.ou
  B.H.forEach((_,h)=>{if((only!==undefined&&h!==only)||own.includes(h))return;const o=m.get(h);if(o){if(o.c!==me||o.b)return;if(q)m.set(gp,{c:me,i:g})}else{if(B.imp.has(h))return;m.set(h,{c:me,i:id})}
   if(hits(o?O1:near1(h)?go1():F1,W,h))a.push(h);else if((mv||far)&&hits(o?O2:F2.filter(x=>x!==h),ws2,h))b.push(h);
   if(!o)m.delete(h);else if(q)m.delete(gp)});return{a,b}}
-// the rest of this turn as the Hard AI would play it. It can't see the rival's hand
-export function hint(s,ms){const u=s.u[s.act];if(!s.x.pr)return search(s,6,12,6,ms);const o=[];if(cmdOk(s,u,"an"))o.push(["cmd","an"]);if(s.x.adv||u.slow)return o;
- if(isC(u)){let b=null,v=pv(s,u);for(const z of reachC(s,u,advN(u,s)).keys()){const x=carV(s,u,Math.floor(z/6),z%6);if(x>v){v=x;b=z}}if(b!=null)o.push(["adv",b]);return o}
- const r=reach(s,u,u.p,advN(u,s),occ(s)),h=!r.length?null:B.bs.has(u.p)?bestOf(s,u,r):bestHex(s,u,r);if(h!=null)o.push(["adv",h]);return o}
-// the board before each part of a turn, and after the last. Attacks are left out, because nobody knows how they will go
-export function walk(s0,st){const L=LOG,seed=rs;LOG=null;let s=clone(s0);const o=[];try{for(const a of st){o.push(s);s=clone(s);if(a[0]!=="atk"&&s.u[s.act].p>=0)step(s,a)}}finally{LOG=L;rs=seed}o.push(s);return o}
+// the rest of this turn as the Hard AI would play it, before or after the main action. It can't see the rival's hand
+export function hint(s,ms){return s.x.pr?rest(s):search(s,6,12,6,ms)}
+// the board before each part of a turn, and after the last. Attacks are left out, because nobody knows how they will go. The rival's hand is taken away, so nothing here can give it away.
+// o.roll[i]: step i needs a roll, so what it did here is only one way it could go
+export function walk(s0,st){const L=LOG,seed=rs;let s=clone(s0);s.hand[1-s.u[s.act].c]=[];const o=[];o.roll=[];try{for(const a of st){let d=a[0]==="atk";LOG=l=>{if(l.d)d=true};o.push(s);s=clone(s);if(a[0]!=="atk"&&s.u[s.act].p>=0)step(s,a);o.roll.push(d)}}finally{LOG=L;rs=seed}o.push(s);return o}
 
 // ---------- the squad tester: one whole game between two AIs ----------
 // sq, dk: units and cards of Red and Blue. Returns the winner, the VP, where they came from, and what each unit did and which cards were played.
 // src: ob Objectives and scenario scoring at the end of a Phase or by a pulse, kill, gar Garrisons, res Rescues, oth Remote Weapon Systems destroyed. un: per unit [VP scored in its own turns, times defeated]
 export function sim(sq,dk,seed,lv){const L0=LOG,S0=rs;setSeed(seed);const s=start(sq,dk),src=[0,1].map(()=>({ob:0,kill:0,gar:0,res:0,oth:0})),un=sq.map(l=>l.map(()=>[0,0])),cards=[[],[]],n0=sq[0].length,own=i=>i<0||i>=n0+sq[1].length?null:un[i<n0?0:1][i<n0?i:i-n0];
  LOG=l=>{if(l.k)cards[l.c].push(l.k);const m=/^(.*) \(\+(\d+) VP\)$/.exec(l.t);if(!m||l.c<0)return;const v=+m[2],x=m[1],k=/^defeats |^wins the Newtype/.test(x)?"kill":/Garrison/.test(x)&&!/Rescue/.test(x)?"gar":/^Rescue/.test(x)?"res":/Command Post$|^(scores|holds|collects|controls)/.test(x)?"ob":"oth";src[l.c][k]+=v;const o=s.act>=0&&s.u[s.act].c===l.c?own(s.act):null;if(o)o[0]+=v};
- try{let i,dn=0;while((i=next(s))>=0&&dn++<600){begin(s,i);const was=s.u.map(u=>u.p>=0);exec(s,think(s,lv));s.u.forEach((u,j)=>{if(was[j]&&u.p<0&&own(j))own(j)[1]++})}}finally{LOG=L0;rs=S0}
+ try{let i,dn=0;while((i=next(s))>=0&&dn++<600){begin(s,i);const was=s.u.map(u=>u.p>=0);turn(s,lv);s.u.forEach((u,j)=>{if(was[j]&&u.p<0&&own(j))own(j)[1]++})}}finally{LOG=L0;rs=S0}
  return{w:winner(s),vp:s.vp.slice(),src,un,cards}}
 
 // ---------- worker: the page sends the position, this sends back the turn ----------
