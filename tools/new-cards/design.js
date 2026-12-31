@@ -78,9 +78,10 @@ var T0=(F)=>{const w=cel('#f4f6f8','#aeb8c3'),c=cel(F.l,F.m),d=cel('#566273','#3
  const shield=x(P1('M0-100L82-70V10Q78 70 0 106Q-78 70-82 10V-70z'))+x(P1('M0-62L46-44V6Q42 44 0 66Q-42 44-46 6V-44z'),'c');
  const bolt=f=>x(P1('M22-104L-58 14H-8L-24 104L60-22H8z'),f||'c'),up=x(P1('M0-70L62-4H28V64H-28V-4H-62z'),'c');
  const mine=x(P1('M-9-62h18v124h-18zM-62-9h124v18h-124zM-50-37l13-13 87 87-13 13zM37-50l13 13-87 87-13-13z'),'d')+x('<circle r="44"/>')+x('<circle r="17"/>','c');
- const dart=x(P1('M-60-22L70 0L-60 22L-40 0z'))+x(P1('M-74-10h26v20h-26z'),'c');
+ // the engine sits behind the head and fills its notch
+ const dart=x(P1('M-78-14h40v28h-40z'),'c')+x(P1('M-60-24L68-3Q73 0 68 3L-60 24L-46 0z'));
  const pod=x(P1('M-62-58h124l18 20v76l-18 20h-124l-18-20v-76z'))+x(P1('M-58-22h116v44h-116z'),'c')+x(P1('M-40-74h80v16h-80z'),'d');
- const rocks=(L)=>{const R=rnd(41);return L.map(([X,Y,r])=>rock(X+4,Y+5,r,'#0a0d14',rnd(r))+rock(X,Y,r,'#7c8794',rnd(r),'#b9c2cc')).join('')};
+ const rocks=(L)=>{const R=rnd(41);return L.map(([X,Y,r])=>rock(X+4,Y+5,r,'#0a0d14',rnd(r))+rock(X,Y,r,'#7c8794',rnd(r),'#b9c2cc')+rock(X,Y,r,'none" stroke="#11151d" stroke-width="5" stroke-linejoin="round',rnd(r))).join('')};
  return {defs,x,at,P1,hx,boom,shield,bolt,up,mine,dart,pod,rocks}};
 var PIC={
 gun:(t,F,a)=>t.boom(84,-26,54)+gun(a,-14,8,224,-16),
@@ -104,7 +105,7 @@ colony:t=>[[-1,'w'],[1,'w']].map(([q])=>t.x(t.P1(`M44 ${q*40}L-104 ${q*104}-122 
 charge:t=>t.x(t.P1('M-34-118H34V-84H22V-100H-22V-84H-34z'),'d')+t.x(t.P1('M-58-84H58V96H-58z'))+t.x(t.P1('M-70-90H70V-62H-70zM-70 78H70V106H-70z'),'d')+t.x(t.P1('M-58-44H58V60H-58z'),'c')+t.x('<circle cy="8" r="42"/>')+[0,120,240].map(r=>t.at(0,8,1,`<path d="M-15-34A37 37 0 0 1 15-34L5-10H-5z" fill="#16202e"/>`,r)).join('')+t.at(0,8,1,'<circle r="7" fill="#16202e"/>'),
 seamine:t=>[0,60,120,180,240,300].map(r=>t.at(0,0,1,t.x(t.P1('M-13-112H13V-60H-13z'),'d')+t.x(t.P1('M-20-122H20V-104H-20z'),'c'),r)).join('')+t.x('<circle r="76"/>')+t.x(t.P1('M-75-15H75V15H-75z'),'d')+t.x('<circle r="32"/>','c')+t.x('<circle r="13"/>'),
 stave:t=>{const s=t.x(t.P1('M-8-116L22-92 28 34 12 112-12 112-28 34-26-70z'))+t.x(t.P1('M-10-66L11-58 14 24 0 44-14 24z'),'c')+t.x(t.P1('M-20 66H20L12 96H-12z'),'d');return t.at(-78,8,.92,s)+t.at(78,8,.92,s)+t.at(0,-4,1.04,s)},
-corax:t=>[1,-1].map(q=>t.x(t.P1(`M${q*14}-34L${q*62}-70 ${q*126}-52 ${q*96}-34 ${q*118} 6 ${q*78}-4 ${q*82} 40 ${q*42} 22 ${q*16} 34z`),'c')).join('')+t.x(t.P1('M-20 20L-34 92-10 74 0 108 10 74 34 92 20 20z'),'d')+t.x(t.P1('M0-122L20-66 28-20 18 40H-18L-28-20-20-66z'))+t.x(t.P1('M-14-52L0-62 14-52 10-24H-10z'),'d'),
+corax:t=>[1,-1].map(q=>t.x(t.P1(`M${q*14}-34L${q*62}-72 ${q*122}-58V-30L${q*100}-16 ${q*104} 16 ${q*74} 4 ${q*70} 42 ${q*40} 24 ${q*16} 34z`),'c')).join('')+t.x(t.P1('M-20 20L-36 90-15 76-7 104H7L15 76 36 90 20 20z'),'d')+t.x(t.P1('M-5-120H5L20-66 28-20 18 40H-18L-28-20-20-66z'))+t.x(t.P1('M-14-52L0-62 14-52 10-24H-10z'),'d'),
 isvara:t=>gun('Beam Saber',0,-58,226,0)+t.x(t.P1('M-24-52H24V-10H-24z'),'d')+[1,-1].map(q=>t.x(t.P1(`M${q*22}-6L${q*92}-18 ${q*112} 20 ${q*74} 74 ${q*66} 34 ${q*24} 36z`),'c')).join('')+t.x(t.P1('M-40-20H40L48 30 22 88H-22L-48 30z'))+t.x('<circle cy="22" r="19"/>','c')+t.x(t.P1('M-14 84H14L8 116H-8z'),'d'),
 chain:t=>{const l=(x,y,r)=>t.at(x,y,1,t.x('<path fill-rule="evenodd" d="M-26-9Q-26-18-17-18H17Q26-18 26-9V9Q26 18 17 18H-17Q-26 18-26 9zM-14-6V6H14V-6z"/>'),r);return l(-10,-18,48)+l(16,-52,56)+t.x('<circle cx="-40" cy="44" r="60"/>','d')+t.x('<circle cx="-58" cy="24" r="13"/>')+t.at(56,-78,1,t.x('<path fill-rule="evenodd" d="M-40 0a40 40 0 1 0 80 0a40 40 0 1 0-80 0zM-20 0a20 20 0 1 1 40 0a20 20 0 1 1-40 0z"/>','c'))},
 hull:t=>t.at(0,-24,1,t.x(t.hx(0,0,84))+t.x(t.P1('M8-73L-12-30 14-14-16 22 6 34-4 73 34 24 10 14 36-20 12-34 26-73z'),'d'))+[74,104].map(y=>t.x(t.P1(`M-52 ${y-10}L0 ${y+10} 52 ${y-10}V${y+6}L0 ${y+26}-52 ${y+6}z`),'c')).join(''),
@@ -161,7 +162,7 @@ var ART4={'DX01-A01':'charge','DX01-U10A':'seamine','EX02-U01A':'stave','EX02-U0
 'ST01-T01':['gun','Beam Rifle'],'ST01-T02':'over','ST01-T03':'rex','ST01-T04':'crack','ST01-T05':'spanners','ST01-T06':'star','ST01-T07':'jet','ST01-T08':'crack2','ST01-T09':'shieldquick','ST01-T10':['cross','Heat Hawk'],'ST01-T11':['blade','Beam Sword'],'ST01-T12':['gun','110mm Rifle'],'ST01-T13':'shieldarrows','ST01-T14':'step','ST01-T15':'up','ST01-T16':'fistboom','ST01-T17':'upx','ST01-T18':['gun2','Beam Rifle']};
 // where the parts of a card's picture join the runner: one entry a part, in the order they are drawn. Letters = one join
 // from each of those sides (t b l r); a number = that many joins, wherever they fit best. link: two parts joined to each other by a short piece of runner
-var two=n=>Array(n).fill(2),JOIN={'EX02-U01A':['tb','tb','tb'],'DX01-T32':['lr','lb','rb'],'DX01-T06':['tb','tb','tb'],'DX01-T12':two(3),'DX01-T04':two(2),'DX01-T23':two(3),'DX01-T26':['tl','bl','rb'],'DX01-T33':['lr','lb','rb'],
+var two=n=>Array(n).fill(2),JOIN={'EX02-U02A':['tblr'],'EX02-U01A':['tb','tb','tb'],'DX01-T32':['lr','lb','rb'],'DX01-T06':['tb','tb','tb'],'DX01-T12':two(3),'DX01-T04':two(2),'DX01-T23':two(3),'DX01-T26':['tl','bl','rb'],'DX01-T33':['lr','lb','rb'],
 'EX02-T01':['lt','lr','lb'],'EX02-T08':['tb','tb','tb'],'EX02-T07':two(3),'EX02-T09':two(2),'EX01-T07':['lb','tb','rb'],'PA01-T01':two(2),'PA01-T04':two(2),'ST01-T05':two(2),'ST01-T13':['tb','lb','rb'],
 'ST01-T04':{parts:two(2),link:[0,1]},'ST01-T08':{parts:two(2),link:[0,1]}};
 var fit=(n,w,max,min)=>Math.max(min,Math.min(max,w/(n.length*.43)));
@@ -232,7 +233,7 @@ var TACTIC=require('./tactic.js');
 var kitArt=(k,F,run)=>{KIT=1;const s=pic(k,F,{'#0a0d14':'#0a0d14','#000001':F.ink,'#000002':F.ink,'#000003':run,'#11151d':'#16202e','#f4f6f8':'#eef1f4','#aeb8c3':'#d3dae1'});KIT=0;
  return s.replace(/<g [^>]*fill="#0a0d14"[^>]*>[\s\S]*?<\/g>/g,'').replace(/<(path|polygon) [^>]*fill="#0a0d14"[^>]*\/>/g,'')};
 var tacDraw=(k,F,o)=>{const c=CD[k],type=KIND[c.type]?KIND[c.type][1].toLowerCase():'attack',tone=off(c),us=c.of?[c.of]:c.sig?Object.keys(CD).filter(x=>/-U/.test(x)&&(CD[x].sig===c.sig||(CD[x].tr||[]).includes(c.sig))):[],u=us.find(x=>!/head/i.test(CD[x].name))||us[0];
- return TACTIC(k,{type,tone,art:kitArt(k,TOKC[k]?{...F,ink:TOKC[k]}:F,TACTIC.RUN[type]),join:JOIN[k],unit:u&&SPRUE.head(u,0,0,300,300),
+ return TACTIC(k,{type,tone,art:kitArt(k,TOKC[k]?{...F,ink:TOKC[k]}:F,TACTIC.RUN[type]),join:JOIN[k],headtb:u==='EX02-U02',unit:u&&SPRUE.head(u,0,0,300,300),
   icon:(x,y,w,h)=>{const g=(X,Y,z)=>`<g transform="translate(${X} ${Y}) scale(${z/24})" fill="none" stroke="${tone[1]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:${tone[1]}">${P[KIND[c.type][0]].replace(/class="f"/g,`fill="${tone[1]}" stroke="none"`)}</g>`;return o.small?g(x+w/2-35,y+h/2-35,70):g(x+20,y+h/2-18,38)+`<text x="${x+68}" y="${y+h/2+15}" font-family="Barlow Condensed" font-weight="700" font-size="40" fill="${tone[1]}">${KIND[c.type][1]}</text>`},...o})};
 var T7=(T,id)=>k=>{const c=CD[k],w=(c.w||[])[0],F=COL(k),ah=w?214:252,bg=T.tp(k),q=.62,vh=(ah-52-31)/q,pw=plw(k,'',42);
  return wrap(T,id,500,700,`<rect x="20" y="18" width="460" height="${ah-57}" rx="10" fill="${T.pan}" stroke="${T.ln}" stroke-width="1.6"/><g transform="translate(33 31) scale(${q})">${tacDraw(k,F,{small:0,x0:0,y0:0,x1:434/q,y1:vh,plate:{x:-7,y:vh-2,w:pw,h:60,z:42,n:k,m:''}})}</g>`+decal(33+(pw-7)*q+8,ah-38.5,467-(33+(pw-7)*q+8)+5,26.5,'#ffffff',F.ink),`

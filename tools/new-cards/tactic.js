@@ -3,7 +3,7 @@
 const {kit}=require('./runner.js'),{lines,reach,ext,parts}=require('./outline.js');
 // runner colours, and sets of spare parts from PART in runner.js
 const RUN={command:'#a3add8',response:'#e6bb8a',attack:'#dc9a9a',token:'#b7c0ca'},SETS=['cap joint vern fist plate','block ball toe cap vent','bracket plate cap joint vern','fist vent joint toe cap','vern cap block ball bracket'];
-// g: {small: 1 for the small picture, type, tone: [colour, ink], art: the picture round 0,0, unit: the unit's head or null, join: from JOIN in design.js,
+// g: {small: 1 for the small picture, type, tone: [colour, ink], art: the picture round 0,0, unit: the unit's head or null, headtb: 1 to join the head at top and bottom only (its horns are in the way at the side), join: from JOIN in design.js,
 //     icon(x,y,w,h): what goes on the type panel, x0,y0,x1,y1: frame, plate}
 module.exports=(k,g)=>{g.bad=m=>{if(process.env.TRY)console.log(k,small?'small':'',m);else throw Error(k+(small?' small: ':': ')+m)};const h=[...k].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),L={run:RUN[g.type],bits:SETS[h%5]},{x0,y0,x1,y1,small,unit}=g,K=kit(L,g),{bar,cells,gate,bit,strip,R,f}=K;let main='';K.frame();
  // a drawing in the middle of a cell, as large as it can be
@@ -48,6 +48,6 @@ module.exports=(k,g)=>{g.bad=m=>{if(process.env.TRY)console.log(k,small?'small':
   if(unit){const l=h%2,a=l?x0:x1-150,c=a+150;bar(`M${l?c:a} ${B}V${y1}`,11);head(a,B,c,y1,l?'tr':'tl');strip(l?c:x0,B,l?x1:a,y1,3)}else strip(x0,B,x1,y1,4)}
  if(!small){const N=96,right=unit?h%2:h%3,c=right?x1-(unit?170:N):x1;bar(`M${tx} ${ty}V${y1}`,11);
   if(unit&&!right)head(x0,ty,tx,y1,'lb');else strip(x0,ty,tx,y1,right?3:4);
-  if(right){bar(`M${c} ${y0}V${y1}`,11);if(unit)head(c,y0,x1,y1,'tr');else col(c,y0,x1,y1,2)}pic(tx,y0,c,y1)}
+  if(right){bar(`M${c} ${y0}V${y1}`,11);if(unit)head(c,y0,x1,y1,g.headtb?'tb':'tr');else col(c,y0,x1,y1,2)}pic(tx,y0,c,y1)}
  const {plate,o}=K.draw();return plate+top+o+main};
 module.exports.RUN=RUN;
