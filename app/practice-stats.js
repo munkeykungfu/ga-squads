@@ -3,31 +3,20 @@
 // Uses esc, R, tab, psv, SCN and CD from the other scripts.
 import{NM}from"./practice-engine.js";
 import{games,lab,SRC}from"./practice-store.js";
-const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',MIN=10,FEW=5,LV=[["","All"],["easy","Easy"],["normal","Normal"],["hard","Hard"]],TABS=[["o","Overview"],["u","Units"],["s","Squads"],["t","Tactics"],["w","Weapons"],["h","How you win"]],WHEN=[["","Any time"],["7","Last 7 days"],["30","Last 30 days"],["90","Last 90 days"]];
+const MIN=10,FEW=5,LV=[["","All"],["easy","Easy"],["normal","Normal"],["hard","Hard"]],TABS=[["o","Overview"],["u","Units"],["s","Squads"],["t","Tactics"],["w","Weapons"],["h","How you win"]],WHEN=[["","Any time"],["7","Last 7 days"],["30","Last 30 days"],["90","Last 90 days"]];
 const SN={ob:"Objectives and scenario",kill:"Units defeated",gar:"Garrisons destroyed",res:"Rescues",oth:"Remote weapons destroyed"};
 const SORT={u:[["wr","Win rate"],["n","Games"],["vp","VP a game"],["dmg","Damage a game"],["ko","Enemies defeated"],["df","Times lost"]],s:[["wr","Win rate"],["n","Games"]],t:[["wr","Win rate"],["n","Games played in"]],w:[["per","Damage an attack"],["at","Attacks"],["ko","Defeats"]]};
-let view="o",f={lv:"",mk:"",when:"",sz:""},sort={u:"wr",s:"wr",t:"wr",w:"per"},all={},few={},pick="",tf={sz:"",op:""};
+let view="o",f={lv:"",mk:"",when:"",sz:""},pick="",tf={sz:"",op:""};
 const wide=matchMedia("(min-width:800px)");wide.addEventListener("change",()=>{if(tab==="stats"&&psv==="ai")R()});
 
 // ---------- small pieces ----------
-const sum=(a,g)=>a.reduce((x,y)=>x+g(y),0),pc=(w,n)=>(n?Math.round(w/n*100):0)+"%",f1=v=>(Math.round(v*10)/10).toFixed(1),s1=n=>n===1?"":"s",won=L=>sum(L,g=>g.w),mid=a=>{a=a.slice().sort((x,y)=>x-y);const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
-const range=(w,n)=>{const z=1.96,p=w/n,d=1+z*z/n,m=(p+z*z/2/n)/d,h=z*Math.sqrt(p*(1-p)/n+z*z/4/n/n)/d;return[Math.max(0,m-h),Math.min(1,m+h)]};
-const bar=(w,n)=>{const[a,b]=range(w,n);return '<span class="fsb" aria-hidden="true"><i style="width:'+w/n*100+'%"></i><b style="left:'+a*100+'%;width:'+(b-a)*100+'%"></b><u></u></span>'},mbar=(v,m,c)=>'<span class="fsb '+(c||"")+'" aria-hidden="true"><i style="width:'+(m?v/m*100:0)+'%"></i></span>';
-const seg=(L,on,a,l,c)=>'<div class="'+(c||"segc")+'" role="group" aria-label="'+l+'">'+L.map(([v,t])=>'<button type="button" data-ps="'+a+'" data-v="'+v+'" aria-pressed="'+(v===on)+'">'+t+'</button>').join("")+'</div>';
-const sel=(t,k,L,on)=>'<label>'+t+'<select data-psf="'+k+'">'+L.map(([v,n])=>'<option value="'+esc(v)+'"'+(v===on?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select></label>';
-const tile=(v,l)=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>',card=(t,h,i)=>h?'<section class="card">'+(t?'<h3'+(i?' class="muh"><i class="'+i[0]+'" aria-hidden="true">'+i[1]+'</i>':">")+t+'</h3>':"")+h+'</section>':"";
+// bars, rows, lists and the Sort by state are shared with v Players (stats-kit.js)
+const{sum,pc,f1,s1,mid,range,bar,mbar,seg,sel,tile,card,row,wrow,line,KEYT,CHEV,best,by,rows,listCard,find,and,sort,few}=SK,won=L=>sum(L,g=>g.w),tot=L=>({n:L.length,w:won(L)});
+Object.assign(SK.opts,SORT);Object.assign(sort,{u:"wr",s:"wr",t:"wr",w:"per"});
 const nm=k=>NM[k]||(CD[k]?CD[k].name:k),img=(k,c)=>'<img class="axp '+(c||"")+'" src="img/'+k+'.jpg" alt="" loading="lazy" decoding="async">',pic=(k,c)=>'<button type="button" class="axo" data-a="cvo" data-k="'+k+'" data-l="'+k+'" aria-label="Open '+esc(nm(k))+'">'+img(k,c)+'</button>',trio=u=>'<span class="axt" aria-hidden="true">'+u.slice(0,3).map(k=>img(k)).join("")+'</span>';
 const scn=k=>SCN.find(z=>z.k===k),mapN=k=>scn(k)?scn(k).n.replace("Operation ",""):k,mapP=k=>scn(k)?'<img class="axp" src="'+scnMap(scn(k))+'" alt="" loading="lazy" decoding="async">':"";
-const row=(p,t,sub,mid,v,vs,c)=>'<div class="axr '+(c||"")+'">'+p+'<div class="axm"><b>'+t+'</b><span>'+sub+'</span>'+mid+'</div><div class="axv"><b>'+v+'</b><span>'+vs+'</span></div></div>',wrow=(p,t,sub,o,c)=>row(p,t,sub,bar(o.w,o.n),pc(o.w,o.n),o.w+" of "+o.n,c);
-const line=(t,o)=>o.n?'<div class="axl"><span>'+t+'</span><b>'+pc(o.w,o.n)+'</b><small>'+o.w+' of '+o.n+'</small>'+bar(o.w,o.n)+'</div>':"",tot=L=>({n:L.length,w:won(L)});
-const KEYT='<p class="mute axk">The shaded part is the likely range. The line is 50%.</p>';
 // games grouped by one or more keys each
 const grp=(L,key)=>{const m=new Map;for(const g of L)for(const k of new Set([].concat(key(g)))){let o=m.get(k);if(!o)m.set(k,o={k,n:0,w:0,G:[]});o.n++;o.w+=g.w;o.G.push(g)}return[...m.values()]};
-const best=(a,b)=>b.w/b.n-a.w/a.n||b.n-a.n||String(a.k).localeCompare(b.k),by=k=>k==="wr"?best:(a,b)=>b[k]-a[k]||b.n-a.n||String(a.k).localeCompare(b.k);
-// the first few rows with a button for the rest, then the ones with too few games
-function rows(id,L,draw,ok,what){const A=L.filter(ok),B=L.filter(o=>!ok(o)),n=all[id]?A.length:12;
- return(A.length?A.slice(0,n).map(draw).join("")+(A.length>n?'<div class="acts"><button type="button" class="sec axw" data-ps="all" data-v="'+id+'">Show all '+A.length+'</button></div>':""):'<p class="empty">Nothing has '+what+' yet.</p>')+(B.length?'<details class="more axf" data-psd="'+id+'"'+(few[id]??!A.length?" open":"")+'><summary>'+CHEV+'Fewer than '+what+' ('+B.length+')</summary>'+B.sort((a,b)=>(b.n||b.at)-(a.n||a.at)).map(draw).join("")+'</details>':"")}
-const listCard=(id,t,h,k)=>'<section class="card"><div class="axh"><h3>'+t+'</h3>'+sel("Sort by","sort-"+id,SORT[id],sort[id])+'</div>'+h+(k||"")+'</section>';
 
 // ---------- the numbers ----------
 function units(G){return grp(G,g=>g.u).map(o=>{const at=i=>sum(o.G,g=>{const I=g.u.map((k,j)=>k===o.k?j:-1).filter(j=>j>=0);return sum(I,j=>g.un[j][i])/I.length})/o.n;return{...o,vp:at(0),df:at(1),ko:at(2),dmg:at(3)}})}
@@ -65,7 +54,6 @@ function howP(G){const W=G.filter(g=>g.w),L=G.filter(g=>!g.w),q=f=>tot(G.filter(
  return card("VP a game, by where it came from",pairs(W,L))+card("What the score says early",line("Ahead after Phase 1",q(g=>g.ph[0][0]>g.ph[0][1]))+line("Level after Phase 1",q(g=>g.ph[0][0]===g.ph[0][1]))+line("Behind after Phase 1",q(g=>g.ph[0][0]<g.ph[0][1])))+card("Who went first",line("You went first",q(g=>g.f))+line("The AI went first",q(g=>!g.f)))+card("By scenario",grp(G,g=>g.mk).sort(best).map(o=>line(esc(mapN(o.k)),o)).join(""))+KEYT}
 
 // ---------- the Overview: the same numbers as sentences ----------
-const find=(p,b,t)=>'<div class="axd">'+p+'<p><b>'+b+'</b><span>'+t+'</span></p></div>',and=a=>a.join(", ").replace(/, ([^,]*)$/," and $1");
 function over(G){const D=LV.slice(1).map(([k,t])=>({t,...tot(G.filter(g=>g.lv===k))})).filter(o=>o.n),R0=D.map(o=>({...o,r:range(o.w,o.n)})),B=t=>"<b>"+t+"</b>",up=R0.filter(o=>o.r[0]>.5).map(o=>B(o.t)),dn=R0.filter(o=>o.r[1]<.5).map(o=>B(o.t)),ev=R0.filter(o=>o.r[0]<=.5&&o.r[1]>=.5).map(o=>B(o.t));
  const say=[up.length?"You usually beat "+and(up)+".":"",dn.length?and(dn)+" usually beat"+(dn.length>1?"":"s")+" you.":"",ev.length?and(ev)+(ev.length>1?" are":" is")+" too close to call so far.":""].filter(Boolean).join(" ");
  const W=G.filter(g=>g.w),L=G.filter(g=>!g.w),U=units(G).filter(u=>u.n>=FEW),wp=weapons(G).filter(w=>w.at>=MIN).sort(by("per"))[0],M=grp(G,g=>g.mk).filter(o=>o.n>=FEW).sort(best),O=grp(G,g=>g.op).filter(o=>o.n>=FEW).sort(best),bU=U.slice().sort(by("vp"))[0],lU=U.slice().sort(by("df"))[0],mB=M[0],mW=M[M.length-1],oW=O[O.length-1],two=M.length>1&&mB.w/mB.n>mW.w/mW.n;
@@ -103,10 +91,9 @@ function oneP(o){const mine=games().filter(g=>g.sq===o.name&&g.lv==="normal"),a=
   +'<p class="mute axk">From '+o.T+' test'+s1(o.T)+'. If you change the squad, its tests start again.</p>'+TFOOT}
 
 // ---------- taps ----------
-const again=q=>{R();const n=document.querySelector(q);if(n)n.focus({preventScroll:true})};
-document.addEventListener("click",e=>{if(tab!=="stats")return;const b=e.target.closest("[data-ps]");if(!b)return;const a=b.dataset.ps,v=b.dataset.v;
+const again=SK.again;
+document.addEventListener("click",e=>{if(tab!=="stats")return;const b=e.target.closest("[data-ps]");if(!b||psv==="p"||b.dataset.ps==="all")return;const a=b.dataset.ps,v=b.dataset.v;
  if(a==="view"){const far=!b.closest(".axtb");view=v;again('.axtb [data-v="'+v+'"]');if(far)document.querySelector(".axtb").scrollIntoView({block:"start"});return}
- if(a==="lv")f.lv=v;else if(a==="all")all[v]=1;else if(a==="pick"){pick=v;R();return scrollTo(0,0)}again('[data-ps="'+a+'"][data-v="'+v+'"]')});
-document.addEventListener("change",e=>{const k=tab==="stats"&&e.target.dataset&&e.target.dataset.psf;if(!k)return;const v=e.target.value;if(/^sort-/.test(k))sort[k.slice(5)]=v;else if(k==="tsz")tf.sz=v;else if(k==="top")tf.op=v;else f[k]=v;again('[data-psf="'+k+'"]')});
-document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.psd;if(k)few[k]=e.target.open},true);
+ if(a==="lv")f.lv=v;else if(a==="pick"){pick=v;R();return scrollTo(0,0)}again('[data-ps="'+a+'"][data-v="'+v+'"]')});
+document.addEventListener("change",e=>{const k=tab==="stats"&&e.target.dataset&&e.target.dataset.psf;if(!k||psv==="p"||/^sort-/.test(k))return;const v=e.target.value;if(k==="tsz")tf.sz=v;else if(k==="top")tf.op=v;else f[k]=v;again('[data-psf="'+k+'"]')});
 window.PST={page:k=>k==="test"?tests():ai()};

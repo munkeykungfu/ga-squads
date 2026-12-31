@@ -75,12 +75,12 @@ module.exports=[
  ['game-3-preview','Check the names','Choose the names they use for each player, so their stats stay together.','Other player'],
  ['game-4-saved','Save to History','The game is in their History and Stats too. Only one of you had to log it.','Other player']]},
 {id:'09-stats',area:'Stats',title:'See who\'s winning',lead:'Stats are worked out from History, so they are always up to date.',steps:[
- ['stats-1','Open Stats','Totals, Red v Blue wins and each scenario\'s averages.'],
- ['stats-2-player','Pick a player','See only their record and win rate.'],
- ['stats-3-cards','Dig deeper','Opponents, squads, units and tactics cards further down.'],
- ['stats-4-units','Matchups: units','Tap Matchups and pick a unit to see who it does well and badly against.'],
- ['stats-5-squads','Matchups: squads','Switch to Squads to compare your saved squads the same way.'],
- ['stats-6-first','Going first','See if going first helps, from games where you answered Who went first?']]},
+ ['stats-1-overview','Open Stats','Who is winning, what stands out, and the average VP on each scenario.'],
+ ['stats-2-one-player','Pick a player','See what is working for them and what is costing them games.'],
+ ['stats-3-units','Dig deeper','Units, Squads and Tactics list the win rate of each.'],
+ ['stats-4-matchups','Matchups: units','Tap Matchups and pick a unit to see who it does well and badly against.'],
+ ['stats-5-matchup-squads','Matchups: squads','Switch to Squads to compare your saved squads the same way.'],
+ ['stats-6-winning','Winning','Where the VP came from, Red or Blue, and if going first helps.']]},
 {id:'10-tournament',area:'Tournament',title:'Register for a Challenger Cup',lead:'Save your 3 Challenger Cup squads (4 units and 12 tactics each) as one registration, export it, then log each round from it.',steps:[
  ['tour-1-list','Open Tournament','Your registrations, with Valid or Not valid.'],
  ['g-tour-new','New registration','Name it, then fill in 3 squads. A saved squad can be the starting point.'],

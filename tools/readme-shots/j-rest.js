@@ -16,13 +16,12 @@ if(!only||only=='rules'){await p.evaluate(()=>go("rules"));await L.shot(p,'rules
  await p.click("button:has-text(\"‹ Contents\")");await W();await p.click("button:has-text(\"All Q&A\")");await W();await L.shot(p,'rules-4-allqa');
  const sel=await p.$('main select:visible, #rules select:visible');if(sel){const o=await sel.$$eval('option',a=>a.map(x=>x.value+'|'+x.textContent));console.log(o.slice(0,12).join('\n'));await sel.selectOption({index:Math.min(5,o.length-1)});await W();await L.shot(p,'rules-5-topic-pick')}}
 
-if(!only||only=='stats'){await p.evaluate(()=>go("stats"));await L.shot(p,'stats-1');
- await p.selectOption('#spf','Alex');await W();await L.shot(p,'stats-2-player');
- await p.evaluate(()=>scrollTo(0,900));await L.shot(p,'stats-3-cards');await p.selectOption('#spf',{index:0});
- const mg=require('./more-games.js')(require('./seed.js'));await p.evaluate(g=>{S.games=g;go("stats")},mg);
- await p.click('[data-a=sxt][data-v=m]');await p.selectOption('#sxp','Gundam (RX-78-2) [DX01-U01]');await W();await L.shot(p,'stats-4-units');
- await p.click('[data-a=sxk][data-v=s]');await p.selectOption('#sxp','sqfv');await W();await L.shot(p,'stats-5-squads');
- await p.click('[data-a=sxt][data-v=f]');await W();await L.shot(p,'stats-6-first');await p.reload();await W(1200);}
+if(!only||only=='stats'){const mg=require('./more-games.js')(require('./seed.js'));await p.evaluate(g=>{S.games=g;go("stats")},mg);await L.shot(p,'stats-1-overview');
+ await p.click('[data-a=sxpl][data-v=Alex]');await W();await L.shot(p,'stats-2-one-player');await p.selectOption('#spf','');
+ await p.click('.axtb [data-v=u]');await W();await L.shot(p,'stats-3-units');
+ await p.click('.axtb [data-v=m]');await p.selectOption('#sxp','Gundam (RX-78-2) [DX01-U01]');await W();await L.shot(p,'stats-4-matchups');
+ await p.click('[data-a=sxk][data-v=s]');await p.selectOption('#sxp','sqfv');await W();await L.shot(p,'stats-5-matchup-squads');
+ await p.click('.axtb [data-v=f]');await W();await L.shot(p,'stats-6-winning');await p.reload();await W(1200);}
 if(!only||only=='tour'){await p.evaluate(()=>go("tour"));await L.shot(p,'tour-1-list');
  await p.click('[data-a=tsview]');await W();await L.shot(p,'tour-2-view');
  await p.evaluate(()=>go("log"));await p.selectOption('[name=fmt]','cc');await W();
