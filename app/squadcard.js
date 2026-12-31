@@ -36,7 +36,7 @@ function html(q,o){var U=q.u.filter(Boolean),all=U.concat(q.cr&&qsz(q)===5?[q.cr
  // sideways the app's name is at the bottom, next to the key; upright it's under the code
  var br='<div class="kbr">'+(o.head?'<img alt="" src="'+o.head+'">':"")+'GA SQUADS</div>',v=o.look==="v";
  return '<div class="'+cls+'"><div class="kfr"></div><div class="kpl"><span class="kti">'+tidy(q.name)+'</span></div><div class="kmt">'+PIPS+'<span>'+size(q)+'</span><span class="kby">'+by+'</span>'+code+'</div>'+(v?br:"")+'<div class="kqr">'+o.qr+'</div>'
-  +'<div class="kus">'+all.map(function(x){return '<div class="kun"><div class="kar"'+(x.art?' style="background-image:url('+x.art+')"':"")+'></div>'+(x.no?'<div class="kmo">'+esc(x.no)+'</div>':"")+'<div class="kut"><div class="knm">'+tidy(x.n)+'</div>'+st(x)+'</div></div>'}).join("")+'</div>'
+  +'<div class="kus">'+all.map(function(x){return '<div class="kun"><div class="kar'+(NC.has(x.no)?" kar2":"")+'"'+(x.art?' style="background-image:url('+x.art+')"':"")+'></div>'+(x.no?'<div class="kmo">'+esc(x.no)+'</div>':"")+'<div class="kut"><div class="knm">'+tidy(x.n)+'</div>'+st(x)+'</div></div>'}).join("")+'</div>'
   +tac+'<div class="kft">'+lg+(v?"":br)+'</div></div>'}
 // text that doesn't fit gets smaller, down to 5.4 pt (19 px). In full colour a name that is still too long gets two lines
 // (.k2 in cards.css). After that it ends in …
@@ -47,7 +47,7 @@ function fit(el){var wide=function(e){return e.scrollWidth>e.clientWidth},tall=f
   (t?e:e.closest(".kun")).classList.add("k2");e.style.fontSize="";shrink(e,test,19)});
  var N=all(".ktn");shrink(el.querySelector(".kts"),function(){return N.some(wide)},19)}
 function pic(src,w,h){return new Promise(function(ok){var i=new Image();i.onload=function(){var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(i,0,0,w,h);ok(c.toDataURL("image/png"))};i.onerror=function(){ok("")};i.src=src})}
-function art(n){var k=UI.key(n);if(k&&window.CD&&CD[k])return PCARD.art(k);var x=info(n);return x.h&&CW.pic?CW.pic(x.h).catch(function(){return""}):Promise.resolve("")}
+function art(n){var k=UI.key(n);if(NC.has(k))return pic(NC.src(k,"h"),500,300).then(function(p){return p||PCARD.art(k)});if(k&&window.CD&&CD[k])return PCARD.art(k);var x=info(n);return x.h&&CW.pic?CW.pic(x.h).catch(function(){return""}):Promise.resolve("")}
 // the card as a canvas
 function draw(q,look,by,sort){var L=link(q),names=look!=="d"?q.u.concat(q.cr||[]).filter(function(n,i,a){return n&&a.indexOf(n)===i}):[];
  return Promise.all([CW.css(),SH.x.qrLib(),look!=="d"?pic("icons/head.png",96,96):"",Promise.all(names.map(art)),CW.fontsReady()]).then(function(a){var A={};names.forEach(function(n,i){A[n]=a[3][i]});

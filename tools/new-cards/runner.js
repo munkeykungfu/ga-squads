@@ -148,3 +148,11 @@ module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=
  const {plate,o}=K.draw();
  return{under:plate+hp+o,guns,head:at,run:L.run}};
 module.exports.kit=kit;
+// the unit's head in one cell of a frame, for the playing card and the squad card: joined on the sides its own runner uses
+// g: {x0,y0,x1,y1, plate, ship, mx: where the head's cell starts, top and n: a row of n cells this high over a name cell, left of the head,
+//     headLines(x,y,w,h), headBox(x,y,w,h)}
+module.exports.one=(k,g)=>{const L=LAY[k]||PLAINLAY,K=kit(L,{small:1,...g}),{x0,y0,x1,y1,mx=x0}=g;K.frame();
+ if(g.n){K.bar(`M${mx} ${y0}V${y1}`,11);K.bar(`M${x0} ${g.top}H${mx}`,11);for(let i=1;i<g.n;i++)K.bar(`M${x0+(mx-x0)*i/g.n} ${y0}V${g.top}`)}
+ const at=[(mx+x1)/2,(y0+y1)/2,x1-mx-50,y1-y0-40],ls=g.headLines(...at),[a,b,c,d]=g.headBox(...at),w=c-a,h=d-b;K.shapes.push(ls);
+ for(const s of g.ship?'tLRb':L.head){const two=s!==s.toUpperCase(),e=s.toLowerCase(),V=e==='t'||e==='b';for(const o of two?[-.24,.24]:[0])K.gate(ls,e,{t:y0,b:y1,l:mx,r:x1}[e],V?at[0]+w*o:at[1]+h*o,(V?w:h)*(two?.18:g.ship?.4:.25))}
+ const {plate,o}=K.draw();return{under:plate,o,head:at}};

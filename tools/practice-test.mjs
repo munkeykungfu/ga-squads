@@ -21,7 +21,7 @@ const line=(n,ok=flat)=>{for(const a of all)if(ok(a))for(let d=0;d<6;d++){const 
 function play(s,a,c=-1,ans=[],seed=1){const got=[];let r;for(let i=0;;i++){r=E.run(s,seed,c,got,z=>E.step(z,a));if(!r.q)return Object.assign(r,{n:i});assert(i<ans.length,"unexpected question: "+r.q.t);const x=ans[i];got.push(typeof x==="function"?x(r.q):x)}}
 const seedFor=(f,ok)=>{for(let i=1;i<9000;i++){const r=f(i);if(ok(r))return r}throw Error("no such roll")};
 const dice=r=>(r.log.find(l=>l.d)||{d:[]}).d,crits=(r,f=9)=>dice(r).filter(v=>v>=f).length,said=(r,t)=>r.log.some(l=>l.t.includes(t));
-const HASH=1367082068;let n=0,bad=0;const t=(name,f)=>{n++;try{f()}catch(e){bad++;console.log("FAIL",name,"\n    ",e.message.split("\n").slice(0,4).join(" "))}};
+const HASH=307272141;let n=0,bad=0;const t=(name,f)=>{n++;try{f()}catch(e){bad++;console.log("FAIL",name,"\n    ",e.message.split("\n").slice(0,4).join(" "))}};
 const L=line(6),[a,b,c,d]=L;
 const reach=(s,k,bud)=>E.reach(s,U(s,k),U(s,k).p,bud,E.occ(s));
 
