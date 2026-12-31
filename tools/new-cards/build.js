@@ -5,8 +5,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const APP=path.join(__dirname,'../../app'),OUT=path.join(APP,'img/cards'),LIST=path.join(APP,'newcards.js'),read=f=>fs.readFileSync(f,'utf8');
 const box={};box.window=box;vm.runInNewContext(read(APP+'/carddata.js'),box);
-const P=vm.runInNewContext('(function(){'+read(APP+'/custom.js').match(/var P=\{[\s\S]*?\n\};/)[0]+'return P})()');
-const D=require('./design.js')(box.CD,P),only=process.argv.slice(2),css=read(__dirname+'/design.css');
+const D=require('./design.js')(box.CD,require(APP+'/symbols.js')),only=process.argv.slice(2),css=read(APP+'/cards.css').replace(/^[\s\S]*?(?=\/\* the game's symbols)/,'')+read(__dirname+'/design.css'); // the symbols' styles are the app's own
 // pictures are square cornered (the printed cards are cut out); the app rounds them
 const SQ='body{margin:0}.fc{border-radius:0!important}.fc.p7::after{border-radius:26px}.fc.sm::after{border-radius:34px}';
 const FF=[['Barlow',400,'barlow-400'],['Barlow',600,'barlow-600'],['Barlow',700,'barlow-700'],['Barlow Condensed',700,'barlow-condensed-700']]
@@ -18,9 +17,9 @@ const FACE={card:['',0,.7],rules:['-r',1600,.7],print:['-p',1000,.7],small:['-s'
 function size(face){const el=document.querySelector('.fc'),R=x=>x.getBoundingClientRect(),bad=[],t=face==='card'&&el.querySelector('.tx'),c=el.querySelector('.cols');
  el.querySelectorAll('.tr7 span').forEach(x=>{const b=x.previousElementSibling;if(b&&Math.abs(R(b).top-R(x).top)<2)x.classList.add('j')});
  if(t){const o=t.closest('.ab'),B=R(o).bottom-parseFloat(getComputedStyle(o).paddingBottom);let ok=0;
-  for(let z=38;z>=18;z-=.5){t.style.fontSize=z+'px';if(R(t.firstElementChild).bottom<=B&&t.scrollWidth<=t.clientWidth+1&&[...t.querySelectorAll('.k')].every(x=>R(x).right<=R(o).right)){ok=z;break}}if(!ok)bad.push('wording too long')}
+  for(let z=38;z>=18;z-=.5){t.style.fontSize=z+'px';if(R(t.firstElementChild).bottom<=B&&t.scrollWidth<=t.clientWidth+1&&[...t.querySelectorAll('.gsy')].every(x=>R(x).right<=R(o).right)){ok=z;break}}if(!ok)bad.push('wording too long')}
  if(c){const H=[...c.querySelectorAll('.hx')],W=H.map(h=>+h.getAttribute('width')),hex=r=>H.forEach((h,i)=>{h.style.width=Math.round(W[i]*r/8)+'px';h.style.height='auto'}),
-   text=()=>{for(let z=23;z>=12;z-=.25){c.style.fontSize=z+'px';if([...c.children].every(d=>d.scrollHeight<=c.clientHeight&&d.scrollWidth<=d.clientWidth+1&&[...d.querySelectorAll('.k,.kd,p,h3')].every(x=>R(x).right<=R(d).right-6)))return z}return 0};
+   text=()=>{for(let z=23;z>=12;z-=.25){c.style.fontSize=z+'px';if([...c.children].every(d=>d.scrollHeight<=c.clientHeight&&d.scrollWidth<=d.clientWidth+1&&[...d.querySelectorAll('.gsy,p,h3')].every(x=>R(x).right<=R(d).right-6)))return z}return 0};
   const base=text();if(!base)bad.push('wording too long');
   // attack areas are drawn as large as they can be without making the wording more than 5% smaller
   if(H.length){let done=0;for(let r=16;r>8&&!done;r--){hex(r);if(text()>=base*.95)done=1}if(!done){hex(8);text()}}}

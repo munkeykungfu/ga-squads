@@ -756,6 +756,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       practice-engine.js Practice v AI: game rules, every scenario and card’s effects, Carrier movement and the computer player, no page code
       dice.js            Dice page and overlay: quick roll and the attack roller
       collection.js      Collection page and "build from my collection" checks
+      symbols.js         the game's symbols (upgrades, statuses, timing, ability types), one set for the whole app
       custom.js          Card workshop: card renderer, editor, pictures, PNG/PDF export
       board.js           custom maps: draws a map, map types, and its short saved form
       scenmaker.js       Scenario workshop: step-by-step editor, sharing, and custom scenarios in the rest of the app

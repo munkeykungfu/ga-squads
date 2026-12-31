@@ -3,11 +3,10 @@
 (function(){
 var HD="https://global.bandai-hobby.net/en-us/site/gundam-assemble/images/";
 var HDC="ga-hd"; // cache kept across app updates (see sw.js)
-var KIND={command:"Command",response:"Response",ongoing:"Ongoing",attack:"Attack"};
 var st={list:[],i:0,f:0,z:1};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-// [Damage 2] style keywords become small tags
-function tx(s){return esc(s).replace(/\[([^\]]+)\]/g,'<span class="kw">$1</span>')}
+// [Damage 2] style keywords become the card symbols
+function tx(s){return GSYM.tx(esc(s))}
 function isTok(k){var c=cd(k);return!!(c&&c.kind==="token")}
 function isU(k){return /-U/.test(k)&&!isTok(k)}
 function tokImg(k){return "https://global.bandai-hobby.net/en-others/site/gundam-assemble/images/othercard/card/img_card_"+k.toLowerCase()+"_en.webp"}
@@ -34,8 +33,8 @@ function area(w){var t=w.hx;if(!t||!t.length)return"";
 var fixed=[];function fx(n){return fixed.indexOf(n)>=0?'<span class="erFix">Corrected</span>':""}
 function weap(w){var s=w.s||[];
  return '<div class="cvw"><div class="cvwh"><b>'+esc(w.n)+'</b>'+fx(w.n)+(w.tags||[]).map(function(t){return '<span class="kw">'+esc(t)+'</span>'}).join("")+'</div>'
-  +(s.length?'<div class="cvst"><span><i>Timeline</i>'+esc(s[0])+'</span><span><i>Range</i>'+esc(s[1]==="SP"?"Special":s[1])+'</span><span><i>Strength</i>'+esc(s[2])+'</span></div>':"")+area(w)
-  +(w.e?'<p><em>Effect</em> '+tx(w.e)+'</p>':"")+(w.c?'<p><em class="crit">Critical</em> '+tx(w.c)+'</p>':"")+'</div>'}
+  +(s.length?'<div class="cvst"><span>'+GSYM.icon("tl")+'<i>Timeline</i>'+esc(s[0])+'</span><span>'+GSYM.icon("rng")+'<i>Range</i>'+esc(s[1]==="SP"?"Special":s[1])+'</span><span>'+GSYM.icon("fistb")+'<i>Strength</i>'+esc(s[2])+'</span></div>':"")+area(w)
+  +(w.e?'<p><em>Effect</em> '+tx(w.e)+'</p>':"")+(w.c?'<p>'+GSYM.tag("Critical")+' '+tx(w.c)+'</p>':"")+'</div>'}
 // signature pair: a unit and its signature tactics card(s) share the same sig trait
 function nsig(s){return String(s||"").replace(/[\u2018\u2019]/g,"'").trim().toLowerCase()}
 function sigMates(k){var c=cd(k),u=isU(k);if(!c||!c.sig||isTok(k))return[];var s=nsig(c.sig);
@@ -44,20 +43,20 @@ function brief(e){e=String(e||"").replace(/\[([^\]]+)\]/g,"$1");var m=e.match(/^
 function sigPanel(k){var M=sigMates(k),u=isU(k);if(!M.length)return"";
  return M.map(function(j){var c=cd(j),sub=u?brief(c.e||(c.w&&c.w[0]&&c.w[0].e)):("HP "+c.hp+" · VP "+c.vp+(c.tl!=null?" · TL "+c.tl:"")+" · "+j);
   return '<button class="cvsig'+(u?"":" u")+'" data-cv="go" data-v="'+esc(j)+'" aria-label="Open signature '+(u?"tactics card":"unit")+' '+esc(c.name)+'"><img alt="" loading="lazy" src="'+esc(NC.th(j))+'">'
-   +'<span class="t"><span class="h">Signature '+(u?"tactics":"unit")+'</span><b>'+esc(c.name)+(u&&c.type?' <span class="ab ab-'+esc(c.type)+'">'+esc(KIND[c.type]||c.type)+'</span>':"")+'</b>'
+   +'<span class="t"><span class="h">Signature '+(u?"tactics":"unit")+'</span><b>'+esc(c.name)+(u&&c.type?' '+GSYM.tag(c.type):"")+'</b>'
    +(sub?'<span class="s">'+esc(sub)+'</span>':"")+'</span><span class="ar" aria-hidden="true">›</span></button>'}).join("")}
 function info(k){var c=cd(k);if(!c)return'<p class="mute">No details for this card yet.</p>';var h=window.ERR?ERR.box(k):"";fixed=window.ERR?ERR.marks(k):[];
  if(isTok(k)){h+='<p class="cvty">Token</p>';if(c.of&&cd(c.of))h+='<p><em>Placed by</em> <button class="tg" data-cv="go" data-v="'+esc(c.of)+'">'+esc(cd(c.of).name)+'</button></p>';if(c.hp!=null)h+='<div class="cvhp"><span><i>HP</i>'+esc(c.hp)+'</span><span><i>VP</i>'+esc(c.vp)+'</span></div>'}
  else if(isU(k))h+='<div class="cvhp"><span><i>HP</i>'+esc(c.hp)+'</span><span><i>VP</i>'+esc(c.vp)+'</span>'+(c.tl!=null?'<span><i>TL</i>'+esc(c.tl)+'</span>':"")+'</div>';
- else if(c.type)h+='<p class="cvty ty-'+c.type.charAt(0).toUpperCase()+'">'+esc(KIND[c.type]||c.type)+'</p>';
+ else if(c.type)h+='<p class="cvty">'+GSYM.tag(c.type)+'</p>';
  var tags=(c.sig?'<span class="tg k">'+esc(c.sig)+'</span>':"")+(c.tr||[]).map(function(t){return '<span class="tg w">'+esc(t)+'</span>'}).join("");
  if(tags)h+='<div class="cvtags">'+tags+'</div>';
  h+=sigPanel(k);
  if(c.scn)h+='<p class="cvscn"><em>Scenario</em> '+esc(c.scn)+' only</p>';
  if(c.tok)h+='<p class="cvtok"><em>Tokens</em> '+(c.tok.k&&cd(c.tok.k)?'<button class="tg" data-cv="go" data-v="'+esc(c.tok.k)+'">'+esc(c.tok.n)+'</button>':esc(c.tok.n))+' ×'+esc(c.tok.q)+' <span class="mute">(placed on the board)</span></p>';
- if(c.e)h+='<p><em>Effect</em> '+tx(c.e)+'</p>';if(c.c)h+='<p><em class="crit">Critical</em> '+tx(c.c)+'</p>';
+ if(c.e)h+='<p><em>Effect</em> '+tx(c.e)+'</p>';if(c.c)h+='<p>'+GSYM.tag("Critical")+' '+tx(c.c)+'</p>';
  if(c.w&&c.w.length)h+='<h3>'+(c.w.length>1?"Weapons":"Weapon")+'</h3>'+c.w.map(weap).join("");
- if(c.a&&c.a.length)h+='<h3>Abilities</h3>'+c.a.map(function(x){return '<div class="cvw"><div class="cvwh"><b>'+esc(x.n)+'</b>'+fx(x.n)+(x.k?'<span class="ab ab-'+esc(x.k)+'">'+esc(KIND[x.k]||x.k)+'</span>':"")+(x.cost?'<span class="kw en">'+esc(x.cost)+'</span>':"")+'</div>'+(x.e?'<p>'+tx(x.e)+'</p>':"")+'</div>'}).join("");
+ if(c.a&&c.a.length)h+='<h3>Abilities</h3>'+c.a.map(function(x){return '<div class="cvw"><div class="cvwh"><b>'+esc(x.n)+'</b>'+fx(x.n)+(x.k?GSYM.tag(x.k):"")+(x.cost?GSYM.tag(x.cost):"")+'</div>'+(x.e?'<p>'+tx(x.e)+'</p>':"")+'</div>'}).join("");
  h+='<p class="mute">'+esc(c.set)+' · details from the official card list</p>';
  if(window.RV)h+=RV.cardRulings(k);return h}
 function hasHD(){return typeof caches!=="undefined"}

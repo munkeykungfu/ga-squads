@@ -12,56 +12,28 @@ var TPL={u:[["1","Standard"],["2","Datasheet"],["3","Print"]],t:[["1","Standard"
 var TYN={A:["Attack","atk"],C:["Command","cmd"],R:["Response","rsp"]};
 var MAXIN=8*1024*1024,MAXPX=1200,MAXOUT=250*1024,DOC=1048576;
 
-// ---------- icons: drawn for the app, with the same meanings and colours as the official symbols ----------
+// ---------- icons ----------
+// the game's symbols are in symbols.js; these two are only for empty pictures and the plain template
 var P={
- tl:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M12 13.5l3 2M10 3h4M12 3v3M18.5 6.5l1.5-1.5"/>',
- rng:'<path d="M6.5 12L15.5 3.5M10.5 3h5.5v5.5M6.5 12L15.5 20.5M10.5 21h5.5v-5.5M6.5 12h11"/><path class="f" d="M16.5 8.3L22.5 12l-6 3.7z"/><path d="M.5 12h6" style="stroke-width:3.4;stroke-linecap:butt;stroke-dasharray:1.1 .9;opacity:.85"/>',
- str:'<path d="M6 11V8.5a1.5 1.5 0 0 1 3 0V11M9 10V7.5a1.5 1.5 0 0 1 3 0V10M12 10V8a1.5 1.5 0 0 1 3 0v2M15 10.5V9.5a1.5 1.5 0 0 1 3 0V15a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5v-4M6 13h5"/><path d="M2.5 6L4 7.5M3 11H1.5M5 3.5l1 2"/>',
- dmg:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
- acc:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" class="f"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>',
- en:'<path class="f" d="M13.5 2L5 13.5h6L10 22l9-12.5h-6z"/>',
- shd:'<path d="M12 3l7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5z"/><path d="M12 8v8M9 11l3-3 3 3"/>',
- spd:'<path d="M4 6l6 6-6 6M11 6l6 6-6 6M18 6v12"/>',
- slow:'<path d="M3 8h9M3 12h7M3 16h9"/><circle cx="17" cy="14" r="3.5"/>',
- dis:'<path d="M7 11V8.5a1.5 1.5 0 0 1 3 0V11M10 10V7.5a1.5 1.5 0 0 1 3 0V10M13 10.5V9a1.5 1.5 0 0 1 3 0v5a5 5 0 0 1-5 5h0a5 5 0 0 1-4-2"/><path d="M4 4l16 16"/>',
- frac:'<path d="M7 3h10l2 6-2 12H7L5 9z"/><path d="M12 3l-2 6 4 3-3 4 1 5"/>',
- crit:'<path class="f" d="M12 2l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 16.4 6.1 20l1.7-6.7L2.5 8.9l6.9-.5z"/>',
- bar:'<path d="M13 4l7 8-7 8-7-8z"/><path d="M2 12h5M4.5 9.5L2 12l2.5 2.5"/>',
- aar:'<path d="M9 4l7 8-7 8-7-8z"/><path d="M17 12h5M19.5 9.5L22 12l-2.5 2.5"/>',
- acd:'<circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" class="f"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
- atk:'<path d="M4 20l9-9M13 11l2-6 4-2-2 4-6 2M7 14l3 3M5 16l3 3"/>',
- cmd:'<path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/>',
- rsp:'<path d="M5 5l7 7-7 7M12 5l7 7-7 7"/>',
- ong:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>',
  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
  hex:'<path d="M12 2l8.66 5v10L12 22l-8.66-5V7z"/>'
 };
-function I(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+P[n]+'</svg>'}
+var I=GSYM.icon;
 
 // ---------- [Keyword] text -> symbols ----------
-// [Name], [Name +2], [Name -1], [Name 3]; case and spacing don't matter. A number type with no number shows the symbol only.
-var KW={"before attack roll":['k tr bfr','bar'],"after attack roll":['k tr aar','aar'],"after combat damage":['k tr acd','acd'],
- range:['k v','rng',1],damage:['k v','dmg',1],timeline:['k v','tl',1],accuracy:['k v','acc',1],
- strength:['k ch str','str',1],speed:['k ch spd','spd',1],shield:['k ch shd','shd'],
- slow:['k ch st','slow'],disarm:['k ch st','dis'],fracture:['k ch st','frac'],fractures:['k ch st','frac'],
- command:['k ak ak-cmd','cmd'],response:['k ak ak-rsp','rsp'],ongoing:['k ak ak-ong','ong'],energy:['k en','en',1],crit:['k cr','crit'],critical:['k cr','crit']};
-var KN={crit:"Critical"};
-function tx(s){return s.replace(/\[([^\]]+)\]/g,function(m,w){var p=w.trim().match(/^([A-Za-z][A-Za-z ]*?)\s*([+-]?\s*\d+)?$/);if(!p)return m;
- var key=p[1].toLowerCase().replace(/\s+/g," "),k=KW[key];if(!k)return m;var name=KN[key]||key.replace(/\b\w/g,function(c){return c.toUpperCase()}),n=p[2]?p[2].replace(/\s/g,''):'';
- if(k[2]&&!n)return '<span class="'+k[0]+' io" title="'+name+'">'+I(k[1])+'</span>';
- return '<span class="'+k[0]+'">'+I(k[1])+name+(n?' '+n:'')+'</span>'})}
-function T(s){return tx(esc(s||""))}
+// [Name], [Name +2], [Name -1], [Name 3]; case and spacing don't matter. On a custom card a number type with no number shows the symbol only.
+function T(s){return GSYM.tx(esc(s||""),true)}
 // the symbol picker's groups: [label, keyword, takes a number]
 var SYM=[["Timing",[["Before Attack Roll","Before Attack Roll"],["After Attack Roll","After Attack Roll"],["After Combat Damage","After Combat Damage"]]],
  ["Values",[["Range","Range",1],["Damage","Damage",1],["Timeline","Timeline",1],["Accuracy","Accuracy",1]]],
  ["Boosts",[["Strength","Strength",1],["Speed","Speed",1],["Shield","Shield"]]],
  ["Status",[["Slow","Slow"],["Disarm","Disarm"],["Fracture","Fracture"],["Fractures","Fractures"]]],
- ["Ability types",[["Response","Response"],["Command","Command"],["Ongoing","Ongoing"]]],
+ ["Ability types",[["Response","Response"],["Command","Command"],["Ongoing","Ongoing"],["Setup","Setup"]]],
  ["Energy and Critical",[["Energy","Energy",1],["Critical","Crit"]]]];
 
 // ---------- card templates ----------
 function picHtml(c,k){var key=picKey(c),u=key&&PU[key],tp=k+c.tpl,b=BOX[tp];
- if(!u||!b||!c.pic)return '<div class="pic'+(k==="t"?" t-"+TYN[c.ty||"A"][1]:"")+'"><div class="ph">'+I('cam')+'<span>Insert picture</span></div></div>';
+ if(!u||!b||!c.pic)return '<div class="pic'+(k==="t"?" t-"+TYN[c.ty||"A"][1]:"")+'"><div class="ph"><svg viewBox="0 0 24 24" aria-hidden="true">'+P.cam+'</svg><span>Insert picture</span></div></div>';
  var f=frame(c.pic,b[0],b[1]);
  return '<div class="pic has"><img alt="" src="'+u+'" style="left:'+f.l+'%;top:'+f.t+'%;width:'+f.w+'%"></div>'}
 // where the picture sits in a box W x H: z=1 fills the box, ox/oy move its centre (fractions of the box)
@@ -73,11 +45,11 @@ function aoe(hx,R){R=R||5;var h=Math.sqrt(3)/2*R,pts=[[0,0,1]].concat(hx.map(fun
  function poly(cx,cy){var a=[];for(var i=0;i<6;i++){var g=Math.PI/3*i;a.push((cx+R*Math.cos(g)).toFixed(1)+","+(cy+R*Math.sin(g)).toFixed(1))}return a.join(" ")}
  return '<svg class="aoe" viewBox="'+x0.toFixed(1)+' '+y0.toFixed(1)+' '+w.toFixed(1)+' '+ht.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+ht.toFixed(1)+'">'+pts.map(function(p,i){return '<polygon class="'+(p[2]?'o':'t')+'" points="'+poly(xs[i],ys[i])+'"/>'}).join('')+'</svg>'}
 function v(x){return x==null||x===""?"–":esc(x)}
-function wsb(w){return '<div class="wsb"><span>'+I('tl')+v(w.tl)+'</span><span>'+I('rng')+(w.rng==='SP'?'<b class="sp">SP</b>':v(w.rng))+'</span><span>'+I('str')+v(w.str)+'</span></div>'}
-function txt(w){return (w.e?'<p>'+T(w.e)+'</p>':'')+(w.c?'<p>'+tx('[Crit] ')+T(w.c)+'</p>':'')}
+function wsb(w){return '<div class="wsb"><span>'+I('tl')+v(w.tl)+'</span><span>'+I('rng')+(w.rng==='SP'?'<b class="sp">SP</b>':v(w.rng))+'</span><span>'+I('fistb')+v(w.str)+'</span></div>'}
+function txt(w){return (w.e?'<p>'+T(w.e)+'</p>':'')+(w.c?'<p>'+T("[Crit] ")+T(w.c)+'</p>':'')}
 function hxb(w,R){return w.rng==='SP'&&w.hx&&w.hx.length?'<div class="hxb">'+aoe(w.hx,R||6)+'</div>':''}
 function wpn(w){return '<div class="wt"><div class="wn">'+esc(w.n||"Weapon")+'</div>'+wsb(w)+'<div class="wbx"><div>'+txt(w)+'</div>'+hxb(w)+'</div></div>'}
-function abil(a){var k=a.k||"";if(!a.n&&!a.e&&!k&&!a.en)return '<div class="abx fz"></div>';return '<div class="abx fz">'+(a.n?'<h4>'+esc(a.n)+'</h4>':'')+(k?'<span class="ab '+k+'">'+I(k==='command'?'cmd':k==='response'?'rsp':'ong')+k+'</span>':'')+(a.en?' <span class="k en">'+I('en')+'Energy '+(+a.en)+'</span>':'')+(a.e?'<p>'+T(a.e)+'</p>':'')+'</div>'}
+function abil(a){var k=a.k||"";if(!a.n&&!a.e&&!k&&!a.en)return '<div class="abx fz"></div>';return '<div class="abx fz">'+(a.n?'<h4>'+esc(a.n)+'</h4>':'')+(k?GSYM.tag(k):'')+(a.en?' '+GSYM.tag('Energy '+(+a.en)):'')+(a.e?'<p>'+T(a.e)+'</p>':'')+'</div>'}
 function tags(u){return (u.sig?'<span class="tg sig"><i>'+esc(u.sig)+'</i></span>':'')+(u.tr||[]).map(function(t){return '<span class="tg"><i>'+esc(t)+'</i></span>'}).join('')}
 function nm(c,cls){return '<div class="nm"><small>'+esc(c.model||"")+'</small><b>'+esc(c.name||"Untitled")+'</b></div>'}
 function foot(c){return 'CUSTOM CARD · '+esc(c.no||"HB-U??")}
@@ -93,8 +65,8 @@ function unit(c,x){var w=c.w||[],a=c.a||[],t=c.tpl||"1",cls="cc u"+t+(x?" x":"")
   +nm(c)+'<div class="trs">'+tags(c)+'</div><div class="ws">'+w.map(function(w){return '<div class="fz">'+wpn(w)+'</div>'}).join('')+'</div>'
   +'<div class="abs">'+a.map(abil).join('')+'</div><div class="ft">'+foot(c)+'</div></div>'}
 function req(t){return t.rq==="sig"&&t.tr?'<span class="tg sig">'+esc(t.tr)+'</span>':t.rq==="shared"&&t.tr?'<span class="tg">'+esc(t.tr)+'</span>':''}
-function wline(w){return w?'<div class="wn">'+esc(w.n||"Weapon")+' <span>'+I('tl')+v(w.tl)+'</span><span>'+I('rng')+(w.rng==='SP'?'SP':v(w.rng))+'</span><span>'+I('str')+v(w.str)+'</span></div>':''}
-function body(t){var w=t.w;return wline(w)+(w?hxb(w,7):'')+(t.e?'<p>'+T(t.e)+'</p>':'')+(t.c?'<p>'+tx('[Crit] ')+T(t.c)+'</p>':'')}
+function wline(w){return w?'<div class="wn">'+esc(w.n||"Weapon")+' <span>'+I('tl')+v(w.tl)+'</span><span>'+I('rng')+(w.rng==='SP'?'SP':v(w.rng))+'</span><span>'+I('fistb')+v(w.str)+'</span></div>':''}
+function body(t){var w=t.w;return wline(w)+(w?hxb(w,7):'')+(t.e?'<p>'+T(t.e)+'</p>':'')+(t.c?'<p>'+T("[Crit] ")+T(t.c)+'</p>':'')}
 function tac(c,x){var y=TYN[c.ty||"A"],t=c.tpl||"1",cls="cc t"+t+" "+y[1]+(x?" x":""),no=esc(c.no||"HB-T??");
  if(t==="2")return '<div class="'+cls+'"><div class="top">'+I(y[1])+y[0]+'</div>'+picHtml(c,"t")+'<div class="nmb">'+esc(c.name||"Untitled")+'</div><div class="txt fz">'+body(c)+'</div>'
   +'<div class="bot">'+(req(c)||'<span></span>')+'<span>CUSTOM CARD · '+no+'</span></div></div>';
@@ -505,6 +477,6 @@ fontsReady().then(function(){fitIn(document)});
 
 return{deliver:deliver,stat:stat,meter:meter,page:page,after:function(){SM.after();if(tab==="cw")fitIn($("#app"));else if(document.querySelector("#app .cc:not([data-fit])"))fitIn($("#app"));if(E&&tab==="cw"&&!$("#cwf"))E=null},
  fitIn:fitIn,reg:reg,us:us,ts:ts,isN:isN,isK:isK,has:has,gHas:gHas,thumb:thumb,viewer:viewer,badge:badge,note:note,block:block,probs:probs,logWarn:logWarn,sqToggle:sqToggle,
- stOk:stOk,stToggle:stToggle,clean:clean,fixNos:fixNos,jpeg:jpeg,icon:I,css:res,fontsReady:fontsReady,paint:paint,pic:picData,picsOut:picsOut,picsIn:picsIn,hasPics:hasPics,meter:meter,html:html,svg:svg,byNo:byNo,tx:T,
+ stOk:stOk,stToggle:stToggle,clean:clean,fixNos:fixNos,jpeg:jpeg,css:res,fontsReady:fontsReady,paint:paint,pic:picData,picsOut:picsOut,picsIn:picsIn,hasPics:hasPics,meter:meter,html:html,svg:svg,byNo:byNo,
  leave:function(){if(SY){SY=null;symPaint()}if(ADJ){ADJ=null;adjPaint()}}};
 })();
