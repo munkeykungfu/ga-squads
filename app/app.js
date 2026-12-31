@@ -42,7 +42,7 @@ function dbAll(){var a=[];
  SEED.forEach(function(n){var k=upk(n);a.push({k:k,t:"u",name:n.replace(/ \[.*\]$/,""),tr:(UT[n]||[]).map(function(x,i){return{n:x,f:i?"w":"k"}}),img:NC.th(k)})});
  var c=TAC.map(function(r){r=r.split("|");return{k:r[0],t:"t",name:r[1],ct:r[2],tr:CT[r[0]]?[{n:CT[r[0]],f:FAC.indexOf(CT[r[0]])>=0?"w":"k"}]:[],img:NC.th(r[0])}});
  c.sort(function(x,y){return x.name.localeCompare(y.name)});
- var x=[];if(window.CV)Object.keys(window.CD||{}).forEach(function(k){if(CV.isTok(k))x.push({k:k,t:"x",name:CD[k].name,tr:[],img:CV.tokImg(k)})});return a.concat(c,x)}
+ var x=[];if(window.CV)Object.keys(window.CD||{}).forEach(function(k){if(CV.isTok(k))x.push({k:k,t:"x",name:CD[k].name,tr:[],img:NC.has(k)?NC.th(k):CV.tokImg(k)})});return a.concat(c,x)}
 function setSel(){var c={};dbAll().forEach(function(e){var s=e.k.split("-")[0];c[s]=(c[s]||0)+1});return '<select id="ds" aria-label="Set"><option value="">All sets</option>'+Object.keys(c).sort().map(function(s){return '<option value="'+s+'"'+(dbs===s?" selected":"")+'>'+s+" ("+c[s]+")</option>"}).join("")+'<option value="mine"'+(dbs==="mine"?" selected":"")+'>My collection</option></select>'}
 function vDb(){
  var seg=function(v,l){return '<button class="sm seg" data-a="dbk" data-v="'+v+'" aria-pressed="'+(dbk===v)+'">'+l+"</button>"};

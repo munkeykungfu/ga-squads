@@ -2,8 +2,8 @@
 // the head of the unit on a signature card (spare parts on the others). The layout varies from card to card by its number.
 const {kit}=require('./runner.js'),{lines,reach,ext,parts}=require('./outline.js');
 // runner colours, and sets of spare parts from PART in runner.js
-const RUN={command:'#a3add8',response:'#e6bb8a',attack:'#dc9a9a'},SETS=['cap joint vern fist plate','block ball toe cap vent','bracket plate cap joint vern','fist vent joint toe cap','vern cap block ball bracket'];
-// g: {small: 1 for the small picture, type, tone: [colour, ink], art: the picture round 0,0, unit: the unit's head or null,
+const RUN={command:'#a3add8',response:'#e6bb8a',attack:'#dc9a9a',token:'#b7c0ca'},SETS=['cap joint vern fist plate','block ball toe cap vent','bracket plate cap joint vern','fist vent joint toe cap','vern cap block ball bracket'];
+// g: {small: 1 for the small picture, type, tone: [colour, ink], art: the picture round 0,0, unit: the unit's head or null, join: from JOIN in design.js,
 //     icon(x,y,w,h): what goes on the type panel, x0,y0,x1,y1: frame, plate}
 module.exports=(k,g)=>{g.bad=m=>{if(process.env.TRY)console.log(k,small?'small':'',m);else throw Error(k+(small?' small: ':': ')+m)};const h=[...k].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),L={run:RUN[g.type],bits:SETS[h%5]},{x0,y0,x1,y1,small,unit}=g,K=kit(L,g),{bar,cells,gate,bit,strip,R,f}=K;let main='';K.frame();
  // a drawing in the middle of a cell, as large as it can be
@@ -17,10 +17,19 @@ module.exports=(k,g)=>{g.bad=m=>{if(process.env.TRY)console.log(k,small?'small':
     for(let q=lo+3;q<=hi-3;q+=2){const m=at(q,p.ls);if(m===Infinity||m<8)continue;if([-9,-4,0,4,9].some(k=>at(q+k,other)<m+4)||[-8,8].some(k=>at(q+k,p.ls)<m-16))continue;
      const un=Math.min(30,Math.abs(at(q-3,p.ls)-m))+Math.min(30,Math.abs(at(q+3,p.ls)-m)),mid=V?(X0+X1)/2:(Y0+Y1)/2;C.push({n,t,q,m,e,V,u,s:V?[q,Math.min(e,e+u*m),q,Math.max(e,e+u*m)]:[Math.min(e,e+u*m),q,Math.max(e,e+u*m),q],c:m*.7+un*1.6+Math.abs(q-mid)*.35+(m<14?12:0)+(h>>ti*3&7)*3})}})});
   const ok=x=>!used.some(y=>x.s[0]<y.s[2]+24&&y.s[0]<x.s[2]+24&&x.s[1]<y.s[3]+24&&y.s[1]<x.s[3]+24),add=(l,w)=>{const x=l.filter(ok).sort((p,q)=>p.c+w(p)-q.c-w(q))[0];if(x)used.push(x);return x};
-  const N=P.map((p,n)=>n).filter(n=>!P[n].flash).sort((p,q)=>C.filter(x=>x.n===p).length-C.filter(x=>x.n===q).length);
+  const J=g.join&&(g.join.parts||g.join);
+  if(J){if(J.length!==P.length)g.bad(`JOIN has ${J.length} parts, its picture ${P.length}`);
+   J.forEach((w,n)=>{if(typeof w==='string')for(const t of w)add(C.filter(x=>x.n===n&&x.t===t),()=>0)||g.bad(`part ${n} can't be joined from ${t}`)});
+   J.forEach((w,n)=>{if(w>0)for(let i=0;i<w;i++)add(C.filter(x=>x.n===n&&!used.some(y=>y.n===n&&y.t===x.t)),x=>used.some(y=>y.n!==n&&y.t===x.t)?10:0)||g.bad(`part ${n} has only ${i} joins`)});
+   if(g.join.link){const [A,B]=g.join.link.map(n=>P[n]),V=Math.abs(A.box[1]-B.box[1])>Math.abs(A.box[0]-B.box[0]),[lo,hi]=V?[Math.max(A.box[0],B.box[0]),Math.min(A.box[2],B.box[2])]:[Math.max(A.box[1],B.box[1]),Math.min(A.box[3],B.box[3])],mid=(lo+hi)/2;let L=null;
+    // from the edge of one part straight across the gap to the other, near the middle
+    const cut=(p,q)=>p.ls.filter(l=>V?(l[0]-q)*(l[2]-q)<=0&&l[0]!==l[2]:(l[1]-q)*(l[3]-q)<=0&&l[1]!==l[3]).map(l=>V?l[1]+(l[3]-l[1])*(q-l[0])/(l[2]-l[0]):l[0]+(l[2]-l[0])*(q-l[1])/(l[3]-l[1]));
+    for(let q=lo+10;q<hi-10;q+=2){const a=Math.max(...cut(A,q)),b=Math.min(...cut(B,q)),d=b-a;if(d<14)continue;const c=Math.abs(q-mid)*.3+Math.abs(d-30);if(!L||c<L[0])L=[c,q,a,b]}
+    if(!L)g.bad('no gap for the link');else{const [,q,a,b]=L,m=(a+b)/2,e=Math.min(5,(b-a)/5);V?K.bar(`M${f(q)} ${f(m-e)}V${f(m+e)}`,8):K.bar(`M${f(m-e)} ${f(q)}H${f(m+e)}`,8);for(const z of [a-2,b+2])V?K.stub(q,m,q,z,0):K.stub(m,q,z,q,0)}}}
+  else{const N=P.map((p,n)=>n).filter(n=>!P[n].flash).sort((p,q)=>C.filter(x=>x.n===p).length-C.filter(x=>x.n===q).length);
   for(const n of N)if(!add(C.filter(x=>x.n===n),x=>used.some(y=>y.t===x.t)?15:0))g.bad('part '+n+' has no way to the runner');
   // two or three joins at least, from different sides
-  for(let i=N.length;i<(N.length>1?N.length+1:2+h%2);i++)add(C.filter(x=>!used.some(y=>y.t===x.t&&(N.length<3||y.n===x.n))),x=>used.some(y=>y.t===x.t)?40:used.some(y=>y.V!==x.V)?0:N.length>1?0:-25);
+  for(let i=N.length;i<(N.length>1?N.length+1:2+h%2);i++)add(C.filter(x=>!used.some(y=>y.t===x.t&&(N.length<3||y.n===x.n))),x=>used.some(y=>y.t===x.t)?40:used.some(y=>y.V!==x.V)?0:N.length>1?0:-25)}
   for(const {q,m,e,V,u} of used)V?K.stub(q,e,q,e+u*m):K.stub(e,q,e+u*m,q)};
  const col=(a,b,c,d,n)=>{for(let i=0;i<n;i++){const p=b+(d-b)*i/n,q=b+(d-b)*(i+1)/n;if(i)bar(`M${a} ${f(p)}H${c}`);bit(a,p,c,q,['lb','lr','rt'][i%3])}};
  // the small picture's layouts: [panel width, panel height, the picture's cell]. The card gets one that shows its picture large

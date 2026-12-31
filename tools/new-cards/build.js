@@ -31,9 +31,9 @@ function size(face){const el=document.querySelector('.fc'),R=x=>x.getBoundingCli
 (async()=>{const all=Object.keys(box.CD).filter(k=>D.faces(k)),keys=only.length?all.filter(k=>only.includes(k)):all,b=await chromium.launch(),V={},bad=[];
  if(only.length!==keys.length&&only.length)throw new Error('No such card: '+only.filter(k=>!all.includes(k)));
  fs.mkdirSync(OUT,{recursive:true});const src=read(LIST),old=JSON.parse(src.match(/var K=(\{.*?\});/)[1]);
- const jobs=keys.flatMap(k=>Object.entries(D.faces(k)).map(([f,h])=>({k,f,h})));keys.forEach(k=>{V[k]=crypto.createHash('sha1');if(!D.hasPicture(k))console.log(k+(/-U/.test(k)?': no drawing in UNIT (sprue.js), so it has a plain head':': no picture chosen in ART4 (design.js), so it has the star'))});
+ const jobs=keys.flatMap(k=>Object.entries(D.faces(k)).map(([f,h])=>({k,f,h})));keys.forEach(k=>{V[k]=crypto.createHash('sha1');if(!D.hasPicture(k))console.log(k+(D.isU(k)?': no drawing in UNIT (sprue.js), so it has a plain head':': no picture chosen in ART4 (design.js), so it has the star'))});
  const html={};await Promise.all([0,1,2].map(async()=>{const pages={};let j;
-  while(j=jobs.shift()){const u=/-U/.test(j.k),W=u&&j.f!=='print'?800:500,s=width(j.f,u)/W;
+  while(j=jobs.shift()){const u=D.isU(j.k),W=u&&j.f!=='print'?800:500,s=width(j.f,u)/W;
    if(!pages[s]){const p=pages[s]=await b.newPage({viewport:{width:820,height:720},deviceScaleFactor:s});await p.setContent(`<style>${FF}${css}${SQ}</style><b style="font-family:Barlow">a<b>a</b></b><i style="font:600 9px Barlow">a</i><i style="font:700 9px 'Barlow Condensed'">a</i><div id="x"></div>`)}
    const p=pages[s];await p.evaluate(h=>{document.getElementById('x').innerHTML=h},j.h);await p.evaluate(()=>document.fonts.ready);if(j.f==='small')await p.evaluate(()=>document.querySelector('.fc').classList.add('sm'));
    const r=await p.evaluate(size,j.f);r.bad.forEach(x=>bad.push(`${j.k} ${j.f}: ${x}`));html[j.k+j.f]=r.html.replace(/(id="|url\(#)\w+/g,'$1');
