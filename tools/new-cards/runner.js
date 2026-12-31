@@ -1,6 +1,6 @@
 // The model kit runner that holds a unit and its weapons. Every unit has its own layout in LAY.
 // Everything is drawn from scratch: rounded frame, cross bars, a ring, stubs with a thin gate at the part, number tags and spare parts.
-const {lines,reach,hits}=require('./outline.js');
+const {lines,reach,hits,ext}=require('./outline.js');
 const INK='#16202e',SHINE='rgba(255,255,255,.55)';
 // spare parts, about 40 x 40 round 0,0, moulded in one colour (c), the same as the runner
 const PART={
@@ -62,14 +62,15 @@ const kit=(L,g)=>{const {x0,y0,x1,y1,small}=g,P=[],tags=[],bits=[],names=L.bits.
  // a stub from the runner to the edge of a part: thick, then a thin gate that only just touches the part's outline
  const stub=(ax,ay,bx,by,into=2)=>{const l=Math.hypot(bx-ax,by-ay)||1,u=(bx-ax)/l,v=(by-ay)/l,n=Math.min(9,l*.4);P.push([`M${f(ax)} ${f(ay)}L${f(bx-u*n)} ${f(by-v*n)}`,7]);P.push([`M${f(bx-u*n)} ${f(by-v*n)}L${f(bx+u*into)} ${f(by+v*into)}`,3.4,1])};
  // a gate from a bar to a drawing: d = the side the bar is on (t b l r), at = where along that bar. It may slide along the bar (up to far) to find a near, even edge, and never goes through the drawing.
- const cells=[],rings=[],gate=(ls,d,edge,at,far=0)=>{const V=d==='t'||d==='b',u=d==='t'||d==='l'?1:-1,from=o=>{let e=edge;for(const [a,b,c,q] of cells){const [p0,p1,s0,s1]=V?[a,c,b,q]:[b,q,a,c];if(o>p0-9&&o<p1+9&&(u>0?s0<=e+9&&s1>e:s1>=e-9&&s0<e))e=u>0?s1:s0}return e};let best=null;
-  for(let o=0;o<=far;o+=2)for(const q of o?[at-o,at+o]:[at]){const e=from(q),h=k=>V?reach(ls,q+k,e,0,u):reach(ls,e,q+k,u,0),m=h(0);if(m===Infinity)continue;
-   const un=Math.min(40,Math.abs(h(-3)-m))+Math.min(40,Math.abs(h(3)-m)),ring=V&&rings.some(r=>Math.abs(r[0]-q)<34&&Math.abs(r[1]-e)<20)?500:0,c=m+o*.7+un*1.5+ring+(m<7?30:0);if(!best||c<best[0])best=[c,q,e,m]}
+ const cells=[],rings=[],shapes=[],gate=(ls,d,edge,at,far=0)=>{const V=d==='t'||d==='b',u=d==='t'||d==='l'?1:-1,from=o=>{let e=edge;for(const [a,b,c,q] of cells){const [p0,p1,s0,s1]=V?[a,c,b,q]:[b,q,a,c];if(o>p0-9&&o<p1+9&&(u>0?s0<=e+9&&s1>e:s1>=e-9&&s0<e))e=u>0?s1:s0}return e};let best=null;
+  const Q=[at,...cells.flatMap(c=>V?[c[0],c[2]]:[c[1],c[3]]).filter(q=>Math.abs(q-at)<=far)];for(let o=2;o<=far;o+=2)Q.push(at-o,at+o);
+  for(const q of Q){const o=Math.abs(q-at);const e=from(q),h=k=>V?reach(ls,q+k,e,0,u):reach(ls,e,q+k,u,0),m=h(0);if(m===Infinity)continue;
+   const un=Math.min(40,Math.abs(h(-3)-m))+Math.min(40,Math.abs(h(3)-m)),edge0=cells.some(([a,b,c,q0])=>{const [p0,p1,s0,s1]=V?[a,c,b,q0]:[b,q0,a,c];return e!==edge&&Math.abs(e-(u>0?s1:s0))<1&&[p0,p1].some(p=>p!==x0&&p!==x1&&p!==y0&&p!==y1&&Math.abs(q-p)>.6&&Math.abs(q-p)<11)||e===edge&&(q>p0-9&&q<p1+9)&&(u>0?s0<=e+9&&s1>e:s1>=e-9&&s0<e)})?500:0,ring=edge0+(V&&rings.some(r=>Math.abs(r[0]-q)<34&&Math.abs(r[1]-e)<20)?500:0),c=m+o*.7+un*1.5+ring+(m<7?30:0);if(!best||c<best[0])best=[c,q,e,m]}
   if(!best||best[3]<2)return;const [,q,e,m]=best;V?stub(q,e,q,e+u*m):stub(e,q,e+u*m,q)};
  const tag=(x,y)=>tags.push([x,y,tn++]);
  // a spare part in a cell, held by stubs from the sides named in how
  const bit=(a,b,c,d,how='tb')=>{const cx=(a+c)/2,cy=(b+d)/2,s=Math.min((c-a-26)/40,(d-b-26)/40,1.25),r=17*s;if(s<.42)return;const n=names[bn++%names.length];
-  const ls=lines(PART[n](L.run),cx,cy,s);if(how.includes('t'))gate(ls,'t',b,cx,r*.5);if(how.includes('b'))gate(ls,'b',d,cx,r*.5);if(how.includes('l'))gate(ls,'l',a,cy,r*.5);if(how.includes('r'))gate(ls,'r',c,cy,r*.5);
+  const ls=lines(PART[n](L.run),cx,cy,s);shapes.push(ls);if(how.includes('t'))gate(ls,'t',b,cx,r*.5);if(how.includes('b'))gate(ls,'b',d,cx,r*.5);if(how.includes('l'))gate(ls,'l',a,cy,r*.5);if(how.includes('r'))gate(ls,'r',c,cy,r*.5);
   bits.push(`<g transform="translate(${f(cx)} ${f(cy)}) scale(${s.toFixed(2)})" stroke="${INK}" stroke-width="${(2.8/s).toFixed(2)}" stroke-linejoin="round">${PART[n](L.run)}</g>`)};
  const strip=(a,b,c,d,n)=>{for(let i=0;i<n;i++){const p=a+(c-a)*i/n,q=a+(c-a)*(i+1)/n;if(i)bar(`M${f(p)} ${b}V${d}`);bit(p,b,q,d,i%2?'tb':'lt')}};
  const R=26,frame=()=>bar(`M${x0+R} ${y0}H${x1-R}Q${x1} ${y0} ${x1} ${y0+R}V${y1-R}Q${x1} ${y1} ${x1-R} ${y1}H${x0+R}Q${x0} ${y1} ${x0} ${y1-R}V${y0+R}Q${x0} ${y0} ${x0+R} ${y0}z`,11);
@@ -80,16 +81,22 @@ const kit=(L,g)=>{const {x0,y0,x1,y1,small}=g,P=[],tags=[],bits=[],names=L.bits.
  for(const [x,y,e] of rings){const r=small?17:15,d=e?`M${f(x-r)} ${f(y)}A${r} ${r} 0 0 ${e==='b'?1:0} ${f(x+r)} ${f(y)}`:`M${f(x-r)} ${f(y)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`;
   o+=e?`<path d="M${f(x-r)} ${f(y-9)}h${2*r}v18h${-2*r}z" fill="#fff"/>`:`<path d="${d}" fill="#fff"/>`;o+=pa(d,15,INK)+pa(d,9,L.run)+pa(d,2.2,SHINE)}
  const hit=(x,y)=>rings.some(r=>Math.hypot(r[0]-x,r[1]-y)<34);
- o+=tags.filter(t=>!hit(t[0],t[1])).map(([x,y,n])=>`<rect x="${f(x-9)}" y="${f(y-8)}" width="18" height="16" rx="3" fill="${L.run}" stroke="${INK}" stroke-width="2.2"/><text x="${f(x)}" y="${f(y+4.6)}" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="13" fill="${INK}">${n}</text>`).join('');
+ o+=tags.filter(t=>!hit(t[0],t[1])&&!shapes.some(l=>hits(l,[[t[0]-10,t[1]-9,t[0]+10,t[1]+9]],2))).map(([x,y,n])=>`<rect x="${f(x-9)}" y="${f(y-8)}" width="18" height="16" rx="3" fill="${L.run}" stroke="${INK}" stroke-width="2.2"/><text x="${f(x)}" y="${f(y+4.6)}" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="13" fill="${INK}">${n}</text>`).join('');
  // the plate that hangs off the runner's bottom left, with the set number and designation stamped on it
  let plate='';if(g.plate){const {x,y,w,h,z,n,m}=g.plate,tx=(a,b,c,t)=>[[1.6,SHINE.replace('.55','.8')],[0,INK]].map(([o,q])=>`<text x="${f(a+o)}" y="${f(b+o)}" font-family="Barlow Condensed" font-weight="700" font-size="${c}" fill="${q}">${t}</text>`).join(''),by=y+h/2+z*.36+1.5;
   plate=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${L.run}" stroke="${INK}" stroke-width="3.4"/><path d="M${x+6} ${y+h-5}H${x+w-5}V${y+9}" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="3"/>`+tx(x+z*.3,by,z,n)+(m?tx(x+z*.3+n.length*z*.43+z*.28,by,f(z*.7),m):'')}
  return{plate,o:o+bits.join('')}};
- return{bar,piece:(...a)=>P.push(a),stub,cells,rings,gate,tag,bit,strip,frame,draw,f,R}};
-module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=g,guns=[],K=kit(L,g),{bar,stub,cells,rings,gate,tag,bit,strip,f,R}=K;
+ // an edge ring slides along the frame until it is clear of every bar, join and drawing (and of the plate, if it can)
+ const settle=()=>{for(const q of rings)if(q[2]){const [x,y,e]=q,V=P.flatMap(([d])=>{let a=0,b=0;const o=[];for(const [,c,v] of d.matchAll(/([MLHV])([^A-Z]*)/gi)){const n=v.trim().split(/[ ,]+/).map(Number),p=a,t=b;if(c==='M'||c==='L')[a,b]=n;else if(c==='H')a=n[0];else if(c==='V')b=n[0];else continue;if(c!=='M'&&p===a&&t!==b)o.push([a,Math.min(b,t),Math.max(b,t)])}return o}),
+   ok=X=>!V.some(([v,b,c])=>Math.abs(v-X)<34&&b<y+30&&c>y-30&&!(v===x0||v===x1))&&!shapes.some(l=>hits(l,[[X-23,y-24,X+23,y+24]],7)),pl=g.plate&&e==='b'?g.plate.x+g.plate.w+24:0;
+   let best=null;for(let X=x0+60;X<=x1-60;X+=2)if(ok(X)){const c=Math.abs(X-x)+(X<pl?400:0);if(!best||c<best[0])best=[c,X]}
+   if(best)q[0]=best[1];else{q.gone=1;if(process.env.TRY)console.log('no room for the ring',e,small?'small':'front',g.plate.n)}}for(let i=rings.length;i--;)if(rings[i].gone)rings.splice(i,1)};
+ return{shapes,settle,bar,piece:(...a)=>P.push(a),stub,cells,rings,gate,tag,bit,strip,frame,draw,f,R}};
+module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=g,guns=[],K=kit(L,g),{bar,stub,cells,rings,shapes,settle,gate,tag,bit,strip,f,R}=K;
  // a weapon in a cell
  const gun=(i,a,b,c,d,how)=>{const w=Math.min(c-a-40,(d-b-22)/80*240,small?300:240),cx=(a+c)/2,cy=(b+d)/2,h=w/3;guns[i]=[cx-w/2,cy-h/2,w];
-  const ls=g.gunLines(i,...guns[i]);
+  let ls=g.gunLines(i,...guns[i]);const E=ext(ls);if(Math.min(E[1]-b,d-E[3])<14){guns[i][1]+=(b+d)/2-(E[1]+E[3])/2;ls=g.gunLines(i,...guns[i])}
+  shapes.push(ls);
   if(how!=='v'){gate(ls,'l',a,cy,h*.45);if(how==='h'||how==='w')gate(ls,'r',c,cy,h*.45)}
   if(how==='v'||how==='m')gate(ls,'b',d,cx+w*.18,w*.2);if(how==='v'||how==='w')gate(ls,'t',small&&b===g.top?y0:b,cx-w*.12,w*.2);tag(a+17,b+16)};
  let mx=g.mx;
@@ -99,7 +106,6 @@ module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=
   bar(`M${x0+w} ${y0}V${g.top}H${x0}`,11);cells.push([x0,y0,x0+w,g.top]);
   // a carrier has room for spare parts beside the HP
   if(ship&&L.top){const a=x0+w,c=a+76*L.top;bar(`M${a} ${g.top}H${c}V${y0}`);strip(a,y0,c,g.top,L.top);cells.push([a,y0,c,g.top])}hp=`<path d="M${x0} ${g.top}V${y0+R}Q${x0} ${y0} ${x0+R} ${y0}H${x0+w}V${g.top}z" fill="#c4161c"/>`+tx(x0+25,54,'HP')+tx(x0+81,z,t)}
- if(/^[bt]/.test(L.ring))rings.push([x0+(x1-x0)*L.ring.slice(1),L.ring[0]==='b'?y1:y0,L.ring[0]]);
  let hx0=mx,hy0=y0,hy1=y1,my=(y0+y1)/2;
  if(ship){hx0=x0;if(!small){const up=/B/.test(L.head)?1:0,H=96;if(up){hy0=y0+H;bar(`M${x0} ${hy0}H${x1}`,11);strip(x0,y0,x1,hy0,4)}else{hy1=y1-H;bar(`M${x0} ${hy1}H${x1}`,11);strip(x0,hy1,x1,y1,5)}}}
  else{bar(`M${mx} ${y0}V${y1}`,11);let a=x0,c=mx,b=g.top,d=y1;
@@ -126,15 +132,19 @@ module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=
  const nook=small&&L.snook||L.nook;
  for(const n of nook){const q=small?62:56,w=n[2]?q*2.1:q+4,t=n[0]==='t',l=n[1]==='l',a=l?hx0:x1-w,c=l?hx0+w:x1,p=t?hy0:hy1-q,r=t?hy0+q:hy1;bar(l?`M${c} ${t?p:r}V${t?r:p}H${a}`:`M${a} ${t?p:r}V${t?r:p}H${c}`);if(n[2])strip(a,p,c,r,2);else bit(a,p,c,r,(t?'t':'b')+(l?'l':'r'));cells.push([a,p,c,r])}
  // smaller or to one side if it would touch a corner cell
- let at,ls;const GAP=13;
+ let at,ls;const GAP=13,clear=L.ring==='m'&&!ship?[...cells,[mx-23,my-23,mx+23,my+23]]:cells;
  fit:for(let q=1;q>.6;q-=.02){const w=(hw-(ship?44:30))*q,e=(hh-26)*q,sx=(hw-22-w)/2,sy=(hh-22-e)/2,T=[];for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)T.push([sx*i/4,sy*j/4]);T.sort((p,q)=>Math.hypot(...p)-Math.hypot(...q));
-  for(const [u,v] of T){at=[(hx0+x1)/2+u,(hy0+hy1)/2+v,w,e];ls=g.headLines(...at);if(!hits(ls,cells,GAP))break fit}}
- if(hits(ls,cells,7))throw Error(k+': the drawing touches a corner cell of the runner');
+  for(const [u,v] of T){at=[(hx0+x1)/2+u,(hy0+hy1)/2+v,w,e];ls=g.headLines(...at);if(!hits(ls,clear,GAP))break fit}}
+ if(hits(ls,clear,7))throw Error(k+': the drawing touches a corner cell or the ring of the runner');
+ shapes.push(ls);
  [cx,cy,bw,bh]=(b=>[(b[0]+b[2])/2,(b[1]+b[3])/2,b[2]-b[0],b[3]-b[1]])(g.box(...at));
  for(const s of L.head){const two=s!==s.toUpperCase(),d=s.toLowerCase(),V=d==='t'||d==='b';for(const o of two?[-.24,.24]:[0])gate(ls,d,{t:hy0,b:hy1,l:hx0,r:x1}[d],V?cx+bw*o:cy+bh*o,(V?bw:bh)*(two?.18:ship?.4:.25))}
- if(!nook.some(n=>n.startsWith('br')))tag(x1-17,hy1-16);
+ // the head's number, in a corner of its cell that the drawing and its joins leave free
+ {const c=[[x1-17,hy1-16,'br'],[x1-17,hy0+16,'tr'],[hx0+17,hy1-16,'bl'],[hx0+17,hy0+16,'tl']].find(([x,y,n])=>!nook.some(m=>m.startsWith(n))&&!cells.some(q=>x>q[0]-12&&x<q[2]+12&&y>q[1]-12&&y<q[3]+12)&&!hits(ls,[[x-10,y-9,x+10,y+9]],6));if(c)tag(c[0],c[1])}
  // rings
  if(L.ring==='m'&&!ship)rings.push([mx,my]);
+ if(/^[bt]/.test(L.ring))rings.push([x0+(x1-x0)*L.ring.slice(1),L.ring[0]==='b'?y1:y0,L.ring[0]]);
+ settle();
  const {plate,o}=K.draw();
  return{under:plate+hp+o,guns,head:at,run:L.run}};
 module.exports.kit=kit;

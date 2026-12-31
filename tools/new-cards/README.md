@@ -6,7 +6,7 @@ For now only the app's owner sees them (see the top of `app/newcards.js`).
 - `design.js`, `design.css`: how a card is drawn from `app/carddata.js`.
 - The game's symbols come from the app: `app/symbols.js`, and their styles at the end of `app/cards.css`. After changing them, run `build.js` for all cards.
 - `sprue.js`: the model kit frame on unit cards, with our own drawing of each unit's head (or whole ship) in its colours.
-- `runner.js`, `tactic.js`: the runners themselves, for unit cards and for tactics cards. Both stop with an error if a drawing touches a corner cell or the frame.
+- `runner.js`, `tactic.js`: the runners themselves, for unit cards and for tactics cards. Both stop with an error if a drawing touches a corner cell or the frame. The half ring on the frame moves by itself to a free stretch (or is left off when there is none), a number tag goes to a free corner or is left off, and joins keep away from the ends of the cells.
 - `build.js`: makes the pictures in `app/img/cards` and updates the list in `app/newcards.js`. It stops with an error if any wording doesn't fit.
 
 ## When new cards come out
