@@ -8,7 +8,7 @@ const vents=(a,b)=>[both([[6,a],[24,a+4],[24,a+9],[6,a+5]])+both([[6,b],[22,b+4]
 // the eyes, mask and chin that Gundam type heads share
 const face=(eye,mask='white',chin='red')=>[[sym([[0,-34],[46,-40],[50,-4],[38,12],[0,12]]),'dark'],[both([[7,-20],[41,-31],[39,-13],[15,-6]]),eye],[sym([[0,-2],[34,8],[38,36],[22,62],[0,66]]),mask],vents(20,34),[sym([[0,54],[15,51],[11,76],[0,80]]),chin]];
 const PAINT={white:'#eef1f4',red:'#d0322d',yellow:'#f5c628',blue:'#2f62b8',grey:'#7d8995',light:'#aab4be',dark:'#1b2430',cyan:'#7fd0e4',shine:'#c6edf5',green:'#6fd37a',pink:'#ff7ab0',gold:'#e9b52c',orange:'#e8862b',amber:'#c4922a',black:'#39414d',rose:'#ff4d6d',teal:'#3cc4b4',navy:'#343a78',steel:'#5c6f86',haze:'#8d8fb0',glass:'#d3e6ec',smoke:'#8fa6b8',rust:'#d0604c',lilac:'#c3c8e4',maroon:'#8f1f22',moss:'#476b3c',olive:'#6f9434',plum:'#4c4650',magenta:'#ff58b8',wine:'#8b2742',crimson:'#a82420',pine:'#417e72',jade:'#17a673',mint:'#5fd0a5'};
-const RUNNER=require('./runner.js'),INK='#16202e',BEAM='#ff8fc4',METAL='#d3dae1';
+const RUNNER=require('./runner.js'),{lines}=require('./outline.js'),INK='#16202e',BEAM='#ff8fc4',METAL='#d3dae1';
 const shade=(c,f)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*f)).toString(16).padStart(2,'0')).join('');
 
 const rx78=[[both([[50,-34],[70,-34],[82,-22],[84,30],[78,74],[50,78]]),'main'],[both([[64,-24],[76,-22],[77,-11],[65,-12]])+both([[65,-5],[78,-4],[78,8],[66,7]])+both([[66,14],[79,15],[78,27],[66,26]])+both([[66,33],[78,34],[76,46],[66,45]])+both([[66,52],[75,53],[73,65],[66,65]]),'dark'],
@@ -128,5 +128,6 @@ module.exports=(CD,WP,wk)=>{
  // x, y, w, h: the box; top: how far down the weapons start (room for the HP tab); at: where the middle bar goes, 0 to 1; plate: the stamped plate {x,y,w,h,z letter size,n set number,m designation}; hp: moulds a red HP panel into the top left corner
  return{has:k=>!!UNIT[k],draw:(k,X,Y,w,h,top,at,plate,hp)=>{const W=CD[k].w,u=UNIT[k]||PLAIN,acc=u.h.map(p=>p[1]).find(c=>/^(red|yellow|blue|gold|green|teal|orange|navy|cyan)$/.test(c));
   const r=RUNNER(k,{x0:X+18,y0:Y+18,x1:X+w-18,y1:Y+h-18,top:Y+top,mx:X+w*at,small:at>.5,guns:W.length,plate,hp,ship:!!u.ship,col:[u.c,shade(u.c,.78),acc?PAINT[acc]:shade(u.c,.9)],
+   headLines:(...a)=>lines(head(k,...a)),gunLines:(i,...a)=>lines(gun(W[i].n,...a)),
    box:(x,y,a,b)=>{const q=fit(k,a,b),i=q.s*(q.b[2]-q.b[0])/2,j=q.s*(q.b[3]-q.b[1])/2;return[x-i,y-j,x+i,y+j]}});
   return r.under+(u.ship?'':W.map((a,i)=>gun(a.n,...r.guns[i])).join(''))+head(k,...r.head)}}};
