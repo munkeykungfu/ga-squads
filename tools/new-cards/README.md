@@ -4,6 +4,7 @@ Our own card pictures: Steel unit cards, and Official match tactics cards and to
 For now only the app's owner sees them (see the top of `app/newcards.js`).
 
 - `design.js`, `design.css`: how a card is drawn from `app/carddata.js`.
+- The game's symbols come from the app: `app/symbols.js`, and their styles at the end of `app/cards.css`. After changing them, run `build.js` for all cards.
 - `sprue.js`: the model kit frame on unit cards, with our own drawing of each unit's head (or whole ship) in its colours.
 - `runner.js`, `tactic.js`: the runners themselves, for unit cards and for tactics cards. Both stop with an error if a drawing touches a corner cell or the frame.
 - `build.js`: makes the pictures in `app/img/cards` and updates the list in `app/newcards.js`. It stops with an error if any wording doesn't fit.

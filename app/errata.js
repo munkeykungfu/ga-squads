@@ -14,7 +14,7 @@ var ER={
 (function(){
 var WARN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 1 21h22L12 2zm-1 7h2l-.3 6h-1.4L11 9zm0 8h2v2h-2v-2z"/></svg>';
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function tx(s){return esc(s).replace(/\[([^\]]+)\]/g,function(m,k){return '<span class="kw'+(/^Energy/.test(k)?" en":"")+'">'+k+'</span>'})}
+function tx(s){return GSYM.tx(esc(s))}
 function get(k){return ER[k]}
 function tag(k){return ER[k]?'<span class="erT">'+WARN+'Errata</span>':""}
 function box(k){var e=ER[k];if(!e)return"";

@@ -142,8 +142,8 @@ function sorts(t){var s=String(t||"").replace(/^\s*\[(Before Attack Roll|After A
  if(/Repeat this attack|additional (Dash|attack)|make an attack|Moves 2 towards the target, then may make an attack/i.test(s))return"x";
  return"o"}
 function clean(t){return String(t||"").replace(/\[(Before Attack Roll|After Attack Roll|After Combat Damage)\]\s*/gi,"").replace(/\[|\]/g,"").trim()}
-// card text with its [Keywords] drawn as the card symbols (Card workshop icons); timing tags dropped
-function sym(t){var s=String(t||"").replace(/\[(Before Attack Roll|After Attack Roll|After Combat Damage)\]\s*/gi,"").trim();return window.CW&&CW.tx?CW.tx(s).replace(/<span class="([^"]*) io" title="([^"]+)">(<svg[\s\S]*?<\/svg>)<\/span>/g,'<span class="$1">$3$2</span>'):esc(s.replace(/\[|\]/g,""))} // icon-only symbols get their name too
+// card text with its [Keywords] drawn as the card symbols (symbols.js); timing tags dropped
+function sym(t){var s=String(t||"").replace(/\[(Before Attack Roll|After Attack Roll|After Combat Damage)\]\s*/gi,"").trim();return GSYM.tx(esc(s))}
 function timing(t){var m=/\[(Before Attack Roll|After Attack Roll|After Combat Damage)\]/i.exec(t||"");return m?m[1].replace(/\b\w/g,function(c){return c.toLowerCase()}).replace(/^./,function(c){return c.toUpperCase()}):""}
 function critFx(w,crits,dis){var c=w.c||"",bonus=0,extra=0,num=false,m;
  if((m=/\[Damage \+1\] for each \[Crit\] rolled \(max\. ?\+(\d)\)/i.exec(c))){bonus=Math.min(crits,+m[1]);num=true}
@@ -177,7 +177,7 @@ function postBtns(w,post,used,vs,acc){if(PICK&&PICK.w===w)return '<div id="dkpkw
 function pickHtml(){var p=PICK;return '<div class="dkpkb" role="status"><b>'+esc(p.n)+': '+(p.t==="sc"?'tap '+p.left+(p.left===1?" die":" dice")+' to set to Crit':p.any?'tap each miss to re-roll it':'tap up to '+p.left+(p.left===1?" miss":" misses")+' to re-roll')+'</b><small>'+(p.t==="sc"?'Tap the dice above. Dice that are already crits can\'t be picked.':'Tap the misses above. Hits and crits can\'t be picked.')+'</small><button type="button" class="sm" data-dk="pkx">'+(p.done?"Done":"Cancel")+'</button></div>'}
 function tile(k,dk,sel,c){var u=cd(k),im=k==="GAR"?'<span class="dkgi" aria-hidden="true">⬡</span>':'<img alt="" loading="lazy" src="'+esc(NC.th(k))+'">';
  return '<button type="button" class="dku '+(c||"")+'" data-dk="'+dk+'" data-v="'+esc(k)+'" aria-pressed="'+sel+'">'+im+'<span><b>'+esc(short(k))+'</b><small>'+(k==="GAR"?"1 HP · 2 VP":esc(u.tr.join(" · ")))+'</small></span><span class="dkhp">'+u.hp+' HP · '+u.vp+' VP</span></button>'}
-function wbtn(w,i,sel){return '<button type="button" class="dkw2" data-dk="w" data-v="'+i+'" aria-pressed="'+sel+'"><b>'+esc(w.n)+'</b><span class="dkst"><span class="s">Strength '+w.s[2]+'</span><span>Range '+(w.s[1]==="SP"?"Special":w.s[1])+'</span><span>TL '+w.s[0]+'</span>'+((w.tags||[]).indexOf("AOE")>=0?'<span>AoE</span>':'')+'</span>'+(w.e?'<small>'+sym(w.e)+'</small>':'')+'<small><em>Crit:</em> '+sym(w.c)+'</small></button>'}
+function wbtn(w,i,sel){return '<button type="button" class="dkw2" data-dk="w" data-v="'+i+'" aria-pressed="'+sel+'"><b>'+esc(w.n)+'</b><span class="dkst"><span class="s">Strength '+w.s[2]+'</span><span>Range '+(w.s[1]==="SP"?"Special":w.s[1])+'</span><span>TL '+w.s[0]+'</span>'+((w.tags||[]).indexOf("AOE")>=0?'<span>AoE</span>':'')+'</span>'+(w.e?'<small>'+sym(w.e)+'</small>':'')+'<small>'+GSYM.tag("Critical")+' '+sym(w.c)+'</small></button>'}
 function sel(dk,v,L,extra){return '<select class="dksel" data-dk="'+dk+'">'+L.map(function(k){return '<option value="'+esc(k)+'"'+(k===v?" selected":"")+'>'+esc(label(k))+'</option>'}).join("")+(extra||"")+'</select>'}
 function terr(){var t=ter(),z=scn(),r1=W().s[1]===1,rows=[["w","Water","−1 for each one in it"],["d","Debris field","−1 for each one in it"],["m","Minovsky Particles","−2 if either is in it, not vs adjacent"]].filter(function(r){return t.indexOf(r[0])>=0});
  var L=(window.SCN||[]).concat(window.SM?SM.all():[]).map(function(x){return x.n}).sort(function(a,b){return a.localeCompare(b)});
@@ -192,13 +192,13 @@ function atk(){setup();var u=cd(A.att),T=tot(),o=opp(A.side),h="";
  h+='<div class="dkc"><p class="dkl">1 · Attacker</p>';
  if(G)h+=seg("side",[["red",esc(G.red.p)+" (Red)"],["blue",esc(G.blue.p)+" (Blue)"]],A.side).replace('data-v="red"','data-v="red" class="r"').replace('data-v="blue"','data-v="blue" class="b"')+'<div class="dkus">'+G[A.side].u.map(function(k){return tile(k,"att",k===A.att,A.side==="red"?"r":"b")}).join("")+'</div>';
  else h+='<p class="dknote">No game in progress, so pick any units. Start a game on Log game to use your squads.</p><label class="dklab">Attacker'+sel("atts",A.att,allUnits())+'</label>';
- h+='</div><div class="dkc"><p class="dkl">2 · Weapon</p><div class="dkws dksy">'+u.w.map(function(w,i){return wbtn(w,i,i===A.w)}).join("")+'</div></div>';
+ h+='</div><div class="dkc"><p class="dkl">2 · Weapon</p><div class="dkws">'+u.w.map(function(w,i){return wbtn(w,i,i===A.w)}).join("")+'</div></div>';
  h+='<div class="dkc"><p class="dkl">3 · Target'+(G?' <span>'+esc(G[o].p)+'\'s units</span>':'')+'</p>';
  if(G)h+='<div class="dkus">'+G[o].u.concat(["GAR"]).map(function(k){return tile(k,"tgt",k===A.tgt,o==="red"?"r":"b")}).join("")+'</div>';
  else h+='<label class="dklab">Target'+sel("tgts",A.tgt,allUnits(),'<option value="GAR"'+(A.tgt==="GAR"?" selected":"")+'>Garrison</option>')+'</label>';
  h+='</div><div class="dkc"><p class="dkl">4 · Dice (Strength)</p>'+step("str",A.str,"Strength Upgrades","Tokens on "+esc(short(A.att)))+step("xs",A.xs,"Other Strength","Tactics cards, abilities, scenario",1)+
   (T.m.tags.length?'<div class="dkauto">'+T.m.tags.map(function(t){return '<span>✓ '+esc(t)+'</span>'}).join("")+'</div>':'')+
-  (/may spend|\[Before Attack Roll\].*Strength/i.test(W().e||"")?'<p class="dknote dksy">'+sym(W().e)+' Add it with Other Strength.</p>':'')+'</div>';
+  (/may spend|\[Before Attack Roll\].*Strength/i.test(W().e||"")?'<p class="dknote">'+sym(W().e)+' Add it with Other Strength.</p>':'')+'</div>';
  h+='<div class="dkc"><p class="dkl">5 · Accuracy</p>'+seg("elev",[[-1,"Target higher","−1 Accuracy"],[0,"Same level","±0"],[1,"Target lower","+1 Accuracy"]],A.elev)+terr()+step("xa",A.xa,"Other Accuracy","Cards, abilities",1)+
   '<div class="dkneed" aria-hidden="true">'+[1,2,3,4,5,6,7,8,9,10].map(function(f){var k=cls(f,T.acc);return '<i class="'+(k==="crit"?"c":k==="hit"?"h":"")+'">'+f+'</i>'}).join("")+'</div><p class="dknote">Dark = hit, gold = crit. You need <b>'+need(T.acc)+'</b> to hit'+(T.acc?' (Accuracy '+(T.acc>0?"+":"")+T.acc+')':'')+'.</p></div>';
  h+=abCard("a",A.ab,A.att,"6 · Abilities and tactics cards");
@@ -239,7 +239,7 @@ function rollAtk(){setup();var T=tot(),w=W(),vs=[];for(var i=0;i<T.dice;i++)vs.p
  RS={T:T,w:w,vs:vs,att:A.att,tgt:A.tgt,side:A.side,extra:0,dz:false,used:{}};PICK=null;
  var o=document.getElementById("dkr");if(o)o.remove();o=document.createElement("div");o.id="dkr";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Attack result");
  var ca=A.side==="red"?"cr":"cb",ct=A.side==="red"?"cb":"cr";
- o.innerHTML='<div class="dkrp dksy"><div class="dkgrab"></div><p class="dkvs"><b class="'+(G?ca:"")+'">'+esc(short(A.att))+'</b> <span>'+esc(w.n)+' →</span> <b class="'+(G?ct:"")+'">'+esc(short(A.tgt))+'</b></p><div class="dktray" id="dkat" aria-live="polite"></div><p class="dkhint" id="dkah">'+T.dice+' dice · hit on '+need(T.acc)+'</p><div id="dkres"></div></div>';
+ o.innerHTML='<div class="dkrp"><div class="dkgrab"></div><p class="dkvs"><b class="'+(G?ca:"")+'">'+esc(short(A.att))+'</b> <span>'+esc(w.n)+' →</span> <b class="'+(G?ct:"")+'">'+esc(short(A.tgt))+'</b></p><div class="dktray" id="dkat" aria-live="polite"></div><p class="dkhint" id="dkah">'+T.dice+' dice · hit on '+need(T.acc)+'</p><div id="dkres"></div></div>';
  document.body.appendChild(o);if(!(history.state&&history.state.dk===2))try{history.pushState({pk:1,dk:2},"")}catch(e){}
  roll($("#dkat"),vs,T.acc,true,function(){phase2()})}
 function phase2(){var T=RS.T,vs=RS.vs,els=[].slice.call($("#dkat").children);

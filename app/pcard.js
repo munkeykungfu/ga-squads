@@ -1,18 +1,10 @@
 // Official unit cards drawn by the app, so their text is always sharp: on a playing card (63 x 88 mm), or full size
 // (148 x 105 mm, "wide": weapons left, abilities right) for the offline PDF: picture header, then every weapon and ability
-// from carddata.js. Styles: .pcd in cards.css. Icons, fonts and the drawing step come from custom.js (CW).
+// from carddata.js. Styles: .pcd in cards.css. Symbols come from symbols.js, fonts and the drawing step from custom.js (CW).
 var PCARD=(function(){
-// [Keyword] tags: class, icon, 1 = a value (shown as just the icon when it has no number)
-var KW={"before attack roll":["bar","bar"],"after attack roll":["aar","aar"],"after combat damage":["acd","acd"],
- range:["v","rng",1],damage:["v","dmg",1],timeline:["v","tl",1],accuracy:["v","acc",1],strength:["str","str",1],speed:["spd","spd",1],shield:["shd","shd"],
- slow:["st","slow"],disarm:["st","dis"],fracture:["st","frac"],fractures:["st","frac"],energy:["en","en",1],crit:["cr","crit"],critical:["cr","crit"]};
-var KIND={command:["cmd","Command"],response:["rsp","Response"],ongoing:["ong","Ongoing"]};
 var WMM=63,HMM=88,WW=148,WH=105,MM=96/25.4,DPI=300;
-function I(n){return CW.icon(n)}
-function tx(s){return esc(s||"").replace(/\[([^\]]+)\]/g,function(m,w){var p=w.trim().match(/^([A-Za-z][A-Za-z ]*?)\s*([+-]?\s*\d+)?$/),key=p&&p[1].toLowerCase().replace(/\s+/g," "),k=p&&KW[key],t=p&&!p[2]&&KIND[key];
- if(t)return '<span class="pkd k-'+t[0]+'">'+I(t[0])+t[1]+'</span>';
- if(!k)return '<span class="pk k-v">'+w+'</span>';var n=p[2]?p[2].replace(/\s/g,""):"";if(k[2]&&!n)return '<span class="pk k-'+k[0]+' k-io">'+I(k[1])+'</span>';
- return '<span class="pk k-'+k[0]+'">'+I(k[1])+(key==="crit"?"Critical":key.replace(/\b\w/g,function(c){return c.toUpperCase()}))+(n?" "+n:"")+'</span>'})}
+var I=GSYM.icon;
+function tx(s){return GSYM.tx(esc(s||""))}
 // "Gundam Barbatos Lupus Rex ASW-G-08": the model number is the last word with a digit or dash
 function split(n){var m=n.match(/^(.*\S)\s+(\S*[\d-]\S*)$/);return m?[m[1],m[2]]:[n,""]}
 function hexes(hx){var R=5,h=Math.sqrt(3)/2*R,P=[[0,0]].concat(hx),X=P.map(function(p){return p[0]*1.5*R}),Y=P.map(function(p){return p[1]*h}),
@@ -20,10 +12,10 @@ function hexes(hx){var R=5,h=Math.sqrt(3)/2*R,P=[[0,0]].concat(hx),X=P.map(funct
  return '<div class="phx"><svg viewBox="'+[x0,y0,w,ht].map(function(v){return v.toFixed(1)}).join(" ")+'">'+P.map(function(p,i){var a=[];for(var j=0;j<6;j++){var g=Math.PI/3*j;a.push((X[i]+R*.92*Math.cos(g)).toFixed(2)+","+(Y[i]+R*.92*Math.sin(g)).toFixed(2))}
   return '<polygon class="'+(i?"t":"o")+'" points="'+a.join(" ")+'"/>'}).join("")+'</svg></div>'}
 function weapon(w){var s=w.s||[];
- return '<div><div class="pbh"><span class="pbn">'+esc(w.n)+'</span><span class="pst">'+["tl","rng","str"].map(function(i,j){return s[j]==null?"":'<span class="psb">'+I(i)+'<b>'+esc(s[j])+'</b></span>'}).join("")+'</span></div>'
+ return '<div><div class="pbh"><span class="pbn">'+esc(w.n)+'</span><span class="pst">'+["tl","rng","fistb"].map(function(i,j){return s[j]==null?"":'<span class="psb">'+I(i)+'<b>'+esc(s[j])+'</b></span>'}).join("")+'</span></div>'
   +'<div class="pbt"><div>'+(w.e?'<p>'+tx(w.e)+'</p>':"")+(w.c?'<p>'+tx("[Critical]")+' '+tx(w.c)+'</p>':"")+'</div>'+(w.hx?hexes(w.hx):"")+'</div></div>'}
-function ability(a){var k=KIND[a.k]||["ong",a.k||""];
- return '<div><div class="pbh"><span class="pbn">'+esc(a.n)+'</span><span class="ptags"><span class="pkd k-'+k[0]+'">'+(KIND[a.k]?I(k[0]):"")+esc(k[1])+'</span>'+(a.cost?'<span class="pk k-en">'+I("en")+esc(a.cost)+'</span>':"")+'</span></div>'
+function ability(a){
+ return '<div><div class="pbh"><span class="pbn">'+esc(a.n)+'</span><span class="ptags">'+GSYM.tag(a.k||"")+GSYM.tag(a.cost||"")+'</span></div>'
   +'<div class="pbt"><div><p>'+tx(a.e)+'</p></div></div></div>'}
 // art = picture as a data URL (for the canvas), hd = address of Bandai's sharp card image (for printing), cropped the same way
 function html(k,art,hd,wide){var c=CD[k],n=split(c.name),st=[["HP",c.hp],["VP",c.vp],["TL",c.tl]].filter(function(x){return x[1]!=null});

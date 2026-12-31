@@ -1,6 +1,6 @@
 /* Custom (homebrew) cards made in the Card workshop (custom.js). Cards are printed objects: they look the same
    in light and dark mode. Every rule is scoped under .cc because style.css already uses names like .k, .tg and .ab.
-   Symbols and colours follow the official cards; the layouts are the app's own. This file is also embedded in
+   The game's symbols are at the end of this file; the layouts are the app's own. This file is also embedded in
    the SVG used for Save as image, so it must not depend on style.css. */
 @font-face{font-family:"CC Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
 @font-face{font-family:"CC Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
@@ -9,32 +9,6 @@
 .cc{--atk:#c11722;--cmd:#252d82;--rsp:#ed881c;--ong:#2f9446;--grey:#6e7479;--ink:#15171c;--paper:#eef0f2;
  font-family:"CC Barlow",system-ui,sans-serif;color:var(--ink);position:relative;overflow:hidden;flex:none;line-height:1.25}
 .cc *{box-sizing:border-box}
-.cc svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em;flex:none}
-.cc svg.i .f{fill:currentColor;stroke:none}
-.cc .k{display:inline-flex;align-items:center;gap:.25em;font:700 .8em/1 "CC Barlow",sans-serif;white-space:nowrap;vertical-align:.05em;padding:.22em .5em .22em .32em;color:#fff;margin:0 .06em}
-.cc .k svg.i{width:1.12em;height:1.12em}
-.cc .k.tr{border-radius:2px}
-.cc .k.tr.bfr{background:#be2287}
-.cc .k.tr.aar{background:#7fae35}
-.cc .k.tr.acd{background:#3fa3bd}
-.cc .k.v{background:#7a7f84;border:1.5px solid #4c5156;border-radius:2px;padding:.16em .45em .16em .2em}
-.cc .k.v svg.i{background:#4c5156;border-radius:2px;padding:1px}
-.cc .k.ch{clip-path:polygon(.45em 0,calc(100% - .45em) 0,100% 50%,calc(100% - .45em) 100%,.45em 100%,0 50%);padding:.24em .75em .24em .62em}
-.cc .k.str{background:#d42032}
-.cc .k.spd{background:#159a7a}
-.cc .k.shd{background:#1b86d1}
-.cc .k.st{background:#8e2fb5}
-.cc .k.ak{border-radius:2px;text-transform:uppercase;letter-spacing:.04em}
-.cc .k.ak-cmd{background:var(--cmd)}
-.cc .k.ak-rsp{background:var(--rsp)}
-.cc .k.ak-ong{background:var(--ong)}
-.cc.t1 .box .k.ak{box-shadow:inset 0 0 0 1px #fff}
-.cc .k.en{background:#f2c624;color:#1b1b1b;border-radius:999px;clip-path:none;padding:.22em .55em .22em .4em}
-.cc .k.cr{background:#f6d21c;color:#c11722;clip-path:polygon(0 0,100% 0,calc(100% - .4em) 50%,100% 100%,0 100%);padding:.22em .9em .22em .35em}
-.cc .ab{display:inline-flex;align-items:center;gap:.3em;font:700 .66em/1 "CC Barlow",sans-serif;letter-spacing:.06em;color:#fff;padding:.28em .55em;border-radius:2px;text-transform:uppercase}
-.cc .ab.command{background:var(--cmd)}
-.cc .ab.response{background:var(--rsp)}
-.cc .ab.ongoing{background:var(--ong)}
 .cc .pic{position:absolute;background:radial-gradient(120% 90% at 70% 30%,#3a4a66 0,#1a2131 55%,#0d1119 100%);overflow:hidden}
 .cc .pic::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-58deg,transparent 0 22px,rgba(255,255,255,.035) 22px 24px)}
 .cc .pic .ph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;color:rgba(255,255,255,.55);font:600 10px "CC Barlow",sans-serif;letter-spacing:.14em;text-transform:uppercase}
@@ -47,7 +21,7 @@
 .cc .wsb{display:flex;gap:4px;height:34px;margin:3px 0 6px}
 .cc .wsb span{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 9px 0 5px;background:#83888d;color:#fff;font:700 28px/1 "CC Barlow Condensed",sans-serif;
  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
-.cc .wsb svg.i{width:25px;height:25px;stroke-width:2}
+.cc .wsb .gsi{height:25px}
 .cc .wsb .sp{font-size:23px}
 .cc .wt p{margin:0 0 4px;font-size:10.5px}
 .cc .wn{font:700 15px/1.1 "CC Barlow Condensed",sans-serif;display:flex;align-items:center;gap:5px}
@@ -105,7 +79,7 @@
 .cc.u2 .wr .wn{font-size:15px;padding-top:6px}
 .cc.u2 .wsb{height:28px;margin:0;gap:3px}
 .cc.u2 .wsb span{font-size:21px;padding:0 7px 0 4px}
-.cc.u2 .wsb svg.i{width:17px;height:17px}
+.cc.u2 .wsb .gsi{height:18px}
 .cc.u2 .wsb .sp{font-size:17px}
 .cc.u2 .wr p{margin:0 0 3px;font-size:10px}
 .cc.u2 .abs{position:absolute;left:82px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -133,32 +107,17 @@
 .cc.u3 .wsb{filter:none}
 .cc.u3 .wsb span{background:#fff;color:#15171c;border:0;box-shadow:inset 0 0 0 1.5px #15171c;clip-path:none;border-radius:3px;font-size:24px}
 .cc.u3 .hxb{border-color:#15171c}
-.cc.u3 .wsb svg.i{color:#15171c}
-.cc.u3 .k{color:#15171c;background:#fff!important;box-shadow:inset 0 0 0 1.5px currentColor}
-.cc.u3 .k.tr.bfr{color:#be2287}
-.cc.u3 .k.tr.aar{color:#5f8c22}
-.cc.u3 .k.tr.acd{color:#2a8aa3}
-.cc.u3 .k.str{color:#d42032}
-.cc.u3 .k.st{color:#8e2fb5}
-.cc.u3 .k.ak-cmd{color:var(--cmd)}
-.cc.u3 .k.ak-rsp{color:var(--rsp)}
-.cc.u3 .k.ak-ong{color:var(--ong)}
-.cc.u3 .k.en{color:#9a7a00}
-.cc.u3 .k.cr{color:#c11722}
-.cc.u3 .k.shd{color:#1b86d1}
-.cc.u3 .k.spd{color:#159a7a}
-.cc.u3 .k.v{color:#4c5156;border:0}
-.cc.u3 .k.v svg.i{background:none}
-.cc.u3 .k.ch,.cc.u3 .k.cr{clip-path:none;border-radius:3px;padding:.22em .45em}
+/* the ink-saving template: the same tags as outlines */
+.cc.u3 .gsy{color:var(--gc);--gse:var(--gc)}
+.cc.u3 .gsy::before{background:#fff;inset:1.3px}
+.cc.u3 .gsy::after{inset:0}
+.cc.u3 .gsy-en{--gc:#8a6d00}
+.cc.u3 .gsy-c{--gc:#b3121d}
 .cc.u3 .abs{position:absolute;left:0;right:0;bottom:0;height:120px;border-top:2px solid #15171c;display:grid;grid-template-columns:repeat(3,1fr)}
 .cc.u3 .abx{padding:8px 10px;font-size:10.5px;border-right:1px solid #9aa0a6}
 .cc.u3 .abx:last-child{border-right:0}
 .cc.u3 .abx h4{margin:0 0 4px;font:700 14px/1 "CC Barlow Condensed"}
 .cc.u3 .abx p{margin:4px 0 0}
-.cc.u3 .ab{background:#fff!important;box-shadow:inset 0 0 0 1.5px currentColor}
-.cc.u3 .ab.command{color:var(--cmd)}
-.cc.u3 .ab.response{color:var(--rsp)}
-.cc.u3 .ab.ongoing{color:var(--ong)}
 /* in the header, left of the picture, so the traits have the whole row */
 .cc.u3 .ft{position:absolute;right:130px;top:59px;font:600 8px "CC Barlow";letter-spacing:.14em;color:#5d6368}
 .cc.t1{width:300px;height:419px;border-radius:12px;background:#f1f2f4;box-shadow:0 2px 10px rgba(0,0,0,.25);--tc:var(--atk)}
@@ -167,7 +126,8 @@
 .cc.t1 .pic{left:8px;right:8px;top:8px;height:240px;border-radius:7px 7px 0 0}
 .cc.t1 .stripe{position:absolute;left:8px;top:8px;width:24px;height:150px;background:var(--tc);color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:7px;gap:6px;
  clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),50% 100%,0 calc(100% - 12px));border-top-left-radius:7px}
-.cc.t1 .stripe svg.i{width:15px;height:15px}
+/* the picture is turned to read down the tab, like the cards */
+.cc.t1 .stripe .gsi{height:16px;transform:rotate(90deg);margin:2px 0}.cc.t1 .stripe .gsi-atk{height:14px;margin:4px 0}
 .cc.t1 .stripe b{writing-mode:vertical-rl;font:700 11px "CC Barlow";letter-spacing:.16em;text-transform:uppercase}
 .cc.t1 .box{position:absolute;left:8px;right:8px;top:212px;height:120px;background:var(--tc);color:#fff;padding:14px 12px 0;font-size:11.5px;
  clip-path:polygon(0 0,62% 0,calc(62% + 14px) 10px,100% 10px,100% 100%,0 100%)}
@@ -175,7 +135,7 @@
 .cc.t1 .box p{margin:0 0 5px}
 .cc.t1 .box .wn{font-size:16px;margin:3px 0 6px;gap:8px}
 .cc.t1 .box .wn span{font:700 16px "CC Barlow Condensed";display:inline-flex;align-items:center;gap:2px}
-.cc.t1 .box .wn svg.i{width:15px;height:15px}
+.cc.t1 .box .wn .gsi{height:15px}
 .cc.t1 .no{position:absolute;right:16px;top:318px;font:600 7.5px "CC Barlow";letter-spacing:.12em;color:rgba(255,255,255,.75)}
 .cc.t1 .req{position:absolute;left:8px;top:338px}
 .cc.t1 .tg{font-size:9px;box-shadow:inset 0 0 0 1px #15171c}
@@ -185,7 +145,7 @@
 .cc.t1 .emb{right:10px;bottom:12px}
 .cc.t2{width:300px;height:419px;border-radius:12px;background:var(--tc);box-shadow:0 2px 10px rgba(0,0,0,.25);--tc:var(--atk)}
 .cc.t2 .top{position:absolute;left:0;right:0;top:0;height:34px;display:flex;align-items:center;gap:7px;padding:0 14px;color:#fff;font:700 13px "CC Barlow";letter-spacing:.18em;text-transform:uppercase}
-.cc.t2 .top svg.i{width:17px;height:17px}
+.cc.t2 .top .gsi{height:17px}
 .cc.t2 .top .emb{position:static;margin-left:auto;width:20px;height:23px}
 .cc.t2 .pic{left:10px;right:10px;top:34px;height:180px;border-radius:4px 4px 0 0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
 .cc.t2 .nmb{position:absolute;left:10px;right:10px;top:214px;height:40px;background:#15171c;color:#fff;padding:5px 12px 0;font:700 25px/1.2 "CC Barlow Condensed"}
@@ -194,20 +154,21 @@
 .cc.t2 .txt p{margin:0 0 5px}
 .cc.t2 .txt .wn{font-size:16px;margin-bottom:6px;gap:8px}
 .cc.t2 .txt .wn span{font:700 16px "CC Barlow Condensed";display:inline-flex;align-items:center;gap:2px}
-.cc.t2 .txt .wn svg.i{width:15px;height:15px}
+.cc.t2 .txt .wn .gsi{height:15px}
 .cc.t2 .bot{position:absolute;left:10px;right:10px;bottom:6px;display:flex;align-items:center;justify-content:space-between;color:#fff;font:600 7.5px "CC Barlow";letter-spacing:.14em}
 .cc.t2 .tg{box-shadow:none}
 .cc.t3{width:300px;height:419px;border-radius:12px;background:#f6f7f8;box-shadow:0 2px 10px rgba(0,0,0,.25);--tc:var(--atk)}
 .cc.t3 .hd{position:absolute;left:0;right:0;top:0;height:112px;background:var(--tc);color:#fff;padding:14px 16px}
 .cc.t3 .hd::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:var(--tc);clip-path:polygon(0 0,100% 0,100% 0,72% 100%,0 100%)}
 .cc.t3 .ty{display:flex;align-items:center;gap:6px;font:700 11px "CC Barlow";letter-spacing:.18em;text-transform:uppercase;opacity:.9}
-.cc.t3 .ty svg.i{width:15px;height:15px}
+.cc.t3 .ty .gsi{height:15px}
 .cc.t3 .nm{font:700 30px/1 "CC Barlow Condensed";margin-top:12px}
 .cc.t3 .req{position:absolute;left:16px;top:136px}
 .cc.t3 .tg{box-shadow:inset 0 0 0 1px #15171c}
 .cc.t3 .tg.sig{box-shadow:none}
 .cc.t3 .txt{position:absolute;left:16px;right:16px;top:164px;font-size:13px;line-height:1.4}
 .cc.t3 .txt p{margin:0 0 8px}
+.cc.t3 .txt .wn{margin-bottom:5px}
 .cc.t3 .wm{position:absolute;right:-30px;bottom:-30px;width:180px;height:200px;opacity:.07;color:var(--tc)}
 .cc.t3 .ft{position:absolute;left:16px;right:16px;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;font:600 7.5px "CC Barlow";letter-spacing:.14em;color:#6e7479}
 .cc.t3 .emb{position:static;width:22px;height:25px}
@@ -220,10 +181,6 @@
 .cc.t1 .nm{right:12px}
 .cc.t1 .ft{font-size:7.5px}
 .cc.t1 .no{top:342px;right:14px;color:#6e7479}
-.cc .k.io{gap:0;padding:.22em .3em}
-.cc .k.ch.io{padding:.22em .62em}
-.cc .k.v.io{padding:.16em .2em}
-.cc .k.en.io{padding:.22em .4em}
 .cc .tg:not(.sig){box-shadow:inset 0 0 0 1px #15171c}
 /* these two outline the whole tag another way (white edge / border), so no second line inside it */
 .cc.u2 .tg:not(.sig),.cc.u3 .tg:not(.sig){box-shadow:none}
@@ -273,8 +230,6 @@
    picture header, then every weapon and ability. Sizes are mm/pt because this is print. */
 .pcd,.pcd *{box-sizing:border-box;margin:0;padding:0}
 .pcd{width:63mm;height:88mm;position:relative;overflow:hidden;background:#fff;display:flex;flex-direction:column;font:400 7.8pt/1.2 "CC Barlow",sans-serif;color:#15171c;text-align:left;letter-spacing:normal}
-.pcd .i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.pcd .i .f{fill:currentColor;stroke:none}
 .pcd .phd{height:25mm;border-bottom:.8mm solid #c11722;position:relative;background:#15171c;color:#fff;flex:none;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:1mm}
 .pcd .part{position:absolute;inset:0;background-size:cover;background-position:50% 0;background-repeat:no-repeat}
 /* same crop as art() in pcard.js: 3 px in from the left and top of a 281 px wide card, 274 px across */
@@ -298,21 +253,14 @@
 .pcd .pbn{font-family:"CC Barlow Condensed";font-weight:700;font-size:1.32em;line-height:1;letter-spacing:.01em}
 .pcd .pst,.pcd .ptags{display:flex;gap:.25em;flex:none}
 .pcd .psb{display:inline-flex;align-items:center;gap:.15em;background:#5f656b;color:#fff;border-radius:.35em;padding:.12em .3em;font-family:"CC Barlow Condensed";font-weight:700;font-size:1.05em;line-height:1}
-.pcd .psb .i{width:1em;height:1em;stroke-width:2.4}
+.pcd .psb .gsi{height:1.1em}
 .pcd .psb b{min-width:.6em;text-align:center}
 .pcd .pbt{display:flex;gap:1mm;align-items:flex-start}
 .pcd .pbt>div:first-child{flex:1}
 .pcd .pbt p+p{margin-top:.2em}
 .pcd .phx{flex:none;border:.2mm solid #c9ccd1;border-radius:1mm;padding:.5mm;background:#fff}
 .pcd .phx svg{width:9mm;height:auto;display:block}.pcd .phx .o{fill:#9aa0a6}.pcd .phx .t{fill:#d42032}
-.pcd .pk{display:inline-flex;align-items:center;gap:.15em;border-radius:.3em;padding:0 .3em;font-weight:700;font-size:.9em;line-height:1.35;vertical-align:.05em;white-space:nowrap;color:#fff}
-.pcd .pk .i{width:1.05em;height:1.05em}.pcd .pk.k-io{padding:0 .15em}
-.pcd .pk.k-v{background:#5f656b}.pcd .pk.k-str{background:#d42032}.pcd .pk.k-spd{background:#159a7a}.pcd .pk.k-shd{background:#1b86d1}.pcd .pk.k-st{background:#8e2fb5}
-.pcd .pk.k-en{background:#f2c624;color:#15171c}.pcd .pk.k-cr{background:#f6d21c;color:#b0141c}
-.pcd .pk.k-bar{background:#be2287}.pcd .pk.k-aar{background:#7fae35}.pcd .pk.k-acd{background:#3fa3bd}
-.pcd .pkd{display:inline-flex;align-items:center;gap:.15em;border-radius:.3em;padding:0 .35em;font-family:"CC Barlow Condensed";font-weight:700;font-size:.9em;line-height:1.4;text-transform:uppercase;color:#fff}
-.pcd .pkd .i{width:1em;height:1em}
-.pcd .pkd.k-cmd{background:#252d82}.pcd .pkd.k-rsp{background:#ed881c}.pcd .pkd.k-ong{background:#fff;color:#2f9446;box-shadow:inset 0 0 0 .2mm #2f9446}
+.pcd .ptags .gsy{top:0;margin:0}
 .pcd .ptok{font-size:.85em;color:#5f656b;font-style:italic}
 .pcd .pft{height:4.2mm;display:flex;align-items:center;justify-content:flex-end;padding:0 2mm;flex:none}
 .pcd .pno{font-family:"CC Barlow Condensed";font-weight:700;font-size:6.5pt;line-height:1.2;background:#3b404b;color:#fff;padding:.3mm 1.6mm;border-radius:.8mm}
@@ -427,3 +375,30 @@
 .kd .kty{background:#fff;color:#16202e;border:2.5px solid #16202e}.kd .kA{background:#16202e;color:#fff}.kd .kR{border-radius:50%}.kd .kst{fill:#16202e}
 .kd.kf5{padding:22px 30px 18px}.kd.kf5 .kh{margin-top:6px;font-size:25px}.kd.kf5 .kur{padding:2px 0}.kd.kf5 .knm{font-size:28px}.kd.kf5 .kts{font-size:26px;padding:5px 0}
 .kd.kf4{padding:22px 30px 18px}.kd.kf4 .kur{gap:8px;padding:3px 0}.kd.kf4 .knm{font-size:29px}.kd.kf4 .kh{margin-top:6px;font-size:25px}.kd.kf4 .kts{font-size:24px;padding:5px 0;grid-template-rows:repeat(12,1fr)}.kd.kf4 .ktc .kno{font-size:20px;width:88px}
+
+/* the game's symbols (symbols.js): a tag is .gsy, a picture on its own is .gsi. The shapes and colours are the ones on Bandai's cards.
+   --gc = the tag's colour, --gse = the edge drawn round it on dark backgrounds, as on their dark cards */
+.gsi{height:1em;width:auto;flex:none;overflow:visible;vertical-align:-.14em}
+.gsy{--gc:#686c70;--gs:none;--gt:#fff;--gl:.32em;--gr:.42em}
+/* span and the doubled class: page rules such as ".uc span" must not restyle a tag */
+span.gsy.gsy{position:relative;top:-.06em;isolation:isolate;display:inline-flex;align-items:center;box-sizing:border-box;width:auto;height:var(--gh,1.44em);margin:-.15em .08em;padding:0 var(--gr) .04em var(--gl);vertical-align:middle;
+ font:700 var(--gz,.85em)/1 "CC Barlow",Barlow,sans-serif;letter-spacing:normal;text-transform:none;white-space:nowrap;color:var(--gt);text-shadow:none}
+span.gsy-nb.gsy-nb{display:inline;margin:0;white-space:nowrap}
+.gsy::before,.gsy::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--gc);clip-path:var(--gs)}
+.gsy::after{inset:-1.3px;z-index:-2;background:var(--gse,transparent)}
+.gsy .gsi{height:1.34em;margin-right:.26em}
+.gsy-p{--gs:polygon(.55em 0,calc(100% - .55em) 0,100% 50%,calc(100% - .55em) 100%,.55em 100%,0 50%);--gl:.68em;--gr:.78em}
+.gsy-k{--gs:polygon(0 0,calc(100% - .4em) 0,100% .4em,100% 100%,0 100%);--gr:.56em}
+span.gsy.gsy-k{text-transform:uppercase;letter-spacing:.02em}
+.gsy-c{--gs:polygon(0 0,16% 5%,84% 5%,100% 0,97% 24%,99% 28%,95% 50%,99% 76%,97% 78%,100% 100%,84% 95%,16% 95%,0 100%,3% 76%,1% 72%,5% 50%,1% 28%,3% 24%);--gc:#fff202;--gt:#b3121d;--gl:.6em;--gr:.8em}
+/* these pictures poke out of their tag, as on the cards */
+.gsy-dmg .gsi,.gsy-t .gsi{height:1.72em;margin-left:-.1em}
+.gsy-c .gsi{height:1.8em}
+.gsy-o{--gr:.32em}.gsy-o .gsi{margin-right:0}.gsy-p.gsy-o{--gr:.68em}
+.gsy-bar{--gc:#e4007f}.gsy-aar{--gc:#4fae2b}.gsy-acd{--gc:#00aec2}
+.gsy-str{--gc:#b01524}.gsy-spd{--gc:#027957}.gsy-shd{--gc:#037ba4}.gsy-slow,.gsy-dis,.gsy-frac{--gc:#7f0f86}
+.gsy-en{--gc:#eec200;--gt:#140a00}
+.gsy-cmd{--gc:#23297d}.gsy-rsp{--gc:#ea6000}.gsy-ong{--gc:#009c42}.gsy-setup{--gc:#009bdf}.gsy-atk{--gc:#c11722}
+/* printed cards are the same in light and dark mode; only wording on a coloured or dark box has the edge */
+.cc,.pcd{--gse:transparent}.cc{--gz:.8em}.pcd{--gz:.82em;--gh:1.36em}
+.cc.t1 .box{--gse:#fff}

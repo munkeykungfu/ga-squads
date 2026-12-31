@@ -2,19 +2,18 @@
 // No Bandai artwork is used: units are our own drawings on model kit runners (sprue.js, runner.js, tactic.js).
 // Sizes are 800 x 566 (unit cards and their rules side) and 500 x 700 (tactics cards, and units as playing cards).
 // build.js turns these into the pictures in app/img/cards. To add a card, see README.md in this folder.
-// CD = card data, P = the symbols in app/custom.js
-module.exports=function(CD,P){
+// CD = card data, G = the game's symbols (app/symbols.js)
+module.exports=function(CD,G){
 var esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-var I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
-var KW={'before attack roll':['bar','bar'],'after attack roll':['aar','aar'],'after combat damage':['acd','acd'],range:['v','rng',1],damage:['v','dmg',1],timeline:['v','tl',1],accuracy:['v','acc',1],strength:['str','str',1],speed:['spd','spd',1],shield:['shd','shd'],slow:['st','slow'],disarm:['st','dis'],fracture:['st','frac'],fractures:['st','frac'],energy:['en','en',1],crit:['cr','crit'],critical:['cr','crit']};
-var KIND={command:['cmd','Command'],response:['rsp','Response'],ongoing:['ong','Ongoing'],attack:['atk','Attack'],token:['tok','Token']};
-// a symbol keeps its brackets and full stop with it, so a line never starts with one
-var tx=s=>esc(s).replace(/\[([^\]]+)\]/g,(m,w)=>{var p=w.trim().match(/^([A-Za-z][A-Za-z ]*?)\s*([+-]?\s*\d+)?$/),key=p&&p[1].toLowerCase(),k=p&&KW[key];if(!k)return m;var n=p[2]?' '+p[2].replace(/\s/g,''):'';return `<span class="k ${k[0]}">${I(k[1])}${key==='crit'?'Critical':key.replace(/\b\w/g,c=>c.toUpperCase())}${n}</span>`}).replace(/((?:&quot;|\()*)(<span class="k [\s\S]*?<\/span>)((?:&quot;|[.,:;)])*)/g,(m,a,b,c)=>a||c?`<span class="nb">${a}${b}${c}</span>`:b);
+var I=G.icon;
+// card type: [symbol, word]
+var KIND={command:['cmd','Command'],response:['rsp','Response'],attack:['atk','Attack'],token:['tok','Token']};
+var tx=s=>G.tx(esc(s));
 var split=n=>{var m=n.match(/^(.*\S)\s+(\S*[\d-]\S*)$/);return m?[m[1],m[2]]:[n,'']};
 var pts=(cx,cy,R)=>[0,1,2,3,4,5].map(i=>(cx+R*Math.cos(Math.PI/3*i)).toFixed(1)+','+(cy+R*Math.sin(Math.PI/3*i)).toFixed(1)).join(' ');
 function hexes(hx,R=7){var h=Math.sqrt(3)/2*R,L=[[0,0],...hx],X=L.map(p=>p[0]*1.5*R),Y=L.map(p=>p[1]*h),x0=Math.min(...X)-R-1,y0=Math.min(...Y)-h-1,w=Math.max(...X)+R+1-x0,ht=Math.max(...Y)+h+1-y0;
  return `<svg class="hx" width="${w.toFixed(0)}" height="${ht.toFixed(0)}" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${ht.toFixed(1)}" role="img" aria-label="Attack area: ${hx.length} hexes">${L.map((p,i)=>`<polygon points="${pts(X[i],Y[i],R*.93)}" fill="${i?'#d42032':'#8a9199'}"/>`).join('')}</svg>`};
-var stat=(w)=>`<div class="sb"><span>${I('tl')}<b>${w.s[0]}</b></span><span>${I('rng')}<b>${w.s[1]}</b></span><span>${I('str')}<b>${w.s[2]}</b></span></div>`;
+var stat=(w)=>`<div class="sb"><span>${I('tl')}<b>${w.s[0]}</b></span><span>${I('rng')}<b>${w.s[1]}</b></span><span>${I('fistb')}<b>${w.s[2]}</b></span></div>`;
 var scn=c=>c.scn?`<p class="scn"><b>Scenario</b> ${esc(c.scn)} only</p>`:'';
 var uid=0;
 var rnd=s=>{var a=s*7919+13;return()=>{a=(a*16807+11)%2147483647;return a/2147483647}};
@@ -22,7 +21,7 @@ var isT=k=>/-T/.test(k);
 var isTok=k=>CD[k].kind==='token';
 // tokens (mines, remote weapons) are drawn like tactics cards, as a card type of their own in grey
 for(const k in CD)if(isTok(k))CD[k].type='token';
-P.tok=P.tok||'<path d="M12 2.4l8.3 4.8v9.6L12 21.6l-8.3-4.8V7.2z"/><circle class="f" cx="12" cy="12" r="4.2"/>';
+var TOKEN=[24,'<path d="M12 2.4l8.3 4.8v9.6L12 21.6l-8.3-4.8V7.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="4.2" fill="currentColor"/>'];
 var TY=k=>isTok(k)?'token':isT(k)?CD[k].type:'unit';
 var side=k=>{var t=CD[k].tr||[];return t.includes('Zeon')?'zeon':t.includes('Earth Federation')?'fed':t.includes('Asticassia')?'ast':'oth'};
 var wk=n=>/arm mega/i.test(n)?'arm':/saber|sword|blade|rod/i.test(n)?'blade':/hawk/i.test(n)?'axe':/claw|beak|knuckle|frame/i.test(n)?'claw':/bazooka|launcher/i.test(n)?'baz':/missile/i.test(n)?'mis':/machine|vulcan|handgun|spray/i.test(n)?'mg':/cannon|gun/i.test(n)?'can':'rifle';
@@ -42,7 +41,7 @@ var rock=(x,y,r,f,R,lit)=>{var p=[];for(var i=0;i<9;i++){var a=i/9*6.283,q=r*(.7
 var COL=k=>{const ty=TY(k);return ty==='unit'?{zeon:{l:'#8fc487',m:'#5f8f5a',d:'#2f5230',bg:'#1d5637',b2:'#2f7a4d',ink:'#1f5f33'},fed:{l:'#f1f4f7',m:'#c3ccd5',d:'#7f8b98',bg:'#1c478c',b2:'#2f6cc4',ink:'#1c4d9c'},ast:{l:'#f29d93',m:'#d96a62',d:'#8a3630',bg:'#8f2f3c',b2:'#c24c55',ink:'#a52f3c'},oth:{l:'#f8ce66',m:'#e0a62c',d:'#8d6410',bg:'#33363f',b2:'#596072',ink:'#8a5a00'}}[side(k)]
  :{attack:{l:'#ff857c',m:'#d8343a',d:'#7d1218',bg:'#8f1019',b2:'#c8202b',ink:'#b0141e'},command:{l:'#9aa6ff',m:'#4a58c8',d:'#252d82',bg:'#1c2368',b2:'#3a47b4',ink:'#252d82'},response:{l:'#ffb765',m:'#f08a2c',d:'#94490a',bg:'#8f4300',b2:'#cf6b0c',ink:'#a34d00'},token:{l:'#cdd5dd',m:'#a7b0ba',d:'#5b6672',bg:'#39424d',b2:'#5d6976',ink:'#434d59'}}[ty]};
 var stripes=(x,y,w,h,a,b)=>{const i='s'+(++uid);return `<pattern id="${i}" width="${h}" height="${h}" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><rect width="${h}" height="${h}" fill="${a}"/><rect width="${h/2}" height="${h}" fill="${b}"/></pattern><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${i})"/>`};
-var stl=w=>`<div class="stl"><span>${I('tl')}${w.s[0]}</span><span>${I('rng')}${w.s[1]}</span><span>${I('str')}${w.s[2]}</span></div>`;
+var stl=w=>`<div class="stl"><span>${I('tl')}${w.s[0]}</span><span>${I('rng')}${w.s[1]}</span><span>${I('fistb')}${w.s[2]}</span></div>`;
 // a hazard strip as a decal: rounded, outlined like the plate, and always a whole number of stripes, so both ends match
 var decal=(x,y,w,h,a,b)=>{const i='s'+(++uid),n=Math.round(w/(h*.94)),p=w/n,k=h*.7,q=p/2;return `<clipPath id="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/></clipPath><g clip-path="url(#${i})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${a}"/>${Array.from({length:n+1},(_,j)=>{const m=x+j*p+(p-q-k)/2;return `<path d="M${(m+k).toFixed(1)} ${y}h${q.toFixed(1)}l${(-k).toFixed(1)} ${h}h${(-q).toFixed(1)}z" fill="${b}"/>`}).join('')}</g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="none" stroke="${b}" stroke-width="${Math.min(3.4,h*.12).toFixed(1)}"/>`};
 var hv=c=>[['HP',c.hp],['VP',c.vp],['TL',c.tl]].filter(x=>x[1]!=null);
@@ -176,7 +175,7 @@ var two=n=>Array(n).fill(2),WAVE={parts:[2,2,0,0,2],link:[[0,2],[2,4],[4,3],[3,1
 var fit=(n,w,max,min)=>Math.max(min,Math.min(max,w/(n.length*.43)));
 var tidy=s=>String(s).replace(/([,.])(?=[A-Za-z(])/g,'$1 ').replace(/\[Crit\]/g,'[Critical]');
 var tx0=tx;
-tx=s=>tx0(tidy(s)).replace(/(<span class="k[^>]*>(?:(?!<\/span>).)*<\/span>)([.,)]+)/g,'<span style="white-space:nowrap">$1$2</span>');
+tx=s=>tx0(tidy(s));
 var PLA={'Londo Bell':['#86d3dc','#3f9dab','#1b5660','#0c5c6a'],Tekkadan:['#f3bd72','#cf8b34','#754a12','#7d4d0c'],OZ:['#cfa8f0','#9766c6','#51307a','#5b2b8c'],Gjallarhorn:['#b3c6ea','#7590c4','#384d7b','#30497c'],'G Team':['#f8e07c','#dcbb3a','#7f6812','#6b5600']};
 var COLb=COL;
 COL=k=>{const F={...COLb(k)};if(TY(k)==='unit'){const f=Object.keys(FAC).find(x=>(CD[k].tr||[]).includes(x));if(PLA[f])[F.l,F.m,F.d,F.ink]=PLA[f]}return F};
@@ -190,7 +189,7 @@ var TOKC={'DX01-A01':'#e0a100','DX01-U10A':'#4c8a4f','EX02-U01A':'#2f62b8','EX02
 var P7={
 P1:{n:'Steel',bg:'#eceff3',hex:'#d8dfe7',pan:'#ffffff',ln:'#cfd6df',ink:'#16202e',np:'#ffffff',ni:()=>'#16202e',st:['#ffffff','#16202e'],hp:['#c4161c','#fff'],strip:['#e8a900','#16202e'],box:'#5d6b7c',edge:'#16202e'},
 P3:{n:'Official match',bg:'#eef0f2',hex:'#dadee3',pan:'#ffffff',ln:'#c9ced3',ink:'#15171c',np:'#14161b',ni:()=>'#ffffff',st:['#14161b','#ffffff'],hp:['#c11722','#fff'],strip:['#c11722','#14161b'],box:'#7a7f84',edge:'#14161b',band:'#14161b',boxes:1,chev:1,tp:k=>CD[k].type==='attack'||/^A/i.test(CD[k].type)?'#c11722':'#3b404b'}};
-var OFF={token:['#39424d','#ffffff'],command:['#252d82','#fff'],response:['#ed881c','#15171c']};
+var OFF={token:['#39424d','#ffffff'],command:['#252d82','#fff'],response:['#ed881c','#fff']};
 var off=c=>OFF[c.type]||(KIND[c.type]&&KIND[c.type][1]==='Command'?OFF.command:KIND[c.type]&&KIND[c.type][1]==='Response'?OFF.response:['#c11722','#fff']);
 var COL7=COL;
 COL=k=>{const F={...COL7(k)};if(!/-U/.test(k))F.ink=off(CD[k])[0];return F};
@@ -199,7 +198,7 @@ var bar7=(T,x,y,w,h)=>T.strip?decal(x,y,w,h,...T.strip):(()=>{const g=w/3,k=h*.7
 var box7=(T,x,y,w,h,html='',s='',bg)=>`<div class="ab" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${bg||T.pan};border:1.6px solid ${bg&&bg!==T.pan?bg:T.ln};border-radius:10px;${s}">${html}</div>`;
 var lay=(n,w,h,max)=>{const W=n.split(' '),one=Math.min(max,w/(n.length*CW),h);let best=[one,[n]],bl=1e9;for(let i=1;i<W.length;i++){const a=W.slice(0,i).join(' '),b=W.slice(i).join(' '),m=Math.max(a.length,b.length),z=Math.min(max,w/(m*CW),h/1.86);if(z>best[0]*1.12||(best[1][1]&&z>=best[0]*.99&&m<bl)){best=[z,[a,b]];bl=m}}return best};
 var tr7=c=>`<div class="tr7">${c.sig?`<span class="sig">${esc(c.sig)}</span>`:''}${(c.tr||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
-var st7=(T,w)=>T.boxes?`<div class="bx7">${['tl','rng','str'].map((i,j)=>`<span>${I(i)}<b>${w.s[j]}</b></span>`).join('')}</div>`:stl(w);
+var st7=(T,w)=>T.boxes?`<div class="bx7">${['tl','rng','fistb'].map((i,j)=>`<span>${I(i)}<b>${w.s[j]}</b></span>`).join('')}</div>`:stl(w);
 var wrap=(T,id,W,H,svgIn,html,x='')=>`<div class="fc ${H>W?'up ':''}p7 ${id}" style="background:${T.bg};--ink:${T.ink};--bg:${T.pan};--line:${T.ln};--box:${T.box};--edge:${T.edge};color:${T.ink};${x}">${svg(W,H,hexbg(W,H,T.hex)+svgIn,'Decal sheet card')}${html}</div>`;
 var nums=(T,c,y,h,xs,ws,z)=>hv(c).map(([a,b],i)=>{const [bg,fg]=i?T.st:T.hp;return box7(T,xs[i],y,ws[i],h,`<span style="font-weight:700;font-size:${z>60?20:15}px">${a}</span><b style="font:700 ${z}px/.9 ${CD7}">${b}</b>`,`color:${fg};text-align:center;display:grid;align-content:center;gap:${z>60?4:1}px`,bg)}).join('');
 // width of a runner's plate: set number, then the designation smaller
@@ -212,11 +211,9 @@ var U7=(T,id)=>k=>{const c=CD[k],F=COL(k),[n,m]=split(c.name),two=c.w.length>1,[
  ${box7(T,26,276,222,264,`${m?`<div style="font:700 ${Math.floor(Math.min(52,186/(m.length*.47)))}px/1 ${CD7};white-space:nowrap">${esc(m)}</div>`:''}${tr7(c)}`,'padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px')}
  ${box7(T,258,276,306,264,`<svg width="303" height="261" viewBox="0 0 526 453" role="img" aria-label="Model kit frame with the unit">${SPRUE.draw(k,0,0,526,408,14,.42,{x:12,y:388,w:plw(k,m,36),h:54,z:36,n:k,m})}</svg>`,'overflow:hidden')}
  ${c.w.map((w,i)=>box7(T,574,276+i*137,200,two?127:264,`<div style="font-weight:600;font-size:${two?19:22}px;line-height:1.15">${esc(w.n)}</div>${stl(w).replace('class="stl"','class="stl" style="gap:'+(w.s[1]==='SP'?'6px;font-size:27px':'8px;font-size:30px')+'"')}`,'padding:8px 14px;display:flex;flex-direction:column;justify-content:center;gap:10px')).join('')}`)};
-var K7={command:'cmd',response:'rsp',ongoing:'ong'};
-var tk=s=>tx(s).replace(/\[(Command|Response|Ongoing)\]/g,(_,w)=>`<span class="kd ${K7[w.toLowerCase()]}">${I(K7[w.toLowerCase()])}${w}</span>`);
 var B7=(T,id)=>k=>{const c=CD[k],F=COL(k),[n,m]=split(c.name),L=n.length+m.length*.5,z=Math.min(58,(c.tl==null?560:430)/((n.length+m.length*.52+1.5)*CW));
  const wp=w=>`<section><h3>${esc(w.n)}</h3>${st7(T,w)}${w.e||w.c||w.hx?`<div class="we7"><div>${w.e?`<p>${tx(w.e)}</p>`:''}${w.c?`<p>${tx('[Critical]')} ${tx(w.c)}</p>`:''}</div>${w.hx?hexes(w.hx,8):''}</div>`:''}</section>`;
- const ab=a=>`<section><div class="kt"><h3>${esc(a.n)}</h3><span class="kg"><span class="kd ${K7[a.k]||'ong'}">${I(K7[a.k]||'ong')}${(a.k||'')[0].toUpperCase()+(a.k||'').slice(1)}</span>${a.cost?tx('['+a.cost+']'):''}</span></div><p>${tk(a.e.replace(/:(?=\S)/g,': ').replace(/\.(?=\d)/g,'. '))}</p></section>`;
+ const ab=a=>`<section><div class="kt"><h3>${esc(a.n)}</h3><span class="kg">${G.tag(a.k)}${a.cost?tx('['+a.cost+']'):''}</span></div><p>${tx(a.e.replace(/:(?=\S)/g,': ').replace(/\.(?=\d)/g,'. '))}</p></section>`;
  return wrap(T,id,800,566,(T.band?`<rect width="800" height="118" fill="${T.band}"/>`:'')+bar7(T,T.band?0:22,T.band?104:108,T.band?800:756,14),`
  ${box7(T,22,18,488,80,`<h2 style="font:700 ${Math.floor(z)}px/1 ${CD7};color:${T.ni(F)};white-space:nowrap">${esc(n)}${m?` <small style="font-size:.52em;opacity:.85">${esc(m)}</small>`:''}</h2>`,`display:flex;align-items:center;padding:0 ${T.band?4:16}px`,T.np)}
  ${nums(T,c,18,80,[520,608,696],[82,82,82],50)}
@@ -224,7 +221,7 @@ var B7=(T,id)=>k=>{const c=CD[k],F=COL(k),[n,m]=split(c.name),L=n.length+m.lengt
  <span class="ab" style="right:24px;bottom:12px;font-weight:600;font-size:15px;">${k}</span>`)};
 var C7=(T,id)=>k=>{const c=CD[k],F=COL(k),[n,m]=split(c.name),[z,L]=lay(n,T.band?276:256,66,58),fx=w=>`${w.e?`<p>${tx(w.e)}</p>`:''}${w.c?`<p>${tx('[Critical]')} ${tx(w.c)}</p>`:''}`;
  const wp=w=>`<section><div class="wt"><h3>${esc(w.n)}</h3>${st7(T,w)}</div>${w.e||w.c||w.hx?`<div class="we7"><div>${fx(w)}</div>${w.hx?hexes(w.hx,8):''}</div>`:''}</section>`;
- const ab=a=>`<section><div class="kt"><h3>${esc(a.n)}</h3><span class="kg"><span class="kd ${K7[a.k]||'ong'}">${I(K7[a.k]||'ong')}${(a.k||'')[0].toUpperCase()+(a.k||'').slice(1)}</span>${a.cost?tx('['+a.cost+']'):''}</span></div><p>${tk(a.e.replace(/:(?=\S)/g,': ').replace(/\.(?=\d)/g,'. '))}</p></section>`;
+ const ab=a=>`<section><div class="kt"><h3>${esc(a.n)}</h3><span class="kg">${G.tag(a.k)}${a.cost?tx('['+a.cost+']'):''}</span></div><p>${tx(a.e.replace(/:(?=\S)/g,': ').replace(/\.(?=\d)/g,'. '))}</p></section>`;
  return wrap(T,id,500,700,(T.band?`<rect width="500" height="104" fill="${T.band}"/>`:'')+bar7(T,T.band?0:18,T.band?92:98,T.band?500:464,12),`
  ${box7(T,18,14,276,74,`<h2 style="font:700 ${Math.floor(z)}px/.95 ${CD7};color:${T.ni(F)};white-space:nowrap">${L.map(esc).join('<br>')}</h2>`,`display:flex;align-items:center;padding:0 ${T.band?0:10}px`,T.np)}
  ${nums(T,c,14,74,[302,364,426],[56,56,56],44)}
@@ -242,10 +239,10 @@ var kitArt=(k,F,run)=>{KIT=1;const s=pic(k,F,{'#0a0d14':'#0a0d14','#000001':F.in
  return s.replace(/<g [^>]*fill="#0a0d14"[^>]*>[\s\S]*?<\/g>/g,'').replace(/<(path|polygon) [^>]*fill="#0a0d14"[^>]*\/>/g,'')};
 var tacDraw=(k,F,o)=>{const c=CD[k],type=KIND[c.type]?KIND[c.type][1].toLowerCase():'attack',tone=off(c),us=c.of?[c.of]:c.sig?Object.keys(CD).filter(x=>/-U/.test(x)&&(CD[x].sig===c.sig||(CD[x].tr||[]).includes(c.sig))):[],u=us.find(x=>!/head/i.test(CD[x].name))||us[0];
  return TACTIC(k,{type,tone,art:kitArt(k,TOKC[k]?{...F,ink:TOKC[k]}:F,TACTIC.RUN[type]),join:JOIN[k],headtb:u==='EX02-U02',unit:u&&SPRUE.head(u,0,0,300,300),
-  icon:(x,y,w,h)=>{const g=(X,Y,z)=>`<g transform="translate(${X} ${Y}) scale(${z/24})" fill="none" stroke="${tone[1]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:${tone[1]}">${P[KIND[c.type][0]].replace(/class="f"/g,`fill="${tone[1]}" stroke="none"`)}</g>`;return o.small?g(x+w/2-35,y+h/2-35,70):g(x+20,y+h/2-18,38)+`<text x="${x+68}" y="${y+h/2+15}" font-family="Barlow Condensed" font-weight="700" font-size="40" fill="${tone[1]}">${KIND[c.type][1]}</text>`},...o})};
+  icon:(x,y,w,h)=>{const [W,m]=G.pic(KIND[c.type][0])||TOKEN,g=(X,Y,ww,hh)=>{const z=Math.min(hh/24,ww/W);return `<g transform="translate(${X-W*z/2} ${Y-12*z}) scale(${z})" color="${tone[1]}">${m}</g>`};return o.small?g(x+w/2,y+h/2,w-16,64):g(x+37,y+h/2+1,50,38)+`<text x="${x+68}" y="${y+h/2+15}" font-family="Barlow Condensed" font-weight="700" font-size="40" fill="${tone[1]}">${KIND[c.type][1]}</text>`},...o})};
 var T7=(T,id)=>k=>{const c=CD[k],w=(c.w||[])[0],F=COL(k),ah=w?214:252,bg=T.tp(k),q=.62,vh=(ah-52-31)/q,pw=plw(k,'',42);
  return wrap(T,id,500,700,`<rect x="20" y="18" width="460" height="${ah-57}" rx="10" fill="${T.pan}" stroke="${T.ln}" stroke-width="1.6"/><g transform="translate(33 31) scale(${q})">${tacDraw(k,F,{small:0,x0:0,y0:0,x1:434/q,y1:vh,plate:{x:-7,y:vh-2,w:pw,h:60,z:42,n:k,m:''}})}</g>`+decal(33+(pw-7)*q+8,ah-38.5,467-(33+(pw-7)*q+8)+5,26.5,'#ffffff',F.ink),`
- <div class="ab bx5 on" style="left:20px;right:20px;top:${ah}px;bottom:18px;background:${bg};border:1.6px solid ${bg};border-radius:10px;padding:14px 18px 14px;display:flex;flex-direction:column;gap:10px;color:#fff;--ink:#fff;--bg:${bg}"><h2 style="font-size:${fit(c.name,c.hp?280:410,52,36)}px">${esc(c.name)}</h2>${(c.tr||c.sig)?tr7(c):''}${w?`<h3 style="font-size:23px">${esc(w.n)}</h3>${stat(w)}`:''}${c.a?`<div class="tx toka"><div>${c.a.map(a=>`<p><b class="tn">${esc(a.n)}</b> ${tk('['+a.k[0].toUpperCase()+a.k.slice(1)+']')}</p><p>${tx(a.e.replace(/:(?=\S)/g,': '))}</p>`).join('')}</div></div>`:txt5(c,w,24)}</div>${hv(c).length?nums(T,c,ah+12,58,[350,410],[54,54],36):''}`)};
+ <div class="ab bx5 on" style="left:20px;right:20px;top:${ah}px;bottom:18px;background:${bg};border:1.6px solid ${bg};border-radius:10px;padding:14px 18px 14px;display:flex;flex-direction:column;gap:10px;color:#fff;--ink:#fff;--bg:${bg}"><h2 style="font-size:${fit(c.name,c.hp?280:410,52,36)}px">${esc(c.name)}</h2>${(c.tr||c.sig)?tr7(c):''}${w?`<h3 style="font-size:23px">${esc(w.n)}</h3>${stat(w)}`:''}${c.a?`<div class="tx toka"><div>${c.a.map(a=>`<p><b class="tn">${esc(a.n)}</b> ${G.tag(a.k)}</p><p>${tx(a.e.replace(/:(?=\S)/g,': '))}</p>`).join('')}</div></div>`:txt5(c,w,24)}</div>${hv(c).length?nums(T,c,ah+12,58,[350,410],[54,54],36):''}`)};
 var t7=(T,id)=>k=>{const c=CD[k],F=COL(k),L=c.name.length,fs=L>22?56:L>16?62:L>12?68:76,tr=c.sig||(c.tr||[])[0]||'',bg=T.tp(k),pw=plw(k,'',52);
  return wrap(T,id,500,700,`<rect x="16" y="16" width="468" height="374" rx="14" fill="${T.pan}" stroke="${T.ln}" stroke-width="1.6"/>${tacDraw(k,F,{small:1,x0:33,y0:33,x1:467,y1:372,plate:{x:26,y:370,w:pw,h:86,z:52,n:k,m:''}})}`+decal(26+pw+12,391,474-(26+pw+12),63,'#ffffff',F.ink),`<div class="ab bx5 on" style="left:16px;right:16px;top:470px;bottom:16px;background:${bg};color:#fff;border-radius:14px;padding:0 20px;display:flex;flex-direction:column;justify-content:center;gap:12px"><h2 style="font-size:${fs}px;line-height:.96">${esc(c.name)}</h2>${tr?`<div class="tr7 big"><span${c.sig?' class="sig"':''}>${esc(tr)}</span></div>`:''}</div>${isTok(k)&&c.hp?nums(T,c,586,84,[328,398],[62,62],50):''}`,'border-radius:34px')};
 // every picture of a card: {card, rules, print, small} for a unit, {card, small} for a tactics card or a token
