@@ -125,8 +125,8 @@ module.exports=(CD,WP,wk)=>{
  const head=(k,x,y,w,h)=>{const {u,b,s}=fit(k,w,h),col=paint(u);
   return `<g transform="translate(${(x-s*(b[0]+b[2])/2).toFixed(1)} ${(y-s*(b[1]+b[3])/2).toFixed(1)}) scale(${s.toFixed(3)})" stroke="${INK}" stroke-width="${(3.4/s).toFixed(2)}" stroke-linejoin="round">${u.h.map(([d,c])=>`<path d="${d}" fill="${col(c)}"/>`).join('')}</g>`};
  const gun=(n,x,y,w)=>`<g transform="translate(${x} ${y}) scale(${w/240})" fill="${GUN}" stroke="${INK}" stroke-width="${3.4*240/w}" stroke-linejoin="round">${OWN[n]||WP[wk(n)].replace(/class="b"/g,`fill="${/beam/i.test(n)?BEAM:METAL}"`)}</g>`;
- // x, y, w, h: the box; top: how far down the weapons start (room for the HP tab); at: where the middle bar goes, 0 to 1; plate: the stamped plate {x,y,w,h,z letter size,n set number,m designation}
- return{has:k=>!!UNIT[k],draw:(k,X,Y,w,h,top,at,plate)=>{const W=CD[k].w,u=UNIT[k]||PLAIN,acc=u.h.map(p=>p[1]).find(c=>/^(red|yellow|blue|gold|green|teal|orange|navy|cyan)$/.test(c));
-  const r=RUNNER(k,{x0:X+18,y0:Y+18,x1:X+w-18,y1:Y+h-18,top:Y+top,mx:X+w*at,small:at>.5,guns:W.length,plate,ship:!!u.ship,col:[u.c,shade(u.c,.78),acc?PAINT[acc]:shade(u.c,.9)],
+ // x, y, w, h: the box; top: how far down the weapons start (room for the HP tab); at: where the middle bar goes, 0 to 1; plate: the stamped plate {x,y,w,h,z letter size,n set number,m designation}; hp: moulds a red HP panel into the top left corner
+ return{has:k=>!!UNIT[k],draw:(k,X,Y,w,h,top,at,plate,hp)=>{const W=CD[k].w,u=UNIT[k]||PLAIN,acc=u.h.map(p=>p[1]).find(c=>/^(red|yellow|blue|gold|green|teal|orange|navy|cyan)$/.test(c));
+  const r=RUNNER(k,{x0:X+18,y0:Y+18,x1:X+w-18,y1:Y+h-18,top:Y+top,mx:X+w*at,small:at>.5,guns:W.length,plate,hp,ship:!!u.ship,col:[u.c,shade(u.c,.78),acc?PAINT[acc]:shade(u.c,.9)],
    box:(x,y,a,b)=>{const q=fit(k,a,b),i=q.s*(q.b[2]-q.b[0])/2,j=q.s*(q.b[3]-q.b[1])/2;return[x-i,y-j,x+i,y+j]}});
   return r.under+(u.ship?'':W.map((a,i)=>gun(a.n,...r.guns[i])).join(''))+head(k,...r.head)}}};

@@ -70,6 +70,9 @@ module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=
   if(how==='w')stub(c,cy,cx+w*.46,cy,w*.2);tag(a+17,b+16)};
  const R=26;let mx=g.mx;
  bar(`M${x0+R} ${y0}H${x1-R}Q${x1} ${y0} ${x1} ${y0+R}V${y1-R}Q${x1} ${y1} ${x1-R} ${y1}H${x0+R}Q${x0} ${y1} ${x0} ${y1-R}V${y0+R}Q${x0} ${y0} ${x0+R} ${y0}z`,11);
+ // the red HP panel fills a cell of the runner in its top left corner
+ let hp='';if(g.hp!=null){const t=String(g.hp),z=88,y=(y0+g.top)/2,w=t.length*z*.47+100,tx=(a,s,v)=>[[2,'rgba(0,0,0,.4)'],[0,'#fff']].map(([o,q])=>`<text x="${f(a+o)}" y="${f(y+z*.355+o)}" font-family="Barlow Condensed" font-weight="700" font-size="${s}" fill="${q}">${v}</text>`).join('');
+  bar(`M${x0+w} ${y0}V${g.top}H${x0}`,11);hp=`<path d="M${x0} ${g.top}V${y0+R}Q${x0} ${y0} ${x0+R} ${y0}H${x0+w}V${g.top}z" fill="#c4161c"/>`+tx(x0+20,54,'HP')+tx(x0+76,z,t)}
  let hx0=mx,hy0=y0,hy1=y1,my=(y0+y1)/2;
  if(ship){hx0=x0;if(!small){const up=/B/.test(L.head)?1:0,H=96;if(up){hy0=y0+H;bar(`M${x0} ${hy0}H${x1}`,11);strip(x0,y0,x1,hy0,4)}else{hy1=y1-H;bar(`M${x0} ${hy1}H${x1}`,11);strip(x0,hy1,x1,y1,5)}}}
  else{bar(`M${mx} ${y0}V${y1}`,11);let a=x0,c=mx,b=g.top,d=y1;
@@ -78,18 +81,18 @@ module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=
    const S=92,n=2+k.charCodeAt(k.length-1)%3;if(/B|b/.test(L.head)){hy0=y0+S;bar(`M${mx} ${hy0}H${x1}`,9);strip(mx,y0,x1,hy0,n)}else{hy1=y1-S;bar(`M${mx} ${hy1}H${x1}`,9);strip(mx,hy1,x1,y1,n)}}
   const N=small?66:58,m=b+(d-b)*L.split;my=m;
   if(g.guns>1){const G=L.guns;
-   if(L.left==='f'){bar(`M${x0+N} ${b}V${d}`);if(small)bar(`M${x0} ${b+6}H${x0+N}`);a=x0+N;bit(x0,b,a,m,'tr');bit(x0,m,a,d,'br')}
+   if(L.left==='f'){bar(`M${x0+N} ${b}V${d}`);if(small)bar(`M${x0} ${b}H${x0+N}`);a=x0+N;bit(x0,b,a,m,'tr');bit(x0,m,a,d,'br')}
    if(L.left==='g'){bar(`M${mx-N} ${small?y0:b}V${d}`);c=mx-N;bit(c,b,mx,m,'rt');bit(c,m,mx,d,'lb')}
    bar(`M${x0} ${m}H${mx}`,11);let a1=a,c1=c,a2=a,c2=c;
    if(L.left==='b'){a2=x0+N+8;bar(`M${a2} ${m}V${d}`);bit(x0,m,a2,d,'tb')}
    if(L.left==='c'){c2=mx-N-8;bar(`M${c2} ${m}V${d}`);bit(c2,m,mx,d,'tr')}
    if(L.left==='d'){c1=mx-N-8;bar(`M${c1} ${small?y0:b}V${m}`);bit(c1,b,mx,m,'br')}
-   if(L.left==='e'){a1=x0+N+8;bar(`M${a1} ${b}V${m}`);if(small)bar(`M${x0} ${b+6}H${a1}`);bit(x0,b,a1,m,'bl')}
+   if(L.left==='e'){a1=x0+N+8;bar(`M${a1} ${b}V${m}`);if(small)bar(`M${x0} ${b}H${a1}`);bit(x0,b,a1,m,'bl')}
    gun(0,a1,b,c1,m,G[0]);gun(1,a2,m,c2,d,G[1])}
   else{const Z=small?84:92;
    if(L.left==='p'||L.left==='s'){my=d-Z;bar(`M${x0} ${my}H${mx}`,11);strip(x0,my,mx,d,4);d=my}
    if(L.left==='q'){c=mx-N-14;my=b+(d-b)*.45;bar(`M${c} ${small?y0:b}V${d}`);bar(`M${c} ${my}H${mx}`);bit(c,b,mx,my,'tl');bit(c,my,mx,d,'rb')}
-   if(L.left==='r'){a=x0+N+14;my=b+(d-b)*.55;bar(`M${a} ${b}V${d}`);if(small)bar(`M${x0} ${b+6}H${a}`);bar(`M${x0} ${my}H${a}`);bit(x0,b,a,my,'tr');bit(x0,my,a,d,'lb')}
+   if(L.left==='r'){a=x0+N+14;my=b+(d-b)*.55;bar(`M${a} ${b}V${d}`);if(small)bar(`M${x0} ${b}H${a}`);bar(`M${x0} ${my}H${a}`);bit(x0,b,a,my,'tr');bit(x0,my,a,d,'lb')}
    gun(0,a,b,c,d,L.guns)}}
  // the head or ship, its gates, and small corner cells where it leaves room
  const hw=x1-hx0,hh=hy1-hy0,b=g.box((hx0+x1)/2,(hy0+hy1)/2,hw-(ship?44:30),hh-26),bw=b[2]-b[0],bh=b[3]-b[1],cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
@@ -97,7 +100,7 @@ module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=
   if(ship){const X=cx+bw*o,Y=cy+bh*o;bar(u==='T'?`M${f(X)} ${hy0}V${f(cy+bh*.2)}`:u==='B'?`M${f(X)} ${hy1}V${f(cy+bh*.2)}`:`M${u==='L'?hx0:x1} ${f(Y)}H${f(cx)}`,6);continue}
   if(u==='T')stub(cx+bw*o,hy0,cx+bw*o,b[1]+(two?bh*.12:0),bh*(two?.3:.1));if(u==='B')stub(cx+bw*o,hy1,cx+bw*o,b[3]-(two?bh*.1:0),bh*(two?.3:.1));
   if(u==='L')stub(hx0,cy+bh*o,b[0]+bw*.04,cy+bh*o,bw*.3);if(u==='R')stub(x1,cy+bh*o,b[2]-bw*.04,cy+bh*o,bw*.3)}}
- for(const n of L.nook){const q=small?62:56,w=n[2]?q*2.1:q+4,t=n[0]==='t',l=n[1]==='l',a=l?hx0:x1-w,c=l?hx0+w:x1,p=t?hy0:hy1-q,r=t?hy0+q:hy1;bar(l?`M${c} ${t?p:r}V${t?r:p}H${a}`:`M${a} ${t?p:r}V${t?r:p}H${c}`);if(n[2])strip(a,p,c,r,2);else bit(a,p,c,r,(t?'t':'b')+(l?'l':'r'))}
+ for(const n of L.nook){if(ship&&hp&&n.startsWith('tl'))continue;const q=small?62:56,w=n[2]?q*2.1:q+4,t=n[0]==='t',l=n[1]==='l',a=l?hx0:x1-w,c=l?hx0+w:x1,p=t?hy0:hy1-q,r=t?hy0+q:hy1;bar(l?`M${c} ${t?p:r}V${t?r:p}H${a}`:`M${a} ${t?p:r}V${t?r:p}H${c}`);if(n[2])strip(a,p,c,r,2);else bit(a,p,c,r,(t?'t':'b')+(l?'l':'r'))}
  if(!L.nook.some(n=>n.startsWith('br')))tag(x1-17,hy1-16);
  // rings
  const rings=[];if(L.ring==='m'&&!ship)rings.push([mx,my]);else if(/^[bt]/.test(L.ring))rings.push([x0+(x1-x0)*L.ring.slice(1),L.ring[0]==='b'?y1:y0,L.ring[0]]);
@@ -111,4 +114,4 @@ module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=
  // the plate that hangs off the runner's bottom left, with the set number and designation stamped on it
  let plate='';if(g.plate){const {x,y,w,h,z,n,m}=g.plate,tx=(a,b,c,t)=>[[1.6,SHINE.replace('.55','.8')],[0,INK]].map(([o,q])=>`<text x="${f(a+o)}" y="${f(b+o)}" font-family="Barlow Condensed" font-weight="700" font-size="${c}" fill="${q}">${t}</text>`).join(''),by=y+h/2+z*.36+1.5;
   plate=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${L.run}" stroke="${INK}" stroke-width="3.4"/><path d="M${x+6} ${y+h-5}H${x+w-5}V${y+9}" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="3"/>`+tx(x+z*.3,by,z,n)+(m?tx(x+z*.3+n.length*z*.43+z*.28,by,f(z*.7),m):'')}
- return{under:plate+o+bits.join(''),guns,head:[(hx0+x1)/2,(hy0+hy1)/2,hw-(ship?44:30),hh-26]}};
+ return{under:plate+hp+o+bits.join(''),guns,head:[(hx0+x1)/2,(hy0+hy1)/2,hw-(ship?44:30),hh-26]}};
