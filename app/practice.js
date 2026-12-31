@@ -1,21 +1,23 @@
 // Practice v AI: the page. The rules and the computer player are in practice-engine.js; this file draws the game and
 // passes on taps. A module, loaded the first time the page is opened (app.js, R()). Uses esc, dlg, lbx, R, CD, CW, CV and PCARD
-// from the other scripts. The game in progress is kept in localStorage "ga-prac"; it never touches History or Stats.
+// from the other scripts. The game in progress is kept in localStorage "ga-prac"; it never touches History. A finished game is recorded for Stats > v AI (practice-store.js).
 // Every action goes through commit(): the engine works on a copy, and when a player has a choice in the middle (a Response
 // card, where to Push) it hands back a question. The answer re-runs the same action with the same dice (see E.run).
 import*as E from"./practice-engine.js";
 import MAPS from"./map3d-data.js";
 import{lab}from"./practice-lab.js";
 import{guides,guide}from"./practice-guide.js";
+import{addGame,dropGame}from"./practice-store.js";
 const KEY="ga-prac",MAP3=SCN.filter(x=>MAPS[x.k]).sort((a,b)=>a.u-b.u),FIVE=k=>!!(MAP3.find(x=>x.k===k)||{}).cr&&MAP3.find(x=>x.k===k).u===5,STAR="operation-star-one";
 const LV=[["easy","Easy"],["normal","Normal"],["hard","Hard"]],SIDE=["Red","Blue"],NM=E.NM,$i=i=>document.getElementById(i),I=n=>CW.icon(n);
 E.load(CD);
 // the scenario being played. Boards are drawn at one hex size (SZ), so ZK scales each map's picture to it; X0, Y0 is the middle of hex 0,0
 const SZ=69.85,HR=SZ/Math.sqrt(3);let MK="",SCNR,B,ZK=1,DX=0,X0=0,Y0=0,VW=0,VH=0;const X=h=>X0+DX*B.H[h].c,Y=h=>Y0+SZ*(B.H[h].r+.5*(B.H[h].c&1));
 function useMap(k){if(k===MK)return;const m=MAPS[k],mid=a=>a.sort((x,y)=>x-y)[a.length>>1];MK=k;SCNR=MAP3.find(x=>x.k===k);B=E.board(m,SCNR.sc);ZK=SZ/m.s;DX=ZK*m.w/(m.nc+.7);X0=mid(m.hex.map(h=>ZK*h[3]-DX*h[0]));Y0=mid(m.hex.map(h=>ZK*h[4]-SZ*(h[1]+.5*(h[0]&1))));VW=Math.round(ZK*m.w);VH=Math.round(ZK*m.h)}
-let G=null,set={mk:"sleeping-leviathan",me:0,lv:"normal",mq:"rec-sl-blue",aq:"rec-sl-red",mq5:"rec-oso-red",aq5:"rec-oso-blue"},mode=null,aim=null,run=0,side="me",think=false,arm=false,view=null,W=null,WM="",wid=0,nav=null,zoomed=null,seen="",thr=null,tip=null,tips=0;const jobs={};const boards={};
-try{const z=JSON.parse(localStorage.getItem(KEY)||"null");if(z&&z.v===2&&z.s&&z.s.w){/* games from before there was a choice of scenario */z.mk=z.mk||"sleeping-leviathan";if(MAP3.some(x=>x.k===z.mk)){useMap(z.mk);const up=s=>({...E.extra(),...s});z.s=up(z.s);z.past.forEach(p=>p.s=up(p.s));G=z}}const p=JSON.parse(localStorage.getItem(KEY+"-set")||"null");if(p&&LV.some(l=>l[0]===p.lv))set={...set,...p,me:p.me?1:0}}catch(e){}
+let kept=true;let G=null,set={mk:"sleeping-leviathan",me:0,lv:"normal",mq:"rec-sl-blue",aq:"rec-sl-red",mq5:"rec-oso-red",aq5:"rec-oso-blue"},mode=null,aim=null,run=0,side="me",think=false,arm=false,view=null,W=null,WM="",wid=0,nav=null,zoomed=null,seen="",thr=null,tip=null,tips=0;const jobs={};const boards={};
+try{const z=JSON.parse(localStorage.getItem(KEY)||"null");if(z&&z.v===2&&z.s&&z.s.w){/* games from before there was a choice of scenario */z.mk=z.mk||"sleeping-leviathan";if(MAP3.some(x=>x.k===z.mk)){useMap(z.mk);const up=s=>({...E.extra(),...s});z.s=up(z.s);z.past.forEach(p=>p.s=up(p.s));G=z;/* finished before games were recorded */if(z.s.over&&!z.id)done()}}const p=JSON.parse(localStorage.getItem(KEY+"-set")||"null");if(p&&LV.some(l=>l[0]===p.lv))set={...set,...p,me:p.me?1:0}}catch(e){}
 const store=()=>{try{G?localStorage.setItem(KEY,JSON.stringify({...G,past:G.past.slice(-12)})):localStorage.removeItem(KEY)}catch(e){}};
+if(G&&G.s.over)store();
 // the position on screen: part-way through an action while a question is open
 const S=()=>view?view.s:G.s,LG=()=>view?G.log.concat(view.log):G.log;
 const mine=()=>G&&!G.s.over&&G.s.act>=0&&G.s.u[G.s.act].c===G.me&&!think;
@@ -23,10 +25,11 @@ const mine=()=>G&&!G.s.over&&G.s.act>=0&&G.s.u[G.s.act].c===G.me&&!think;
 // ---------- playing ----------
 function commit(a,ans){const f=a[0]==="next"?z=>{const i=E.next(z);if(i>=0)E.begin(z,i)}:a[0]==="end"?E.finish:G.s.u[G.s.act].c===G.me?z=>E.step(z,a):z=>E.act(z,a);
  const r=E.run(G.s,G.seed,G.me,ans||[],f);if(r.q){G.q={a,ans:ans||[]};view=r;return false}
- G.s=r.s;G.seed=E.getSeed();G.n0=G.log.length;G.log.push(...r.log);G.q=null;view=null;return true}
+ G.s=r.s;G.seed=E.getSeed();G.n0=G.log.length;G.log.push(...r.log);G.q=null;view=null;if(G.s.over)done();return true}
+function done(){G.id=G.id||Date.now().toString(36);G.at=G.at||Date.now();kept=addGame(G)}
 const snap=()=>{G.past.push({s:G.s,n:G.log.length});if(G.past.length>60)G.past.shift()};
 // Undo puts the position back but not the dice: whatever comes next gets new rolls. (Answering a question part-way through an action keeps its rolls, see commit.)
-function undo(){if(!G||!G.past.length)return;run++;think=false;const z=G.past.pop();G.s=z.s;G.seed=(Math.random()*4294967296)|0;G.log.length=z.n;G.q=null;G.plan=null;view=null;aim=null;tip=null;again=false;auto();store();paint();if(G.s.act<0)loop()}
+function undo(){if(!G||!G.past.length)return;run++;think=false;/* no longer finished: it is recorded again when it is */if(G.s.over)dropGame(G.id);const z=G.past.pop();G.s=z.s;G.seed=(Math.random()*4294967296)|0;G.log.length=z.n;G.q=null;G.plan=null;view=null;aim=null;tip=null;again=false;auto();store();paint();if(G.s.act<0)loop()}
 const auto=()=>{nav=null;mode=mine()&&!G.s.x.adv&&!G.s.u[G.s.act].slow&&G.s.u[G.s.act].p>=0?["adv"]:null};
 function act(a){if(!mine()||G.q)return;follow(a);snap();aim=null;mode=null;if(commit(a))after();else{store();paint()}}
 // my action is complete: carry on, unless my unit was defeated in its own turn
@@ -240,7 +243,7 @@ function actP(){const e=$i("prAct"),s=G.s,L=LG(),und='<button class="sec" data-p
  // the whole of the latest action, so an attack and its repeat are both there, and at least 4 lines
  const last=()=>{const o=[],n0=Math.min(L.length-4,view?G.log.length:G.n0??1e9);for(let i=L.length-1;i>=0;i--){if(i>=n0||L[i].k||L[i].hd)o.unshift(L[i]);if(L[i].hd)break}return '<div class="prlg">'+o.map(line).join("")+'</div>'};
  if(s.over){const w=E.winner(s),d=c=>'<tr><th class="'+(c?"b":"r")+'">'+SIDE[c]+(c===G.me?" (you)":" (AI)")+'</th><td><b>'+s.vp[c]+'</b></td><td>'+s.ovp[c]+'</td>'+(B.sc.pl?'<td>'+((s.nb[c]?B.sc.nb.v:0)+B.sc.pl.core[s.dc[c]])+'</td>':"")+'<td>'+s.kd[c]+'</td><td>'+s.res[c]+'</td><td>'+s.gd[c]+'</td></tr>';
-  e.innerHTML='<h3>'+(w===G.me?"You win ":"The AI wins ")+Math.max(...s.vp)+' to '+Math.min(...s.vp)+'</h3>'+(s.vp[0]===s.vp[1]?'<p>Tied on VP. '+SIDE[w]+' activated last, so '+SIDE[w]+' wins.</p>':"")+'<div class="prtw"><table class="prt"><thead><tr><th></th><th>VP</th><th>'+(B.cr.length?"Crate":B.kp>=0?"Scenario":"Objective")+' VP</th>'+(B.sc.pl?"<th>Node and core VP</th>":"")+'<th>Units defeated</th><th>Rescued</th><th>Garrisons destroyed</th></tr></thead><tbody>'+d(G.me)+d(1-G.me)+'</tbody></table></div><div class="acts"><button class="go" data-pr="again">Play again</button><button class="sec" data-pr="setup">Change scenario, squads or level</button>'+und+'</div>';return}
+  e.innerHTML='<h3>'+(w===G.me?"You win ":"The AI wins ")+Math.max(...s.vp)+' to '+Math.min(...s.vp)+'</h3>'+(s.vp[0]===s.vp[1]?'<p>Tied on VP. '+SIDE[w]+' activated last, so '+SIDE[w]+' wins.</p>':"")+'<div class="prtw"><table class="prt"><thead><tr><th></th><th>VP</th><th>'+(B.cr.length?"Crate":B.kp>=0?"Scenario":"Objective")+' VP</th>'+(B.sc.pl?"<th>Node and core VP</th>":"")+'<th>Units defeated</th><th>Rescued</th><th>Garrisons destroyed</th></tr></thead><tbody>'+d(G.me)+d(1-G.me)+'</tbody></table></div><p class="mute">'+(kept?'This game now counts in <button class="lnk" data-t="stats" data-psv="ai">Stats v AI</button>.':"This game couldn’t be added to Stats, because the app has no storage space left on this phone.")+'</p><div class="acts"><button class="go" data-pr="again">Play again</button><button class="sec" data-pr="setup">Change scenario, squads or level</button>'+und+'</div>';return}
  if(view){const q=view.q;h='<h3>'+esc(q.t)+'</h3>'+(q.i?'<p>'+esc(q.i)+'</p>':"");
   if(q.k==="card")h+='<div class="prqc">'+q.o.map(k=>q.d&&q.d[k]?abQ(k,q.d[k]):'<div><button class="prth" data-prc="'+k+'" aria-label="Read '+esc(CD[k].name)+'"><img src="img/'+k+'.jpg" alt=""></button><div><p class="dksy">'+CW.tx(CD[k].e||"")+'</p><button class="go" data-prv="'+k+'">Play '+esc(CD[k].name)+'</button></div></div>').join("")+'</div>';
   if(q.k==="opt")h+='<div class="acts">'+q.o.map((k,i)=>'<button class="go" data-prv="'+k+'">'+esc(q.l[i])+'</button>').join("")+'</div>';
@@ -312,7 +315,7 @@ function setup(){const me=set.me,A=squads(me),star=set.mk===STAR,no=A.filter(q=>
 // the squad tester (practice-lab.js), instead of the game or the setup page
 let LAB=null,tst=false;const labP=()=>(LAB=LAB||lab({MAP3,squads,playing:()=>!!G,count:n=>pracSq().filter(q=>!q.rec&&q.sz===n).length})).page();
 function page(){if(tst)return labP();if(!G)return setup();
- return '<div class="prpg" style="--ar:'+(VW/VH).toFixed(4)+'"><div class="prhd"><h2>Practice v AI</h2><button class="sec" data-prw="'+MK+'">'+esc(SCNR.n.replace("Operation ",""))+' rules</button></div><div class="prg"><div class="prl"><div id="prTop"></div><div class="prbw"><div class="prbb"><button class="sec przm" data-pr="zoom" id="prZm">Zoom in</button><button class="sec przm" data-pr="thr" id="prTh" aria-pressed="false">Enemy threat</button></div><div id="prMp"><svg id="prBd" viewBox="0 0 '+VW+' '+VH+'" role="group" aria-label="Game board"></svg></div>'+keyP()+'</div></div><div class="prr"><div class="card" id="prAct"></div><div class="card" id="prHand"></div></div></div><div class="prin"><div class="card" id="prUn"></div><div class="card" id="prLog"><h3>Game log</h3><div class="prll" tabindex="0" role="log" aria-label="Everything that has happened"></div></div><p class="mute">AI level '+LV.find(l=>l[0]===G.lv)[1]+'. Your game is kept on this phone until you end it.</p><div class="acts"><button class="sec" data-pr="quit" id="prQuit">End this game</button><button class="sec" data-lab="1">Test a squad</button></div></div></div>'}
+ return '<div class="prpg" style="--ar:'+(VW/VH).toFixed(4)+'"><div class="prhd"><h2>Practice v AI</h2><button class="sec" data-prw="'+MK+'">'+esc(SCNR.n.replace("Operation ",""))+' rules</button></div><div class="prg"><div class="prl"><div id="prTop"></div><div class="prbw"><div class="prbb"><button class="sec przm" data-pr="zoom" id="prZm">Zoom in</button><button class="sec przm" data-pr="thr" id="prTh" aria-pressed="false">Enemy threat</button></div><div id="prMp"><svg id="prBd" viewBox="0 0 '+VW+' '+VH+'" role="group" aria-label="Game board"></svg></div>'+keyP()+'</div></div><div class="prr"><div class="card" id="prAct"></div><div class="card" id="prHand"></div></div></div><div class="prin"><div class="card" id="prUn"></div><div class="card" id="prLog"><h3>Game log</h3><div class="prll" tabindex="0" role="log" aria-label="Everything that has happened"></div></div><p class="mute">AI level '+LV.find(l=>l[0]===G.lv)[1]+'. Your game is kept on this phone until you end it. Only finished games count in Stats.</p><div class="acts"><button class="sec" data-pr="quit" id="prQuit">End this game</button><button class="sec" data-lab="1">Test a squad</button></div></div></div>'}
 function after2(){if(!G||tst)return;makeBoard();if(G.q&&!view)commit(G.q.a,G.q.ans);
  unitsP(true);if(!mode)auto();paint();if(!G.q&&!G.s.over&&!mine())loop()}
 document.addEventListener("click",e=>{if(tab!=="prac")return;const q=s=>e.target.closest(s);let b;

@@ -198,8 +198,15 @@ function vSq(){
 function fillSq(){var q=sqBy(sqe),f=$("#sf");if(!q||!f)return;f.elements.sqn.value=q.name;f.elements.sqnote.value=q.note||"";f.elements.sqsz.value=String(qsz(q));f.elements.sqx4.value=q12(q)?"1":"0";fillSide(f,"sq",q.u,q.t,q.cr)}
 
 function stG(g){return(!sft||gfmt(g)===sft)&&(!spf||g.red.p===spf||g.blue.p===spf)&&(!window.CW||CW.stOk(g))}
-function vStats(){var ps=plist();if(spf&&ps.indexOf(spf)<0)ps.unshift(spf);
- var top='<h2>Stats</h2>'+(S.games.length?SX.tabs():"")+'<div class="filt"><label>Game type'+ftSel("sft",sft)+'</label><label>Player<select id="spf"><option value="">All players</option>'+ps.map(function(p){return '<option'+(p===spf?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select></label></div>'+(window.CW?CW.stToggle():"");
+// Stats has three parts: games between players (below), games against the AI and squad tests (practice-stats.js, loaded when it is opened).
+// The last two are only for people who can see Practice v AI
+var psv="p";
+function psTabs(){return FB.prac()?'<div class="segc" role="group" aria-label="Which games">'+[["p","v Players"],["ai","v AI"],["test","Squad tests"]].map(function(x){return '<button type="button" data-a="psv" data-v="'+x[0]+'" aria-pressed="'+(x[0]===psv)+'">'+x[1]+'</button>'}).join("")+'</div>':""}
+function vStatsAI(){if(window.PST)return PST.page(psv);
+ import("./practice-stats.js").then(function(){if(tab==="stats")R()},function(){if(tab==="stats")$("#app").innerHTML='<h2>Stats</h2>'+psTabs()+'<p>This page didn’t load. Check your connection, then open it again.</p>'});
+ return '<p class="mute">Loading…</p>'}
+function vStats(){if(psv!=="p"&&FB.prac())return '<h2>Stats</h2>'+psTabs()+vStatsAI();var ps=plist();if(spf&&ps.indexOf(spf)<0)ps.unshift(spf);
+ var top='<h2>Stats</h2>'+psTabs()+(S.games.length?SX.tabs():"")+'<div class="filt"><label>Game type'+ftSel("sft",sft)+'</label><label>Player<select id="spf"><option value="">All players</option>'+ps.map(function(p){return '<option'+(p===spf?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select></label></div>'+(window.CW?CW.stToggle():"");
  if(SX.tab()!=="o"&&S.games.some(stG))return top+SX.page(spf);
  var h=vSt().replace("<h2>Stats</h2>",top),pl=allSq().filter(function(q){return sqRec(q.id,stG,spf).n});
  if(!pl.length)return h;
@@ -207,7 +214,7 @@ function vStats(){var ps=plist();if(spf&&ps.indexOf(spf)<0)ps.unshift(spf);
  return h.replace("<h2>Units</h2>",s+"<h2>Units</h2>")}
 
 function vLib(){
- return '<h2>Cloud sync</h2><div id="cloud"><p class="mute">Cloud sync isn’t set up yet.</p></div>'+(window.CW?CW.meter():"")+'<h2>Card images</h2><p class="mute">Sharp card images come from the official Bandai card list. Each one is saved on this phone the first time you open it. To have them all ready without internet, save them now (about 11 MB).</p><div class="acts lbk"><button class="sec" data-a="hdall">Save all card images</button> <span id="hdst" class="mute"></span></div><h2>Backup</h2><p class="mute">A backup file is an extra copy you can keep anywhere. Loading a backup replaces everything on this phone (and in the cloud copy if you are signed in).</p><div class="acts lbk"><button class="go" data-a="dl">Download backup file</button>'+(window.CW&&CW.hasPics()?'<label class="ply"><input type="checkbox" id="bkpics"> Include custom card pictures (makes the file bigger)</label>':'')+'</div><div class="acts lbk"> <label class="filebtn sec">Load backup file<input type="file" id="bf" accept=".json,application/json,text/plain"></label></div><details class="more"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>Copy and paste backup instead</summary><p class="mute">To move games from the old web app, open it, go to Lists and backup, tap Show backup, copy all the text, paste it here and tap Load pasted backup.</p><label>Backup text<textarea id="bk"></textarea></label><button class="sm" data-a="exp">Show backup</button> <button class="sm" data-a="imp">'+(arm==="imp"?"Sure? This replaces everything":"Load pasted backup")+'</button></details>'}
+ return '<h2>Cloud sync</h2><div id="cloud"><p class="mute">Cloud sync isn’t set up yet.</p></div>'+(window.CW?CW.meter():"")+'<h2>Card images</h2><p class="mute">Sharp card images come from the official Bandai card list. Each one is saved on this phone the first time you open it. To have them all ready without internet, save them now (about 11 MB).</p><div class="acts lbk"><button class="sec" data-a="hdall">Save all card images</button> <span id="hdst" class="mute"></span></div><h2>Backup</h2><p class="mute">A backup file is an extra copy you can keep anywhere. Loading a backup replaces everything on this phone (and in the cloud copy if you are signed in).'+(FB.prac()?" Games against the AI and squad tests are in the file too. They are added to the ones here, and they are not in cloud sync.":"")+'</p><div class="acts lbk"><button class="go" data-a="dl">Download backup file</button>'+(window.CW&&CW.hasPics()?'<label class="ply"><input type="checkbox" id="bkpics"> Include custom card pictures (makes the file bigger)</label>':'')+'</div><div class="acts lbk"> <label class="filebtn sec">Load backup file<input type="file" id="bf" accept=".json,application/json,text/plain"></label></div><details class="more"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>Copy and paste backup instead</summary><p class="mute">To move games from the old web app, open it, go to Lists and backup, tap Show backup, copy all the text, paste it here and tap Load pasted backup.</p><label>Backup text<textarea id="bk"></textarea></label><button class="sm" data-a="exp">Show backup</button> <button class="sm" data-a="imp">'+(arm==="imp"?"Sure? This replaces everything":"Load pasted backup")+'</button></details>'}
 // A backup file can come from anywhere, so check its shape before it replaces this phone's data:
 // lists must be lists, ids and names text, and each game needs a red and a blue side.
 function clean(x){var str=function(v){return typeof v==="string"||typeof v==="number"?String(v):""},arr=function(v){return Array.isArray(v)?v.filter(function(y){return typeof y==="string"}):[]},obj=function(v){return v&&typeof v==="object"&&!Array.isArray(v)},side=function(c){return obj(c)&&(c.u=arr(c.u),c.t=arr(c.t),c.p=str(c.p),c.sq!=null&&(c.sq=str(c.sq)),c.cr!=null&&(c.cr=str(c.cr)),c.pl&&(c.pl=arr(c.pl)),c.dw&&(c.dw=arr(c.dw)),c.nt!=null&&(c.nt?c.nt=1:delete c.nt),c.tq!=null&&(c.tq=Math.max(0,Math.min(2,parseInt(c.tq,10)||0))),c.v!=null&&typeof c.v!=="number"&&delete c.v,true)},wn=function(v){return v==="red"||v==="blue"||v==="draw"?v:undefined};
@@ -221,9 +228,15 @@ function clean(x){var str=function(v){return typeof v==="string"||typeof v==="nu
  ["p","u","t","s"].forEach(function(k){x.lib[k]=arr(x.lib[k])});if(!obj(x.del))x.del={};return x}
 function load(txt){var x;try{x=clean(JSON.parse(txt))}catch(e){x=null}
  if(!x)return say("That isn’t a valid backup. Use a file from Download backup file, or the full text from Show backup.");
- x.squads=x.squads||[];x.tsq=x.tsq||[];x.lib.p=x.lib.p||[];x.lib.u=x.lib.u||[];x.lib.t=x.lib.t||[];x.lib.s=x.lib.s||[];delete x.models;x.del=x.del||{};var pics=x.ccpics;delete x.ccpics;S=x;if(window.CW){CW.reg();if(pics)CW.picsIn(pics)}if(window.GAsync)GAsync.replaced();save();go("hist","Backup loaded: "+S.games.length+" games, "+S.squads.length+" squads.")}
+ x.squads=x.squads||[];x.tsq=x.tsq||[];x.lib.p=x.lib.p||[];x.lib.u=x.lib.u||[];x.lib.t=x.lib.t||[];x.lib.s=x.lib.s||[];delete x.models;x.del=x.del||{};var pics=x.ccpics,prac=x.prac;delete x.ccpics;delete x.prac;S=x;if(window.CW){CW.reg();if(pics)CW.picsIn(pics)}if(window.GAsync)GAsync.replaced();save();var pk=pracIn(prac);go("hist","Backup loaded: "+S.games.length+" games, "+S.squads.length+" squads."+(pk===false?" The games against the AI didn’t fit on this phone.":""))}
 function dl(){var inc=$("#bkpics");if(inc&&inc.checked&&window.CW)return CW.picsOut().then(function(p){dl2(p?Object.assign({},S,{ccpics:p}):S)});dl2(S)}
-function dl2(o){var b=new Blob([JSON.stringify(o)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ga-squads-backup-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);say("Backup file downloaded.")}
+// Practice v AI records (practice-store.js) aren't in S, so they aren't synced. The backup file carries them as "prac"
+function pracData(){var rd=function(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},g=rd("ga-prac-stats"),z=rd("ga-prac-lab");return{g:Array.isArray(g)?g:[],t:z&&Array.isArray(z.r)?z.r:[],o:z&&z.o||{}}}
+function withPrac(x){var p=pracData();return p.g.length||p.t.length?Object.assign({},x,{prac:{g:p.g,t:p.t}}):x}
+// loading a backup adds its records to the ones here. They are checked each time they are read (cleanGame, cleanTest)
+function pracIn(p){if(!p||typeof p!=="object")return;var h=pracData(),mix=function(a,b,k){var seen={};b=(Array.isArray(b)?b:[]).filter(function(x){return x&&typeof x==="object"&&x[k]!=null});return a.concat(b).filter(function(x){return x&&!seen[x[k]]&&(seen[x[k]]=1)})};
+ try{localStorage.setItem("ga-prac-stats",JSON.stringify(mix(h.g,p.g,"id").sort(function(a,b){return a.at-b.at})));localStorage.setItem("ga-prac-lab",JSON.stringify({o:h.o,r:mix(h.t,p.t,"at").sort(function(a,b){return b.at-a.at})}))}catch(e){return false}return true}
+function dl2(o){var b=new Blob([JSON.stringify(withPrac(o))],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ga-squads-backup-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);say("Backup file downloaded.")}
 
 // Scenario overviews (data in scenarios.js)
 var scv="";
@@ -282,8 +295,9 @@ document.addEventListener("click",function(e){
  if(e.target.id==="lb")return lbx();
  var b=e.target.closest("button");if(!b)return;
  if(b.dataset.a==="ntsw")return ntSet(b.dataset.c,!!b.dataset.v);
- if(b.dataset.t){FROM={};ge="";sqe=null;scv="";if(window.CW)CW.leave();if(window.SM)SM.home();if(b.dataset.t==="rules"&&window.RV)RV.reset();return go(b.dataset.t)}
+ if(b.dataset.t){if(b.dataset.psv)psv=b.dataset.psv;FROM={};ge="";sqe=null;scv="";if(window.CW)CW.leave();if(window.SM)SM.home();if(b.dataset.t==="rules"&&window.RV)RV.reset();return go(b.dataset.t)}
  var a=b.dataset.a,i=b.dataset.i;
+ if(a==="psv"){psv=b.dataset.v;R();var pb=document.querySelector('button[data-a="psv"][aria-pressed="true"]');if(pb)pb.focus({preventScroll:true});return}
  if(a==="gdel"||a==="sqdel"){var k=(a==="gdel"?"g":"s")+i;if(arm!==k){arm=k;return R()}
   S.del[i]=now();if(a==="gdel")S.games=S.games.filter(function(g){return g.id!==i});else{S.squads=S.squads.filter(function(q){return q.id!==i});if(hfs===i)hfs=""}
   arm="";save();say("Deleted.");R()}
@@ -297,7 +311,7 @@ document.addEventListener("click",function(e){
  if(a==="sqsz"){var sf=$("#sf");if(sf){sf.elements.sqsz.value=b.dataset.v;deck("sq");UI.paint()}return}
  if(a==="sqcopy"){var q=sqBy(i),c=JSON.parse(JSON.stringify(q));delete c.rec;delete c.scn;delete c.side;c.id=ago()+"c";c.m=now();c.name=q.name+" (copy)";S.squads.push(c);save();sqe=c.id;go("sq","Copied. Change it and save.")}
  if(a==="sqcancel"){sqe=null;go("sq")}
- if(a==="exp")$("#bk").value=JSON.stringify(S);
+ if(a==="exp")$("#bk").value=JSON.stringify(withPrac(S));
  if(a==="imp"){if(arm!=="imp"){arm="imp";var t=$("#bk").value;R();$("#bk").value=t;$("details").open=true;return}arm="";load($("#bk").value)}
  if(a==="dl")dl();
  if(a==="hdall"&&window.CV){b.disabled=true;CV.saveAll(function(d,n,x){var t=$("#hdst");if(t)t.textContent="Saving "+d+" of "+n+(x?" ("+x+" failed)":"")}).then(function(r){var t=$("#hdst");if(t)t.textContent=r.bad?"Saved "+(r.n-r.bad)+" of "+r.n+". Try again with a better connection for the rest.":"All "+r.n+" images saved for offline use.";b.disabled=false}).catch(function(){var t=$("#hdst");if(t)t.textContent="This browser can’t save images for offline use.";b.disabled=false})}

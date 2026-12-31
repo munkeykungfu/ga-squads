@@ -1,15 +1,17 @@
 // Practice v AI: the squad tester. The computer plays both sides of many quick games with one of your squads and reports how it did.
 // Every game runs in a worker (sim() in practice-engine.js), so a game against the AI that is in progress is never touched.
-// The last ten reports are kept in localStorage "ga-prac-lab"; nothing goes to History or Stats. Uses esc, R and tab from the other scripts.
+// The reports are kept by practice-store.js and added up in Stats > Squad tests (practice-stats.js); nothing goes to History. Uses esc, R and tab from the other scripts.
 import MAPS from"./map3d-data.js";
 import*as E from"./practice-engine.js";
 import{guides}from"./practice-guide.js";
-const KEY="ga-prac-lab",NS=[100,300,1000],$i=i=>document.getElementById(i),list=a=>a.join(", ").replace(/, ([^,]*)$/," and $1");
+import{lab as kept,saveLab,MAXT}from"./practice-store.js";
+const NS=[100,300,1000],$i=i=>document.getElementById(i),list=a=>a.join(", ").replace(/, ([^,]*)$/," and $1");
 const cut=n=>n.replace("Operation ","");
 export function lab(H){// H: {MAP3 the scenarios, squads(side, scenario) with why each can't be used, playing() is there a game to go back to, count(size) how many saved squads of a size}
 const{MAP3}=H;let o={sq:"",op:"both",mk:"all3",n:100},past=[],cur=null,job=null,err="";
-try{const z=JSON.parse(localStorage.getItem(KEY)||"null");if(z){o={...o,...z.o};past=Array.isArray(z.r)?z.r:[]}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({o,r:past}))}catch(e){}};
+{const z=kept();o={...o,...z.o};past=z.r}
+// read again before saving: Stats or a backup file may have changed the reports
+const save=()=>saveLab(o,past),again=()=>{past=kept().r;if(cur)past=past.map(x=>x.at===cur.at?cur:x)};
 const all=()=>/^all/.test(o.mk),sz=()=>all()?+o.mk.slice(3):(MAP3.find(z=>z.k===o.mk)||MAP3[0]).u,scns=()=>MAP3.filter(z=>all()?z.u===sz():z.k===o.mk);
 // squads that can be used on at least one of the chosen scenarios, by at least one side
 const usable=()=>{const m=new Map;for(const z of scns())for(const c of[0,1])for(const q of H.squads(c,z))if(!q.no&&!m.has(q.id))m.set(q.id,q);return[...m.values()]};
@@ -34,7 +36,7 @@ function start(){const P=plan();if(!P.C.length||job)return;err="";const me=P.me,
 function add(x,r){const c=x.c,won=r.w===c?1:0,q=cur,t=(m,k,n)=>{const z=m[k]=m[k]||{n:0,w:0,t:n};z.n++;z.w+=won};q.n++;q.w+=won;q.col[c][0]++;q.col[c][1]+=won;t(q.by,x.b.id,x.b.name);t(q.sc,x.z.k,cut(x.z.n));
  [c,1-c].forEach((s,i)=>{q.vp[i]+=r.vp[s];for(const k in r.src[s])q.src[i][k]=(q.src[i][k]||0)+r.src[s][k]});
  team(x.a,x.z).forEach((k,i)=>{const u=q.un[k]=q.un[k]||{n:0,vp:0,df:0};u.n++;u.vp+=r.un[c][i][0];u.df+=r.un[c][i][1]});new Set(r.cards[c]).forEach(k=>{if(k in q.cards)q.cards[k]++})}
-function finish(){const J=job;job=null;J.W.forEach(w=>w.terminate());if(cur&&cur.n){past=[cur,...past].slice(0,10);save()}else cur=null;paint()}
+function finish(){const J=job;job=null;J.W.forEach(w=>w.terminate());if(cur&&cur.n){again();past=[cur,...past].slice(0,MAXT);save()}else cur=null;paint()}
 // redraw at most three times a second while games come in
 let tm=0;const soon=()=>{if(!tm)tm=setTimeout(()=>{tm=0;if(job)paint()},330)};
 function paint(){const e=tab==="prac"&&$i("labR");if(e){const op=[...e.querySelectorAll("details")].map(d=>d.open);e.innerHTML=reportP();e.querySelectorAll("details").forEach((d,i)=>{if(op[i])d.open=true});const g=$i("labGo");if(g)g.outerHTML=goP()}}
@@ -54,16 +56,16 @@ function reportP(){const q=cur;let h=err?'<p class="prw" role="alert">'+err+'</p
    +'<h3>Your units</h3><div class="prtw"><table class="prt"><thead><tr><th>Unit</th><th>VP scored on its turns</th><th>Times defeated</th></tr></thead><tbody>'+Object.entries(q.un).sort((x,y)=>y[1].vp/y[1].n-x[1].vp/x[1].n).map(([k,u])=>'<tr><th scope="row">'+esc(E.NM[k]||k)+'</th><td>'+(u.vp/u.n).toFixed(1)+'</td><td>'+(u.df/u.n).toFixed(1)+'</td></tr>').join("")+'</tbody></table></div><p class="mute">Average for each game. Points for holding Objectives are scored at the end of a Phase, so they aren’t in this table.</p>'
    +'<h3>Your tactics cards</h3><div class="prtw"><table class="prt"><thead><tr><th>Card</th><th>Games it was played in</th></tr></thead><tbody>'+Object.entries(q.cards).sort((x,y)=>y[1]-x[1]).map(([k,n])=>'<tr><th scope="row"><button class="lbk" data-prc="'+k+'">'+esc(CD[k]?CD[k].name:k)+'</button></th><td>'+pct(n/q.n)+'</td></tr>').join("")+'</tbody></table></div><p class="mute">A card that is rarely played may not suit the squad, or the AI may not see how to use it. A side draws at most six of its nine cards unless an effect draws more.</p>'
    +'<p class="mute">Both sides were played by the Normal AI, so this shows how the squad does in its hands, not in yours. It is best for comparing two versions of a squad.</p></div>'}
- const L=past.filter(x=>x!==cur);if(L.length&&!job)h+='<div class="card"><h3>Earlier tests</h3><ul class="lbp">'+L.map(x=>{const[a,b]=range(x.w,x.n);return '<li><button data-lp="'+x.at+'"><b>'+pct(x.w/x.n)+'</b><span>'+esc(x.name)+'<small>'+x.n+' games v '+esc(x.vs)+', '+esc(x.mk)+'. Range '+pct(a)+' to '+pct(b)+'</small></span></button></li>'}).join("")+'</ul><div class="acts"><button class="sec" data-la="clear">Delete earlier tests</button></div></div>';return h}
+ const M=past.filter(x=>x!==cur),L=M.slice(0,10);if(L.length&&!job)h+='<div class="card"><h3>Earlier tests</h3><ul class="lbp">'+L.map(x=>{const[a,b]=range(x.w,x.n);return '<li><button data-lp="'+x.at+'"><b>'+pct(x.w/x.n)+'</b><span>'+esc(x.name)+'<small>'+x.n+' games v '+esc(x.vs)+', '+esc(x.mk)+'. Range '+pct(a)+' to '+pct(b)+'</small></span></button></li>'}).join("")+'</ul><div class="acts"><button class="sec" data-t="stats" data-psv="test">All tests in Stats</button><button class="sec" data-la="clear">Delete earlier tests</button></div></div>';return h}
 // ---------- the form ----------
 const opt=(v,t,s)=>'<option value="'+esc(v)+'"'+(v===s?" selected":"")+'>'+esc(t)+'</option>',grp=(l,a)=>a?'<optgroup label="'+l+'">'+a+'</optgroup>':"";
 function goP(){const P=plan(),n=P.C.length*P.rounds;return '<div id="labGo">'+(job?"":P.C.length?'<p class="mute">'+n+' games: '+P.V.length+(P.V.length===1?" opponent":" opponents")+' on '+P.Z.length+(P.Z.length===1?" scenario":" scenarios")+(new Set(P.C.map(x=>x.c)).size>1?", as Red and as Blue.":", as "+["Red","Blue"][P.C[0].c]+" only.")+(P.Z.length<scns().length?" The squad can’t be used on "+list(scns().filter(z=>!P.Z.includes(z)).map(z=>esc(cut(z.n))))+".":"")+'</p><div class="acts"><button class="go" data-la="go">Start test</button></div>':'<p class="prw">'+(P.me?(o.op==="mine"?"None of your other saved squads can be used here. ":"There is no opponent to play here. ")+"Choose other opponents or another scenario.":"None of your squads can be used here.")+'</p>')+'</div>'}
-function page(){const P=plan(),me=P.me,L=P.L,q=(f,s)=>L.filter(f).map(x=>opt(x.id,x.name,s)).join(""),vs=/^(both|rec|mine)$/.test(o.op)||L.some(x=>x.id===o.op)?o.op:(o.op="both");
+function page(){again();const P=plan(),me=P.me,L=P.L,q=(f,s)=>L.filter(f).map(x=>opt(x.id,x.name,s)).join(""),vs=/^(both|rec|mine)$/.test(o.op)||L.some(x=>x.id===o.op)?o.op:(o.op="both");
  return '<div class="segc" role="group"><button data-lab="0" aria-pressed="false">'+(H.playing()?"Back to your game":"Play the AI")+'</button><button data-lab="1" aria-pressed="true">Test a squad</button></div><h2>Test a squad</h2><p>The AI plays both sides of many quick games, so you can see how a squad does before you take it to the table.</p>'+guides()+'<div class="lab"><div class="card"><label class="prsl">Scenario<select data-lo="mk">'+[3,5].map(n=>grp(n+"v"+n+(n===5?" with Carriers":""),opt("all"+n,"Every "+n+"v"+n+" scenario",o.mk)+MAP3.filter(z=>z.u===n).map(z=>opt(z.k,z.n,o.mk)).join(""))).join("")+'</select></label>'
   +(me?'<label class="prsl">Squad to test<select data-lo="sq">'+grp("Your squads",q(x=>!x.rec,me.id))+grp("Recommended squads",q(x=>x.rec,me.id))+'</select></label><label class="prsl">Opponents<select data-lo="op">'+opt("both","Saved and recommended squads",vs)+opt("mine","All my other saved squads",vs)+opt("rec","All recommended squads",vs)+grp("One of your saved squads",q(x=>!x.rec,vs))+grp("One recommended squad",q(x=>x.rec,vs))+'</select></label>':"")
   +'<p class="lbn">Number of games</p><div class="segc" role="group" aria-label="Number of games">'+NS.map(n=>'<button data-ln="'+n+'" aria-pressed="'+(o.n===n)+'">'+n+'</button>').join("")+'</div>'+goP()+outP(L)+'</div><div id="labR">'+reportP()+'</div></div>'}
-document.addEventListener("click",e=>{if(tab!=="prac"||!$i("labR"))return;let b;if(b=e.target.closest("[data-ln]")){o.n=+b.dataset.ln;save();document.querySelectorAll("[data-ln]").forEach(x=>x.setAttribute("aria-pressed",x===b));$i("labGo").outerHTML=goP();return}
+document.addEventListener("click",e=>{if(tab!=="prac"||!$i("labR"))return;let b;if(b=e.target.closest("[data-ln]")){o.n=+b.dataset.ln;again();save();document.querySelectorAll("[data-ln]").forEach(x=>x.setAttribute("aria-pressed",x===b));$i("labGo").outerHTML=goP();return}
  if(b=e.target.closest("[data-lp]")){if(job)return;cur=past.find(x=>x.at===+b.dataset.lp)||cur;err="";paint();return $i("labR").scrollIntoView({block:"start"})}
- if(!(b=e.target.closest("[data-la]")))return;const a=b.dataset.la;if(a==="go")return start();if(a==="stop"&&job)return finish();if(a==="clear"){if(b.dataset.sure){past=past.filter(x=>x===cur);save();return paint()}b.dataset.sure=1;b.textContent="Tap again to delete them"}});
-document.addEventListener("change",e=>{const k=tab==="prac"&&e.target.dataset&&e.target.dataset.lo;if(!k)return;o[k]=e.target.value;save();R();const f=document.querySelector('[data-lo="'+k+'"]');if(f)f.focus()});
+ if(!(b=e.target.closest("[data-la]")))return;const a=b.dataset.la;if(a==="go")return start();if(a==="stop"&&job)return finish();if(a==="clear"){if(b.dataset.sure){again();past=past.filter(x=>x===cur);save();return paint()}b.dataset.sure=1;const n=past.filter(x=>x!==cur).length;b.textContent="Tap again to delete "+(n===1?"it":"all "+n)+" from here and Stats"}});
+document.addEventListener("change",e=>{const k=tab==="prac"&&e.target.dataset&&e.target.dataset.lo;if(!k)return;o[k]=e.target.value;again();save();R();const f=document.querySelector('[data-lo="'+k+'"]');if(f)f.focus()});
 return{page}}

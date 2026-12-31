@@ -140,7 +140,7 @@ export class Ask extends Error{constructor(q,s){super("ask");this.q=q;this.s=s}}
 function ask(s,c,q,def){if(!q.o.length)return null;if(c!==HUM)return def();if(!q.skip&&q.o.length===1)return q.o[0];if(AP<ANS.length)return ANS[AP++];q.c=c;throw new Ask(q,s)}
 // Runs f(state) for the person playing side c. Returns {s} when done, or {q, s, log} when a choice is needed:
 // call again with the same s0, seed and the answers so far.
-export function run(s0,seed,c,ans,f){const s=clone(s0),L=[],o=LOG;setSeed(seed);HUM=c;ANS=ans;AP=0;LOG=x=>L.push(x);
+export function run(s0,seed,c,ans,f){const s=clone(s0),L=[],o=LOG;setSeed(seed);HUM=c;ANS=ans;AP=0;LOG=x=>{/* whose turn it is, for the stats */x.i=s.act;L.push(x)};
  try{const r=f(s);return{s,log:L,r}}catch(e){if(e instanceof Ask)return{q:e.q,s,log:L};throw e}finally{HUM=-1;ANS=[];LOG=o}}
 // A moment when side c may respond. opts() lists what can be used now: {id, k card or u unit, n name, val() how much the AI wants it, go()}. Each once.
 function respond(s,c,t,i,opts){const used=new Set;for(let n=0;n<12;n++){const O=opts().filter(o=>!used.has(o.id)&&(o.k||!s.nd[c]));if(!O.length)return;
@@ -766,11 +766,14 @@ export function hint(s,ms){return s.x.pr?rest(s):search(s,6,12,6,ms)}
 // o.roll[i]: step i needs a roll, so what it did here is only one way it could go
 export function walk(s0,st){const L=LOG,seed=rs;let s=clone(s0);s.hand[1-s.u[s.act].c]=[];const o=[];o.roll=[];try{for(const a of st){let d=a[0]==="atk";LOG=l=>{if(l.d)d=true};o.push(s);s=clone(s);if(a[0]!=="atk"&&s.u[s.act].p>=0)step(s,a);o.roll.push(d)}}finally{LOG=L;rs=seed}o.push(s);return o}
 
+// a log line that scores: {n VP, t what for, k where it came from}, or null
+export function vpOf(l){const m=l.c>=0&&/^(.*) \(\+(\d+) VP\)$/.exec(l.t);if(!m)return null;const x=m[1];return{n:+m[2],t:x,k:/^defeats |^wins the Newtype/.test(x)?"kill":/Garrison/.test(x)&&!/Rescue/.test(x)?"gar":/^Rescue/.test(x)?"res":/Command Post$|^(scores|holds|collects|controls)/.test(x)?"ob":"oth"}}
+
 // ---------- the squad tester: one whole game between two AIs ----------
 // sq, dk: units and cards of Red and Blue. Returns the winner, the VP, where they came from, and what each unit did and which cards were played.
 // src: ob Objectives and scenario scoring at the end of a Phase or by a pulse, kill, gar Garrisons, res Rescues, oth Remote Weapon Systems destroyed. un: per unit [VP scored in its own turns, times defeated]
 export function sim(sq,dk,seed,lv){const L0=LOG,S0=rs;setSeed(seed);const s=start(sq,dk),src=[0,1].map(()=>({ob:0,kill:0,gar:0,res:0,oth:0})),un=sq.map(l=>l.map(()=>[0,0])),cards=[[],[]],n0=sq[0].length,own=i=>i<0||i>=n0+sq[1].length?null:un[i<n0?0:1][i<n0?i:i-n0];
- LOG=l=>{if(l.k)cards[l.c].push(l.k);const m=/^(.*) \(\+(\d+) VP\)$/.exec(l.t);if(!m||l.c<0)return;const v=+m[2],x=m[1],k=/^defeats |^wins the Newtype/.test(x)?"kill":/Garrison/.test(x)&&!/Rescue/.test(x)?"gar":/^Rescue/.test(x)?"res":/Command Post$|^(scores|holds|collects|controls)/.test(x)?"ob":"oth";src[l.c][k]+=v;const o=s.act>=0&&s.u[s.act].c===l.c?own(s.act):null;if(o)o[0]+=v};
+ LOG=l=>{if(l.k)cards[l.c].push(l.k);const z=vpOf(l);if(!z)return;const v=z.n;src[l.c][z.k]+=v;const o=s.act>=0&&s.u[s.act].c===l.c?own(s.act):null;if(o)o[0]+=v};
  try{let i,dn=0;while((i=next(s))>=0&&dn++<600){begin(s,i);const was=s.u.map(u=>u.p>=0);turn(s,lv);s.u.forEach((u,j)=>{if(was[j]&&u.p<0&&own(j))own(j)[1]++})}}finally{LOG=L0;rs=S0}
  return{w:winner(s),vp:s.vp.slice(),src,un,cards}}
 
