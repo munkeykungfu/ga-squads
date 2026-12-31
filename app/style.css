@@ -1318,3 +1318,35 @@ body[data-tab=ev] .szl{font-size:.9rem;margin:14px 0 0}body[data-tab=ev] .szl+.s
 .axg{width:100%;border-collapse:collapse}.axg th,.axg td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-weight:400;font-variant-numeric:tabular-nums}.axg thead th{font-size:.85rem;color:var(--mute);font-weight:600;white-space:normal;max-width:96px;vertical-align:bottom}.axg tr>:first-child{text-align:left}.axg tbody th{color:var(--ink);font-size:1rem}.axg th>div{display:flex;gap:10px;align-items:center}.axg th b{font-weight:600}.axg small{display:block;color:var(--mute)}.axg .axp{width:44px;height:44px}.axgb{width:170px}.axg td>b{font:700 1.3rem "Barlow Condensed",Impact,sans-serif}
 @media (min-width:800px){.axtb{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.axti{grid-template-columns:repeat(6,minmax(0,1fr))}.axc{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}}
 @media (max-width:350px){.axr{gap:8px}.axq{grid-template-columns:48px minmax(0,1fr) auto}.axt .axp{width:16px}}
+
+/* Chess clock (clock.js). Always the same colours, whatever the theme: a lit side is full red or blue, a waiting one is faded.
+   Sizes are in em, worked out from the screen: 16px on a 390 x 844 phone */
+#ckb{position:fixed;inset:0;z-index:58;container-type:size;background:#10161f;outline:0;-webkit-user-select:none;user-select:none}
+#ckb.sheet{display:block;z-index:60}
+.ckf{position:absolute;inset:0;display:flex;flex-direction:column;font-size:min(4.1cqw,1.896cqh)}
+/* a phone on its side: the same clock, turned, so each half still faces a player */
+@container (orientation:landscape){.ckf{inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(90deg);font-size:min(4.1cqh,1.896cqw)}}
+.cks{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55em;position:relative;border:0;border-radius:0;padding:1em;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:600 1em Barlow,sans-serif;background:color-mix(in srgb,var(--ckc) 26%,#10161f);color:rgba(255,255,255,.7);transition:background-color .15s}
+.cks.red{--ckc:#c4161c}.cks.blue{--ckc:#0a58ad}.ckf .cks.red{transform:rotate(180deg)}
+.cks.on{background:var(--ckc);color:#fff}.cks.on.stop{background:color-mix(in srgb,var(--ckc) 62%,#10161f)}
+.cks.low::after{content:"";position:absolute;inset:0;border:.5em solid #f2c230;pointer-events:none}
+.cks:focus-visible{outline:3px solid #f2c230;outline-offset:-6px}
+.ckn{font:700 2em/1 "Barlow Condensed",Impact,sans-serif}
+.ckt{font:700 9.6em/.82 "Barlow Condensed",Impact,sans-serif;display:flex}.ckt i{font-style:normal;width:.475em;text-align:center}.ckt i.c{width:.24em}
+.ckm{font-size:1.06em;line-height:1.25}
+.ckc{flex:none;display:flex;gap:.6em;padding:.7em;background:#10161f}
+.ckc button{flex:1;min-width:0;min-height:3.8em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;padding:0 .3em;border:1px solid #3a4858;border-radius:.6em;background:#19222e;color:#e8edf3;font:600 1em Barlow,sans-serif;cursor:pointer;touch-action:manipulation}
+.ckc button.ckpz{background:#e8edf3;color:#16202e;border-color:#e8edf3}.ckc button:disabled{opacity:.4;cursor:default}
+.ckc svg{width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* the small clock at the foot of the score tracker */
+.ckdock{flex:none;background:#16202e;padding:8px 10px;font-size:16px}.ck2,.ckdock .ckc{max-width:740px;margin:0 auto;display:flex;gap:8px}
+.ckdock .cks{border-radius:11px;padding:8px 6px 7px;gap:4px}.ckdock .cks.low::after{border-width:4px;border-radius:11px}
+.ckdock .ckn{font-size:18px}.ckdock .ckt{font-size:54px}.ckdock .ckm{font-size:13px}
+.ckdock .ckc{background:none;padding:8px 0 0}.ckdock .ckc button{flex-direction:row;gap:7px;min-height:42px;font-size:15px}
+#tk.ckon .tkbar{bottom:calc(240px + env(safe-area-inset-bottom,0px))}
+@media (max-height:700px){.ckdock{padding:6px 10px}.ckdock .ckn{display:none}.ckdock .ckt{font-size:42px}.ckdock .cks{padding:7px 6px 5px}.ckdock .ckc{padding-top:6px}.ckdock .ckc button{min-height:40px}#tk.ckon .tkbar{bottom:calc(190px + env(safe-area-inset-bottom,0px))}}
+/* Time and Reset boxes, and the tracker's question */
+.sheet.ckbox{z-index:62}
+.ckrow{display:flex;align-items:center;gap:10px;margin-top:12px}.ckrow span{flex:none;width:44px;font-weight:700}.ckrow b{flex:1;text-align:center;font:700 2rem/1 "Barlow Condensed",sans-serif}.ckrow button{min-width:64px;min-height:46px}
+.ckpick{display:flex;gap:7px;margin-top:12px}.tksheet .ckpick{margin:0}.ckpick button{flex:1;min-width:0;min-height:46px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 1rem Barlow,sans-serif;cursor:pointer}.ckpick button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#16202e}
+@media (prefers-reduced-motion:reduce){.cks{transition:none}}
