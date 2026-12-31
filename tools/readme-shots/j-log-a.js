@@ -1,6 +1,6 @@
 module.exports=async(p,L)=>{
 await p.evaluate(()=>go("log"));
-await p.selectOption("[name=s]",{label:"Sleeping Leviathan"});
+await p.selectOption("[name=s]","Sleeping Leviathan");
 await p.click("[data-a=hdmode]:has-text('Draw a hand')");await p.click("[data-a=tkmode]:has-text('Score tracker')");
 await p.selectOption("[name=redp]","Alex");await p.selectOption("[name=redsq]",{label:"Federation Vanguard"});
 await p.selectOption("[name=bluep]","Sam");await p.selectOption("[name=bluesq]",{label:"Zeon Last Stand"});
@@ -10,7 +10,7 @@ module.exports.hand=async(p,L)=>{await p.click("[data-a=hdstart] >> nth=0");awai
 module.exports.hand2=async(p,L)=>{await p.click('[data-a=hdplay][data-i="0"]');await p.waitForTimeout(250);await L.shot(p,'log-4-hand-played');
  await p.click("[data-a=hdx]:has-text('Done')");await p.waitForTimeout(250);
  await p.click("[data-a=hdstart] >> nth=0");await p.waitForTimeout(300);if(await p.isVisible("[data-a=hdx]:has-text('Done')"))await p.click("[data-a=hdx]:has-text('Done')");await p.waitForTimeout(250);};
-module.exports.track=async(p,L)=>{await p.click("[data-a=tkopen]");await p.waitForTimeout(400);
+module.exports.track=async(p,L)=>{await p.click("[data-a=tkopen]");await p.waitForTimeout(400);const no=p.locator("[data-a=tkck][data-v=\"0\"]");if(await no.isVisible())await no.click();
  const u=(c,n)=>p.click(`[data-a=tku][data-c=${c}][aria-label^="${n},"]`);
  const k=(c,key,d)=>p.click(`[data-a=tkn][data-c=${c}][data-k=${key}][data-d="${d}"]`);
  await u('red','Rick Dom');await u('red','Rick Dom');await u('blue','Guncannon');

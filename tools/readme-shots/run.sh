@@ -6,7 +6,7 @@ R=$(pwd); D=$R/tools/readme-shots
 mkdir -p $D/out
 python3 -m http.server 8123 -d "$R/app" >/dev/null 2>&1 & echo $! > $D/.srv
 sleep 1
-for j in j-squad j-log j-cw j-rest; do node $D/$j.js; done
+for j in j-squad j-log j-clock j-cw j-rest; do node $D/$j.js; done
 kill $(cat $D/.srv); rm $D/.srv
 python3 - <<'PY'
 import glob,os

@@ -19,7 +19,11 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 
 Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step).
 
-### What's new (27 December 2026)
+### What's new (31 December 2026)
+
+- **Chess clock**: 30 minutes each for Red and Blue, for competitive games. Lay the phone between you: each half faces its own player, and tapping your side when you're done starts the other player's time. The Score tracker asks if you want it when a game starts, so it stays out of sight if you don't. It's also in the menu under Play. [More](#chess-clock)
+
+### Earlier (27 December 2026)
 
 - **Send a game to your opponent**: open a game in History and tap **Send to opponent**. They scan the QR code, open the link or paste the code, and the game goes in their History too. [More](#history)
 
@@ -49,6 +53,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - [Step by step](#step-by-step): build a squad, log a game, make a custom card and more
 - [The tabs](#the-tabs)
   - [Log game](#log-game)
+  - [Chess clock](#chess-clock)
   - [Dice](#dice)
   - [History](#history)
   - [Squads](#squads)
@@ -76,6 +81,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 
 - **Build squads** of 3 units and 9 tactics cards (or 4 + 12), with the deck rules checked for you as you pick.
 - **Log games**: date, scenario, both players, their squads, which tactics cards were actually played, VP and notes. The app works out the winner, including tie-breaks. You can also let the app **deal each player's tactics hand** and **keep the score** as you play, and a game in progress is saved on your phone as you go.
+- **Use a chess clock**: Red and Blue each get their own time, on one phone between you.
 - **Roll dice**: a quick D10 roller, and an attack roller that works out hits, crits, damage and effects for you.
 - **Test draw** a saved squad's tactics deck to see what a starting hand looks like.
 - **History** of every game, which you can filter, open for the full details with card pictures, edit or delete.
@@ -160,7 +166,7 @@ The app opens on **Home**: the title banner, a short description, a big **Log a 
 Every page has a slim bar at the top with the GA SQUADS logo. Tap **☰** (top left) to open the side menu:
 
 - **Home**
-- **Play:** Log game · Dice · History
+- **Play:** Log game · Dice · Chess clock · History
 - **Build:** Squads · Tournament · Cards · Collection · Card workshop · Scenario workshop
 - **Learn:** Scenarios · Rules · Stats
 - **Help:** Report a bug · Suggest a feature · My reports
@@ -319,7 +325,7 @@ The **VP** switch, under Tactics cards, picks how you record the score:
 - **Type in VP** (as before): type each player's VP or use **−** and **+**.
 - **Score tracker**: keep the score as you play. The totals fill in both VP boxes (they're locked while the tracker is on) and the winner is worked out as usual.
 
-Pick both squads, then tap **Start score tracker**. The tracker fits on one phone screen. Each player has a column, and **everything in your column adds to your score**:
+Pick both squads, then tap **Start score tracker**. The first time in each game it asks if you want a [chess clock](#chess-clock). The tracker fits on one phone screen. Each player has a column, and **everything in your column adds to your score**:
 
 - **Enemy units defeated**: tap an enemy unit each time you defeat it. You get its VP, and because defeated units come back, you can tap it again (the badge counts them, for example "×2 · 7"). A **Carrier** counts once and then shows **Disabled**, as the rulebook says. Pieces with their own VP, such as Zeong Head and the EX02 RWS tokens, have their own small rows. If the other player's squad has a Reinforcement card (**Ball Reinforcements** or **Oggo Reinforcements**), a small **Reinforcement** row for that unit sits under it. It's worth the unit's VP, scores once and then shows **Removed**, because Reinforcements leave the game when they're defeated. If that player's tactics aren't tracked in the game, the app can't see the card, so any Ball or Oggo in their squad gets a dashed **Ball Reinforcement deployed** button instead. Tap it when the Reinforcement comes on and its row appears. Press and hold the row (before it's defeated) or tap Undo to take it off again.
 - **Garrisons**: **Rescued** (yours) and **Destroyed** (the enemy's), 2 VP each. They stop at the number of Garrisons the scenario gives each player (7, or 8 on Azure Fang), and a bar shows how many of yours are left.
@@ -337,6 +343,30 @@ A game saved with the tracker shows a **VP breakdown** in its History details, w
 Once you start filling in a game (a player, a squad, a hand or the tracker), the whole form is saved on your phone after every tap. Going to another tab, closing the app or the phone restarting doesn't lose it: open **Log game** again, or tap **Game in progress · Resume** on Home. On Log game, the first press of the phone's **back** button only says "Your game in progress is saved. Press back again to leave", and the game stays saved even if you do leave. It's cleared when you tap **Save game**, or **Discard game** next to it at the bottom of the form (tap it twice to confirm). You can also throw it away from Home: the **Game in progress** card names the game (players and scenario), and its bin button opens a pop-up showing the players, scenario, phase, score so far and tactics played, with **Keep playing** or **Discard game**. The phone's back button closes the pop-up. The game in progress is only on that phone until you save it.
 
 **Challenger Cup games:** pick the player's **Registered squads** entry. The app shows that round's 4 units and 12 tactics cards from the registration, and you untick the 1 unit and 3 tactics cards that weren't played, leaving the 3 + 9 that were. You only need a registration for your own side. For an opponent, choose **Not registered** and enter the 3 units and 9 cards they played.
+
+### Chess clock
+
+<p>
+<img src="docs/screenshots/clock-1-question.jpg" width="200" alt="Starting the Score tracker: Use a chess clock? with 20, 25, 30, 45 or 60 minutes each.">
+<img src="docs/screenshots/clock-2-big.jpg" width="200" alt="The big clock: Red's half is upside down and lit, Blue's half is faded.">
+<img src="docs/screenshots/clock-3-tracker.jpg" width="200" alt="The small clock at the foot of the Score tracker.">
+</p>
+
+Each player gets their own time, 30 minutes unless you change it. Lay the phone between you, so each half faces its own player.
+
+- **In a game**: tap **Start score tracker** and it asks **Use a chess clock?** Pick the minutes and tap **Yes, use the clock**, or tap **No, just the scores** and you won't see a clock in that game. It asks once per game.
+- **Without logging a game**: open **Chess clock** in the menu, under Play. If the game in progress is using a clock, this opens that one.
+
+Whoever goes first taps their own side. The lit side is the one counting down: tap it when you're done and the other player's time starts. Tapping the faded side does nothing. The lit side gets a gold edge in its last 5 minutes. At 0:00 it says **Out of time**, and the other player can tap to carry on. The app doesn't decide what running out of time means for the game.
+
+- **Pause** stops the clock, and **Resume** starts it again.
+- **Time** changes the minutes (1 to 90). Once the clock has been used, it adds or takes a minute for one player instead.
+- **Reset** puts both clocks back to the start. It asks first, and the scores stay as they are.
+- **Scores** goes to the Score tracker, which shows a small clock at the foot. You can tap the sides there too, and **Big clock** goes back.
+
+Ending a Phase pauses the clock, and whoever goes first in Phase 2 taps their side to start. **Game over** shows the time each player had left (it isn't saved in History).
+
+The screen stays on while a clock is showing, if the phone allows it. The clock is kept on your phone and keeps the right time if the phone locks or you close the app, so pause it if you stop playing. It works offline.
 
 ### Dice
 
@@ -721,6 +751,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       eventlive.js       Events: the round timer and the second screen display (EL). Two devices on one account follow each other through GAsync.pull every 15 seconds
       stats.js           Stats: Matchups and Going first, and Who went first? on Log game
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
+      clock.js           Chess clock: the full screen, the small clock on the Score tracker, and Chess clock in the menu
       score.js           Score tracker in Log game
       practice.js        Practice v AI page (loaded when it is opened; being tested, only the owner and chosen testers see it)
       practice-lab.js    Practice v AI: the squad tester (many AI v AI games in workers, then a report)
@@ -757,6 +788,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
     src/sync-src.js      source for app/sync.js
     tools/               scripts that rebuild app/rules.js, app/qa.js and app/img/rules/
     tools/practice-test.mjs  checks for Practice v AI: a test per rule, card and scenario, then whole games ("maps 40" = 40 games on every scenario, "maps 40 1 operation-star-one" = on one, "rates 60" = win rates between levels, "mix 200" = mixed squads, "mixrates 40" = win rates with mixed squads)
+    tools/clock-test.js   checks for the chess clock's turns, pause, running out of time and changing the time
     tools/events-test.js  checks for the Events page's pairings, byes, tiebreaks and table scenarios over random events, and the round timer
     tools/squad-code-test.js  checks for short squad codes: run it after adding new cards
     tools/map3d/         scripts that rebuild app/map3d-data.js and app/img/scn3d/

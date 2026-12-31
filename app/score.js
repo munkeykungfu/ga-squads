@@ -14,10 +14,12 @@
 // neutral; the Node bonus (sc.nb) and data cores are worked out from the log into s.s (Scenario VP), so Undo still just pops.
 // The game in progress is kept on the phone with the rest of the form (hand.js, ga-hand).
 // Saved with the game: g.tk (the log) and side.sc {u,g,o:[p1,p2],x,s,k:[[unit,times]]}.
+// Chess clock (clock.js): asked for once per game (ASK) when the tracker is first opened. T.ck is the clock, 0 = no thanks,
+// missing = not asked yet. It is kept with the game in progress but not saved in History.
 // Loaded after hand.js and before app.js; app.js calls ST.form() before HD.form().
 var ST=(function(){
 var PK="ga-vmode",TT={u:1,ur:1,rf:1,rfx:1,gr:1,gd:1,x:1,cr:1,o:1,ph:1,pl:1};
-var MODE=pref(),T={ge:null,log:[]},OPEN=false,END=false,OVER=false,BAR=null,BT=0,HOLD=null,HELD=false,OHOLD=null,OHELD=false;
+var MODE=pref(),T={ge:null,log:[]},OPEN=false,END=false,OVER=false,ASK=null,BAR=null,BT=0,HOLD=null,HELD=false,OHOLD=null,OHELD=false;
 function pref(){try{return localStorage.getItem(PK)==="trk"?"trk":"type"}catch(e){return"type"}}
 function setPref(m){try{localStorage.setItem(PK,m)}catch(e){}}
 function form(){return document.getElementById("gf")}
@@ -85,8 +87,15 @@ function paint(){var f=form();if(!f)return;var t=on(),C=calc(T.log);f.classList.
 function onForm(){var cur=ge||"";
  if(T.ge!==cur){T={ge:cur,log:[]};MODE=pref();var g=cur&&S.games.filter(function(x){return x.id===cur})[0];if(g){MODE=g.tk?"trk":"type";if(g.tk)T.log=JSON.parse(JSON.stringify(g.tk))}}
  paint()}
-function load(d){if(!d)return;if(d.m==="trk"||d.m==="type")MODE=d.m;if(Array.isArray(d.log))T.log=d.log;paint()}
-function dump(){return{m:MODE,log:T.log}}
+function load(d){if(!d)return;var k=CK.clean(d.ck);if(k!==undefined)T.ck=k;if(d.m==="trk"||d.m==="type")MODE=d.m;if(Array.isArray(d.log))T.log=d.log;paint()}
+function dump(){return{m:MODE,log:T.log,ck:T.ck}}
+// ---------- chess clock ----------
+CK.ctx.g={get:function(){return T.ck},set:function(s){T.ck=s},save:function(){if(window.HD)HD.keep()}};
+// Chess clock in the menu: if the game in progress is using a clock, open that one (the draft may not be on the form yet)
+function toClock(){var d=null;try{d=JSON.parse(localStorage.getItem("ga-hand")||"null")}catch(e){}
+ if(!d||!d.f||!d.tk||d.tk.m!=="trk"||!CK.clean(d.tk.ck)||(d.tk.log||[]).filter(function(e){return e.t==="ph"}).length>=2)return false;
+ if(tab!=="log"||(ge||"")!==(d.ge||"")){ge=d.ge||"";go("log")}
+ if(!T.ck||!ready()||gameBad())return false;open();CK.open("g");return true}
 function clear(){T={ge:null,log:[]};END=false;OVER=false;BAR=null;if(OPEN)shut()}
 // a tracker change: keep the game on the phone, update the form and the screen
 function changed(){if(window.HD)HD.keep();paint();if(window.HD)HD.paint()}
@@ -110,6 +119,7 @@ function objs(C,K){var n=C.sc+1,pts=phasePts(C,K),h='<section class="tko'+(END?"
  if(K.o.length){h+='<div class="tklb">'+(END?"Phase "+n+" over: who controls each Objective?":(K.flip?"Objectives <em>tap to flip control, hold to make neutral</em>":"Objectives <em>tap to set who controls it</em>"))+'</div><div class="tkhx">'+K.o.map(function(v,i){var w=C.ctl[i]||"",l=K.ol[i]||"";return '<button type="button" class="tkh '+w+'" data-a="tkob" data-i="'+i+'" aria-label="Objective '+(i+1)+(l?" ("+l+")":"")+', '+v+' VP, '+(w?w+" controls it":"neutral")+'"><span>'+(i+1)+'</span>'+(l?'<small class="tkol">'+esc(l)+'</small>':'')+'<small>'+v+' VP</small></button>'}).join("")+'</div>'+nbChips(C,K)}
  else if(K.cr){h+='<div class="tklb">'+(END?"Phase "+n+" over: crates carried?":"Supply crates carried")+' <em>'+K.cr.v+' VP each</em></div><div class="tkcr">'+["red","blue"].map(function(c){return step(c,"cr",(c==="red"?"Red":"Blue")+" carries","",C[c].cr,C[c].cr+K.cr.n-C.red.cr-C.blue.cr)}).join("")+'</div>'}
  else h+='<div class="tklb">Objectives</div><p class="tkno">'+(K.z?"This scenario has no Objective values in the app.":"No scenario chosen.")+' Add scenario points with Other VP.</p>';
+ if(END&&T.ck)h+='<p class="tkres">Both clocks are paused.</p>';
  if(END){var miss=K.pl&&C.pls.length<n*K.pl.at.length;h+='<p class="tkres">'+(K.o.length?(K.flip?"Tap to flip, hold to make neutral":"Neutral · Red · Blue: tap to change"):"")+'</p>'+(miss?'<p class="ferr">'+WARN+'<span>The Round '+K.pl.at[K.pl.at.length-1]+' Singularity pulse of Phase '+n+' isn’t logged yet. Go back to the game to log it first, if it happened.</span></p>':'')+'<button type="button" class="tkbig gold" data-a="tkph">Score Phase '+n+' · Red +'+pts.red+' · Blue +'+pts.blue+'</button>';
   if(n===1&&window.HD&&HD.canP2())h+='<label class="tkhd"><input type="checkbox" id="tkhd" checked> Also draw 3 tactics for each hand</label>';
   h+='<button type="button" class="lnk tkno2" data-a="tkend" data-v="0">Not yet, back to the game</button>'}
@@ -141,18 +151,21 @@ function screen(){var C=calc(T.log),K=cfg(),f=form(),n=C.sc+1,fm=f&&f.elements.f
  h+='<div class="tksb">'+sb("red")+'<div class="tkph"><span class="tkseg"><i class="'+(n===1?"on":"")+'">P1</i><i class="'+(n>=2?"on":"")+'">P2</i></span><small>'+(C.sc>=2?"Game over":END?"Ending":C.sc?"P1 scored":"Phase 1")+'</small></div>'+sb("blue")+'</div>';
  h+='<div class="tkbody"><div class="tkcols'+(END?" dim":"")+'">'+column("red",C,K)+column("blue",C,K)+'</div>'+objs(C,K)+pulses(C,K)+'</div>';
  if(BAR&&BAR.i===T.log.length)h+='<div class="tkbar" role="status"><span>'+BAR.m+'</span>'+(BAR.u?'<button type="button" data-a="tkundo">Undo</button>':'')+'</div>';
+ if(T.ck&&!END&&C.sc<2)h+=CK.dock();
  h+='<div class="pkf">'+(END?"":C.sc>=2?'<button type="button" class="go wide" data-a="tkx">Back to Log game</button>':'<button type="button" class="go wide" data-a="tkend" data-v="1">End Phase '+n+' and score objectives</button>')+'</div>';
  if(OVER&&C.sc>=2){var r=C.red,b=C.blue,wn=r.tot>b.tot?"red":b.tot>r.tot?"blue":"";
   var ln=function(l,a,z){return '<span>'+a+'</span><span>'+l+'</span><span>'+z+'</span>'};
   h+='<div class="tkshade"></div><div class="tksheet" role="dialog" aria-label="Game over"><h3>Game over</h3><div class="tkfin"><div class="cr"><span>'+esc(pname("red"))+'</span><b>'+r.tot+'</b>'+(wn==="red"?'<i>Winner</i>':'')+'</div><span class="mute">vs</span><div class="cb"><span>'+esc(pname("blue"))+'</span><b>'+b.tot+'</b>'+(wn==="blue"?'<i>Winner</i>':'')+'</div></div>'
    +(wn?"":'<p class="mute tkc0">Tied on VP: Log game will ask who wins the tie-break.</p>')
-   +'<div class="tkln">'+ln("Units",r.u,b.u)+ln("Garrisons",r.g,b.g)+ln("Objectives",r.ob+" ("+r.o[0]+" + "+r.o[1]+")",b.ob+" ("+b.o[0]+" + "+b.o[1]+")")+(r.s||b.s?ln("Scenario",r.s,b.s):"")+ln("Other",r.x,b.x)+'</div>'
+   +'<div class="tkln">'+ln("Units",r.u,b.u)+ln("Garrisons",r.g,b.g)+ln("Objectives",r.ob+" ("+r.o[0]+" + "+r.o[1]+")",b.ob+" ("+b.o[0]+" + "+b.o[1]+")")+(r.s||b.s?ln("Scenario",r.s,b.s):"")+ln("Other",r.x,b.x)+(T.ck?ln("Time left",CK.fmt(T.ck.left[0]),CK.fmt(T.ck.left[1])):"")+'</div>'
    +'<button type="button" class="go wide" data-a="tkx">Use these VP in Log game</button><button type="button" class="sm wide" data-a="tkover">Back to tracker</button></div>'}
+ if(ASK)h+='<div class="tkshade"></div><div class="tksheet" role="dialog" aria-modal="true" aria-labelledby="ckq"><h3 id="ckq">Use a chess clock?</h3><p class="mute tkc0">Each player gets their own time for the game.</p>'+CK.picks(ASK,"tk")+'<p class="mute tkc0">Minutes each</p>'
+  +'<button type="button" class="go wide" data-a="tkck" data-v="1">Yes, use the clock</button><button type="button" class="sm wide" data-a="tkck" data-v="0">No, just the scores</button></div>';
  return h}
-function render(){var d=document.getElementById("tk");if(!d)return;var sc=d.querySelector(".tkbody"),top=sc?sc.scrollTop:0;d.innerHTML=screen();sc=d.querySelector(".tkbody");if(sc)sc.scrollTop=top}
-function open(){OPEN=true;END=false;OVER=false;var d=document.getElementById("tk");if(!d){d=document.createElement("div");d.id="tk";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Score tracker");document.body.appendChild(d)}
- document.body.classList.add("pko");try{if(!(history.state&&history.state.pk))history.pushState({pk:1},"")}catch(e){}render();var b=d.querySelector(".pkh button");if(b)b.focus()}
-function shut(){var d=document.getElementById("tk");if(d)d.remove();OPEN=false;END=false;OVER=false;BAR=null;HELD=false;document.body.classList.remove("pko");if(window.HD)HD.paint();paint()}
+function render(){var d=document.getElementById("tk");if(!d)return;var sc=d.querySelector(".tkbody"),top=sc?sc.scrollTop:0;d.innerHTML=screen();d.classList.toggle("ckon",!!d.querySelector(".ckdock"));CK.paint();sc=d.querySelector(".tkbody");if(sc)sc.scrollTop=top}
+function open(){OPEN=true;END=false;OVER=false;ASK=T.ck===undefined&&!started()&&!T.ge?CK.fresh():null;var d=document.getElementById("tk");if(!d){d=document.createElement("div");d.id="tk";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Score tracker");document.body.appendChild(d)}
+ document.body.classList.add("pko");try{if(!(history.state&&history.state.pk))history.pushState({pk:1},"")}catch(e){}render();var b=d.querySelector(ASK?".tksheet .go":".pkh button");if(b)b.focus()}
+function shut(){var d=document.getElementById("tk");if(d)d.remove();OPEN=false;END=false;OVER=false;ASK=null;BAR=null;HELD=false;document.body.classList.remove("pko");if(window.HD)HD.paint();paint()}
 function done(){if(history.state&&history.state.pk)history.back();else shut()}
 function push(e){T.log.push(e);changed()}
 function bar(m,u){BAR={m:m,u:u,i:T.log.length};clearTimeout(BT);BT=setTimeout(function(){BAR=null;if(OPEN)render()},4500);render()}
@@ -161,8 +174,10 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(a==="tkmode"){MODE=b.dataset.v;setPref(MODE);if(MODE==="type"){var f=form();["red","blue"].forEach(function(x){var i=f&&f.elements[x+"v"];if(i)i.readOnly=false})}return changed()}
  if(a==="tkopen"){if(!ready())return say("Choose both squads first.");if(gameBad())return say("Fix the squad problems shown on Log game to use the score tracker.");if(!on()){MODE="trk";setPref(MODE);changed()}return open()}
  if(a==="tkx")return done();
+ if(a==="tkckm"){ASK=CK.fresh(+b.dataset.v);render();var pb=document.querySelector('#tk .ckpick [aria-pressed="true"]');if(pb)pb.focus();return}
+ if(a==="tkck"){var yes=b.dataset.v==="1";T.ck=yes?ASK:0;ASK=null;changed();if(yes)CK.open("g");else{var hb=document.querySelector("#tk .pkh button");if(hb)hb.focus()}return}
  if(a==="tkover"){OVER=false;return render()}
- if(a==="tkundo"){if(!T.log.length)return;var last=T.log.pop();BAR=null;if(last.t==="ph")END=true;OVER=false;changed();return}
+ if(a==="tkundo"){if(!T.log.length)return;var last=T.log.pop();BAR=null;if(last.t==="ph"){END=true;if(T.ck){CK.bank(T.ck,Date.now());T.ck.r=0;if(T.ck.pv>=0)T.ck.on=T.ck.pv}}OVER=false;changed();return}
  C=calc(T.log);K=cfg();
  if(a==="tku"){if(HELD){HELD=false;return}var u=tile(c,b.dataset.id);if(!u)return;if(u.car&&(C[c].k[u.id]||0)>=1)return bar(esc(u.l)+" is already disabled. Hold it to take the defeat off.",false);
   if(u.rf&&(C[c].k[u.id]||0)>=1)return bar(esc(u.l)+" is already removed from the game. Hold it to take the defeat off.",false);
@@ -173,9 +188,10 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
   if(K.nb){var C2=calc(T.log,K);if(C2[nx]&&C2[nx].nb&&!C[nx].nb)return bar(pnm(nx)+' holds all '+K.nb.o.length+' Nodes <b>+'+K.nb.v+' VP</b> · immune to the next pulse',true)}return}
  if(a==="tkpl"){if(!K.pl||C.pls.length>=K.pl.fx.length)return;var pw=b.dataset.w,rn=b.dataset.e==="r",pe=rn?(Math.random()<.5?0:1):+b.dataset.e,pn=C.pls.length+1,ev={t:"pl",n:pn,w:pw,e:pe};if(rn)ev.rn=1;push(ev);
   return bar((rn?'Pulse '+pn+' rolled: ':'Pulse '+pn+': ')+esc(K.pl.fx[pn-1].a[pe])+(pw?' · '+pnm(pw)+' data core':' · no data core'),true)}
- if(a==="tkend"){END=b.dataset.v==="1";return render()}
+ if(a==="tkend"){END=b.dataset.v==="1";if(T.ck){if(END){T.ck.r=T.ck.at?1:0;CK.bank(T.ck,Date.now())}else if(T.ck.r&&!T.ck.at)CK.pause(T.ck,Date.now());if(window.HD)HD.keep()}return render()}
  if(a==="tkph"){var p=phasePts(C,K),n=C.sc+1;if(n>2)return;var hd=document.getElementById("tkhd");if(n===1&&hd&&hd.checked&&window.HD)HD.p2();
-  END=false;push({t:"ph",n:n,r:p.red,b:p.blue});if(n===2)OVER=true;else bar("Phase 1 scored: Red +"+p.red+" · Blue +"+p.blue+". Phase 2 starts with the same control.",true);render()}});
+  END=false;if(T.ck){CK.bank(T.ck,Date.now());T.ck.r=0;if(n===1){if(T.ck.on>=0)T.ck.pv=T.ck.on;T.ck.on=-1}}
+  push({t:"ph",n:n,r:p.red,b:p.blue});if(n===2)OVER=true;else bar("Phase 1 scored: Red +"+p.red+" · Blue +"+p.blue+". Phase 2 starts with the same control.",true);render()}});
 // press and hold a unit to take one defeat off it
 function hold0(){clearTimeout(HOLD);HOLD=null}
 document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("#tk .tku");if(!b)return;hold0();HELD=false;
@@ -209,6 +225,6 @@ function hist(g){var r=g.red.sc,b=g.blue.sc;if(!r||!b)return"";
   +row("Units",r.u,b.u)+row("Garrisons",r.g,b.g)+row("Objectives",r.o[0]+r.o[1],b.o[0]+b.o[1])+(r.s||b.s?row("Scenario",r.s||0,b.s||0):"")+row("Other",r.x,b.x)+'</div>'
   +'<p class="mute">Phase 1 Objectives: Red '+r.o[0]+' · Blue '+b.o[0]+'. Phase 2: Red '+r.o[1]+' · Blue '+b.o[1]+'.</p>'
   +'<p class="mute"><b class="cr">'+fst(g.red.p)+'</b> defeated: '+kl(r)+'<br><b class="cb">'+fst(g.blue.p)+'</b> defeated: '+kl(b)+'</p></section>'}
-return{form:onForm,paint:paint,load:load,dump:dump,clear:clear,started:started,on:on,open:open,
+return{toClock:toClock,clocked:function(){return!!T.ck},form:onForm,paint:paint,load:load,dump:dump,clear:clear,started:started,on:on,open:open,
  use:function(){return on()&&started()},side:sideOut,log:function(){return JSON.parse(JSON.stringify(T.log))},clean:cleanG,hist:hist};
 })();

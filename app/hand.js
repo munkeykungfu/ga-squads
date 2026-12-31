@@ -31,7 +31,7 @@ function get(c){var l=tactics(c);if(l.length!==9)return null;var s=sig(l),h=H[c]
 function live(c){var h=H[c];return h&&!h.stale&&h.log.length&&h.sig===sig(tactics(c))?h:null}
 function active(){return FM==="draw"&&!!(live("red")||live("blue"))}
 // a game in progress worth keeping: a hand drawn, the score tracker started, or the form changed since it opened
-function keeping(){return !!form()&&(active()||!!(window.ST&&ST.started())||JSON.stringify(snap())!==BASE)}
+function keeping(){return !!form()&&(active()||!!(window.ST&&(ST.started()||ST.clocked()))||JSON.stringify(snap())!==BASE)}
 // ticks the Played boxes (manual rows or tournament pool rows) to match the hand; all: even a hand with nothing drawn yet (after New hand or Undo)
 function sync(c,all){var h=all?H[c]:live(c);if(!h||h.sig!==sig(tactics(c)))return;var f=form(),rest=st(h).pl.map(function(i){return h.order[i]});
  if(poolReg(c)){document.querySelectorAll("#pool-"+c+" input[name^=pt-]").forEach(function(x,j){var p=f.elements["pp-"+c+"-"+j];if(!p)return;var k=x.checked?rest.indexOf(x.value):-1;p.checked=k>=0;if(k>=0)rest.splice(k,1)})}
