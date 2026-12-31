@@ -381,8 +381,8 @@
 .gsi{height:1em;width:auto;flex:none;overflow:visible;vertical-align:-.14em}
 .gsy{--gc:#686c70;--gs:none;--gt:#fff;--gl:.32em;--gr:.42em}
 /* span and the doubled class: page rules such as ".uc span" must not restyle a tag */
-span.gsy.gsy{position:relative;top:-.06em;isolation:isolate;display:inline-flex;align-items:center;box-sizing:border-box;width:auto;height:var(--gh,1.44em);margin:-.15em .08em;padding:0 var(--gr) .04em var(--gl);vertical-align:middle;
- font:700 var(--gz,.85em)/1 "CC Barlow",Barlow,sans-serif;letter-spacing:normal;text-transform:none;white-space:nowrap;color:var(--gt);text-shadow:none}
+span.gsy.gsy{position:relative;top:-.09em;isolation:isolate;display:inline-flex;align-items:center;box-sizing:border-box;width:auto;height:var(--gh,1.44em);margin:-.15em .08em;padding:0 var(--gr) .04em var(--gl);vertical-align:middle;
+ font:700 var(--gz,.765em)/1 "CC Barlow",Barlow,sans-serif;letter-spacing:normal;text-transform:none;white-space:nowrap;color:var(--gt);text-shadow:none}
 span.gsy-nb.gsy-nb{display:inline;margin:0;white-space:nowrap}
 .gsy::before,.gsy::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--gc);clip-path:var(--gs)}
 .gsy::after{inset:-1.3px;z-index:-2;background:var(--gse,transparent)}
@@ -400,5 +400,5 @@ span.gsy.gsy-k{text-transform:uppercase;letter-spacing:.02em}
 .gsy-en{--gc:#eec200;--gt:#140a00}
 .gsy-cmd{--gc:#23297d}.gsy-rsp{--gc:#ea6000}.gsy-ong{--gc:#009c42}.gsy-setup{--gc:#009bdf}.gsy-atk{--gc:#c11722}
 /* printed cards are the same in light and dark mode; only wording on a coloured or dark box has the edge */
-.cc,.pcd{--gse:transparent}.cc{--gz:.8em}.pcd{--gz:.82em;--gh:1.36em}
+.cc,.pcd{--gse:transparent}.cc{--gz:.72em}.pcd{--gz:.74em;--gh:1.36em}
 .cc.t1 .box{--gse:#fff}
