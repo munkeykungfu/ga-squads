@@ -25,7 +25,9 @@ module.exports=(k,g)=>{g.bad=m=>{if(process.env.TRY)console.log(k,small?'small':
     // from the edge of one part straight across the gap to the other, near the middle
     const cut=(p,q)=>p.ls.filter(l=>V?(l[0]-q)*(l[2]-q)<=0&&l[0]!==l[2]:(l[1]-q)*(l[3]-q)<=0&&l[1]!==l[3]).map(l=>V?l[1]+(l[3]-l[1])*(q-l[0])/(l[2]-l[0]):l[0]+(l[2]-l[0])*(q-l[1])/(l[3]-l[1]));
     for(let q=lo+10;q<hi-10;q+=2){const a=Math.max(...cut(A,q)),b=Math.min(...cut(B,q)),d=b-a;if(d<14)continue;const c=Math.abs(q-mid)*.3+Math.abs(d-30);if(!L||c<L[0])L=[c,q,a,b]}
-    if(!L)g.bad('no gap for the link');else{const [,q,a,b]=L,m=(a+b)/2,e=Math.min(5,(b-a)/5);V?K.bar(`M${f(q)} ${f(m-e)}V${f(m+e)}`,8):K.bar(`M${f(m-e)} ${f(q)}H${f(m+e)}`,8);for(const z of [a-2,b+2])V?K.stub(q,m,q,z,0):K.stub(m,q,z,q,0)}}}
+    if(!L)g.bad('no gap for the link');else{
+     // thick in the middle, with a thin gate at both ends like every other join
+     const [,q,a,b]=L,n=Math.min(17,(b-a)*.36),line=(p,r,...o)=>K.piece(V?`M${f(q)} ${f(p)}V${f(r)}`:`M${f(p)} ${f(q)}H${f(r)}`,...o);line(a+n,b-n,9);line(a-2,a+n,3.4,1);line(b-n,b+2,3.4,1)}}}
   else{const N=P.map((p,n)=>n).filter(n=>!P[n].flash).sort((p,q)=>C.filter(x=>x.n===p).length-C.filter(x=>x.n===q).length);
   for(const n of N)if(!add(C.filter(x=>x.n===n),x=>used.some(y=>y.t===x.t)?15:0))g.bad('part '+n+' has no way to the runner');
   // two or three joins at least, from different sides

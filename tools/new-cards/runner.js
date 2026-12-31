@@ -85,7 +85,7 @@ const kit=(L,g)=>{const {x0,y0,x1,y1,small}=g,P=[],tags=[],bits=[],names=L.bits.
  let plate='';if(g.plate){const {x,y,w,h,z,n,m}=g.plate,tx=(a,b,c,t)=>[[1.6,SHINE.replace('.55','.8')],[0,INK]].map(([o,q])=>`<text x="${f(a+o)}" y="${f(b+o)}" font-family="Barlow Condensed" font-weight="700" font-size="${c}" fill="${q}">${t}</text>`).join(''),by=y+h/2+z*.36+1.5;
   plate=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${L.run}" stroke="${INK}" stroke-width="3.4"/><path d="M${x+6} ${y+h-5}H${x+w-5}V${y+9}" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="3"/>`+tx(x+z*.3,by,z,n)+(m?tx(x+z*.3+n.length*z*.43+z*.28,by,f(z*.7),m):'')}
  return{plate,o:o+bits.join('')}};
- return{bar,stub,cells,rings,gate,tag,bit,strip,frame,draw,f,R}};
+ return{bar,piece:(...a)=>P.push(a),stub,cells,rings,gate,tag,bit,strip,frame,draw,f,R}};
 module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=g,guns=[],K=kit(L,g),{bar,stub,cells,rings,gate,tag,bit,strip,f,R}=K;
  // a weapon in a cell
  const gun=(i,a,b,c,d,how)=>{const w=Math.min(c-a-40,(d-b-22)/80*240,small?300:240),cx=(a+c)/2,cy=(b+d)/2,h=w/3;guns[i]=[cx-w/2,cy-h/2,w];
