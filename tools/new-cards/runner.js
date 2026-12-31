@@ -1,21 +1,21 @@
 // The model kit runner that holds a unit and its weapons. Every unit has its own layout in LAY.
 // Everything is drawn from scratch: rounded frame, cross bars, a ring, stubs with a thin gate at the part, number tags and spare parts.
-const {lines,reach}=require('./outline.js');
+const {lines,reach,hits}=require('./outline.js');
 const INK='#16202e',SHINE='rgba(255,255,255,.55)';
-// spare parts, about 40 x 40 round 0,0. c = main colour, d = darker, e = accent
+// spare parts, about 40 x 40 round 0,0, moulded in one colour (c), the same as the runner
 const PART={
- cap:(c,d)=>`<circle r="17" fill="${c}"/><circle r="10" fill="${d}"/><circle r="4" fill="${c}"/>`,
- joint:(c,d)=>`<path d="M-5 4H5V20H-5z" fill="${d}"/><circle cy="-5" r="13" fill="${c}"/><circle cy="-5" r="5" fill="#fff"/>`,
- fist:(c,d)=>`<path d="M-12-12H9l5 6V9l-6 6H-12z" fill="${c}"/><path d="M-12-5H4M-12 2H4M-12 9H4" fill="none"/><path d="M4-6h10v9H4z" fill="${d}"/>`,
- block:(c,d)=>`<path d="M-15-9l5-6h20l5 6V15h-30z" fill="${c}"/><path d="M-8-3H8V8H-8z" fill="${d}"/>`,
- vern:(c,d)=>`<path d="M-7-15H7l9 28h-32z" fill="${c}"/><path d="M-12 5h24l3 8h-30z" fill="${d}"/>`,
- fin:(c,d,e)=>`<path d="M0 14L-5 2-20-15-2-6 0-8 2-6 20-15 5 2z" fill="${e}"/>`,
- plate:(c,d)=>`<path d="M-16-14H8l8 9V14h-22l-10-9z" fill="${c}"/><path d="M-9-7H7M-9 0H7" fill="none"/>`,
- bracket:(c,d)=>`<path d="M-15-15h30V-3H5V4h10V15h-30V4h9V-3h-9z" fill="${c}"/>`,
- ball:(c,d)=>`<path d="M-4 2h8v17h-8z" fill="${d}"/><circle cy="-6" r="10" fill="${c}"/>`,
- vent:(c,d,e)=>`<path d="M-17-12H17V12H-17z" fill="${e}"/><path d="M-17-4H17M-17 4H17" fill="none"/>`,
- toe:(c,d)=>`<path d="M-17 13V3L-8-12H8L17 3V13z" fill="${c}"/><path d="M-17 6H17V13H-17z" fill="${d}"/>`,
- star:(c,d,e)=>`<path d="M0-19L4-4 15 0 4 4 0 19-4 4-15 0-4-4z" fill="${e}"/>`};
+ cap:c=>`<circle r="17" fill="${c}"/><circle r="10" fill="${c}"/><circle r="4" fill="${c}"/>`,
+ joint:c=>`<path d="M-5 4H5V20H-5z" fill="${c}"/><circle cy="-5" r="13" fill="${c}"/><circle cy="-5" r="5" fill="#fff"/>`,
+ fist:c=>`<path d="M-12-12H9l5 6V9l-6 6H-12z" fill="${c}"/><path d="M-12-5H4M-12 2H4M-12 9H4" fill="none"/><path d="M4-6h10v9H4z" fill="${c}"/>`,
+ block:c=>`<path d="M-15-9l5-6h20l5 6V15h-30z" fill="${c}"/><path d="M-8-3H8V8H-8z" fill="${c}"/>`,
+ vern:c=>`<path d="M-7-15H7l9 28h-32z" fill="${c}"/><path d="M-12 5h24l3 8h-30z" fill="${c}"/>`,
+ fin:c=>`<path d="M0 14L-5 2-20-15-2-6 0-8 2-6 20-15 5 2z" fill="${c}"/>`,
+ plate:c=>`<path d="M-16-14H8l8 9V14h-22l-10-9z" fill="${c}"/><path d="M-9-7H7M-9 0H7" fill="none"/>`,
+ bracket:c=>`<path d="M-15-15h30V-3H5V4h10V15h-30V4h9V-3h-9z" fill="${c}"/>`,
+ ball:c=>`<path d="M-4 2h8v17h-8z" fill="${c}"/><circle cy="-6" r="10" fill="${c}"/>`,
+ vent:c=>`<path d="M-17-12H17V12H-17z" fill="${c}"/><path d="M-17-4H17M-17 4H17" fill="none"/>`,
+ toe:c=>`<path d="M-17 13V3L-8-12H8L17 3V13z" fill="${c}"/><path d="M-17 6H17V13H-17z" fill="${c}"/>`,
+ star:c=>`<path d="M0-19L4-4 15 0 4 4 0 19-4 4-15 0-4-4z" fill="${c}"/>`};
 // left: how the weapons sit. two weapons: a = rows; b/c = spare part left/right of the lower one; d/e = right/left of the upper one; f/g = column of spares left/right
 //       one weapon: p = spares below; q/r = column of spares right/left; s = spares above and below the right end
 // top: spare parts beside a carrier's HP, snook: its corner cells on the small picture
@@ -55,8 +55,9 @@ const PLAINLAY={left:'a',split:.5,guns:'hh',head:'TBLR',nook:[],ring:'m',run:'#b
 
 // g: {x0,y0,x1,y1 frame, top: where the weapons may start, mx: middle bar, small: 1 for the small picture, guns: how many,
 //     headLines(x,y,w,h), gunLines(i,x,y,w): the outlines, for the gates to stop at
-//     box(x,y,w,h): where the head's outline ends up, [x0,y0,x1,y1], col: [main, darker, accent]}
-module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=g,P=[],tags=[],bits=[],guns=[],names=L.bits.split(' ');let bn=0,tn=1;
+//     box(x,y,w,h): where the head's outline ends up, [x0,y0,x1,y1]}
+// the pieces every runner is made of. L: {run, bits, ...}, g: {x0,y0,x1,y1,small,plate}
+const kit=(L,g)=>{const {x0,y0,x1,y1,small}=g,P=[],tags=[],bits=[],names=L.bits.split(' ');let bn=0,tn=1;
  const bar=(d,w=9)=>P.push([d,w]),f=n=>+n.toFixed(1);
  // a stub from the runner to the edge of a part: thick, then a thin gate that only just touches the part's outline
  const stub=(ax,ay,bx,by,into=2)=>{const l=Math.hypot(bx-ax,by-ay)||1,u=(bx-ax)/l,v=(by-ay)/l,n=Math.min(9,l*.4);P.push([`M${f(ax)} ${f(ay)}L${f(bx-u*n)} ${f(by-v*n)}`,7]);P.push([`M${f(bx-u*n)} ${f(by-v*n)}L${f(bx+u*into)} ${f(by+v*into)}`,3.4,1])};
@@ -68,16 +69,31 @@ module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=
  const tag=(x,y)=>tags.push([x,y,tn++]);
  // a spare part in a cell, held by stubs from the sides named in how
  const bit=(a,b,c,d,how='tb')=>{const cx=(a+c)/2,cy=(b+d)/2,s=Math.min((c-a-26)/40,(d-b-26)/40,1.25),r=17*s;if(s<.42)return;const n=names[bn++%names.length];
-  const ls=lines(PART[n](...g.col),cx,cy,s);if(how.includes('t'))gate(ls,'t',b,cx,r*.5);if(how.includes('b'))gate(ls,'b',d,cx,r*.5);if(how.includes('l'))gate(ls,'l',a,cy,r*.5);if(how.includes('r'))gate(ls,'r',c,cy,r*.5);
-  bits.push(`<g transform="translate(${f(cx)} ${f(cy)}) scale(${s.toFixed(2)})" stroke="${INK}" stroke-width="${(2.8/s).toFixed(2)}" stroke-linejoin="round">${PART[n](...g.col)}</g>`)};
+  const ls=lines(PART[n](L.run),cx,cy,s);if(how.includes('t'))gate(ls,'t',b,cx,r*.5);if(how.includes('b'))gate(ls,'b',d,cx,r*.5);if(how.includes('l'))gate(ls,'l',a,cy,r*.5);if(how.includes('r'))gate(ls,'r',c,cy,r*.5);
+  bits.push(`<g transform="translate(${f(cx)} ${f(cy)}) scale(${s.toFixed(2)})" stroke="${INK}" stroke-width="${(2.8/s).toFixed(2)}" stroke-linejoin="round">${PART[n](L.run)}</g>`)};
  const strip=(a,b,c,d,n)=>{for(let i=0;i<n;i++){const p=a+(c-a)*i/n,q=a+(c-a)*(i+1)/n;if(i)bar(`M${f(p)} ${b}V${d}`);bit(p,b,q,d,i%2?'tb':'lt')}};
+ const R=26,frame=()=>bar(`M${x0+R} ${y0}H${x1-R}Q${x1} ${y0} ${x1} ${y0+R}V${y1-R}Q${x1} ${y1} ${x1-R} ${y1}H${x0+R}Q${x0} ${y1} ${x0} ${y1-R}V${y0+R}Q${x0} ${y0} ${x0+R} ${y0}z`,11);
+ const draw=()=>{
+ // draw: all outlines, then all fills, then all shines, so that the runners join up
+ const pa=(d,w,c,cap='round')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="${cap}"/>`;
+ let o=P.map(([d,w])=>pa(d,w+6,INK)).join('')+P.map(([d,w])=>pa(d,w,L.run)).join('')+P.filter(p=>p[1]>6).map(([d,w])=>pa(d,w*.24,SHINE)).join('');
+ for(const [x,y,e] of rings){const r=small?17:15,d=e?`M${f(x-r)} ${f(y)}A${r} ${r} 0 0 ${e==='b'?1:0} ${f(x+r)} ${f(y)}`:`M${f(x-r)} ${f(y)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`;
+  o+=e?`<path d="M${f(x-r)} ${f(y-9)}h${2*r}v18h${-2*r}z" fill="#fff"/>`:`<path d="${d}" fill="#fff"/>`;o+=pa(d,15,INK)+pa(d,9,L.run)+pa(d,2.2,SHINE)}
+ const hit=(x,y)=>rings.some(r=>Math.hypot(r[0]-x,r[1]-y)<34);
+ o+=tags.filter(t=>!hit(t[0],t[1])).map(([x,y,n])=>`<rect x="${f(x-9)}" y="${f(y-8)}" width="18" height="16" rx="3" fill="${L.run}" stroke="${INK}" stroke-width="2.2"/><text x="${f(x)}" y="${f(y+4.6)}" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="13" fill="${INK}">${n}</text>`).join('');
+ // the plate that hangs off the runner's bottom left, with the set number and designation stamped on it
+ let plate='';if(g.plate){const {x,y,w,h,z,n,m}=g.plate,tx=(a,b,c,t)=>[[1.6,SHINE.replace('.55','.8')],[0,INK]].map(([o,q])=>`<text x="${f(a+o)}" y="${f(b+o)}" font-family="Barlow Condensed" font-weight="700" font-size="${c}" fill="${q}">${t}</text>`).join(''),by=y+h/2+z*.36+1.5;
+  plate=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${L.run}" stroke="${INK}" stroke-width="3.4"/><path d="M${x+6} ${y+h-5}H${x+w-5}V${y+9}" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="3"/>`+tx(x+z*.3,by,z,n)+(m?tx(x+z*.3+n.length*z*.43+z*.28,by,f(z*.7),m):'')}
+ return{plate,o:o+bits.join('')}};
+ return{bar,stub,cells,rings,gate,tag,bit,strip,frame,draw,f,R}};
+module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=g,guns=[],K=kit(L,g),{bar,stub,cells,rings,gate,tag,bit,strip,f,R}=K;
  // a weapon in a cell
  const gun=(i,a,b,c,d,how)=>{const w=Math.min(c-a-40,(d-b-22)/80*240,small?300:240),cx=(a+c)/2,cy=(b+d)/2,h=w/3;guns[i]=[cx-w/2,cy-h/2,w];
   const ls=g.gunLines(i,...guns[i]);
   if(how!=='v'){gate(ls,'l',a,cy,h*.45);if(how==='h'||how==='w')gate(ls,'r',c,cy,h*.45)}
   if(how==='v'||how==='m')gate(ls,'b',d,cx+w*.18,w*.2);if(how==='v'||how==='w')gate(ls,'t',small&&b===g.top?y0:b,cx-w*.12,w*.2);tag(a+17,b+16)};
- const R=26;let mx=g.mx;
- bar(`M${x0+R} ${y0}H${x1-R}Q${x1} ${y0} ${x1} ${y0+R}V${y1-R}Q${x1} ${y1} ${x1-R} ${y1}H${x0+R}Q${x0} ${y1} ${x0} ${y1-R}V${y0+R}Q${x0} ${y0} ${x0+R} ${y0}z`,11);
+ let mx=g.mx;
+ K.frame();
  // the red HP panel fills a cell of the runner in its top left corner
  let hp='';if(g.hp!=null){const t=String(g.hp),z=88,y=(y0+g.top)/2,w=t.length*z*.47+97,tx=(a,s,v)=>[[2,'rgba(0,0,0,.4)'],[0,'#fff']].map(([o,q])=>`<text x="${f(a+o)}" y="${f(y+s*.35+o)}" font-family="Barlow Condensed" font-weight="700" font-size="${s}" fill="${q}">${v}</text>`).join('');
   bar(`M${x0+w} ${y0}V${g.top}H${x0}`,11);cells.push([x0,y0,x0+w,g.top]);
@@ -106,22 +122,19 @@ module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=
    if(L.left==='r'){a=x0+N+14;my=b+(d-b)*.55;bar(`M${a} ${b}V${d}`);if(small)bar(`M${x0} ${b}H${a}`);bar(`M${x0} ${my}H${a}`);bit(x0,b,a,my,'tr');bit(x0,my,a,d,'lb')}
    gun(0,a,b,c,d,L.guns)}}
  // the head or ship, its gates, and small corner cells where it leaves room
- const hw=x1-hx0,hh=hy1-hy0,b=g.box((hx0+x1)/2,(hy0+hy1)/2,hw-(ship?44:30),hh-26),bw=b[2]-b[0],bh=b[3]-b[1],cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
+ const hw=x1-hx0,hh=hy1-hy0;let bw,bh,cx,cy;
  const nook=small&&L.snook||L.nook;
  for(const n of nook){const q=small?62:56,w=n[2]?q*2.1:q+4,t=n[0]==='t',l=n[1]==='l',a=l?hx0:x1-w,c=l?hx0+w:x1,p=t?hy0:hy1-q,r=t?hy0+q:hy1;bar(l?`M${c} ${t?p:r}V${t?r:p}H${a}`:`M${a} ${t?p:r}V${t?r:p}H${c}`);if(n[2])strip(a,p,c,r,2);else bit(a,p,c,r,(t?'t':'b')+(l?'l':'r'));cells.push([a,p,c,r])}
- const ls=g.headLines((hx0+x1)/2,(hy0+hy1)/2,hw-(ship?44:30),hh-26);
+ // smaller or to one side if it would touch a corner cell
+ let at,ls;const GAP=13;
+ fit:for(let q=1;q>.6;q-=.02){const w=(hw-(ship?44:30))*q,e=(hh-26)*q,sx=(hw-22-w)/2,sy=(hh-22-e)/2,T=[];for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)T.push([sx*i/4,sy*j/4]);T.sort((p,q)=>Math.hypot(...p)-Math.hypot(...q));
+  for(const [u,v] of T){at=[(hx0+x1)/2+u,(hy0+hy1)/2+v,w,e];ls=g.headLines(...at);if(!hits(ls,cells,GAP))break fit}}
+ if(hits(ls,cells,7))throw Error(k+': the drawing touches a corner cell of the runner');
+ [cx,cy,bw,bh]=(b=>[(b[0]+b[2])/2,(b[1]+b[3])/2,b[2]-b[0],b[3]-b[1]])(g.box(...at));
  for(const s of L.head){const two=s!==s.toUpperCase(),d=s.toLowerCase(),V=d==='t'||d==='b';for(const o of two?[-.24,.24]:[0])gate(ls,d,{t:hy0,b:hy1,l:hx0,r:x1}[d],V?cx+bw*o:cy+bh*o,(V?bw:bh)*(two?.18:ship?.4:.25))}
  if(!nook.some(n=>n.startsWith('br')))tag(x1-17,hy1-16);
  // rings
  if(L.ring==='m'&&!ship)rings.push([mx,my]);
- // draw: all outlines, then all fills, then all shines, so that the runners join up
- const pa=(d,w,c,cap='round')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="${cap}"/>`;
- let o=P.map(([d,w])=>pa(d,w+6,INK)).join('')+P.map(([d,w])=>pa(d,w,L.run)).join('')+P.filter(p=>p[1]>6).map(([d,w])=>pa(d,w*.24,SHINE)).join('');
- for(const [x,y,e] of rings){const r=small?17:15,d=e?`M${f(x-r)} ${f(y)}A${r} ${r} 0 0 ${e==='b'?1:0} ${f(x+r)} ${f(y)}`:`M${f(x-r)} ${f(y)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`;
-  o+=e?`<path d="M${f(x-r)} ${f(y-9)}h${2*r}v18h${-2*r}z" fill="#fff"/>`:`<path d="${d}" fill="#fff"/>`;o+=pa(d,15,INK)+pa(d,9,L.run)+pa(d,2.2,SHINE)}
- const hit=(x,y)=>rings.some(r=>Math.hypot(r[0]-x,r[1]-y)<34);
- o+=tags.filter(t=>!hit(t[0],t[1])).map(([x,y,n])=>`<rect x="${f(x-9)}" y="${f(y-8)}" width="18" height="16" rx="3" fill="${L.run}" stroke="${INK}" stroke-width="2.2"/><text x="${f(x)}" y="${f(y+4.6)}" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="13" fill="${INK}">${n}</text>`).join('');
- // the plate that hangs off the runner's bottom left, with the set number and designation stamped on it
- let plate='';if(g.plate){const {x,y,w,h,z,n,m}=g.plate,tx=(a,b,c,t)=>[[1.6,SHINE.replace('.55','.8')],[0,INK]].map(([o,q])=>`<text x="${f(a+o)}" y="${f(b+o)}" font-family="Barlow Condensed" font-weight="700" font-size="${c}" fill="${q}">${t}</text>`).join(''),by=y+h/2+z*.36+1.5;
-  plate=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${L.run}" stroke="${INK}" stroke-width="3.4"/><path d="M${x+6} ${y+h-5}H${x+w-5}V${y+9}" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="3"/>`+tx(x+z*.3,by,z,n)+(m?tx(x+z*.3+n.length*z*.43+z*.28,by,f(z*.7),m):'')}
- return{under:plate+hp+o+bits.join(''),guns,head:[(hx0+x1)/2,(hy0+hy1)/2,hw-(ship?44:30),hh-26]}};
+ const {plate,o}=K.draw();
+ return{under:plate+hp+o,guns,head:at,run:L.run}};
+module.exports.kit=kit;

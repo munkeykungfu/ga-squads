@@ -45,14 +45,17 @@ h3{font-size:22px;line-height:1.1;display:flex;align-items:center;gap:7px}
 .P3 .on .aoe{background:rgb(255, 255, 255);color:rgb(22, 32, 46);border-radius:8px;padding:10px 12px}
 .p7::after{content:"";position:absolute;inset:0px;border:2px solid var(--edge);border-radius:inherit;pointer-events:none}
 .p7 .stl{gap:14px;font-size:32px}
+/* traits, as on the official cards: signature = solid black, shared = white with an outline, both with a slanted end.
+   .j = follows another trait on the same line, so its start is slanted too (added by build.js). On dark (.on) a signature gets a white outline */
 .tr7{display:flex;flex-wrap:wrap;gap:6px}
-.tr7 span{border:1.5px solid var(--ink);color:var(--ink);border-radius:4px;padding:1px 8px;font-weight:600;font-size:15px}
-.tr7 .sig{background:var(--ink);color:var(--bg)}
-.P3 .tr7 span{border:0px;background:rgb(21, 23, 28);color:rgb(21, 23, 28);position:relative;z-index:0;padding:3px 15px;border-radius:0px;clip-path:polygon(9px 0px, calc(100% - 9px) 0px, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0px 50%)}
-.P3 .tr7 span:not(.sig)::before{content:"";position:absolute;inset:1.5px;background:rgb(255, 255, 255);z-index:-1;clip-path:polygon(8.4px 0px, calc(100% - 8.4px) 0px, 100% 50%, calc(100% - 8.4px) 100%, 8.4px 100%, 0px 50%)}
-.P3 .tr7 .sig{color:rgb(255, 255, 255)}
-.P3 .on .tr7 .sig{background:rgb(255, 255, 255)}
-.P3 .on .tr7 .sig::before{content:"";position:absolute;inset:1.5px;background:rgb(21, 23, 28);z-index:-1;clip-path:polygon(8.4px 0px, calc(100% - 8.4px) 0px, 100% 50%, calc(100% - 8.4px) 100%, 8.4px 100%, 0px 50%)}
+.tr7 span{position:relative;z-index:0;height:1.6em;line-height:1.56em;padding:0 1.15em 0 .5em;font-weight:600;font-size:15px;white-space:nowrap;color:#15171c;background:#15171c;clip-path:polygon(0 0,calc(100% - 1em) 0,100% 100%,0 100%)}
+.tr7 .j{margin-left:-1em;padding-left:1.15em;clip-path:polygon(0 0,calc(100% - 1em) 0,100% 100%,1em 100%)}
+.tr7 span::before{content:"";position:absolute;inset:.1em;z-index:-1;background:#fff;clip-path:polygon(0 0,calc(100% - .956em) 0,calc(100% - .081em) 100%,0 100%)}
+.tr7 .j::before{clip-path:polygon(.081em 0,calc(100% - .956em) 0,calc(100% - .081em) 100%,.956em 100%)}
+.tr7 .sig{color:#fff}
+.tr7 .sig::before{background:#15171c}
+.on .tr7 .sig{background:#fff}
+.tr7.big span{font-size:30px}
 .P3 .on .k{box-shadow:rgb(255, 255, 255) 0px 0px 0px 1.5px;margin-right:0.1em}
 .p7 .sb span{justify-content:center;gap:7px;padding:2px 0px}
 .p7 .stl .i{--i:1.15em}

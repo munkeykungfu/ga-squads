@@ -1,5 +1,5 @@
 // The new card design (Decal sheet): Steel unit cards and Official match tactics cards, as HTML + SVG drawn from app/carddata.js.
-// No Bandai artwork is used: units are our own sprue frame drawings (sprue.js) and tactics cards have a drawn picture.
+// No Bandai artwork is used: units are our own drawings on model kit runners (sprue.js, runner.js, tactic.js).
 // Sizes are 800 x 566 (unit cards and their rules side) and 500 x 700 (tactics cards, and units as playing cards).
 // build.js turns these into the pictures in app/img/cards. To add a card, see README.md in this folder.
 // CD = card data, P = the symbols in app/custom.js
@@ -32,7 +32,6 @@ blade:'<path d="M6 34h48v13H6zM52 27h11v27H52z"/><path class="b" d="M65 33h142l2
 axe:'<path d="M6 44h166v10H6z"/><path d="M150 38l8-34c26 0 52 10 70 32-18 26-44 38-70 38z"/>',
 claw:'<path d="M6 26h62l16 10v12L68 58H6z"/><path d="M80 32C120 2 180 2 232 22 180 18 136 26 90 42zM84 40c46-10 100-8 146 4-50 0-96 4-140 6zM82 50c40 0 80 10 120 24-50 0-90-6-122-16z"/>',
 mis:'<path d="M20 8h140l36 10-36 10H20zM20 32h150l36 10-36 10H20zM20 56h140l36 10-36 10H20z"/><path d="M6 4h12v76H6z"/>'};
-var wsvg=(n,x,y,w,o={})=>`<g transform="translate(${x} ${y}) rotate(${o.rot||0}) scale(${w/240})" fill="${o.fill||'#fff'}" ${o.st?`stroke="${o.st}" stroke-width="${o.sw||3}" stroke-linejoin="round"`:''}>${WP[wk(n)].replace('class="b"',`fill="${o.hot||o.fill||'#fff'}"`)}</g>`;
 var svg=(W,H,s,l)=>`<svg class="art" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${l}">${s}</svg>`;
 var burst=(x,y,r,n,f,R)=>{var p='';for(var i=0;i<n*2;i++){var a=Math.PI*i/n,q=i%2?r*(.42+R()*.14):r*(.78+R()*.3);p+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return `<path d="${p}Z" fill="${f}"/>`};
 var rock=(x,y,r,f,R,lit)=>{var p=[];for(var i=0;i<9;i++){var a=i/9*6.283,q=r*(.72+R()*.36);p.push((x+q*Math.cos(a)).toFixed(0)+','+(y+q*.78*Math.sin(a)).toFixed(0))}return `<polygon points="${p.join(' ')}" fill="${f}"/>${lit?`<polygon points="${p.slice(4,8).join(' ')} ${x},${y}" fill="${lit}"/>`:''}`};
@@ -66,7 +65,7 @@ var FAC={Zeon:['#1d5637','#2f7a4d'],'Londo Bell':['#0c4d59','#17798a'],'Earth Fe
 var COL0=COL;
 COL=k=>{const F={...COL0(k)};if(TY(k)==='unit'){const f=Object.keys(FAC).find(x=>(CD[k].tr||[]).includes(x));if(f)[F.bg,F.b2]=FAC[f]}return F};
 var cel=(a,b)=>{const i='q'+(++uid);return [`<linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/></linearGradient>`,`url(#${i})`]};
-var gun=(n,x,y,w,r=0,o={})=>{const [d,f]=cel(o.a||'#f4f6f8',o.b||'#aeb8c3'),z=w/240,body=WP[wk(n)],t=`rotate(${r}) scale(${o.flip?-z:z} ${z}) translate(-120 -40)`;
+var KIT=0,gun=(n,x,y,w,r=0,o={})=>{if(KIT)o={...o,a:'#000003',b:'#000003',hot:'#000003'};const [d,f]=cel(o.a||'#f4f6f8',o.b||'#aeb8c3'),z=w/240,body=WP[wk(n)],t=`rotate(${r}) scale(${o.flip?-z:z} ${z}) translate(-120 -40)`;
  return d+`<g transform="translate(${x+w*.02} ${y+w*.026}) ${t}" fill="#0a0d14" stroke="#0a0d14" stroke-width="4" stroke-linejoin="round">${body.replace('class="b"','')}</g><g transform="translate(${x} ${y}) ${t}" fill="${f}" stroke="#11151d" stroke-width="4.4" stroke-linejoin="round">${body.replace('class="b"',`fill="${o.hot||'#ff8fc4'}"`)}</g>`};
 var blade=n=>/^(blade|axe|sword|whip|claw|tail|knuckle|fist)$/.test(wk(n));
 var T0=(F)=>{const w=cel('#f4f6f8','#aeb8c3'),c=cel(F.l,F.m),d=cel('#566273','#333d4a'),defs=w[0]+c[0]+d[0];
@@ -141,18 +140,14 @@ tx=s=>tx0(tidy(s)).replace(/(<span class="k[^>]*>(?:(?!<\/span>).)*<\/span>)([.,
 var PLA={'Londo Bell':['#86d3dc','#3f9dab','#1b5660','#0c5c6a'],Tekkadan:['#f3bd72','#cf8b34','#754a12','#7d4d0c'],OZ:['#cfa8f0','#9766c6','#51307a','#5b2b8c'],Gjallarhorn:['#b3c6ea','#7590c4','#384d7b','#30497c'],'G Team':['#f8e07c','#dcbb3a','#7f6812','#6b5600']};
 var COLb=COL;
 COL=k=>{const F={...COLb(k)};if(TY(k)==='unit'){const f=Object.keys(FAC).find(x=>(CD[k].tr||[]).includes(x));if(PLA[f])[F.l,F.m,F.d,F.ink]=PLA[f]}return F};
-var mixc=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
 var recol=(s,m)=>s.replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/g,x=>m[x]||x);
 var pic=(k,F,map)=>{const a=[].concat(ART4[k]||['star']),G={l:'#000001',m:'#000002'},t=T0(G);return recol(t.defs+PIC[a[0]](t,G,a[1]),map)};
-var inkPic=(k,F)=>pic(k,F,{'#11151d':F.bg,'#0a0d14':F.bg,'#f4f6f8':'#ffffff','#aeb8c3':'#ffffff','#d3dae2':'#ffffff','#929daa':'#ffffff','#000001':F.l,'#000002':F.l,'#566273':mixc(F.l,F.bg,.5),'#333d4a':mixc(F.l,F.bg,.5),'#7c8794':F.l,'#b9c2cc':'#ffffff','#ff8fc4':F.l,'#ffd84a':'#f2c624'});
 var txt5=(c,w,fs)=>`<div class="tx" style="font-size:${fs}px;display:flex;gap:14px"><div style="flex:1">${c.e?`<p>${tx(c.e)}</p>`:''}${w&&w.e?`<p>${tx(w.e)}</p>`:''}${w&&w.c?`<p style="margin-top:6px">${tx('[Critical]')} ${tx(w.c)}</p>`:''}${scn(c)}</div>${w&&w.hx?hexes(w.hx,11):''}</div>`;
-var roundel=(k,F,cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${F.ink}"/><circle cx="${cx}" cy="${cy}" r="${r*.93}" fill="none" stroke="#fff" stroke-width="${r*.026}"/><g transform="translate(${cx} ${cy}) scale(${r/152})">${inkPic(k,F)}</g>`;
-var word=k=>{const c=CD[k],w=(c.w||[])[0];return `${w?`<p class="rs"><b>${esc(w.n)}</b><span>${I('tl')}${w.s[0]}</span><span>${I('rng')}${w.s[1]}</span><span>${I('str')}${w.s[2]}</span></p>`:''}${c.e?`<p>${tx(c.e)}</p>`:''}${w&&w.e?`<p>${tx(w.e)}</p>`:''}${w&&w.c?`<p>${tx('[Critical]')} ${tx(w.c)}</p>`:''}${c.scn?`<p>${esc(c.scn)} only</p>`:''}`.replace(/class="k(?= |")/g,'class="wk').replace(/class="wk ([a-z]+)"/g,'class="wk wk-$1"')};
 var CD7="'Barlow Condensed',Impact,sans-serif";
 var CW=.455;
 var P7={
-P1:{n:'Steel',bg:'#eceff3',hex:'#d8dfe7',pan:'#ffffff',ln:'#cfd6df',ink:'#16202e',np:'#ffffff',ni:()=>'#16202e',st:['#ffffff','#16202e'],hp:['#c4161c','#fff'],strip:['#e8a900','#16202e'],tstrip:F=>[F.ink,'#ffffff'],box:'#5d6b7c',edge:'#16202e'},
-P3:{n:'Official match',bg:'#eef0f2',hex:'#dadee3',pan:'#ffffff',ln:'#c9ced3',ink:'#15171c',np:'#14161b',ni:()=>'#ffffff',st:['#14161b','#ffffff'],hp:['#c11722','#fff'],strip:['#c11722','#14161b'],tstrip:F=>[F.ink,'#ffffff'],box:'#7a7f84',edge:'#14161b',band:'#14161b',boxes:1,chev:1,tp:k=>CD[k].type==='attack'||/^A/i.test(CD[k].type)?'#c11722':'#3b404b'}};
+P1:{n:'Steel',bg:'#eceff3',hex:'#d8dfe7',pan:'#ffffff',ln:'#cfd6df',ink:'#16202e',np:'#ffffff',ni:()=>'#16202e',st:['#ffffff','#16202e'],hp:['#c4161c','#fff'],strip:['#e8a900','#16202e'],box:'#5d6b7c',edge:'#16202e'},
+P3:{n:'Official match',bg:'#eef0f2',hex:'#dadee3',pan:'#ffffff',ln:'#c9ced3',ink:'#15171c',np:'#14161b',ni:()=>'#ffffff',st:['#14161b','#ffffff'],hp:['#c11722','#fff'],strip:['#c11722','#14161b'],box:'#7a7f84',edge:'#14161b',band:'#14161b',boxes:1,chev:1,tp:k=>CD[k].type==='attack'||/^A/i.test(CD[k].type)?'#c11722':'#3b404b'}};
 var OFF={command:['#252d82','#fff'],response:['#ed881c','#15171c']};
 var off=c=>OFF[c.type]||(KIND[c.type]&&KIND[c.type][1]==='Command'?OFF.command:KIND[c.type]&&KIND[c.type][1]==='Response'?OFF.response:['#c11722','#fff']);
 var COL7=COL;
@@ -193,19 +188,24 @@ var C7=(T,id)=>k=>{const c=CD[k],F=COL(k),[n,m]=split(c.name),[z,L]=lay(n,T.band
  ${nums(T,c,14,74,[302,364,426],[56,56,56],44)}
  <div class="ab up7" style="left:18px;top:118px;width:464px;height:552px"><div class="ut">${m?`<b>${esc(m)}</b>`:''}${tr7(c)}</div><div class="cols one"><div>${c.w.map(wp).join('')}${(c.a||[]).map(ab).join('')}${c.tok?`<section class="tk"><p>Tokens: ${esc(c.tok.n)} ×${esc(c.tok.q)}</p></section>`:''}</div></div></div>
  <span class="ab" style="right:20px;bottom:8px;font-weight:600;font-size:14px;line-height:1.2;">${k}</span>`)};
-var ring=(T,k,F,cx,cy,r)=>`${T.dark?`<circle cx="${cx}" cy="${cy}" r="${r+3}" fill="#e8edf3"/>`:''}${roundel(k,F,cx,cy,r)}`;
-var TABW={Attack:128,Command:152,Response:152};
-var notch=(T,x,y,w,h,r,tw,th,tr,g,sw)=>`<path d="M${tw+g+r} ${y}H${x+w-r}a${r} ${r} 0 0 1 ${r} ${r}V${y+h-r}a${r} ${r} 0 0 1 ${-r} ${r}H${x+r}a${r} ${r} 0 0 1 ${-r} ${-r}V${th+g+r}a${r} ${r} 0 0 1 ${r} ${-r}H${tw-tr}a${tr+g} ${tr+g} 0 0 0 ${tr+g} ${-tr-g}V${y+r}a${r} ${r} 0 0 1 ${r} ${-r}z" fill="${T.pan}" stroke="${T.ln}" stroke-width="${sw}"/>`;
-var T7=(T,id)=>k=>{const c=CD[k],w=(c.w||[])[0],F=COL(k),ah=w?204:252,bg=T.tp?T.tp(k):T.pan,lt=T.tp||T.dark,[a,b]=T.tstrip(F);
- return wrap(T,id,500,700,notch(T,20,18,460,ah-66,10,TABW[KIND[c.type][1]],52,14,9,1.6)+stripes(20,ah-38,460,24,a,b)+ring(T,k,F,250,18+(ah-66)/2,(ah-66)/2-9),`<div class="ab" style="left:0;top:0;background:${off(c)[0]};color:${off(c)[1]};width:${TABW[KIND[c.type][1]]}px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:0 0 14px 0"><span class="tyl">${I(KIND[c.type][0])}${KIND[c.type][1]}</span></div>
- <div class="ab bx5 ${T.tp?'on':''}" style="left:20px;right:20px;top:${ah}px;bottom:18px;background:${bg};border:1.6px solid ${T.tp?bg:T.ln};border-radius:10px;padding:14px 18px 30px;display:flex;flex-direction:column;gap:10px;${lt?`color:${T.tp?'#fff':T.ink};--ink:${T.tp?'#fff':T.ink};--bg:${bg}`:''}"><h2 style="font-size:${fit(c.name,410,52,36)}px">${esc(c.name)}</h2>${(c.tr||c.sig)?tr7(c):''}${w?`<h3 style="font-size:23px">${esc(w.n)}</h3>${stat(w)}`:''}${txt5(c,w,24)}</div><span class="ab" style="right:36px;bottom:26px;font-weight:600;font-size:15px;color:${lt?'#fff':T.ink}">${k}</span>`)};
 var u7=(T,id)=>k=>{const c=CD[k],F=COL(k),[n,m]=split(c.name),two=n.length>16,H=two?170:124,b=566-H,nw=plw(k,m,56);
  return wrap(T,id,800,566,`<rect x="20" y="20" width="760" height="${b-100}" rx="10" fill="${T.pan}" stroke="${T.ln}" stroke-width="1.6"/>${SPRUE.draw(k,20,20,760,b-100,108,.56,{x:31,y:b-100,w:nw,h:90,z:56,n:k,m},c.hp)}`+decal(31+nw+12,b-79,726-nw,67,...T.strip),`
  <div class="ab bx5" style="left:20px;right:20px;bottom:16px;height:${H-16}px;background:${T.np};border-radius:12px;padding:0 26px 4px;display:flex;align-items:center"><h2 style="font-size:${two?76:fit(n,690,104,82)}px;line-height:.98;color:${T.ni(F)}">${esc(n)}</h2></div>`,'border-radius:34px')};
-var t7=(T,id)=>k=>{const c=CD[k],F=COL(k),L=c.name.length,fs=L>22?56:L>16?62:L>12?68:76,tr=c.sig||(c.tr||[])[0]||'',bg=T.tp?T.tp(k):T.pan,fg=T.tp?'#fff':T.ink,[a,b]=T.tstrip(F);
- return wrap(T,id,500,700,notch(T,16,16,468,406,20,120,112,24,14,3)+stripes(16,432,468,28,a,b)+ring(T,k,F,250,244,166),`<div class="ab" style="left:0;top:0;background:${off(c)[0]};width:120px;height:112px;display:grid;place-items:center;border-radius:0 0 24px 0;font-size:70px;line-height:0;color:${off(c)[1]}">${I(KIND[c.type][0])}</div><div class="ab bx5" style="left:16px;right:16px;top:470px;bottom:16px;background:${bg};color:${fg};border-radius:14px;padding:0 20px;display:flex;flex-direction:column;justify-content:center;gap:6px"><h2 style="font-size:${fs}px;line-height:.96">${esc(c.name)}</h2>${tr?`<span style="font-weight:600;font-size:36px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85">${esc(tr)}</span>`:''}</div>`,'border-radius:34px')};
 var txt5=(f=>(c,w,fs)=>f(c,w,fs).replace(/<svg class="hx"[\s\S]*?<\/svg>/,()=>`<div class="aoe">${hexes(w.hx,23)}<span><i></i>This unit</span><span><i class="t"></i>Target</span></div>`))(txt5);
 
+
+// tactics cards: the runner is drawn by tactic.js. kitArt = the card's picture from ART4 as kit parts, with weapons in the runner's colour and no shadows
+var TACTIC=require('./tactic.js');
+var kitArt=(k,F,run)=>{KIT=1;const s=pic(k,F,{'#0a0d14':'#0a0d14','#000001':F.ink,'#000002':F.ink,'#000003':run,'#11151d':'#16202e','#f4f6f8':'#eef1f4','#aeb8c3':'#d3dae1'});KIT=0;
+ return s.replace(/<g [^>]*fill="#0a0d14"[^>]*>[\s\S]*?<\/g>/g,'').replace(/<(path|polygon) [^>]*fill="#0a0d14"[^>]*\/>/g,'')};
+var tacDraw=(k,F,o)=>{const c=CD[k],type=KIND[c.type]?KIND[c.type][1].toLowerCase():'attack',tone=off(c),us=c.sig?Object.keys(CD).filter(x=>/-U/.test(x)&&(CD[x].sig===c.sig||(CD[x].tr||[]).includes(c.sig))):[],u=us.find(x=>!/head/i.test(CD[x].name))||us[0];
+ return TACTIC(k,{type,tone,art:kitArt(k,F,TACTIC.RUN[type]),unit:u&&SPRUE.head(u,0,0,300,300),
+  icon:(x,y,w,h)=>{const g=(X,Y,z)=>`<g transform="translate(${X} ${Y}) scale(${z/24})" fill="none" stroke="${tone[1]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:${tone[1]}">${P[KIND[c.type][0]].replace(/class="f"/g,`fill="${tone[1]}" stroke="none"`)}</g>`;return o.small?g(x+w/2-35,y+h/2-35,70):g(x+20,y+h/2-18,38)+`<text x="${x+68}" y="${y+h/2+15}" font-family="Barlow Condensed" font-weight="700" font-size="40" fill="${tone[1]}">${KIND[c.type][1]}</text>`},...o})};
+var T7=(T,id)=>k=>{const c=CD[k],w=(c.w||[])[0],F=COL(k),ah=w?214:252,bg=T.tp(k),q=.62,vh=(ah-52-31)/q,pw=plw(k,'',42);
+ return wrap(T,id,500,700,`<rect x="20" y="18" width="460" height="${ah-57}" rx="10" fill="${T.pan}" stroke="${T.ln}" stroke-width="1.6"/><g transform="translate(33 31) scale(${q})">${tacDraw(k,F,{small:0,x0:0,y0:0,x1:434/q,y1:vh,plate:{x:-7,y:vh-2,w:pw,h:60,z:42,n:k,m:''}})}</g>`+decal(33+(pw-7)*q+8,ah-38.5,467-(33+(pw-7)*q+8)+5,26.5,'#ffffff',F.ink),`
+ <div class="ab bx5 on" style="left:20px;right:20px;top:${ah}px;bottom:18px;background:${bg};border:1.6px solid ${bg};border-radius:10px;padding:14px 18px 14px;display:flex;flex-direction:column;gap:10px;color:#fff;--ink:#fff;--bg:${bg}"><h2 style="font-size:${fit(c.name,410,52,36)}px">${esc(c.name)}</h2>${(c.tr||c.sig)?tr7(c):''}${w?`<h3 style="font-size:23px">${esc(w.n)}</h3>${stat(w)}`:''}${txt5(c,w,24)}</div>`)};
+var t7=(T,id)=>k=>{const c=CD[k],F=COL(k),L=c.name.length,fs=L>22?56:L>16?62:L>12?68:76,tr=c.sig||(c.tr||[])[0]||'',bg=T.tp(k),pw=plw(k,'',52);
+ return wrap(T,id,500,700,`<rect x="16" y="16" width="468" height="374" rx="14" fill="${T.pan}" stroke="${T.ln}" stroke-width="1.6"/>${tacDraw(k,F,{small:1,x0:33,y0:33,x1:467,y1:372,plate:{x:26,y:370,w:pw,h:86,z:52,n:k,m:''}})}`+decal(26+pw+12,391,474-(26+pw+12),63,'#ffffff',F.ink),`<div class="ab bx5 on" style="left:16px;right:16px;top:470px;bottom:16px;background:${bg};color:#fff;border-radius:14px;padding:0 20px;display:flex;flex-direction:column;justify-content:center;gap:12px"><h2 style="font-size:${fs}px;line-height:.96">${esc(c.name)}</h2>${tr?`<div class="tr7 big"><span${c.sig?' class="sig"':''}>${esc(tr)}</span></div>`:''}</div>`,'border-radius:34px')};
 // every picture of a card: {card, rules, print, small} for a unit, {card, small} for a tactics card, null for tokens
 const S=[P7.P1,'P1'],O=[P7.P3,'P3'];
 const faces=k=>isTok(k)||!isT(k)&&!CD[k].w?null:isT(k)?{card:T7(...O)(k),small:t7(...O)(k)}:{card:U7(...S)(k),rules:B7(...S)(k),print:C7(...S)(k),small:u7(...S)(k)};
