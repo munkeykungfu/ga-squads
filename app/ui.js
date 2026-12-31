@@ -21,8 +21,10 @@ var ICON={shuf:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',pl
  down:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',check:'<path d="M5 12l5 5 9-10"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
 function ic(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>'}
 function key(n){var m=/\[([A-Z0-9]+-U\d+A?)\]$/.exec(n||"")||/\(([A-Z0-9]+-T\d+)\)$/.exec(n||"");return m?m[1]:""}
-function img(n){var k=key(n);return k?"img/"+k+".jpg":""}
-function thumb(n,cls){if(window.CW&&CW.isN(n))return CW.thumb(n,cls);var s=img(n);return s?'<img class="'+cls+'" src="'+s+'" alt="'+esc(cname(n))+'" loading="lazy" decoding="async">':'<span class="'+cls+' noimg">'+esc(cname(n))+'</span>'}
+function img(n){var k=key(n);return k?NC.th(k):""}
+// "" , or the wording of tactics card n to show beside its small picture (new card design only)
+function wrd(n){return NC.words(key(n))}
+function thumb(n,cls){if(window.CW&&CW.isN(n))return CW.thumb(n,cls);var s=img(n);return s?'<img class="'+cls+(NC.has(key(n))?" nc-i":"")+'" src="'+s+'" alt="'+esc(cname(n))+'" loading="lazy" decoding="async">':'<span class="'+cls+' noimg">'+esc(cname(n))+'</span>'}
 var TN={A:"Attack",C:"Command",R:"Response"};
 function fd(d){if(!d)return"";var x=new Date(d+"T12:00:00");return isNaN(x)?esc(d):x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}
 function byDate(a,b){return b.d<a.d?-1:b.d>a.d?1:b.id<a.id?-1:1}
@@ -80,8 +82,8 @@ function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g
 
 // ---------- read-only views of a squad and a registration (Edit button to change) ----------
 // the tactics cards of a saved squad, in the order picked with the Sort drop-down (tSort, shared with the picker), with a line between groups
-function tgrid(list,cols){var L=tSort(list.map(function(n){return{v:n}}),function(e){return e.v}),h=tDiv(L);return grid(L.map(function(e){return e.v}),"tt",cols,function(n,i){return h(L[i],i)})}
-function grid(list,cls,cols,pre){var keys=list.map(key).filter(Boolean);return '<div class="vg c'+cols+'">'+list.map(function(n,i){return(pre?pre(n,i):"")+'<button class="uc" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'">'+thumb(n,cls)+'<span>'+esc(cname(n))+(cls==="tu"&&key(n)?'<span class="pkno">'+esc(key(n))+'</span>':'')+'</span></button>'}).join("")+'</div>'}
+function tgrid(list,cols){var nc=NC.on(),L=tSort(list.map(function(n){return{v:n}}),function(e){return e.v}),h=tDiv(L);return grid(L.map(function(e){return e.v}),"tt",cols,function(n,i){return h(L[i],i)},nc)}
+function grid(list,cls,cols,pre,nc){var keys=list.map(key).filter(Boolean);return '<div class="vg c'+cols+(nc?" nc-l":"")+'">'+list.map(function(n,i){return(pre?pre(n,i):"")+'<button class="uc'+(nc?" nc-c":"")+'" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'">'+thumb(n,cls)+'<span'+(nc?' class="nc-h"':"")+'>'+esc(cname(n))+((nc||cls==="tu")&&key(n)?'<span class="pkno">'+esc(key(n))+'</span>':'')+'</span>'+(nc?wrd(n):"")+'</button>'}).join("")+'</div>'}
 function mix(t){var c={A:0,C:0,R:0};t.forEach(function(n){if(c[ty(n)]!=null)c[ty(n)]++});return["A","C","R"].filter(function(k){return c[k]}).map(function(k){return '<span class="mx ty-'+k+'"><i></i>'+c[k]+" "+TN[k]+'</span>'}).join("")}
 function sqView(id){var q=sqBy(id);if(!q){sqv="";return null}var r=sqRec(q.id);
  return '<p class="bk"><button class="sm" data-a="sqback">'+ic("back")+' Squads</button></p><div class="vh"><h2>'+esc(q.name)+szTag(q)+'</h2>'+(q.rec?'':'<button class="go" data-a="sqedit" data-i="'+esc(q.id)+'">'+ic("edit")+' Edit</button>')+'</div>'+(q.rec?'<p class="mute">Built-in squad'+(q.scn?' for '+esc(q.scn)+(q.side?' ('+(q.side==="red"?"Red":"Blue")+' player)':''):'')+'. Copy it to make your own version.</p>':'')
@@ -142,9 +144,9 @@ function paint(){paintPl();document.querySelectorAll(".pkrow").forEach(function(
  if(k==="t"&&f.id!=="gf")v=tSort(v.map(function(x){return{v:x}}),function(e){return e.v}).map(function(e){return e.v}); // the squad being built: same order as the picker
 // a tactic that can't be used here (trait no unit has, wrong scenario in Log game, outside the Challenger Cup pool) gets a red warning triangle
  var flag=function(x){var t0=thumb(x,cls),bad=k==="t"?tBad(f,p,x):"";return bad?'<span class="cw" title="'+esc(bad)+'">'+t0+'<b class="bd" aria-hidden="true">'+TRI+'</b></span>':t0};
- if(b.classList.contains("big")){for(var j=0;j<N;j++)th+=v[j]?flag(v[j]):'<span class="'+cls+' empt">'+ic("plus")+'</span>'}
+ if(b.classList.contains("big")){var nc=k==="t"&&NC.on();if(nc)flag=(function(f0){return function(x){return '<span class="nc-c">'+f0(x)+'<span class="nc-h">'+esc(cname(x))+(key(x)?'<span class="pkno">'+esc(key(x))+'</span>':"")+'</span>'+wrd(x)+'</span>'}})(flag);for(var j=0;j<N;j++)th+=v[j]?flag(v[j]):nc&&v.length?"":'<span class="'+cls+' empt">'+ic("plus")+'</span>'}
  else th=v.map(flag).join("");
- b.innerHTML='<span class="pkl"><b>'+esc(b.dataset.l)+'</b><span>'+v.length+' of '+N+(v.length<N?" · tap to choose":"")+'</span></span>'+(b.classList.contains("big")?"":ic("chev"))+(th?'<span class="pth '+k+'">'+th+'</span>':"")})}
+ b.innerHTML='<span class="pkl"><b>'+esc(b.dataset.l)+'</b><span>'+v.length+' of '+N+(v.length<N?" · tap to choose":"")+'</span></span>'+(b.classList.contains("big")?"":ic("chev"))+(th?'<span class="pth '+k+(nc&&v.length?" nc-l":"")+'">'+th+'</span>':"")})}
 
 // ---------- full-screen picker ----------
 // order of the tactics cards while building a squad, kept on this phone. Same choices and groups as the squad card (squadcard.js)
@@ -181,9 +183,9 @@ function renderPick(){var E=els();if(!E.length){close();return""}var f=document.
  [].slice.call(ref.options,1).sort(function(a,b){return a.dataset.i-b.dataset.i}).forEach(function(o){var v=o.value,y=ty(v);if(P.ty&&y!==P.ty)return;
   var hay=(o.dataset.n+" "+key(v)+" "+(o.dataset.r||"")+" "+(UT[v]||[]).join(" ")+" "+(window.CV?CV.words(key(v)):"")).toLowerCase();if(q.some(function(w){return hay.indexOf(w)<0}))return;
   var c=cnt[v]||0;if(c)av.push({v:v,c:c,bad:P.k==="t"?tBad(f,P.p,v):"",mp:P.k==="u"&&isMP(v)&&!o.disabled,own:P.k==="u"&&isMP(v)&&o.disabled&&/\(you own \d+\)$/.test(o.textContent)?why(o):""});else if(o.disabled)un.push({v:v,w:why(o)});else av.push({v:v,c:0})});
- var tile=function(e){var on=e.c>0,dim=!on&&full,cls=P.k==="t"?"tt":"tu";
-  return '<div class="pt'+(on?" on":"")+(dim?" dim":"")+(e.bad?" bad":"")+'"><button data-a="pkt" data-v="'+esc(e.v)+'" aria-pressed="'+on+'"'+(dim?' disabled aria-label="'+esc(cname(e.v))+', squad full"':' aria-label="'+esc(cname(e.v))+(key(e.v)?", "+esc(key(e.v)):"")+(e.bad?", not valid: "+esc(e.bad):"")+'"')+'>'+thumb(e.v,cls)+(e.bad?'<span class="bd" aria-hidden="true">'+TRI+'</span>':on?'<span class="tick">'+ic("check")+'</span>':"")+(e.c>1?'<span class="cnt">×'+e.c+'</span>':"")+'</button><span class="ptn">'+esc(cname(e.v))+(window.CW&&CW.isN(e.v)?' <i class="ccb">Custom</i>':'')+(key(e.v)?'<span class="pkno">'+esc(key(e.v))+'</span>':'')+'</span>'+(e.bad?'<span class="ptbad">'+esc(e.bad)+' · tap to remove</span>':"")+(e.mp&&!full?'<button class="sm add" data-a="pkadd" data-v="'+esc(e.v)+'">+ Another</button>':e.own&&!full?'<span class="pkown">'+esc(e.own)+'</span>':"")+'</div>'};
- var ut=function(e){var u=/^In /.test(e.w);return '<div class="pu'+(u?" used":"")+'"><span class="pui">'+thumb(e.v,P.k==="t"?"tt":"tu")+(u?'<span class="tick">'+ic("check")+'</span>':"")+'</span><b>'+esc(cname(e.v))+'</b>'+(key(e.v)?'<span class="pkno">'+esc(key(e.v))+'</span>':'')+'<span>'+(u?"Chosen: ":"")+esc(e.w)+'</span></div>'};
+ var nc=P.k==="t"&&NC.on(),tile=function(e){var on=e.c>0,dim=!on&&full,cls=P.k==="t"?"tt":"tu";
+  return '<div class="pt'+(nc?" nc-c":"")+(on?" on":"")+(dim?" dim":"")+(e.bad?" bad":"")+'"><button data-a="pkt" data-v="'+esc(e.v)+'" aria-pressed="'+on+'"'+(dim?' disabled aria-label="'+esc(cname(e.v))+', squad full"':' aria-label="'+esc(cname(e.v))+(key(e.v)?", "+esc(key(e.v)):"")+(e.bad?", not valid: "+esc(e.bad):"")+'"')+'>'+thumb(e.v,cls)+(e.bad?'<span class="bd" aria-hidden="true">'+TRI+'</span>':on?'<span class="tick">'+ic("check")+'</span>':"")+(e.c>1?'<span class="cnt">×'+e.c+'</span>':"")+'</button><span class="ptn'+(nc?" nc-h":"")+'">'+esc(cname(e.v))+(window.CW&&CW.isN(e.v)?' <i class="ccb">Custom</i>':'')+(key(e.v)?'<span class="pkno">'+esc(key(e.v))+'</span>':'')+'</span>'+(e.bad?'<span class="ptbad">'+esc(e.bad)+' · tap to remove</span>':"")+(e.mp&&!full?'<button class="sm add" data-a="pkadd" data-v="'+esc(e.v)+'">+ Another</button>':e.own&&!full?'<span class="pkown">'+esc(e.own)+'</span>':"")+(nc?wrd(e.v):"")+'</div>'};
+ var ut=function(e){var u=/^In /.test(e.w);return '<div class="pu'+(nc?" nc-c":"")+(u?" used":"")+'"><span class="pui">'+thumb(e.v,P.k==="t"?"tt":"tu")+(u?'<span class="tick">'+ic("check")+'</span>':"")+'</span><b'+(nc?' class="nc-h"':"")+'>'+esc(cname(e.v))+'</b>'+(key(e.v)?'<span class="pkno">'+esc(key(e.v))+'</span>':'')+'<span>'+(u?"Chosen: ":"")+esc(e.w)+'</span>'+(nc?wrd(e.v):"")+'</div>'};
  if(P.k==="t"){av=tSort(av,function(e){return e.v});un=tSort(un,function(e){return e.v})}
  var div=P.k==="t"?tDiv(av):function(){return""};
  un.sort(function(a,b){return(/^In /.test(b.w)?1:0)-(/^In /.test(a.w)?1:0)});
@@ -191,8 +193,8 @@ function renderPick(){var E=els();if(!E.length){close();return""}var f=document.
  var cchip=P.f==="sf"||P.f==="tf"?'<div class="cchip"><div><b>My collection only</b><span>'+esc(colSum())+' · set them in Collection</span></div>'+swBtn(colOn(),"colpk","My collection only")+'</div>':"";
  return head()+'<div class="pkc"><input type="search" id="pkq" aria-label="Search cards" placeholder="Search by name, pack number, trait or card text" value="'+esc(P.q)+'" autocomplete="off">'+cchip+filt
  +'<p class="pkn"><b>Available <span class="mute">('+av.length+')</span></b><span><b class="'+(full?"okc":"cr")+'">'+chosen+' of '+E.length+'</b> chosen</span></p>'
- +(av.length?'<div class="pg '+P.k+'">'+av.map(function(e,i){return div(e,i)+tile(e)}).join("")+'</div>':'<p class="empty">No cards match.</p>')
- +(un.length?'<button class="unh" data-a="pkun" aria-expanded="'+P.un+'"><span><b>Unavailable <span class="mute">('+un.length+')</span></b><span>'+(P.un?"Tap to hide":"Cards you can’t add right now. Tap to see why.")+'</span></span>'+ic(P.un?"up":"down")+'</button>'+(P.un?'<div class="ugr '+P.k+'">'+un.map(ut).join("")+'</div>':""):"")
+ +(av.length?'<div class="pg '+P.k+(nc?" nc-l":"")+'">'+av.map(function(e,i){return div(e,i)+tile(e)}).join("")+'</div>':'<p class="empty">No cards match.</p>')
+ +(un.length?'<button class="unh" data-a="pkun" aria-expanded="'+P.un+'"><span><b>Unavailable <span class="mute">('+un.length+')</span></b><span>'+(P.un?"Tap to hide":"Cards you can’t add right now. Tap to see why.")+'</span></span>'+ic(P.un?"up":"down")+'</button>'+(P.un?'<div class="ugr '+P.k+(nc?" nc-l":"")+'">'+un.map(ut).join("")+'</div>':""):"")
  +'</div><div class="pkf"><span>'+(full?"All "+E.length+" chosen.":"Pick "+empty.length+" more.")+'</span><button class="go" data-a="pkx">Done</button></div>'}
 function tap(v,add){var E=els(),i;
  if(!add)for(i=E.length-1;i>=0;i--)if(E[i].value===v){E[i].value="";fire(E[i]);return render()}

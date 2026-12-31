@@ -1344,3 +1344,20 @@ body[data-tab=ev] .szl{font-size:.9rem;margin:14px 0 0}body[data-tab=ev] .szl+.s
 @media (prefers-reduced-motion:reduce){.cks{transition:none}}
 .fsz thead th:not(:first-child){white-space:normal;vertical-align:bottom}.axl em{display:block;font-style:normal;color:var(--mute);font-size:.85rem}.axl .lnk{font-weight:600}.axfl.pl{grid-template-columns:repeat(2,minmax(0,1fr))}.fst .lnk{text-align:left}.axmo .sec:last-child:nth-child(odd){grid-column:1/-1}.fst tbody th .mute{display:block;font-size:.85rem}.axp.noimg{overflow:hidden;font-size:.6rem;color:var(--mute)}
 @media (min-width:800px){.axfl.pl{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+
+/* new card design (newcards.js): tactics cards as rows with all their wording beside the small picture */
+.nc-i.tu{aspect-ratio:800/566}
+.nc-i.tt{aspect-ratio:5/7}
+.cvimg.nc-v{background:none;border-radius:0}.cvimg.nc-v img{border-radius:3.25%/4.6%}
+.nc-l.vg,.nc-l.pg,.nc-l.ugr,.pkrow.big .nc-l.pth.t,.tsq .pkrow.big .nc-l.pth.t{grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:700px){.nc-l.vg,.nc-l.pg,.nc-l.ugr,.pkrow.big .nc-l.pth.t,.tsq .pkrow.big .nc-l.pth.t{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nc-l>.nc-c{display:grid;grid-template-columns:86px minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;gap:3px 12px;align-items:start;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left}
+.nc-l>.nc-c>*{grid-column:2;margin:0;justify-self:start}
+.nc-l>.nc-c>:first-child{grid-column:1;grid-row:1/-1;width:86px}
+.nc-c>.nc-h{font:700 1.25rem/1.1 "Barlow Condensed",Impact,sans-serif;color:var(--ink)}.nc-c .nc-h .pkno{display:inline;margin:0 0 0 7px;white-space:nowrap}
+.nc-t{font:400 1rem/1.45 Barlow,sans-serif;color:var(--ink)}.nc-t .nc-p{display:block;margin:0}.nc-t .nc-p+.nc-p{margin-top:4px}
+.nc-t .nc-n{display:inline-flex;align-items:center;gap:3px;margin:0 0 0 10px;font-weight:700}
+/* symbols sit centred on the line of text, as on the cards */
+.nc-t.dksy .nc-p .k{vertical-align:middle;position:relative;top:-.06em;margin-top:0}.nc-t.dksy .nc-n svg.i{width:1.15em;height:1.15em;vertical-align:0}
+.nc-l>.pt.on{box-shadow:0 0 0 3px var(--gold);border-color:var(--gold)}.nc-l>.pt.on>button:first-child{box-shadow:none}
+.nc-l>.pt.bad{box-shadow:0 0 0 3px var(--atk);border-color:var(--atk)}.nc-l>.pt.bad>button:first-child{box-shadow:none}

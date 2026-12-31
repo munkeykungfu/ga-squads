@@ -786,6 +786,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
     tools/clock-test.js   checks for the chess clock's turns, pause, running out of time and changing the time
     tools/events-test.js  checks for the Events page's pairings, byes, tiebreaks and table scenarios over random events, and the round timer
     tools/squad-code-test.js  checks for short squad codes: run it after adding new cards
+    tools/new-cards/     makes the pictures of the new card design in app/img/cards (being tried out, owner only; see its README)
     tools/map3d/         scripts that rebuild app/map3d-data.js and app/img/scn3d/
     firestore.rules      Firestore security rules (pasted into the Firebase console)
     docs/screenshots/    pictures for this README

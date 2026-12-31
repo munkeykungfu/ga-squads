@@ -12,6 +12,8 @@ function tKey(n){var m=/\(([A-Z0-9]+-T\d+)\)$/.exec(n);return m?m[1]:""}
 function tName(n){return n.replace(/ \([A-Z0-9]+-T\d+\)$/,"")}
 function fname(s){return (t(s).replace(/[^A-Za-z0-9 _-]+/g,"").trim().replace(/\s+/g,"-")||"squad")+".pdf"}
 function img(src){return fetch(src).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(ok){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=function(){ok(null)};f.readAsDataURL(b)})}).catch(function(){return null})}
+// a picture of the new card design as a JPEG, or null when it isn't on this device
+function webp(src){return new Promise(function(ok){var i=new Image();i.onload=function(){try{var c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext("2d").drawImage(i,0,0);ok(c.toDataURL("image/jpeg",.9))}catch(e){ok(null)}};i.onerror=function(){ok(null)};i.src=src})}
 // squads to print: {name, sub, u:[], t:[], note, probs:[]}
 function tyo(n){var i="ACR".indexOf(ty(n));return i<0?3:i}
 function fromSquad(q){return{name:q.name+(qsz(q)===5?" (5v5)":q12(q)?" (4 + 12)":""),u:q.u.concat(q.cr?[q.cr]:[]).filter(Boolean),t:q.t.filter(Boolean),note:q.note||"",cc:!!(window.CW&&window.CW.has(q.u,q.t))}}
@@ -86,7 +88,8 @@ function build(spec,lay,o){return lib().then(function(js){var d=new js.jsPDF({un
   if(spec.note){d.setFont("helvetica","italic");para(d,spec.note,M,Math.min(y,H-24),CW,9.5,MUTE)}foot(d);return d}
  var keys={},small=o.units!=="full";L.forEach(function(q){q.u.forEach(function(n){var k=upk(n);if(k)keys[k]="u"});q.t.forEach(function(n){var k=tKey(n);if(k)keys[k]="t"})});
  // one card at a time: each drawn card needs a big canvas, too many at once can run a phone out of memory
- var pics={},ks=Object.keys(keys),pic=function(k){return window.CW&&window.CW.isK(k)?window.CW.jpeg(k,small):keys[k]==="u"&&window.CD&&CD[k]?window.PCARD.jpeg(k,!small):img("img/"+k+".jpg")};
+ var pics={},ks=Object.keys(keys),pic=function(k){return window.CW&&window.CW.isK(k)?window.CW.jpeg(k,small):NC.has(k)?webp(NC.src(k,keys[k]!=="u"?"":small?"p":"r")).then(function(s){return s||old(k)}):old(k)},
+  old=function(k){return keys[k]==="u"&&window.CD&&CD[k]?window.PCARD.jpeg(k,!small):img("img/"+k+".jpg")};
  return ks.reduce(function(p,k,i){return p.then(function(){if(o.step)o.step(i+1,ks.length);return pic(k)}).then(function(s){pics[k]=s})},Promise.resolve()).then(function(){
   if(spec.probs&&spec.probs.length){var y=head(d,spec.title,meta(o));probs(d,spec.probs,y)}
   L.forEach(function(q,i){cardSq(d,q,pics,i===0&&!(spec.probs&&spec.probs.length),o,L.length>1?spec.title:"")});foot(d);return d})})}
@@ -98,7 +101,7 @@ function open(spec){job=spec;out=null;var nm="";try{nm=localStorage.getItem("ga-
   +'<p class="acts"><button class="go" data-a="pdfmk" data-v="text">Text list</button></p><p class="mute">Names, codes, traits and card types, about two squads to a page.</p>'
   +'<h3>Card images</h3><p class="mute">Real-size cards to print and cut out, with cut lines. Tactics cards are always playing card size.</p>'
   +'<div class="segc" role="group" aria-label="Unit card size"><button data-a="pdfus" data-v="card">Playing card units</button><button data-a="pdfus" data-v="full">Full size units</button></div><p class="mute" id="pdfud"></p>'
-  +'<p class="pdfnet" role="note"><b>Uses internet data.</b> High-resolution card images are downloaded from Bandai’s site, about 1 MB for a squad. Cards you have already loaded are kept on this device. <b>Offline PDF</b> needs no internet, but its pictures are softer.</p>'
+  +'<p class="pdfnet" role="note"><b>Uses internet data.</b> '+(NC.on()?'High-resolution card images are downloaded, about 1 MB for a squad. Cards you have already loaded are kept on this device. <b>Offline PDF</b> uses those too, and the older card pictures for any that aren’t saved yet.':'High-resolution card images are downloaded from Bandai’s site, about 1 MB for a squad. Cards you have already loaded are kept on this device. <b>Offline PDF</b> needs no internet, but its pictures are softer.')+'</p>'
   +'<p class="acts"><button class="go" data-a="pdfhd">Get high-res cards</button> <button class="sm" data-a="pdfmk" data-v="cards">Offline PDF</button></p>'
   +'<p class="mute" style="font-size:.75rem">Export version 6</p><p id="pdfst" role="status"></p><p class="acts" id="pdfgo"></p>');units(units())}
 // unit size for Card images, remembered on this phone

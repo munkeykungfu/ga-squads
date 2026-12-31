@@ -50,7 +50,7 @@ function vCol(){var I=colIdx(),on=colOn();
  +'<h3>Released sets</h3>'+I.order.map(function(c){var s=I.sets[c],n=setCopies(c);
   return '<div class="setr'+(n?"":" off")+'"><div class="sn"><b><span class="code">'+esc(c)+'</span>'+esc(setName(c))+'</b><span>'+mainU(s).length+(mainU(s).length===1?" unit":" units")+' · '+s.t.length+' tactics</span></div>'
   +'<div class="stp" role="group" aria-label="Copies of '+esc(c)+'"><button type="button" data-a="colm" data-v="'+esc(c)+'" aria-label="One fewer '+esc(c)+'"'+(n?"":" disabled")+'>−</button><b aria-live="polite">'+(n?"×"+n:"None")+'</b><button type="button" data-a="colp" data-v="'+esc(c)+'" aria-label="One more '+esc(c)+'"'+(n>=COLMAX?" disabled":"")+'>+</button></div>'
-  +'<div class="sst">'+mainU(s).slice(0,3).map(function(k){return '<img src="img/'+esc(k)+'.jpg" alt="" loading="lazy" decoding="async">'}).join("")+'</div></div>'}).join("")
+  +'<div class="sst">'+mainU(s).slice(0,3).map(function(k){return '<img src="'+esc(NC.th(k))+'" alt="" loading="lazy" decoding="async">'}).join("")+'</div></div>'}).join("")
  +'<p class="mute">Owning 2 copies of a set lets you field 2 of its Mass Produced units. New sets appear here when the card lists are updated.</p>'}
 // re-check whichever squad editor is open after the switch or a count changes
 function colRecheck(){if($("#sf"))deck("sq");if($("#tf"))tChk()}
