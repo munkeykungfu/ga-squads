@@ -18,7 +18,7 @@ await p.evaluate(()=>go('stats'));await W();await p.evaluate(()=>scrollTo(0,docu
 await p.click('#mbtn');await W();await p.evaluate(()=>{const e=[...document.querySelectorAll('#nav [data-t=fb]')][0];e&&e.scrollIntoView({block:'center'})});await W();await shot('fb-2-menu');await p.keyboard.press('Escape');await W();
 await p.click('.fbfoot [data-fbk=bug]');await W(500);
 await p.fill('#fbwhat','On Stats, Alex shows 3 won, 3 lost twice and the win rate looks wrong.');await p.fill('#fbexp','Each game counted once.');await top();await shot('fb-3-form');
-await p.setInputFiles('input[data-fb=file]',__dirname+'/../readme-shots/out/stats-2-player.png');await W(1500);
+await p.setInputFiles('input[data-fb=file]',__dirname+'/../readme-shots/out/stats-2-one-player.png');await W(1500);
 await p.evaluate(()=>document.querySelector('.fbup').scrollIntoView({block:'start'}));await p.evaluate(()=>scrollBy(0,-60));await shot('fb-4-pics');
 await p.fill('#fbcon','Discord: casey_gm');await p.evaluate(()=>document.querySelector('[data-a=fbsend]').scrollIntoView({block:'end'}));await p.evaluate(()=>scrollBy(0,60));await shot('fb-5-send');
 await p.click('[data-a=fbsend]');await W(900);await top();await shot('fb-6-sent');

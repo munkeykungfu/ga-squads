@@ -36,36 +36,6 @@ function selT(n,a,ph){return '<select name="'+n+'" data-k="t" aria-label="'+esc(
 // Log game scenario dropdown: each scenario's size after its name ("Operation Lockdown · 3v3"); hand-typed names with no known size get none
 function scnSel(){return '<select name="s" aria-label="Choose scenario"><option value="">Choose scenario</option>'+abc(S.lib.s).map(function(x,k){var z=scnSz(x);return '<option value="'+esc(x)+'" data-n="'+esc(x)+'" data-i="'+k+'">'+esc(x)+(z?" · "+z+"v"+z:"")+'</option>'}).join("")+SM.options()+'</select>'}
 function sel(n,a,ph){return '<select name="'+n+'" aria-label="'+esc(ph)+'"><option value="">'+esc(ph)+'</option>'+a.map(function(x,k){return '<option value="'+esc(x)+'" data-n="'+esc(x)+'" data-i="'+k+'">'+esc(x)+'</option>'}).join("")+'</select>'}
-function vSt(){
- var G=S.games.filter(stG);
- if(!G.length)return '<h2>Stats</h2><p class="empty">'+(!S.games.length?"Stats appear once you have logged a game.":spf?"No games for this player"+(sft?" of this type":"")+" yet.":"No games of this type yet.")+'</p>';
- var P={},U={},T={},Z={},tv=0,tn=0,rw=0,bw=0,dw=0,ow=0,ol=0,od=0;
- var bump=function(m,k,w){if(!k)return{v:0,vn:0};var o=m[k]||(m[k]={n:0,w:0,v:0,vn:0});o.n++;if(w)o.w++;return o};
- G.forEach(function(g){var w=win(g),a=g.red.v,b=g.blue.v;
-  if(w==="red")rw++;else if(w==="blue")bw++;else if(w==="draw")dw++;
-  if(spf){var mc=g.red.p===spf?"red":"blue";if(w===mc)ow++;else if(w==="draw")od++;else if(w)ol++}
-  ["red","blue"].forEach(function(c){var s=g[c];if(spf&&s.p!==spf){bump(P,s.p,w&&w!=="draw"&&w!==c);return}if(spf&&c!==mc)return;var o=spf?{}:bump(P,s.p,w===c);
-   if(typeof s.v==="number"){if(!spf){o.v+=s.v;o.vn++}tv+=s.v;tn++}
-   s.u.concat(s.cr?[s.cr]:[]).forEach(function(n){bump(U,n,w===c)});var rp=s.pl&&s.pl.slice();s.t.forEach(function(n){var o=bump(T,n,w===c);if(!rp)return;o.r=(o.r||0)+1;var j=rp.indexOf(n);if(j>=0){rp.splice(j,1);o.p=(o.p||0)+1;if(w===c)o.pw=(o.pw||0)+1}})});
-  var k=g.s||"No scenario",z=Z[k]||(Z[k]={n:0,v:0,vn:0,wv:0,m:0,bn:0});z.n++;
-  if(typeof a==="number"&&typeof b==="number"){z.v+=a+b;z.vn+=2;z.wv+=Math.max(a,b);z.m+=Math.abs(a-b);z.bn++}});
- var f1=function(x){return String(Math.round(x*10)/10)},pc=function(a,b){return b?Math.round(a/b*100):0};
- var rank=function(m,k,fn){return Object.keys(m).map(function(n){return[n,m[n]]}).sort(fn||function(a,b){return b[1].n-a[1].n||a[0].localeCompare(b[0])}).slice(0,k)};
- var bar=function(l,p,t,c){return '<div class="br"><div class="bl">'+l+'</div><div class="bt"><i class="'+(c||"")+'" style="width:'+Math.max(3,p)+'%"></i></div><div class="bv">'+t+"</div></div>"};
- var tile=function(v,l,s){return '<div class="tile"><b'+(s?' class="s"':"")+">"+v+"</b><span>"+l+"</span></div>"};
- var zr=rank(Z,99),named=zr.filter(function(e){return e[0]!=="No scenario"}),zm=zr[0][1].n;
- var pr=rank(P,99,function(a,b){return b[1].w-a[1].w||b[1].n-a[1].n||a[0].localeCompare(b[0])});
- var ur=rank(U,15),um=ur.length?ur[0][1].n:1,tr=rank(T,12),tm=tr.length?tr[0][1].n:1;
- var pt=Object.keys(T).filter(function(n){return T[n].p}).map(function(n){return[n,T[n]]}).sort(function(a,b){return b[1].p-a[1].p||a[0].localeCompare(b[0])}).slice(0,12),ptm=pt.length?pt[0][1].p:1;
- var me=esc(spf);
- return '<h2>Stats</h2>'+(spf?'<p class="rec">'+me+": "+ow+" won, "+ol+" lost"+(od?", "+od+" drawn":"")+'</p>':"")+'<div class="tiles">'+tile(G.length,"Games logged")+(spf?tile(pc(ow,G.length)+"%","Games won"):tile(Object.keys(P).length,"Players"))+tile(tn?f1(tv/tn):"n/a",spf?"Avg VP":"Avg VP per player")+tile(named.length?esc(named[0][0]):"n/a","Most played scenario",1)+"</div>"
- +'<div class="sp"><div class="spb"><i class="r" style="flex:'+rw+'"></i><i class="d" style="flex:'+dw+'"></i><i class="b" style="flex:'+bw+'"></i></div><p>Red won '+rw+", Blue won "+bw+(dw?", drawn "+dw:"")+"</p></div>"
- +"<h2>Scenarios</h2><div class=\"zg\">"+zr.map(function(e){var z=e[1];return '<div class="zc"><div class="zt"><strong>'+scLink(e[0])+"</strong><span>"+z.n+(z.n===1?" game":" games")+'</span></div><div class="bt"><i style="width:'+Math.max(3,pc(z.n,zm))+'%"></i></div><div class="zs"><div><b>'+(z.vn?f1(z.v/z.vn):"n/a")+"</b><span>Avg VP per player</span></div><div><b>"+(z.bn?f1(z.wv/z.bn):"n/a")+"</b><span>Avg winning VP</span></div><div><b>"+(z.bn?f1(z.m/z.bn):"n/a")+"</b><span>Avg margin</span></div></div></div>"}).join("")+"</div>"
- +(spf?(pr.length?"<h2>Opponents</h2><div class=\"bars\">"+pr.map(function(e){var o=e[1];return bar(esc(e[0]),pc(o.w,o.n),me+" won "+o.w+" of "+o.n+" ("+pc(o.w,o.n)+"%)")}).join("")+"</div>":""):"<h2>Players</h2><div class=\"bars\">"+pr.map(function(e){var o=e[1];return bar(esc(e[0]),pc(o.w,o.n),o.w+" of "+o.n+" won ("+pc(o.w,o.n)+"%)"+(o.vn?", avg "+f1(o.v/o.vn)+" VP":""))}).join("")+"</div>")
- +"<h2>Units</h2><div class=\"bars\">"+ur.map(function(e){var o=e[1];return bar(up(e[0]),pc(o.n,um),o.n+" fielded, "+pc(o.w,o.n)+"% wins")}).join("")+"</div>"
- +"<h2>Tactics cards</h2>"+(tr.length?'<div class="bars">'+tr.map(function(e){var o=e[1];return bar(esc(e[0]),pc(o.n,tm),o.n+" in decks"+(o.r?", played "+(o.p||0)+" of "+o.r+" ("+pc(o.p||0,o.r)+"%)":""),ty(e[0])?"ty-"+ty(e[0]):"")}).join("")+"</div>":'<p class="empty">No tactics cards logged yet.</p>')
- +(pt.length?"<h2>Most played tactics cards</h2><div class=\"bars\">"+pt.map(function(e){var o=e[1];return bar(esc(e[0]),pc(o.p,ptm),o.p+" played, "+pc(o.pw||0,o.p)+"% wins when played",ty(e[0])?"ty-"+ty(e[0]):"")}).join("")+'</div><p class="mute">Played counts only include games where Played was ticked for at least one card.</p>':'')
- +(spf?'<p class="mute">Units, tactics cards, squads and VP only count '+me+'’s side of each game.</p>':"")+'<p class="mute">Win counts only include games with a winner. VP averages only include games where both scores were recorded.</p>'}
 
 var dbL=[],dbq="",dbk="all",dbt="",dbs="",FAC=["Asticassia","Londo Bell","Earth Federation","Zeon"];
 function dbAll(){var a=[];
@@ -197,7 +167,7 @@ function vSq(){
  return h}
 function fillSq(){var q=sqBy(sqe),f=$("#sf");if(!q||!f)return;f.elements.sqn.value=q.name;f.elements.sqnote.value=q.note||"";f.elements.sqsz.value=String(qsz(q));f.elements.sqx4.value=q12(q)?"1":"0";fillSide(f,"sq",q.u,q.t,q.cr)}
 
-function stG(g){return(!sft||gfmt(g)===sft)&&(!spf||g.red.p===spf||g.blue.p===spf)&&(!window.CW||CW.stOk(g))}
+function stG(g){return(!sft||gfmt(g)===sft)&&(!spf||g.red.p===spf||g.blue.p===spf)&&(!window.CW||CW.stOk(g))&&SX.ok(g)}
 // Stats has three parts: games between players (below), games against the AI and squad tests (practice-stats.js, loaded when it is opened).
 // The last two are only for people who can see Practice v AI
 var psv="p";
@@ -205,13 +175,7 @@ function psTabs(){return FB.prac()?'<div class="segc" role="group" aria-label="W
 function vStatsAI(){if(window.PST)return PST.page(psv);
  import("./practice-stats.js").then(function(){if(tab==="stats")R()},function(){if(tab==="stats")$("#app").innerHTML='<h2>Stats</h2>'+psTabs()+'<p>This page didn’t load. Check your connection, then open it again.</p>'});
  return '<p class="mute">Loading…</p>'}
-function vStats(){if(psv!=="p"&&FB.prac())return '<h2>Stats</h2>'+psTabs()+vStatsAI();var ps=plist();if(spf&&ps.indexOf(spf)<0)ps.unshift(spf);
- var top='<h2>Stats</h2>'+psTabs()+(S.games.length?SX.tabs():"")+'<div class="filt"><label>Game type'+ftSel("sft",sft)+'</label><label>Player<select id="spf"><option value="">All players</option>'+ps.map(function(p){return '<option'+(p===spf?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select></label></div>'+(window.CW?CW.stToggle():"");
- if(SX.tab()!=="o"&&S.games.some(stG))return top+SX.page(spf);
- var h=vSt().replace("<h2>Stats</h2>",top),pl=allSq().filter(function(q){return sqRec(q.id,stG,spf).n});
- if(!pl.length)return h;
- var s="<h2>Squads</h2><div class=\"bars\">"+pl.map(function(q){var r=sqRec(q.id,stG,spf),p=Math.round(r.w/r.n*100);return '<div class="br"><div class="bl">'+esc(q.name)+'</div><div class="bt"><i style="width:'+Math.max(3,p)+'%"></i></div><div class="bv">'+r.w+" of "+r.n+" won ("+p+"%)</div></div>"}).join("")+"</div>";
- return h.replace("<h2>Units</h2>",s+"<h2>Units</h2>")}
+function vStats(){if(psv!=="p"&&FB.prac())return '<h2>Stats</h2>'+psTabs()+vStatsAI();return '<h2>Stats</h2>'+psTabs()+SX.page(spf)}
 
 function vLib(){
  return '<h2>Cloud sync</h2><div id="cloud"><p class="mute">Cloud sync isn’t set up yet.</p></div>'+(window.CW?CW.meter():"")+'<h2>Card images</h2><p class="mute">Sharp card images come from the official Bandai card list. Each one is saved on this phone the first time you open it. To have them all ready without internet, save them now (about 11 MB).</p><div class="acts lbk"><button class="sec" data-a="hdall">Save all card images</button> <span id="hdst" class="mute"></span></div><h2>Backup</h2><p class="mute">A backup file is an extra copy you can keep anywhere. Loading a backup replaces everything on this phone (and in the cloud copy if you are signed in).'+(FB.prac()?" Games against the AI and squad tests are in the file too. They are added to the ones here, and they are not in cloud sync.":"")+'</p><div class="acts lbk"><button class="go" data-a="dl">Download backup file</button>'+(window.CW&&CW.hasPics()?'<label class="ply"><input type="checkbox" id="bkpics"> Include custom card pictures (makes the file bigger)</label>':'')+'</div><div class="acts lbk"> <label class="filebtn sec">Load backup file<input type="file" id="bf" accept=".json,application/json,text/plain"></label></div><details class="more"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>Copy and paste backup instead</summary><p class="mute">To move games from the old web app, open it, go to Lists and backup, tap Show backup, copy all the text, paste it here and tap Load pasted backup.</p><label>Backup text<textarea id="bk"></textarea></label><button class="sm" data-a="exp">Show backup</button> <button class="sm" data-a="imp">'+(arm==="imp"?"Sure? This replaces everything":"Load pasted backup")+'</button></details>'}
