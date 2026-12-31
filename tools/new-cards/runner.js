@@ -71,8 +71,8 @@ module.exports=(k,g)=>{const L=LAY[k]||PLAINLAY,ship=g.ship,{x0,y0,x1,y1,small}=
  const R=26;let mx=g.mx;
  bar(`M${x0+R} ${y0}H${x1-R}Q${x1} ${y0} ${x1} ${y0+R}V${y1-R}Q${x1} ${y1} ${x1-R} ${y1}H${x0+R}Q${x0} ${y1} ${x0} ${y1-R}V${y0+R}Q${x0} ${y0} ${x0+R} ${y0}z`,11);
  // the red HP panel fills a cell of the runner in its top left corner
- let hp='';if(g.hp!=null){const t=String(g.hp),z=88,y=(y0+g.top)/2,w=t.length*z*.47+100,tx=(a,s,v)=>[[2,'rgba(0,0,0,.4)'],[0,'#fff']].map(([o,q])=>`<text x="${f(a+o)}" y="${f(y+z*.355+o)}" font-family="Barlow Condensed" font-weight="700" font-size="${s}" fill="${q}">${v}</text>`).join('');
-  bar(`M${x0+w} ${y0}V${g.top}H${x0}`,11);hp=`<path d="M${x0} ${g.top}V${y0+R}Q${x0} ${y0} ${x0+R} ${y0}H${x0+w}V${g.top}z" fill="#c4161c"/>`+tx(x0+20,54,'HP')+tx(x0+76,z,t)}
+ let hp='';if(g.hp!=null){const t=String(g.hp),z=88,y=(y0+g.top)/2,w=t.length*z*.47+97,tx=(a,s,v)=>[[2,'rgba(0,0,0,.4)'],[0,'#fff']].map(([o,q])=>`<text x="${f(a+o)}" y="${f(y+s*.35+o)}" font-family="Barlow Condensed" font-weight="700" font-size="${s}" fill="${q}">${v}</text>`).join('');
+  bar(`M${x0+w} ${y0}V${g.top}H${x0}`,11);hp=`<path d="M${x0} ${g.top}V${y0+R}Q${x0} ${y0} ${x0+R} ${y0}H${x0+w}V${g.top}z" fill="#c4161c"/>`+tx(x0+25,54,'HP')+tx(x0+81,z,t)}
  let hx0=mx,hy0=y0,hy1=y1,my=(y0+y1)/2;
  if(ship){hx0=x0;if(!small){const up=/B/.test(L.head)?1:0,H=96;if(up){hy0=y0+H;bar(`M${x0} ${hy0}H${x1}`,11);strip(x0,y0,x1,hy0,4)}else{hy1=y1-H;bar(`M${x0} ${hy1}H${x1}`,11);strip(x0,hy1,x1,y1,5)}}}
  else{bar(`M${mx} ${y0}V${y1}`,11);let a=x0,c=mx,b=g.top,d=y1;
