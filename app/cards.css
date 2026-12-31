@@ -352,6 +352,8 @@
 /* full colour, upright: the same parts, tactics in one column, app name under the code */
 .kv{width:630px;height:880px}
 .kv .kfr{inset:60px 22px 22px}
+/* our own drawing instead of a photo: all of it shows */
+.ka .kar.kar2{background:#e4e9ef 0 50%/contain no-repeat}.ka.kf4 .kar.kar2{background-position:50% 100%;background-size:auto 50px}
 .kv .kpl{left:36px;top:26px;width:376px}
 .kv .kmt{left:44px;right:222px;top:102px;flex-wrap:wrap;gap:6px 14px}.kv .kcd{flex:0 0 100%}
 .kv>.kbr{position:absolute;left:44px;top:169px;font-size:23px}.kv>.kbr img{height:30px}

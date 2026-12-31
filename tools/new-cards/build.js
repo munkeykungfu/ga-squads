@@ -1,6 +1,7 @@
 // Makes the new card pictures: node tools/new-cards/build.js [CARD-KEY ...]
 // With no keys it makes every card in app/carddata.js; with keys, only those. It writes app/img/cards/<KEY>.webp (card),
-// <KEY>-r (rules side), <KEY>-p (a unit as a playing card, for printing) and <KEY>-s (small picture), and updates the
+// <KEY>-r (rules side), <KEY>-p (a unit as a playing card, for printing and Practice v AI), <KEY>-h (its head, for the
+// coloured squad card) and <KEY>-s (small picture), and updates the
 // list of cards at the top of app/newcards.js. It stops with an error if any wording doesn't fit.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const APP=path.join(__dirname,'../../app'),OUT=path.join(APP,'img/cards'),LIST=path.join(APP,'newcards.js'),read=f=>fs.readFileSync(f,'utf8');
@@ -11,7 +12,7 @@ const SQ='body{margin:0}.fc{border-radius:0!important}.fc.p7::after{border-radiu
 const FF=[['Barlow',400,'barlow-400'],['Barlow',600,'barlow-600'],['Barlow',700,'barlow-700'],['Barlow Condensed',700,'barlow-condensed-700']]
  .map(a=>`@font-face{font-family:"${a[0]}";font-weight:${a[1]};src:url(data:font/woff2;base64,${fs.readFileSync(APP+'/fonts/'+a[2]+'.woff2').toString('base64')})}`).join('');
 // face: [file name ending, picture width in pixels, WebP quality]
-const FACE={card:['',0,.7],rules:['-r',1600,.7],print:['-p',1000,.7],small:['-s',0,.76]},width=(f,u)=>f==='card'?(u?1600:1000):f==='small'?(u?560:400):FACE[f][1];
+const FACE={card:['',0,.7],rules:['-r',1600,.7],print:['-p',1000,.7],head:['-h',500,.8],small:['-s',0,.76]},width=(f,u)=>f==='card'?(u?1600:1000):f==='small'?(u?560:400):FACE[f][1];
 
 // in the page: make the wording as large as it can go, then say what doesn't fit
 function size(face){const el=document.querySelector('.fc'),R=x=>x.getBoundingClientRect(),bad=[],t=face==='card'&&el.querySelector('.tx'),c=el.querySelector('.cols');
@@ -32,7 +33,7 @@ function size(face){const el=document.querySelector('.fc'),R=x=>x.getBoundingCli
  fs.mkdirSync(OUT,{recursive:true});const src=read(LIST),old=JSON.parse(src.match(/var K=(\{.*?\});/)[1]);
  const jobs=keys.flatMap(k=>Object.entries(D.faces(k)).map(([f,h])=>({k,f,h})));keys.forEach(k=>{V[k]=crypto.createHash('sha1');if(!D.hasPicture(k))console.log(k+(D.isU(k)?': no drawing in UNIT (sprue.js), so it has a plain head':': no picture chosen in ART4 (design.js), so it has the star'))});
  const html={};await Promise.all([0,1,2].map(async()=>{const pages={};let j;
-  while(j=jobs.shift()){const u=D.isU(j.k),W=u&&j.f!=='print'?800:500,s=width(j.f,u)/W;
+  while(j=jobs.shift()){const u=D.isU(j.k),W=u&&j.f!=='print'&&j.f!=='head'?800:500,s=width(j.f,u)/W;
    if(!pages[s]){const p=pages[s]=await b.newPage({viewport:{width:820,height:720},deviceScaleFactor:s});await p.setContent(`<style>${FF}${css}${SQ}</style><b style="font-family:Barlow">a<b>a</b></b><i style="font:600 9px Barlow">a</i><i style="font:700 9px 'Barlow Condensed'">a</i><div id="x"></div>`)}
    const p=pages[s];await p.evaluate(h=>{document.getElementById('x').innerHTML=h},j.h);await p.evaluate(()=>document.fonts.ready);if(j.f==='small')await p.evaluate(()=>document.querySelector('.fc').classList.add('sm'));
    const r=await p.evaluate(size,j.f);r.bad.forEach(x=>bad.push(`${j.k} ${j.f}: ${x}`));html[j.k+j.f]=r.html.replace(/(id="|url\(#)\w+/g,'$1');
