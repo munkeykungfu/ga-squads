@@ -66,7 +66,11 @@ textarea{min-height:200px}
 @media (max-width:700px){.sides,.hg,.cols{grid-template-columns:1fr}}
 
 .srow{display:flex;gap:12px;align-items:flex-end}.srow label{margin-bottom:0}.srow label:first-child{flex:1;min-width:0}.srow select{width:auto;min-width:120px}.srow input,.srow select{display:block;margin-top:14px}
-.flt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px}.sepr{width:1px;height:20px;background:var(--line);margin:0 4px}
+.flt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px}
+/* Database filters: card kinds on top, tactics types below, Clear and the count on the right */
+.dbf{display:grid;grid-template-columns:minmax(0,1fr) auto}.dbr{display:flex;flex-wrap:wrap;gap:6px}.dbf>[data-a=dbc]{justify-self:end}#cnt{text-align:right;white-space:nowrap}
+@media(max-width:499px){.dbf{gap:6px 4px}.dbr{gap:4px}.dbf .sm{padding-left:8px;padding-right:8px}#cnt span{display:none}}
+@media(max-width:349px){.dbr{gap:3px}.dbf .sm{padding-left:4px;padding-right:4px}}
 .seg[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg.ty-A[aria-pressed="true"],.seg.ty-C[aria-pressed="true"],.seg.ty-R[aria-pressed="true"]{background:var(--tc);border-color:var(--tc);color:var(--bg)}
 .gg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
