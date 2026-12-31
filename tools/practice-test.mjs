@@ -3,6 +3,7 @@
 // 3. win rates between the levels: node tools/practice-test.mjs rates [games]
 // 4. games with mixed squads on every scenario: node tools/practice-test.mjs maps [games each] [from]
 import fs from"node:fs";import assert from"node:assert/strict";
+import{record,cleanGame,cleanTest}from"../app/practice-store.js";
 const A=new URL("../app/",import.meta.url),E=await import(new URL("practice-engine.js",A)),MAPS=(await import(new URL("map3d-data.js",A))).default;
 const CD=new Function(fs.readFileSync(new URL("carddata.js",A),"utf8")+";return CD")();E.load(CD);const SCN=new Function(fs.readFileSync(new URL("scenarios.js",A),"utf8")+";return SCN")();
 // the board in use. Everything before scen() is on Sleeping Leviathan
@@ -362,6 +363,14 @@ t("threat and hint leave the game as it was, and the hint can be played",()=>{fo
  const z=E.clone(s);E.exec(z,st);assert.equal(z.act,-1);const q=E.clone(s);E.step(q,["nrg"]);for(const x of E.hint(q,300))assert(E.step(q,x))}});
 t("squad tester: a game's points, units and cards add up, and it leaves the dice alone",()=>{for(const{k}of SCN.filter(x=>MAPS[x.k]))for(let g=0;g<3;g++){map(k);const r=mul(g+3),x=squad(r,0),y=squad(r,1),seed=E.getSeed(),z=E.sim([x[0],y[0]],[x[1],y[1]],g*77+5,"normal"),z2=E.sim([x[0],y[0]],[x[1],y[1]],g*77+5,"normal");assert.equal(E.getSeed(),seed);assert.deepEqual(z,z2);
  for(const c of[0,1]){assert.equal(Object.values(z.src[c]).reduce((a,b)=>a+b),z.vp[c]);assert(z.un[c].reduce((a,u)=>a+u[0],0)<=z.vp[c]);assert.equal(z.un[c].length,[x,y][c][0].length);assert(z.cards[c].every(k=>[x,y][c][1].includes(k)));assert(z.vp[0]===z.vp[1]||z.vp[z.w]>z.vp[1-z.w])}}});
+t("a finished game's record for Stats: VP, defeats and cards add up, whatever units and scenario",()=>{for(const{k}of SCN.filter(x=>MAPS[x.k]))for(let g=0;g<6;g++){map(k);const r=mul(g+91),x=squad(r,0),y=squad(r,1);E.setSeed(g*31+7);let s=E.start([x[0],y[0]],[x[1],y[1]]),log=[],i,lost=[[],[]];const n0=x[0].length;
+ // played the way the page does it, through E.run
+ for(;;){let z=E.run(s,E.getSeed(),-1,[],q=>{const i=E.next(q);if(i>=0)E.begin(q,i)});s=z.s;log.push(...z.log);if(s.over)break;const was=s.u.map(u=>u.p>=0);z=E.run(s,E.getSeed(),-1,[],q=>E.turn(q,"easy"));s=z.s;log.push(...z.log)}
+ for(const me of[0,1]){const c=me,q=record({id:"x",me,mk:k,lv:"easy",sq:[x[0],y[0]],nm:["Red squad","Blue squad"],s,log}),add=a=>a.reduce((p,v)=>p+v,0);assert.deepEqual(q.vp,[s.vp[c],s.vp[1-c]]);assert.deepEqual(q.src.map(add),q.vp,"VP by source");assert.deepEqual([q.ph[0][0]+q.ph[1][0],q.ph[0][1]+q.ph[1][1]],q.vp,"VP by Phase");assert.equal(q.w,E.winner(s)===c?1:0);
+  const all=log.filter(l=>l.c===1-c&&/^defeats /.test(l.t)).length,extra=s.u.length>n0+y[0].length;if(!extra)assert.equal(add(q.un.map(u=>u[1])),all,"times defeated "+k+" "+[x,y][c][0]);else assert(add(q.un.map(u=>u[1]))<=all);
+  assert(add(q.un.map(u=>u[0]))<=q.vp[0]);assert(add(q.un.map(u=>u[2]))<=log.filter(l=>l.c===c&&/^defeats /.test(l.t)).length);const atk=log.filter(l=>l.c===c&&/(^| )attacks .* with /.test(l.t));assert(add(Object.values(q.wp).map(w=>w[0]))<=atk.length);assert(add(Object.values(q.wp).map(w=>w[0]))>=atk.length*.8,"attacks "+atk.length);
+  assert.deepEqual(q.t,[x,y][c][1].slice().sort());assert(q.p.every(z=>q.t.includes(z)));assert.deepEqual(cleanGame(JSON.parse(JSON.stringify(q))),q);assert(JSON.stringify(q).length<1600)}}});
+t("records from a backup file are put into shape, or left out",()=>{assert.equal(cleanGame({id:1}),null);assert.equal(cleanGame({id:"a",mk:"<b>",lv:"easy",u:["ST01-U01"]}),null);const g=cleanGame({id:"a",mk:"azure-fang",lv:"easy",u:["ST01-U01","<i>"],vp:["<b>",3],wp:{"x|y":[1]}});assert.deepEqual([g.u,g.vp,g.wp],[["ST01-U01"],[0,3],{}]);assert.equal(cleanTest({n:0}),null);const q=cleanTest({n:5,w:"<b>",un:{"ST01-U01":{n:5,vp:"<i>"},"<x>":{}},by:{a:{n:5,w:2,t:7}}});assert.deepEqual([q.w,Object.keys(q.un),q.un["ST01-U01"].vp,q.by.a.t],[0,["ST01-U01"],0,"7"])});
 }
 // rates / mixrates N [from] [normal|hard] [scenario key]
 if(process.argv[6])map(process.argv[6]);
