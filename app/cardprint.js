@@ -8,9 +8,9 @@ function load(u){return new Promise(function(ok,no){var i=new Image(),t=setTimeo
 // a failed answer can end up in the sharp image cache (sw.js can't tell them apart): forget it so Try again really tries again
 function forget(u){return window.caches?caches.open(HDC).then(function(c){return c.delete(u)}).catch(function(){}):Promise.resolve()}
 function custom(k){return!!(window.CW&&CW.isK(k))}
-function drawn(k){return!!(window.PCARD&&window.CD&&CD[k])}
-function src(k,s){var F=CV.faces(k);return s==="rules"?F[1].src:F[0].src}
-function low(k,s){return s==="rules"?"":"img/"+k+".jpg"}
+function drawn(k){return!NC.has(k)&&!!(window.PCARD&&window.CD&&CD[k])}
+function src(k,s){if(s==="u"&&NC.has(k))return NC.src(k,"p");var F=CV.faces(k);return s==="rules"?F[1].src:F[0].src}
+function low(k,s){return s==="rules"||s==="u"&&NC.has(k)?"":NC.th(k)}
 function clear(){var p=document.getElementById("prt");if(p)p.remove();document.body.classList.remove("prting");if(old){document.title=old;old=""}}
 function card(c,G){var g=G[c.k+"|"+c.s],box='<div class="pcard" style="left:'+c.x+'mm;top:'+c.y+'mm;width:'+c.w+'mm;height:'+c.h.toFixed(2)+'mm">';
  if(c.s==="u"&&!custom(c.k)&&drawn(c.k))return box+PCARD.html(c.k,"",g&&g.u)+'</div>';

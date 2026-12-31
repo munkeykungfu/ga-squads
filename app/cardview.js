@@ -11,8 +11,9 @@ function tx(s){return esc(s).replace(/\[([^\]]+)\]/g,'<span class="kw">$1</span>
 function isTok(k){var c=cd(k);return!!(c&&c.kind==="token")}
 function isU(k){return /-U/.test(k)&&!isTok(k)}
 function tokImg(k){return "https://global.bandai-hobby.net/en-others/site/gundam-assemble/images/othercard/card/img_card_"+k.toLowerCase()+"_en.webp"}
-function faces(k){var l=k.toLowerCase();
- if(isU(k))return[{n:"Card",src:HD+"unitlist/card/img_card_"+l+"_en.webp",th:"img/"+k+".jpg"},{n:"Rules",src:HD+"unitlist/card/img_card_front_"+l+"_en.webp"},{n:"Model",src:HD+"unitlist/unit/img_unit_"+l+".webp"}];
+function faces(k){var l=k.toLowerCase(),nw=NC.has(k);
+ if(nw&&!isU(k))return[{n:"Card",src:NC.src(k),th:NC.th(k),nw:1}];
+ if(isU(k))return nw?[{n:"Card",src:NC.src(k),th:NC.th(k),nw:1},{n:"Rules",src:NC.src(k,"r"),nw:1},{n:"Model",src:HD+"unitlist/unit/img_unit_"+l+".webp"}]:[{n:"Card",src:HD+"unitlist/card/img_card_"+l+"_en.webp",th:"img/"+k+".jpg"},{n:"Rules",src:HD+"unitlist/card/img_card_front_"+l+"_en.webp"},{n:"Model",src:HD+"unitlist/unit/img_unit_"+l+".webp"}];
 if(isTok(k))return[{n:"Card",src:tokImg(k)}];
  return[{n:"Card",src:HD+"tacticscard/card/img_card_"+l+"_en.webp",th:"img/"+k+".jpg"}]}
 function cd(k){return(window.CD||{})[k]}
@@ -42,7 +43,7 @@ function sigMates(k){var c=cd(k),u=isU(k);if(!c||!c.sig||isTok(k))return[];var s
 function brief(e){e=String(e||"").replace(/\[([^\]]+)\]/g,"$1");var m=e.match(/^.*?[.!?](?=\s+[A-Z]|$)/);e=m?m[0].trim():e;return e.length>110?e.slice(0,107).replace(/\s+\S*$/,"")+"…":e}
 function sigPanel(k){var M=sigMates(k),u=isU(k);if(!M.length)return"";
  return M.map(function(j){var c=cd(j),sub=u?brief(c.e||(c.w&&c.w[0]&&c.w[0].e)):("HP "+c.hp+" · VP "+c.vp+(c.tl!=null?" · TL "+c.tl:"")+" · "+j);
-  return '<button class="cvsig'+(u?"":" u")+'" data-cv="go" data-v="'+esc(j)+'" aria-label="Open signature '+(u?"tactics card":"unit")+' '+esc(c.name)+'"><img alt="" loading="lazy" src="img/'+esc(j)+'.jpg">'
+  return '<button class="cvsig'+(u?"":" u")+'" data-cv="go" data-v="'+esc(j)+'" aria-label="Open signature '+(u?"tactics card":"unit")+' '+esc(c.name)+'"><img alt="" loading="lazy" src="'+esc(NC.th(j))+'">'
    +'<span class="t"><span class="h">Signature '+(u?"tactics":"unit")+'</span><b>'+esc(c.name)+(u&&c.type?' <span class="ab ab-'+esc(c.type)+'">'+esc(KIND[c.type]||c.type)+'</span>':"")+'</b>'
    +(sub?'<span class="s">'+esc(sub)+'</span>':"")+'</span><span class="ar" aria-hidden="true">›</span></button>'}).join("")}
 function info(k){var c=cd(k);if(!c)return'<p class="mute">No details for this card yet.</p>';var h=window.ERR?ERR.box(k):"";fixed=window.ERR?ERR.marks(k):[];
@@ -62,7 +63,7 @@ function info(k){var c=cd(k);if(!c)return'<p class="mute">No details for this ca
 function hasHD(){return typeof caches!=="undefined"}
 function setImg(){var k=st.list[st.i],F=faces(k),f=F[st.f],box=document.querySelector("#lb .cvimg");if(!box)return;
  var im=box.querySelector("img"),msg=box.querySelector(".cvmsg"),want=f.src;st.z=1;zoom(1);
- im.classList.add("lo");im.alt=(cd(k)||{}).name||k;
+ box.classList.toggle("nc-v",!!f.nw);im.classList.add("lo");im.alt=(cd(k)||{}).name||k;
  if(f.th){im.src=f.th;msg.textContent=""}else{im.removeAttribute("src");msg.textContent="Loading the sharp image…"}
  var hi=new Image();function erOn(){return!!document.querySelector("#lb [data-er=img][aria-pressed=true]")}
  hi.onload=function(){if(st.list[st.i]!==k||faces(k)[st.f].src!==want||erOn())return;im.src=want;im.classList.remove("lo");msg.textContent=""};
@@ -72,7 +73,7 @@ function setImg(){var k=st.list[st.i],F=faces(k),f=F[st.f],box=document.querySel
 function erBtn(on){var b=document.querySelector("#lb [data-er=img]");if(!b)return;b.setAttribute("aria-pressed",String(on));b.textContent=on?"Back to the card":"See Bandai’s errata image"}
 function erImg(){var k=st.list[st.i],e=window.ERR&&ERR.get(k),d=document.getElementById("lb");if(!e||!d)return;
  var b=d.querySelector("[data-er=img]");if(b&&b.getAttribute("aria-pressed")==="true"){setImg();return}
- var box=d.querySelector(".cvimg"),im=box.querySelector("img");st.z=1;zoom(1);im.src=e.img;im.alt="Bandai errata for "+((cd(k)||{}).name||k);im.classList.remove("lo");box.querySelector(".cvmsg").textContent="";
+ var box=d.querySelector(".cvimg"),im=box.querySelector("img");st.z=1;zoom(1);im.src=e.img;im.alt="Bandai errata for "+((cd(k)||{}).name||k);im.classList.remove("lo");box.querySelector(".cvmsg").textContent="";box.classList.remove("nc-v");
  d.querySelectorAll(".cvf .seg").forEach(function(x){x.setAttribute("aria-pressed","false")});erBtn(true);d.querySelector(".cvwrap").scrollTop=0}
 function paint(){var k=st.list[st.i],c=cd(k)||{},F=faces(k),n=st.list.length,d=document.getElementById("lb");
  d.setAttribute("aria-label",c.name||k);
@@ -113,11 +114,11 @@ document.addEventListener("keydown",function(e){var d=document.getElementById("l
 // Android back button closes the viewer instead of leaving the app
 window.addEventListener("popstate",function(){close()});
 // save every sharp image for use without internet
-function saveAll(onp){if(!hasHD())return Promise.reject(new Error("no cache"));var keys=Object.keys(window.CD||{}),urls=[];
- keys.forEach(function(k){faces(k).forEach(function(f){urls.push(f.src)})});var done=0,bad=0;
+function all(){var urls=NC.more();Object.keys(window.CD||{}).forEach(function(k){faces(k).forEach(function(f){urls.push(f.src)})});return urls}
+function saveAll(onp){if(!hasHD())return Promise.reject(new Error("no cache"));var urls=all(),done=0,bad=0;
  return caches.open(HDC).then(function(c){var q=urls.slice();function next(){var u=q.shift();if(!u)return Promise.resolve();
   return c.match(u).then(function(m){return m||fetch(u,{mode:"no-cors"}).then(function(r){return c.put(u,r)})}).catch(function(){bad++}).then(function(){done++;onp(done,urls.length,bad);return next()})}
   return Promise.all([next(),next(),next(),next()])}).then(function(){return{n:urls.length,bad:bad}})}
-function savedCount(){if(!hasHD())return Promise.resolve(0);return caches.open(HDC).then(function(c){return c.keys()}).then(function(k){return k.length})}
-window.CV={open:open,faces:faces,isTok:isTok,tokImg:tokImg,close:close,words:words,saveAll:saveAll,savedCount:savedCount,total:function(){var n=0;Object.keys(window.CD||{}).forEach(function(k){n+=faces(k).length});return n}};
+function savedCount(){if(!hasHD())return Promise.resolve(0);return caches.open(HDC).then(function(c){return c.keys()}).then(function(k){if(!NC.on())return k.length;var have={};k.forEach(function(r){have[r.url]=1});return all().filter(function(u){return have[new URL(u,location.href).href]}).length})}
+window.CV={open:open,faces:faces,isTok:isTok,tokImg:tokImg,close:close,words:words,saveAll:saveAll,savedCount:savedCount,total:function(){return all().length}};
 })();

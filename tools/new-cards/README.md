@@ -1,0 +1,17 @@
+# New card design
+
+Our own card pictures: Steel unit cards and Official match tactics cards. No Bandai artwork is used.
+For now only the app's owner sees them (see the top of `app/newcards.js`).
+
+- `design.js`, `design.css`: how a card is drawn from `app/carddata.js`.
+- `build.js`: makes the pictures in `app/img/cards` and updates the list in `app/newcards.js`. It stops with an error if any wording doesn't fit.
+
+## When new cards come out
+
+1. Add them to `app/carddata.js` as usual.
+2. For each new tactics card, choose a picture in `ART4` in `design.js` (the choices are in `PIC`). Without one it gets the star. Weapons pick their outline from their name in `wk`.
+3. Run `node tools/new-cards/build.js` (all cards, about 20 seconds) or `node tools/new-cards/build.js DX02-U01 DX02-T01` (only those), and look at the pictures.
+
+## Giving it to everyone
+
+In `app/newcards.js` make `owner()` return true and remove the "Only you can see this" switch if it isn't wanted. In `app/sw.js` add the small pictures (`img/cards/*-s.webp`) to `CORE` so a new install works with no signal, or leave them to be saved after the app opens.
