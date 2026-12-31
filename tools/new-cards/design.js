@@ -7,8 +7,9 @@ module.exports=function(CD,P){
 var esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 var I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 var KW={'before attack roll':['bar','bar'],'after attack roll':['aar','aar'],'after combat damage':['acd','acd'],range:['v','rng',1],damage:['v','dmg',1],timeline:['v','tl',1],accuracy:['v','acc',1],strength:['str','str',1],speed:['spd','spd',1],shield:['shd','shd'],slow:['st','slow'],disarm:['st','dis'],fracture:['st','frac'],fractures:['st','frac'],energy:['en','en',1],crit:['cr','crit'],critical:['cr','crit']};
-var KIND={command:['cmd','Command'],response:['rsp','Response'],ongoing:['ong','Ongoing'],attack:['atk','Attack']};
-var tx=s=>esc(s).replace(/\[([^\]]+)\]/g,(m,w)=>{var p=w.trim().match(/^([A-Za-z][A-Za-z ]*?)\s*([+-]?\s*\d+)?$/),key=p&&p[1].toLowerCase(),k=p&&KW[key];if(!k)return m;var n=p[2]?' '+p[2].replace(/\s/g,''):'';return `<span class="k ${k[0]}">${I(k[1])}${key==='crit'?'Critical':key.replace(/\b\w/g,c=>c.toUpperCase())}${n}</span>`});
+var KIND={command:['cmd','Command'],response:['rsp','Response'],ongoing:['ong','Ongoing'],attack:['atk','Attack'],token:['tok','Token']};
+// a symbol keeps its brackets and full stop with it, so a line never starts with one
+var tx=s=>esc(s).replace(/\[([^\]]+)\]/g,(m,w)=>{var p=w.trim().match(/^([A-Za-z][A-Za-z ]*?)\s*([+-]?\s*\d+)?$/),key=p&&p[1].toLowerCase(),k=p&&KW[key];if(!k)return m;var n=p[2]?' '+p[2].replace(/\s/g,''):'';return `<span class="k ${k[0]}">${I(k[1])}${key==='crit'?'Critical':key.replace(/\b\w/g,c=>c.toUpperCase())}${n}</span>`}).replace(/((?:&quot;|\()*)(<span class="k [\s\S]*?<\/span>)((?:&quot;|[.,:;)])*)/g,(m,a,b,c)=>a||c?`<span class="nb">${a}${b}${c}</span>`:b);
 var split=n=>{var m=n.match(/^(.*\S)\s+(\S*[\d-]\S*)$/);return m?[m[1],m[2]]:[n,'']};
 var pts=(cx,cy,R)=>[0,1,2,3,4,5].map(i=>(cx+R*Math.cos(Math.PI/3*i)).toFixed(1)+','+(cy+R*Math.sin(Math.PI/3*i)).toFixed(1)).join(' ');
 function hexes(hx,R=7){var h=Math.sqrt(3)/2*R,L=[[0,0],...hx],X=L.map(p=>p[0]*1.5*R),Y=L.map(p=>p[1]*h),x0=Math.min(...X)-R-1,y0=Math.min(...Y)-h-1,w=Math.max(...X)+R+1-x0,ht=Math.max(...Y)+h+1-y0;
@@ -19,6 +20,9 @@ var uid=0;
 var rnd=s=>{var a=s*7919+13;return()=>{a=(a*16807+11)%2147483647;return a/2147483647}};
 var isT=k=>/-T/.test(k);
 var isTok=k=>CD[k].kind==='token';
+// tokens (mines, remote weapons) are drawn like tactics cards, as a card type of their own in grey
+for(const k in CD)if(isTok(k))CD[k].type='token';
+P.tok=P.tok||'<path d="M12 2.4l8.3 4.8v9.6L12 21.6l-8.3-4.8V7.2z"/><circle class="f" cx="12" cy="12" r="4.2"/>';
 var TY=k=>isTok(k)?'token':isT(k)?CD[k].type:'unit';
 var side=k=>{var t=CD[k].tr||[];return t.includes('Zeon')?'zeon':t.includes('Earth Federation')?'fed':t.includes('Asticassia')?'ast':'oth'};
 var wk=n=>/arm mega/i.test(n)?'arm':/saber|sword|blade|rod/i.test(n)?'blade':/hawk/i.test(n)?'axe':/claw|beak|knuckle|frame/i.test(n)?'claw':/bazooka|launcher/i.test(n)?'baz':/missile/i.test(n)?'mis':/machine|vulcan|handgun|spray/i.test(n)?'mg':/cannon|gun/i.test(n)?'can':'rifle';
@@ -72,27 +76,47 @@ var T0=(F)=>{const w=cel('#f4f6f8','#aeb8c3'),c=cel(F.l,F.m),d=cel('#566273','#3
  const x=(p,f='w',r=0)=>`<g transform="translate(5 6)" fill="#0a0d14" stroke="#0a0d14" stroke-width="5" stroke-linejoin="round">${p}</g><g fill="${{w:w[1],c:c[1],d:d[1]}[f]}" stroke="#11151d" stroke-width="5" stroke-linejoin="round">${p}</g>`;
  const at=(X,Y,S,s,R=0)=>`<g transform="translate(${X} ${Y}) rotate(${R}) scale(${S})">${s}</g>`,P1=d=>`<path d="${d}"/>`,hx=(X,Y,R)=>`<polygon points="${pts(X,Y,R)}"/>`;
  const boom=(X,Y,r,sd=5)=>{const R=rnd(sd);return burst(X+4,Y+5,r*1.06,11,'#0a0d14',R)+burst(X,Y,r,11,'#ffd84a',rnd(sd+1))+burst(X,Y,r*.6,9,'#fff',rnd(sd+2))};
+ // an explosion with an outline: a part of its own, joined to the runner like any other
+ const blast=(X,Y,r,sd=5)=>burst(X,Y,r,11,'#ffd84b" stroke="#11151d" stroke-width="5" stroke-linejoin="round',rnd(sd+1))+burst(X,Y,r*.55,9,'#fff',rnd(sd+2));
  const shield=x(P1('M0-100L82-70V10Q78 70 0 106Q-78 70-82 10V-70z'))+x(P1('M0-62L46-44V6Q42 44 0 66Q-42 44-46 6V-44z'),'c');
  const bolt=f=>x(P1('M22-104L-58 14H-8L-24 104L60-22H8z'),f||'c'),up=x(P1('M0-70L62-4H28V64H-28V-4H-62z'),'c');
  const mine=x(P1('M-9-62h18v124h-18zM-62-9h124v18h-124zM-50-37l13-13 87 87-13 13zM37-50l13 13-87 87-13-13z'),'d')+x('<circle r="44"/>')+x('<circle r="17"/>','c');
- const dart=x(P1('M-60-22L70 0L-60 22L-40 0z'))+x(P1('M-74-10h26v20h-26z'),'c');
+ // the engine sits behind the head and fills its notch
+ const dart=x(P1('M-78-14h40v28h-40z'),'c')+x(P1('M-60-24L68-3Q73 0 68 3L-60 24L-46 0z'));
  const pod=x(P1('M-62-58h124l18 20v76l-18 20h-124l-18-20v-76z'))+x(P1('M-58-22h116v44h-116z'),'c')+x(P1('M-40-74h80v16h-80z'),'d');
- const rocks=(L)=>{const R=rnd(41);return L.map(([X,Y,r])=>rock(X+4,Y+5,r,'#0a0d14',rnd(r))+rock(X,Y,r,'#7c8794',rnd(r),'#b9c2cc')).join('')};
- return {defs,x,at,P1,hx,boom,shield,bolt,up,mine,dart,pod,rocks}};
+ const rocks=(L)=>{const R=rnd(41);return L.map(([X,Y,r])=>rock(X+4,Y+5,r,'#0a0d14',rnd(r))+rock(X,Y,r,'#7c8794',rnd(r),'#b9c2cc')+rock(X,Y,r,'none" stroke="#11151d" stroke-width="5" stroke-linejoin="round',rnd(r))).join('')};
+ return {defs,x,at,P1,hx,boom,blast,shield,bolt,up,mine,dart,pod,rocks}};
 var PIC={
 gun:(t,F,a)=>t.boom(84,-26,54)+gun(a,-14,8,224,-16),
 gun2:(t,F,a)=>gun(a,-10,-42,190,-10,{a:'#d3dae2',b:'#929daa'})+gun(a,6,40,220,-10),
-three:(t,F,a)=>[[-14,-64,-2],[4,2,-8],[-10,68,-14]].map(([x,y,r])=>gun(a,x,y,196,-8)).join(''),
-blade:(t,F,a)=>t.boom(56,-46,50,9)+gun(a,0,6,250,-34),
+three:(t,F,a)=>[[-14,-84,-2],[4,2,-8],[-10,88,-14]].map(([x,y,r])=>gun(a,x,y,196,-8)).join(''),
+blade:(t,F,a)=>gun(a,0,0,250,-34),
 aim:(t,F,a)=>t.x('<path fill-rule="evenodd" d="M0-98a98 98 0 1 0 .1 0zM0-74a74 74 0 1 1-.1 0z"/>')+t.x(t.P1('M-7-116h14v62h-14zM-7 54h14v62h-14zM-116-7h62v14h-62zM54-7h62v14h-62z'),'c')+t.x('<circle r="17"/>','c'),
-aimgun:(t,F,a)=>t.at(48,-34,.62,PIC.aim(t,F))+gun(a,-14,48,206,-14),
+aimgun:(t,F,a)=>t.at(48,-46,.6,PIC.aim(t,F))+gun(a,-6,74,214),
+scopegun:(t,F,a)=>t.at(-30,-42,.6,t.x('<path fill-rule="evenodd" d="M-96-96H96V96H-96zM-68-68V68H68V-68z"/>')+t.x(t.P1('M-8-116H8v50H-8zM-8 66H8v50H-8zM-116-8h50V8h-50zM66-8h50V8H66z'),'c')+t.x(t.P1('M0-26L26 0 0 26-26 0z'),'c'))+gun(a,8,76,214),
 bolt:t=>t.bolt(),bolts:t=>t.at(-46,12,.78,t.bolt('w'))+t.at(46,-8,.92,t.bolt()),
-wrench:t=>t.at(0,0,1,t.x(t.P1('M-34-108v40l34 18 34-18v-40q44 22 34 68-8 28-38 40V72q0 30-30 30T-30 72V0q-30-12-38-40-10-46 34-68z')),38)+t.at(56,58,.5,t.x(t.P1('M-18-60h36v42h42v36h-42v42h-36v-42h-42v-36h42z'),'c')),
-wrench2:t=>{const w=t.x(t.P1('M-34-108v40l34 18 34-18v-40q44 22 34 68-8 28-38 40V72q0 30-30 30T-30 72V0q-30-12-38-40-10-46 34-68z'));return t.at(0,0,.95,w,45)+t.at(0,0,.95,w,-45)},
+wrench:t=>t.at(0,0,1,t.x(t.P1('M-34-108v40l34 18 34-18v-40q44 22 34 68-8 28-38 40V72q0 30-30 30T-30 72V0q-30-12-38-40-10-46 34-68z')),38)+t.at(84,72,.5,t.x(t.P1('M-18-60h36v42h42v36h-42v42h-36v-42h-42v-36h42z'),'c')),
+spanners:t=>{const w=t.x(t.P1('M-34-108v40l34 18 34-18v-40q44 22 34 68-8 28-38 40V72q0 30-30 30T-30 72V0q-30-12-38-40-10-46 34-68z'));return t.at(-56,0,.82,w)+t.at(56,0,.82,w,180)},
+hook:t=>t.x(t.P1('M-10-124H10V-92H-10z'),'d')+t.x(t.P1('M-46-98H46L54-34 28-14H-28L-54-34z'),'c')+t.x('<circle cy="-56" r="15"/>')+t.x(t.P1('M-13-18H13V14Q58 26 58 68Q54 118 0 118Q-54 116-58 62L-70 58-46 30-22 60-34 62Q-30 90 0 92Q28 90 30 66Q28 42-13 38z')),
+spikes:t=>[[0,0],[-68,-46],[68,46]].map(([x,r])=>t.at(x*.86,x?6:-22,1,t.x(t.P1('M-24-34L0-98 24-34z')),r)).join('')+t.x(t.P1('M-92 62V20Q-88-62 0-62Q88-62 92 20V62z'),'c')+t.x(t.P1('M-104 56H104V88H-104z')),
+crystals:t=>{const c=(f)=>t.x(t.P1('M0-112L26-74V84H-26V-74z'),f)+t.x(t.P1('M0-112L26-74V84H4V-62z'),f==='c'?'d':'w');return t.at(-50,20,.74,c('w'),-34)+t.at(50,20,.74,c('w'),34)+t.at(0,-4,1,c('c'))+t.x(t.P1('M-66 70L-34 50H34L66 70 46 104H-46z'),'d')},
+magnet:t=>t.at(-22,0,1,t.x(t.P1('M34-88H-8A88 88 0 0 0-8 88H34V42H-8A42 42 0 0 1-8-42H34z'),'c')+t.x(t.P1('M34-88H70V-42H34zM34 42H70V88H34z')))+t.x(t.P1('M72-24h12v-10h28v10h12v58h-52z'))+t.x(t.P1('M72 2h52v16h-52z'),'c'),
+tower:t=>t.x(t.P1('M-38-8H-16L-34 98H-60zM38-8H16L34 98H60z'),'d')+t.x(t.P1('M-40 34H40V50H-40z'),'d')+t.x(t.P1('M-62-62H62L46-6H-46z'))+t.x(t.P1('M-34-48H34L28-24H-28z'),'d')+t.x(t.P1('M-74-60L0-114 74-60z'),'c')+t.x(t.P1('M-78 90H78V110H-78z')),
+rex:t=>{const m=d=>`<g fill="#000003" stroke="#11151d" stroke-width="5" stroke-linejoin="round">${d}</g>`;return m(t.P1('M-48 4Q-104-30-84-104Q-64-50-16-22z')+t.P1('M-20-18Q-38-72-2-122Q14-66 22-18z')+t.P1('M20-20Q66-50 74-108Q104-36 50 6z')+t.P1('M40 40Q96 40 108-14Q124 66 36 68z')+t.P1('M-24 62H24V96H-24z')+t.P1('M-40 90H40V118H-40z')+t.P1('M-52-2L-26-26H28L54 0 44 50 26 68H-26L-46 48z')+t.P1('M-26 6H28L22 40H-20z'))},
+colony:t=>[[-1,'w'],[1,'w']].map(([q])=>t.x(t.P1(`M44 ${q*40}L-104 ${q*104}-122 ${q*74} 22 ${q*30}z`))).join('')+t.x(t.P1('M-96-38H70V38H-96z'))+t.x(t.P1('M-96-13H70V13H-96z'),'c')+t.x(t.P1('M-46-38h12v76h-12zM10-38h12v76h-12z'),'d')+t.x(t.P1('M66-46Q104-40 104 0Q104 40 66 46z'),'d')+t.x(t.P1('M100-13H126V13H100z'))+t.x(t.P1('M-110-46H-92V46H-110z'),'d'),
+// tokens: a charge canister, a mine with horns, a shield stave, a crow-like drone and a drone with a saber
+charge:t=>t.x(t.P1('M-34-118H34V-84H22V-100H-22V-84H-34z'),'d')+t.x(t.P1('M-58-84H58V96H-58z'))+t.x(t.P1('M-70-90H70V-62H-70zM-70 78H70V106H-70z'),'d')+t.x(t.P1('M-58-44H58V60H-58z'),'c')+t.x('<circle cy="8" r="42"/>')+[0,120,240].map(r=>t.at(0,8,1,`<path d="M-15-34A37 37 0 0 1 15-34L5-10H-5z" fill="#16202e"/>`,r)).join('')+t.at(0,8,1,'<circle r="7" fill="#16202e"/>'),
+seamine:t=>[0,60,120,180,240,300].map(r=>t.at(0,0,1,t.x(t.P1('M-13-112H13V-60H-13z'),'d')+t.x(t.P1('M-20-122H20V-104H-20z'),'c'),r)).join('')+t.x('<circle r="76"/>')+t.x(t.P1('M-75-15H75V15H-75z'),'d')+t.x('<circle r="32"/>','c')+t.x('<circle r="13"/>'),
+stave:t=>{const s=t.x(t.P1('M-8-116L22-92 28 34 12 112-12 112-28 34-26-70z'))+t.x(t.P1('M-10-66L11-58 14 24 0 44-14 24z'),'c')+t.x(t.P1('M-20 66H20L12 96H-12z'),'d');return t.at(-78,8,.92,s)+t.at(78,8,.92,s)+t.at(0,-4,1.04,s)},
+corax:t=>[1,-1].map(q=>t.x(t.P1(`M${q*14}-34L${q*62}-72 ${q*122}-58V-30L${q*100}-16 ${q*104} 16 ${q*74} 4 ${q*70} 42 ${q*40} 24 ${q*16} 34z`),'c')).join('')+t.x(t.P1('M-20 20L-36 90-15 76-7 104H7L15 76 36 90 20 20z'),'d')+t.x(t.P1('M-5-120H5L20-66 28-20 18 40H-18L-28-20-20-66z'))+t.x(t.P1('M-14-52L0-62 14-52 10-24H-10z'),'d'),
+isvara:t=>gun('Beam Saber',0,-58,226,0)+t.x(t.P1('M-24-52H24V-10H-24z'),'d')+[1,-1].map(q=>t.x(t.P1(`M${q*22}-6L${q*92}-18 ${q*112} 20 ${q*74} 74 ${q*66} 34 ${q*24} 36z`),'c')).join('')+t.x(t.P1('M-40-20H40L48 30 22 88H-22L-48 30z'))+t.x('<circle cy="22" r="19"/>','c')+t.x(t.P1('M-14 84H14L8 116H-8z'),'d'),
+chain:t=>{const l=(x,y,r)=>t.at(x,y,1,t.x('<path fill-rule="evenodd" d="M-26-9Q-26-18-17-18H17Q26-18 26-9V9Q26 18 17 18H-17Q-26 18-26 9zM-14-6V6H14V-6z"/>'),r);return l(-10,-18,48)+l(16,-52,56)+t.x('<circle cx="-40" cy="44" r="60"/>','d')+t.x('<circle cx="-58" cy="24" r="13"/>')+t.at(56,-78,1,t.x('<path fill-rule="evenodd" d="M-40 0a40 40 0 1 0 80 0a40 40 0 1 0-80 0zM-20 0a20 20 0 1 1 40 0a20 20 0 1 1-40 0z"/>','c'))},
+hull:t=>t.at(0,-24,1,t.x(t.hx(0,0,84))+t.x(t.P1('M8-73L-12-30 14-14-16 22 6 34-4 73 34 24 10 14 36-20 12-34 26-73z'),'d'))+[74,104].map(y=>t.x(t.P1(`M-52 ${y-10}L0 ${y+10} 52 ${y-10}V${y+6}L0 ${y+26}-52 ${y+6}z`),'c')).join(''),
 march:t=>[-66,0,66].map((x,i)=>t.x(t.P1(`M${x-44}-76h38l48 76-48 76h-38l46-76z`),i===2?'c':'w')).join(''),
-step:t=>t.x(t.P1('M-104-58h70v18h-70zM-116-10h62v18h-62zM-104 38h70v18h-70z'),'d')+t.x(t.P1('M-34-84h50l66 84-66 84h-50l58-84z'),'c'),
+step:t=>t.x(t.P1('M-122-58h66v18h-66zM-122-10h66v18h-66zM-122 38h66v18h-66z'),'d')+t.x(t.P1('M-34-84h50l66 84-66 84h-50l58-84z'),'c'),
 jet:t=>t.at(-4,0,1,`${t.x(t.P1('M-62 40Q-70 92 0 128Q70 92 62 40z'),'c')}<path d="M-30 44Q-32 78 0 98Q32 78 30 44z" fill="#fff4c9"/>`+t.x(t.P1('M-36-104h72v44h-72z'),'d')+t.x(t.P1('M-42-62h84l28 104h-140z')),52),
-crack:t=>t.x(t.P1('M-16-96L-88-72V6Q-84 60-20 92L-34 40-2 12-30-22 0-54z'))+t.x(t.P1('M22-100L92-72V6Q88 66 16 100L2 46 34 16 6-20 38-52z'),'w')+t.at(4,-4,.34,t.bolt()),
+crack:t=>t.at(-12,0,1,t.x(t.P1('M-16-96L-88-72V6Q-84 60-20 92L-34 40-2 12-30-22 0-54z')))+t.at(12,0,1,t.x(t.P1('M22-100L92-72V6Q88 66 16 100L2 46 34 16 6-20 38-52z'))),
+crack2:t=>t.at(0,-10,1,t.x(t.P1('M0-100L82-70V-44L42-14 18-32-8 8-36-6-82 14V-70z')))+t.at(0,12,1,t.x(t.P1('M82-22V10Q78 70 0 106Q-78 70-81 30L-36 12-6 28 20-10 42 6z'),'c')),
 pin:t=>t.x(t.hx(0,62,66),'d')+t.x(t.P1('M-26-108h52v88h32L0 62-58-20h32z'),'c'),
 mines:t=>t.at(-60,-34,.72,t.mine)+t.at(66,-46,.6,t.mine)+t.at(14,48,.9,t.mine),
 ring:t=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i+Math.PI/6;return t.x(t.hx(70*Math.cos(a),70*Math.sin(a),37),'c')}).join('')+t.x(t.hx(0,0,37)),
@@ -102,37 +126,52 @@ flaghex:t=>[[-62,46],[62,46],[0,82]].map(p=>t.x(t.hx(p[0],p[1],38),'d')).join(''
 clash:t=>t.boom(0,-30,56,3)+gun('Beam Saber',0,4,236,-45)+gun('Beam Saber',0,4,236,45,{flip:1}),
 cross:(t,F,a)=>gun(a,0,4,230,-40)+gun(a,0,4,230,40,{flip:1}),
 pod:t=>t.at(0,30,.92,t.pod)+t.at(0,-66,.5,t.up),
-podpush:t=>t.at(24,14,.86,t.pod)+t.at(-88,14,.5,t.up,90),
-pods:t=>t.at(-46,28,.62,t.pod)+t.at(50,28,.62,t.pod)+t.at(0,-54,.62,t.pod),
+podpush:t=>t.at(24,14,.86,t.pod)+t.at(-112,14,.5,t.up,90),
+pods:t=>[[0,-58],[-62,50],[62,50]].map(([x,y])=>t.at(x,y,.56,t.pod)).join(''),
 drop:t=>t.x(t.P1('M0-108Q64-92 64-10V44H-64V-10Q-64-92 0-108z'))+t.x(t.P1('M-64 6h128v22H-64z'),'c')+t.x(t.P1('M-52 50h30l-10 50h-30zM22 50h30l10 50H32z'),'d'),
-drop2:t=>t.at(-44,-6,.8,PIC.drop(t))+t.at(50,10,.8,PIC.drop(t)),
-darts:t=>t.at(-26,-60,.92,t.dart,-14)+t.at(34,2,.92,t.dart,-14)+t.at(-26,64,.92,t.dart,-14),
-dartboom:t=>t.boom(62,-10,58)+t.at(-46,-52,.74,t.dart,24)+t.at(-54,46,.74,t.dart,-26),
-dartshield:t=>t.at(0,0,.82,t.shield)+t.at(-76,64,.6,t.dart,-40)+t.at(76,64,.6,t.dart,-140),
+drop2:t=>t.at(-64,-6,.8,PIC.drop(t))+t.at(64,10,.8,PIC.drop(t)),
+darts:t=>t.at(-34,-62,.92,t.dart,-10)+t.at(42,0,.92,t.dart,-10)+t.at(-34,62,.92,t.dart,-10),
+dartsup:t=>[[-72,22],[0,-14],[72,22]].map(([x,y])=>t.at(x,y,1.1,t.dart,-90)).join(''),
+// two darts at a hex, two darts at a target between them, and the same two with an explosion
+darthex:t=>t.x(t.hx(66,0,62),'d')+t.x(t.hx(66,0,38),'c')+t.x(t.hx(66,0,14))+t.at(-62,-52,.8,t.dart,20)+t.at(-62,52,.8,t.dart,-20),
+dartaim:t=>t.x('<circle r="58"/>')+t.x('<circle r="37"/>','c')+t.x('<circle r="15"/>')+t.at(-124,0,.72,t.dart)+t.at(124,0,.72,t.dart,180),
+dartblast:t=>t.blast(66,0,70)+t.at(-62,-52,.8,t.dart,20)+t.at(-62,52,.8,t.dart,-20),
+dartblast2:t=>t.blast(0,0,72,9)+t.at(-132,0,.72,t.dart)+t.at(132,0,.72,t.dart,180),
+dartshield:t=>t.at(0,0,.8,t.shield)+[-1,1].map(i=>t.at(i*100,4,.84,t.dart,-90)).join(''),
 shield:t=>t.shield,shieldhit:t=>t.shield+t.boom(58,-50,58),
-shields:t=>t.at(-66,14,.66,t.shield)+t.at(66,14,.66,t.shield)+t.at(0,2,.86,t.shield),
-shieldup:t=>t.at(-28,0,.9,t.shield)+t.at(70,10,.66,t.up),
-shieldgun:(t,F,a)=>t.at(-26,-8,.86,t.shield)+gun(a||'Beam Rifle',20,54,196,-12),
+shields:t=>[[-92,10],[0,-10],[92,10]].map(([x,y])=>t.at(x,y,.48,t.shield)).join(''),
+// a shield with an arrow in its middle; a shield between two arrows; a shield with the response arrows on it
+shieldarrow:t=>t.shield+t.at(0,-2,.52,t.x(t.P1('M0-70L62-4H28V64H-28V-4H-62z'))),
+shieldarrows:t=>t.at(0,0,.84,t.shield)+[-1,1].map(i=>t.at(i*122,4,.64,t.up)).join(''),
+shieldquick:t=>t.shield+[-20,14].map(X=>t.at(X,-2,.5,t.x(t.P1('M-24-44H4L34 0 4 44H-24L6 0z')))).join(''),
+fort:t=>t.x(t.P1('M-88-98h36v24h34v-24h36v24h34v-24h36V8Q84 72 0 110Q-84 72-88 8z'))+t.x(t.P1('M-88-44H88V-22H-88z'),'c')+t.x(t.P1('M-28 62V22Q-28-4 0-4Q28-4 28 22V62L0 78z'),'d'),
+shieldgun:(t,F,a)=>t.at(0,-42,.66,t.shield)+gun(a,0,74,210),
+shieldsword:t=>t.at(-46,0,.86,t.shield)+gun('Beam Saber',76,0,216,-90),
 up:t=>t.x('<rect x="-86" y="-86" width="172" height="172" rx="22"/>')+t.up,
-ups:t=>t.at(-60,30,.8,t.up)+t.at(60,30,.8,t.up)+t.at(0,-20,1,t.up),
+ups:t=>[[-88,22],[0,-16],[88,22]].map(([x,y])=>t.at(x,y,.58,t.up)).join(''),
 upx:t=>t.at(0,0,1,t.x('<rect x="-86" y="-86" width="172" height="172" rx="22"/>'))+t.at(0,0,.9,t.x(t.P1('M-74-50L-50-74 0-24 50-74 74-50 24 0 74 50 50 74 0 24-50 74-74 50-24 0z'),'c')),
 dice:t=>t.at(0,0,1,t.x(t.P1('M0-108L92-24V34L0 108-92 34V-24z'))+t.x(t.P1('M0-108L52 30 0 60-52 30z'),'c')+`<path d="M52 30L92 34M-52 30L-92 34M0 60V108M52 30L92-24M-52 30L-92-24" stroke="#11151d" stroke-width="5"/>`),
-waves:(t,F)=>[96,64].map(r=>`<path d="M${-r*.95} ${-r*.75}A${r*1.2} ${r*1.2} 0 0 0 ${-r*.95} ${r*.75}M${r*.95} ${-r*.75}A${r*1.2} ${r*1.2} 0 0 1 ${r*.95} ${r*.75}" fill="none" stroke="#11151d" stroke-width="25" stroke-linecap="round"/><path d="M${-r*.95} ${-r*.75}A${r*1.2} ${r*1.2} 0 0 0 ${-r*.95} ${r*.75}M${r*.95} ${-r*.75}A${r*1.2} ${r*1.2} 0 0 1 ${r*.95} ${r*.75}" fill="none" stroke="${r>70?'#f4f6f8':F.l}" stroke-width="15" stroke-linecap="round"/>`).join('')+t.x('<circle r="25"/>','c'),
+waves:(t,F)=>[112,62].map(r=>`<path d="M${-r*.95} ${-r*.75}A${r*1.2} ${r*1.2} 0 0 0 ${-r*.95} ${r*.75}M${r*.95} ${-r*.75}A${r*1.2} ${r*1.2} 0 0 1 ${r*.95} ${r*.75}" fill="none" stroke="#11151d" stroke-width="25" stroke-linecap="round"/><path d="M${-r*.95} ${-r*.75}A${r*1.2} ${r*1.2} 0 0 0 ${-r*.95} ${r*.75}M${r*.95} ${-r*.75}A${r*1.2} ${r*1.2} 0 0 1 ${r*.95} ${r*.75}" fill="none" stroke="${r>70?'#f4f6f8':F.l}" stroke-width="15" stroke-linecap="round"/>`).join('')+t.x('<circle r="25"/>','c'),
 talk:(t,F)=>t.x(t.P1('M-96-76H96V38H4L-40 88V38h-56z'))+[-46,0,46].map(x=>t.x(`<circle cx="${x}" cy="-18" r="14"/>`,'c')).join(''),
 push:t=>t.x(t.P1('M34-82h72V82H34z'),'d')+t.x(t.P1('M-108-32h70v-46L36 0-38 78V32h-70z'),'c')+t.boom(36,0,34,7),
-debris:(t,F,a)=>t.rocks([[-70,-54,42],[66,-62,34],[74,52,46]])+gun(a||'Beam Rifle',-8,16,216,-14),
-ambush:(t,F,a)=>gun(a||'Zaku Machine Gun',4,-20,206,-12)+t.rocks([[-62,58,60],[40,72,52]]),
+debris:(t,F,a)=>t.rocks([[-66,-66,44],[70,74,46]])+gun(a,0,2,216,-14),
+ambush:(t,F,a)=>gun(a,0,-44,214,-8)+t.rocks([[-66,62,56],[66,66,50]]),
 clock:t=>t.x('<circle r="100"/>')+t.x('<circle r="72"/>','d')+t.x(t.P1('M-8-62h16v62l40 26-9 13L-8 8z'),'c')+t.x(t.P1('M-18-122h36v22h-36z')),
 star:t=>t.x(t.P1('M0-108l31 66 72 9-53 50 14 71L0 53l-64 35 14-71-53-50 72-9z'),'c')+t.x('<circle r="22"/>'),
-stars:t=>t.at(-62,34,.62,PIC.star(t))+t.at(62,34,.62,PIC.star(t))+t.at(0,-26,.82,PIC.star(t)),
+stars:t=>[[0,-56],[-68,50],[68,50]].map(([x,y])=>t.at(x,y,.52,PIC.star(t))).join(''),
 fist:t=>t.at(0,0,1.05,gun('Armored Frame',0,0,216,-20)),
 fistboom:t=>t.boom(70,-28,64)+gun('Armored Frame',-14,10,216,-20),
 rubble:t=>t.boom(-4,-14,96,12)+t.rocks([[-66,60,38],[10,76,44],[78,54,32]]),
 over:t=>t.boom(0,0,112,21)+t.at(0,0,.72,t.bolt())};
-var ART4={'DX01-T01':['gun','Beam Rifle'],'DX01-T02':'step','DX01-T03':['flaghex'],'DX01-T04':['shieldgun','Beam Spray Gun'],'DX01-T05':'drop','DX01-T06':'march','DX01-T07':'pin','DX01-T08':['three','Low-Recoil Cannon'],'DX01-T09':'pod','DX01-T10':['gun2','Beam Rifle'],'DX01-T11':'shieldup','DX01-T12':'shields','DX01-T13':'flag','DX01-T14':'wrench','DX01-T15':'shield','DX01-T16':'dice','DX01-T17':['three','Bazooka'],'DX01-T18':'ringboom','DX01-T19':'mines','DX01-T20':'drop2','DX01-T21':'aim','DX01-T22':'podpush','DX01-T23':['debris','Bazooka'],'DX01-T24':'ring','DX01-T25':'rubble','DX01-T26':['ambush','120mm Machine Gun'],'DX01-T27':'shieldhit','DX01-T28':'bolt','DX01-T29':'push','DX01-T30':'fist','DX01-T31':['gun','Hyper Bazooka'],'DX01-T32':'pods','DX01-T33':'stars','DX01-T34':['gun','Arm Mega Particle Cannon'],'DX01-T35':['gun','Main Guns'],'DX01-T36':'flaghex',
-'EX02-T01':'darts','EX02-T02':'clock','EX02-T03':'dartboom','EX02-T04':'upx','EX02-T05':'dartboom','EX02-T06':'waves','EX02-T07':'dartshield','EX02-T08':'darts','EX02-T09':['shieldgun','Beam Saber'],'EX01-T01':'over','EX01-T02':'pod','EX01-T03':'ups','EX01-T04':'jet','EX01-T05':'up','EX01-T06':'wrench2','EX01-T07':'ups','EX01-T08':'dice','EX01-T09':'shield',
-'PA01-T01':['aimgun','Beam Rifle'],'PA01-T02':['gun','Low-Recoil Cannon'],'PA01-T03':['gun','Quadruple Bop Missile'],'PA01-T04':['aimgun','Beam Rifle'],'PA01-T05':'talk','PA01-T06':'upx','PA01-T07':'star','PA01-T08':'clash','PA01-T09':'waves',
-'ST01-T01':['gun','Beam Rifle'],'ST01-T02':'over','ST01-T03':['blade','Rex Claws'],'ST01-T04':'crack','ST01-T05':'wrench2','ST01-T06':'star','ST01-T07':'jet','ST01-T08':'crack','ST01-T09':'shieldhit','ST01-T10':['cross','Heat Hawk'],'ST01-T11':['blade','Beam Sword'],'ST01-T12':['gun','110mm Rifle'],'ST01-T13':'shieldup','ST01-T14':'step','ST01-T15':'up','ST01-T16':'fistboom','ST01-T17':'upx','ST01-T18':['gun2','Beam Rifle']};
+var ART4={'DX01-A01':'charge','DX01-U10A':'seamine','EX02-U01A':'stave','EX02-U02A':'corax','EX02-U03A':'isvara','DX01-T01':['gun','Beam Rifle'],'DX01-T02':'step','DX01-T03':['flaghex'],'DX01-T04':['shieldgun','Beam Spray Gun'],'DX01-T05':'drop','DX01-T06':'march','DX01-T07':'pin','DX01-T08':['three','Low-Recoil Cannon'],'DX01-T09':'pod','DX01-T10':['gun2','Beam Rifle'],'DX01-T11':'shieldarrow','DX01-T12':'shields','DX01-T13':'flag','DX01-T14':'wrench','DX01-T15':'shield','DX01-T16':'dice','DX01-T17':['three','Bazooka'],'DX01-T18':'ringboom','DX01-T19':'mines','DX01-T20':'drop2','DX01-T21':'aim','DX01-T22':'podpush','DX01-T23':['debris','Bazooka'],'DX01-T24':'ring','DX01-T25':'colony','DX01-T26':['ambush','120mm Machine Gun'],'DX01-T27':'fort','DX01-T28':'bolt','DX01-T29':'spikes','DX01-T30':'fist','DX01-T31':['gun','Hyper Bazooka'],'DX01-T32':'pods','DX01-T33':'stars','DX01-T34':['gun','Arm Mega Particle Cannon'],'DX01-T35':['gun','Main Guns'],'DX01-T36':'tower',
+'EX02-T01':'darts','EX02-T02':'clock','EX02-T03':'dartblast','EX02-T04':'upx','EX02-T05':'dartblast2','EX02-T06':'waves','EX02-T07':'dartshield','EX02-T08':'dartsup','EX02-T09':'shieldsword','EX01-T01':'crystals','EX01-T02':'pod','EX01-T03':'magnet','EX01-T04':'jet','EX01-T05':'up','EX01-T06':'hook','EX01-T07':'ups','EX01-T08':'dice','EX01-T09':'shield',
+'PA01-T01':['scopegun','Beam Rifle'],'PA01-T02':['gun','Low-Recoil Cannon'],'PA01-T03':['gun','Quadruple Bop Missile'],'PA01-T04':['aimgun','Beam Rifle'],'PA01-T05':'talk','PA01-T06':'upx','PA01-T07':'star','PA01-T08':'clash','PA01-T09':'waves',
+'ST01-T01':['gun','Beam Rifle'],'ST01-T02':'over','ST01-T03':'rex','ST01-T04':'crack','ST01-T05':'spanners','ST01-T06':'star','ST01-T07':'jet','ST01-T08':'crack2','ST01-T09':'shieldquick','ST01-T10':['cross','Heat Hawk'],'ST01-T11':['blade','Beam Sword'],'ST01-T12':['gun','110mm Rifle'],'ST01-T13':'shieldarrows','ST01-T14':'step','ST01-T15':'up','ST01-T16':'fistboom','ST01-T17':'upx','ST01-T18':['gun2','Beam Rifle']};
+// where the parts of a card's picture join the runner: one entry a part, in the order they are drawn. Letters = one join
+// from each of those sides (t b l r); a number = that many joins, wherever they fit best. link: pairs of parts joined to each other by a short piece of runner (flat: 1 = straight across)
+var two=n=>Array(n).fill(2),WAVE={parts:[2,2,0,0,2],link:[[0,2],[2,4],[4,3],[3,1]],flat:1},STEP={parts:['l','l','l',2],link:[[0,3],[1,3],[2,3]],flat:1},JOIN={'DX01-T08':two(3),'DX01-T10':two(2),'DX01-T14':two(2),'DX01-T17':two(3),'DX01-T19':two(3),'DX01-T20':two(2),'DX01-T22':two(2),'EX01-T03':two(2),'EX02-T06':WAVE,'PA01-T09':WAVE,'EX02-T03':two(3),'EX02-T05':['tb',2,2],'DX01-T02':STEP,'ST01-T14':STEP,'ST01-T06':['tlr'],'ST01-T18':two(2),'EX02-U02A':['tblr'],'EX02-U01A':['tb','tb','tb'],'DX01-T32':['lr','lb','rb'],'DX01-T06':['tb','tb','tb'],'DX01-T12':two(3),'DX01-T04':two(2),'DX01-T23':two(3),'DX01-T26':['tl','bl','rb'],'DX01-T33':['lr','lb','rb'],
+'EX02-T01':['lt','lr','lb'],'EX02-T08':['tb','tb','tb'],'EX02-T07':two(3),'EX02-T09':two(2),'EX01-T07':['lb','tb','rb'],'PA01-T01':two(2),'PA01-T04':two(2),'ST01-T05':two(2),'ST01-T13':['tb','lb','rb'],
+'ST01-T04':{parts:two(2),link:[[0,1]]},'ST01-T08':{parts:two(2),link:[[0,1]]}};
 var fit=(n,w,max,min)=>Math.max(min,Math.min(max,w/(n.length*.43)));
 var tidy=s=>String(s).replace(/([,.])(?=[A-Za-z(])/g,'$1 ').replace(/\[Crit\]/g,'[Critical]');
 var tx0=tx;
@@ -145,10 +184,12 @@ var pic=(k,F,map)=>{const a=[].concat(ART4[k]||['star']),G={l:'#000001',m:'#0000
 var txt5=(c,w,fs)=>`<div class="tx" style="font-size:${fs}px;display:flex;gap:14px"><div style="flex:1">${c.e?`<p>${tx(c.e)}</p>`:''}${w&&w.e?`<p>${tx(w.e)}</p>`:''}${w&&w.c?`<p style="margin-top:6px">${tx('[Critical]')} ${tx(w.c)}</p>`:''}${scn(c)}</div>${w&&w.hx?hexes(w.hx,11):''}</div>`;
 var CD7="'Barlow Condensed',Impact,sans-serif";
 var CW=.455;
+// the colour on each token's picture
+var TOKC={'DX01-A01':'#e0a100','DX01-U10A':'#4c8a4f','EX02-U01A':'#2f62b8','EX02-U02A':'#4d5190','EX02-U03A':'#c23a48'};
 var P7={
 P1:{n:'Steel',bg:'#eceff3',hex:'#d8dfe7',pan:'#ffffff',ln:'#cfd6df',ink:'#16202e',np:'#ffffff',ni:()=>'#16202e',st:['#ffffff','#16202e'],hp:['#c4161c','#fff'],strip:['#e8a900','#16202e'],box:'#5d6b7c',edge:'#16202e'},
 P3:{n:'Official match',bg:'#eef0f2',hex:'#dadee3',pan:'#ffffff',ln:'#c9ced3',ink:'#15171c',np:'#14161b',ni:()=>'#ffffff',st:['#14161b','#ffffff'],hp:['#c11722','#fff'],strip:['#c11722','#14161b'],box:'#7a7f84',edge:'#14161b',band:'#14161b',boxes:1,chev:1,tp:k=>CD[k].type==='attack'||/^A/i.test(CD[k].type)?'#c11722':'#3b404b'}};
-var OFF={command:['#252d82','#fff'],response:['#ed881c','#15171c']};
+var OFF={token:['#39424d','#ffffff'],command:['#252d82','#fff'],response:['#ed881c','#15171c']};
 var off=c=>OFF[c.type]||(KIND[c.type]&&KIND[c.type][1]==='Command'?OFF.command:KIND[c.type]&&KIND[c.type][1]==='Response'?OFF.response:['#c11722','#fff']);
 var COL7=COL;
 COL=k=>{const F={...COL7(k)};if(!/-U/.test(k))F.ink=off(CD[k])[0];return F};
@@ -198,15 +239,15 @@ var txt5=(f=>(c,w,fs)=>f(c,w,fs).replace(/<svg class="hx"[\s\S]*?<\/svg>/,()=>`<
 var TACTIC=require('./tactic.js');
 var kitArt=(k,F,run)=>{KIT=1;const s=pic(k,F,{'#0a0d14':'#0a0d14','#000001':F.ink,'#000002':F.ink,'#000003':run,'#11151d':'#16202e','#f4f6f8':'#eef1f4','#aeb8c3':'#d3dae1'});KIT=0;
  return s.replace(/<g [^>]*fill="#0a0d14"[^>]*>[\s\S]*?<\/g>/g,'').replace(/<(path|polygon) [^>]*fill="#0a0d14"[^>]*\/>/g,'')};
-var tacDraw=(k,F,o)=>{const c=CD[k],type=KIND[c.type]?KIND[c.type][1].toLowerCase():'attack',tone=off(c),us=c.sig?Object.keys(CD).filter(x=>/-U/.test(x)&&(CD[x].sig===c.sig||(CD[x].tr||[]).includes(c.sig))):[],u=us.find(x=>!/head/i.test(CD[x].name))||us[0];
- return TACTIC(k,{type,tone,art:kitArt(k,F,TACTIC.RUN[type]),unit:u&&SPRUE.head(u,0,0,300,300),
+var tacDraw=(k,F,o)=>{const c=CD[k],type=KIND[c.type]?KIND[c.type][1].toLowerCase():'attack',tone=off(c),us=c.of?[c.of]:c.sig?Object.keys(CD).filter(x=>/-U/.test(x)&&(CD[x].sig===c.sig||(CD[x].tr||[]).includes(c.sig))):[],u=us.find(x=>!/head/i.test(CD[x].name))||us[0];
+ return TACTIC(k,{type,tone,art:kitArt(k,TOKC[k]?{...F,ink:TOKC[k]}:F,TACTIC.RUN[type]),join:JOIN[k],headtb:u==='EX02-U02',unit:u&&SPRUE.head(u,0,0,300,300),
   icon:(x,y,w,h)=>{const g=(X,Y,z)=>`<g transform="translate(${X} ${Y}) scale(${z/24})" fill="none" stroke="${tone[1]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:${tone[1]}">${P[KIND[c.type][0]].replace(/class="f"/g,`fill="${tone[1]}" stroke="none"`)}</g>`;return o.small?g(x+w/2-35,y+h/2-35,70):g(x+20,y+h/2-18,38)+`<text x="${x+68}" y="${y+h/2+15}" font-family="Barlow Condensed" font-weight="700" font-size="40" fill="${tone[1]}">${KIND[c.type][1]}</text>`},...o})};
 var T7=(T,id)=>k=>{const c=CD[k],w=(c.w||[])[0],F=COL(k),ah=w?214:252,bg=T.tp(k),q=.62,vh=(ah-52-31)/q,pw=plw(k,'',42);
  return wrap(T,id,500,700,`<rect x="20" y="18" width="460" height="${ah-57}" rx="10" fill="${T.pan}" stroke="${T.ln}" stroke-width="1.6"/><g transform="translate(33 31) scale(${q})">${tacDraw(k,F,{small:0,x0:0,y0:0,x1:434/q,y1:vh,plate:{x:-7,y:vh-2,w:pw,h:60,z:42,n:k,m:''}})}</g>`+decal(33+(pw-7)*q+8,ah-38.5,467-(33+(pw-7)*q+8)+5,26.5,'#ffffff',F.ink),`
- <div class="ab bx5 on" style="left:20px;right:20px;top:${ah}px;bottom:18px;background:${bg};border:1.6px solid ${bg};border-radius:10px;padding:14px 18px 14px;display:flex;flex-direction:column;gap:10px;color:#fff;--ink:#fff;--bg:${bg}"><h2 style="font-size:${fit(c.name,410,52,36)}px">${esc(c.name)}</h2>${(c.tr||c.sig)?tr7(c):''}${w?`<h3 style="font-size:23px">${esc(w.n)}</h3>${stat(w)}`:''}${txt5(c,w,24)}</div>`)};
+ <div class="ab bx5 on" style="left:20px;right:20px;top:${ah}px;bottom:18px;background:${bg};border:1.6px solid ${bg};border-radius:10px;padding:14px 18px 14px;display:flex;flex-direction:column;gap:10px;color:#fff;--ink:#fff;--bg:${bg}"><h2 style="font-size:${fit(c.name,c.hp?280:410,52,36)}px">${esc(c.name)}</h2>${(c.tr||c.sig)?tr7(c):''}${w?`<h3 style="font-size:23px">${esc(w.n)}</h3>${stat(w)}`:''}${c.a?`<div class="tx toka"><div>${c.a.map(a=>`<p><b class="tn">${esc(a.n)}</b> ${tk('['+a.k[0].toUpperCase()+a.k.slice(1)+']')}</p><p>${tx(a.e.replace(/:(?=\S)/g,': '))}</p>`).join('')}</div></div>`:txt5(c,w,24)}</div>${hv(c).length?nums(T,c,ah+12,58,[350,410],[54,54],36):''}`)};
 var t7=(T,id)=>k=>{const c=CD[k],F=COL(k),L=c.name.length,fs=L>22?56:L>16?62:L>12?68:76,tr=c.sig||(c.tr||[])[0]||'',bg=T.tp(k),pw=plw(k,'',52);
- return wrap(T,id,500,700,`<rect x="16" y="16" width="468" height="374" rx="14" fill="${T.pan}" stroke="${T.ln}" stroke-width="1.6"/>${tacDraw(k,F,{small:1,x0:33,y0:33,x1:467,y1:372,plate:{x:26,y:370,w:pw,h:86,z:52,n:k,m:''}})}`+decal(26+pw+12,391,474-(26+pw+12),63,'#ffffff',F.ink),`<div class="ab bx5 on" style="left:16px;right:16px;top:470px;bottom:16px;background:${bg};color:#fff;border-radius:14px;padding:0 20px;display:flex;flex-direction:column;justify-content:center;gap:12px"><h2 style="font-size:${fs}px;line-height:.96">${esc(c.name)}</h2>${tr?`<div class="tr7 big"><span${c.sig?' class="sig"':''}>${esc(tr)}</span></div>`:''}</div>`,'border-radius:34px')};
-// every picture of a card: {card, rules, print, small} for a unit, {card, small} for a tactics card, null for tokens
+ return wrap(T,id,500,700,`<rect x="16" y="16" width="468" height="374" rx="14" fill="${T.pan}" stroke="${T.ln}" stroke-width="1.6"/>${tacDraw(k,F,{small:1,x0:33,y0:33,x1:467,y1:372,plate:{x:26,y:370,w:pw,h:86,z:52,n:k,m:''}})}`+decal(26+pw+12,391,474-(26+pw+12),63,'#ffffff',F.ink),`<div class="ab bx5 on" style="left:16px;right:16px;top:470px;bottom:16px;background:${bg};color:#fff;border-radius:14px;padding:0 20px;display:flex;flex-direction:column;justify-content:center;gap:12px"><h2 style="font-size:${fs}px;line-height:.96">${esc(c.name)}</h2>${tr?`<div class="tr7 big"><span${c.sig?' class="sig"':''}>${esc(tr)}</span></div>`:''}</div>${isTok(k)&&c.hp?nums(T,c,586,84,[328,398],[62,62],50):''}`,'border-radius:34px')};
+// every picture of a card: {card, rules, print, small} for a unit, {card, small} for a tactics card or a token
 const S=[P7.P1,'P1'],O=[P7.P3,'P3'];
-const faces=k=>isTok(k)||!isT(k)&&!CD[k].w?null:isT(k)?{card:T7(...O)(k),small:t7(...O)(k)}:{card:U7(...S)(k),rules:B7(...S)(k),print:C7(...S)(k),small:u7(...S)(k)};
-return{faces,hasPicture:k=>isT(k)?!!ART4[k]:SPRUE.has(k)}};
+const small=k=>isT(k)||isTok(k),faces=k=>!small(k)&&!CD[k].w?null:small(k)?{card:T7(...O)(k),small:t7(...O)(k)}:{card:U7(...S)(k),rules:B7(...S)(k),print:C7(...S)(k),small:u7(...S)(k)};
+return{faces,isU:k=>!small(k),hasPicture:k=>small(k)?!!ART4[k]:SPRUE.has(k)}};

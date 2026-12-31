@@ -93,3 +93,6 @@ h3{font-size:22px;line-height:1.1;display:flex;align-items:center;gap:7px}
 .kg{display:inline-flex;gap:6px;align-items:center}
 .kt .kd{font-size:0.86em}
 .p7 .cols p{margin:0px}
+
+.toka p+p{margin-top:.1em}.toka p:nth-child(odd):not(:first-child){margin-top:.7em}.toka .tn{font:700 1.15em/1.2 "Barlow Condensed",sans-serif;margin-right:.25em}.toka .kd{font-size:.86em;vertical-align:middle}
+.nb{white-space:nowrap}

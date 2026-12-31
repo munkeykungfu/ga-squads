@@ -42,5 +42,5 @@ const parts=(ls,G=8)=>{const S=[];let q=null;for(const l of ls){if(!q||l[4]!==q.
   inside=(a,b)=>{const p=bx(a),r=bx(b);return p[0]>=r[0]&&p[1]>=r[1]&&p[2]<=r[2]&&p[3]<=r[3]},join=(l,t)=>{const o=[];for(const s of l){const m=o.filter(x=>t(x,s)),n={ls:[...m.flatMap(x=>x.ls),...s.ls]};for(const x of m)o.splice(o.indexOf(x),1);o.push(n)}return o};
  const fl=join(S.filter(s=>s.f),(a,b)=>near(a,b)||inside(b,a)||inside(a,b)),out=join(S.filter(s=>!s.f&&!(fl.some(f=>inside(s,f))&&/#fff"/.test(s.e))),(a,b)=>near(a,b)||inside(b,a)||inside(a,b));
  for(const f of fl){const i=out.filter(s=>inside(s,f));if(i.length)i.forEach((s,n)=>{if(n)out.splice(out.indexOf(s),1);else s.ls=s.ls.concat(f.ls),s.box=s.pt=null});else out.push({ls:f.ls,flash:out.some(s=>near(s,f,G*1.5)||inside(f,s))?1:0})}
- out.forEach(bx);return out};
+ out.forEach(bx);const at=new Map(ls.map((l,i)=>[l,i])),first=p=>Math.min(...p.ls.map(l=>at.get(l)));return out.sort((a,b)=>first(a)-first(b))};
 module.exports={lines,reach,hits,ext,parts};
