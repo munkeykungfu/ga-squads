@@ -4,12 +4,13 @@ Our own card pictures: Steel unit cards and Official match tactics cards. No Ban
 For now only the app's owner sees them (see the top of `app/newcards.js`).
 
 - `design.js`, `design.css`: how a card is drawn from `app/carddata.js`.
+- `sprue.js`: the model kit frame on unit cards, with our own drawing of each unit's head (or whole ship) in its colours.
 - `build.js`: makes the pictures in `app/img/cards` and updates the list in `app/newcards.js`. It stops with an error if any wording doesn't fit.
 
 ## When new cards come out
 
 1. Add them to `app/carddata.js` as usual.
-2. For each new tactics card, choose a picture in `ART4` in `design.js` (the choices are in `PIC`). Without one it gets the star. Weapons pick their outline from their name in `wk`.
+2. For each new tactics card, choose a picture in `ART4` in `design.js` (the choices are in `PIC`). Without one it gets the star. For each new unit, add a drawing to `UNIT` in `sprue.js`; without one it gets a plain head and `build.js` says so. Draw it from simple shapes, don't trace Bandai's pictures. Weapons pick their outline from their name in `wk`.
 3. Run `node tools/new-cards/build.js` (all cards, about 20 seconds) or `node tools/new-cards/build.js DX02-U01 DX02-T01` (only those), and look at the pictures.
 
 ## Giving it to everyone
