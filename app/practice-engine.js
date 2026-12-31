@@ -203,9 +203,10 @@ const stat=(s,c,u,f)=>{if(u.p<0||u[f])return;u[f]=1;say(c,{slow:"Slows ",dis:"Di
 const later=(s,c,u,n)=>{u.t+=n;u.q=s.seq++;say(c,u.nn+" moves up "+n+" Timeline")};
 const bestUp=u=>U[u.k].w.length&&u.st<=u.sh+u.sd?"st":"sh";
 const pickUp=(s,c,u,o)=>ask(s,c,{k:"upg",o:o||["st","sh","sp"],t:u.nn+" gains which Upgrade?"},()=>{const b=bestUp(u);return!o||o.includes(b)?b:o[0]});
-// src: {c side, u unit dealing it}; combat = damage from the attack itself (hits, crit, Fracture). Everything else is non-combat
-function hurt(s,u,n,src,combat){src=src||{c:1-u.c};if(n<=0||u.p<0||u.dy)return;
- if(!combat&&src.u&&src.c!==u.c&&tr(src.u,"Zeon")&&src.u.p>=0&&live(s,src.c).some(z=>has(z,"Judgement of Zeon")&&du(src.u,z.p)<=4)){n++}
+// src: {c side, u unit dealing it, n what it is called in the log}. Non-combat damage is written in the log here, where the amount is final. combat = damage from the attack itself (hits, crit, Fracture). Everything else is non-combat
+function hurt(s,u,n,src,combat){src=src||{c:1-u.c};if(n<=0||u.p<0||u.dy)return;let joz=0;
+ if(!combat&&src.u&&src.c!==u.c&&tr(src.u,"Zeon")&&src.u.p>=0&&live(s,src.c).some(z=>has(z,"Judgement of Zeon")&&du(src.u,z.p)<=4)){n++;joz=1}
+ if(!combat&&src.n)say(src.c,src.n+": "+n+" damage to "+u.nn+(joz?" (+1 Judgement of Zeon)":""));
  const b=Math.min(n,u.sh);u.sh-=b;u.sd+=b;n-=b;if(b)say(u.c,u.nn+"’s Shields stop "+b);if(n<=0)return;u.hp=Math.max(0,u.hp-n);
  if(u.hp<=0)fall(s,u,src,combat);if(u.p<0)return;
  if(can(s,u.c,"PA01-T05"))respond(s,u.c,()=>u.nn+" was dealt damage",()=>"It has "+u.hp+" HP left.",()=>can(s,u.c,"PA01-T05")?[crd("PA01-T05",()=>1,()=>juice(s,u,2))]:[]);
@@ -228,7 +229,7 @@ const crash=(s,r)=>{if(r.p<0)return;r.p=-1;vp(s,1-r.c,2,"destroys the "+NM[r.k])
 // something on the board: {u} unit, {g:1,h} Garrison, {r} Remote Weapon System
 // and {kp:1,h} the Command Post. h with a Carrier is the hex being aimed at
 const thing=(s,h,o)=>o.g?{g:1,h}:o.kp?{kp:1,h}:o.w!==undefined?{r:s.w[o.w]}:{u:s.u[o.i],h},pos=t=>t.g?t.h:t.kp?(t.gone?-1:t.h):t.u&&isC(t.u)&&t.u.p>=0&&t.h!==undefined?t.h:(t.u||t.r).p,tname=t=>t.g?"a Garrison":t.kp?"Kycilia’s Command Post":t.r?"the "+NM[t.r.k]:t.u.nn;
-const hit=(s,t,n,src,combat)=>{if(n<=0)return;if(t.g){if(s.g[0].includes(t.h)||s.g[1].includes(t.h))boom(s,t.h,src.c)}else if(t.kp){if(!t.gone&&post(s,n,src.c))t.gone=1}else if(t.r)crash(s,t.r);else hurt(s,t.u,n,src,combat)};
+const hit=(s,t,n,src,combat)=>{if(n<=0)return;if(!combat&&src.n&&!t.u&&pos(t)>=0&&(!t.kp||s.kp>0)&&(!t.g||s.g[0].includes(t.h)||s.g[1].includes(t.h)))say(src.c,src.n+(t.kp?": "+n+" damage to ":" hits ")+tname(t).replace(/^a /,"the "));if(t.g){if(s.g[0].includes(t.h)||s.g[1].includes(t.h))boom(s,t.h,src.c)}else if(t.kp){if(!t.gone&&post(s,n,src.c))t.gone=1}else if(t.r)crash(s,t.r);else hurt(s,t.u,n,src,combat)};
 // damage to the Command Post. True when it is gone
 function post(s,n,c){if(s.kp<=0)return true;s.kp=Math.max(0,s.kp-n);if(s.kp){say(c,"The Command Post has "+s.kp+" HP left");return false}vp(s,c,s.ph===1?10:5,"destroys Kycilia’s Command Post");return true}
 const foesIn=(s,c,p,n,unitOnly)=>{const m=occ(s),o=[];for(const[h,x]of m)if(x.c!==c&&!x.b&&(!unitOnly||x.i!==undefined)&&h!==p&&near(s,c,p,h,n,m))o.push(h);return once(o,m)};
@@ -244,16 +245,16 @@ function land1(s,u,h){const t=s.up[h];if(t){delete s.up[h];u[t]++;say(u.c,u.nn+"
  const i=s.it.indexOf(h);if(i>=0){s.it.splice(i,1);u.fc=(u.fc||0)+2;say(u.c,u.nn+" collects 2 Fusion Charges")}}
 // everything that happens when a unit ends a movement. touch = enemies it passed (Blitzing Slash)
 function ended(s,u,touch){if(u.p<0)return;const c=u.c,e=1-c,i=s.u.indexOf(u);if(!s.mvd.includes(i))s.mvd.push(i);land(s,u);
- if(touch&&touch.length&&u.e>0)respond(s,c,()=>u.nn+" ended its movement",()=>"It moved next to "+touch.length+(touch.length>1?" enemies.":" enemy."),()=>u.p>=0&&u.e>0?[abil(s,u,"Blitzing Slash",1,()=>touch.length>1||touch.some(h=>worth(s,h)>=20||(occ(s).get(h)||{}).g)?1:0,()=>once(touch,occ(s)).forEach(h=>zap(s,h,1,{c,u})))]:[]);
+ if(touch&&touch.length&&u.e>0)respond(s,c,()=>u.nn+" ended its movement",()=>"It moved next to "+touch.length+(touch.length>1?" enemies.":" enemy."),()=>u.p>=0&&u.e>0?[abil(s,u,"Blitzing Slash",1,()=>touch.length>1||touch.some(h=>worth(s,h)>=20||(occ(s).get(h)||{}).g)?1:0,()=>once(touch,occ(s)).forEach(h=>zap(s,h,1,{c,u,n:"Blitzing Slash"})))]:[]);
  if(s.m.some(x=>x.c===e&&du(u,x.p)<=1))detonate(s,s.m.filter(x=>x.c===e&&du(u,x.p)<=1));if(u.p<0)return;
- const R=()=>{const o=[];if(u.p<0)return o;const m=occ(s);for(const q of live(s,e)){if(has(q,"Reactive Fire")&&du(u,q.p)===1)o.push(abil(s,q,"Reactive Fire",0,()=>5,()=>hurt(s,u,2,{c:e,u:q})));
+ const R=()=>{const o=[];if(u.p<0)return o;const m=occ(s);for(const q of live(s,e)){if(has(q,"Reactive Fire")&&du(u,q.p)===1)o.push(abil(s,q,"Reactive Fire",0,()=>5,()=>hurt(s,u,2,{c:e,u:q,n:"Reactive Fire"})));
    if(q.k==="DX01-U02"&&can(s,e,"DX01-T02")&&nearU(s,e,q.p,u,3,m))o.push(crd("DX01-T02",()=>q.hp<=6?1:0,()=>roam(s,q,3,"Cowardly Reflex: Move up to 3")));
    if(q.k==="PA01-U01"&&can(s,e,"PA01-T01")&&nearU(s,e,q.p,u,3,m)&&atks(s,q,[U[q.k].w[1]],u.p).length)o.push(crd("PA01-T01",()=>2,()=>offer(s,q,[U[q.k].w[1]],{tl:1,at:u.p,t:"Protective Shot",must:1})))}
   if(can(s,e,"DX01-T26")){const z=live(s,e).filter(q=>tr(q,"Zeon")&&nearU(s,e,q.p,u,3,m)&&atks(s,q,U[q.k].w,u.p).length);if(z.length)o.push(crd("DX01-T26",()=>2,()=>{const v=q=>Math.max(...atks(s,q,U[q.k].w,u.p).map(x=>x.v)),h=ask(s,e,{k:"hex",o:z.map(q=>q.p),t:"Zaku Ambush Tactics: who attacks "+u.nn+"?"},()=>z.slice().sort((a,b)=>v(b)-v(a))[0].p),q=at(s,h);offer(s,q,U[q.k].w,{at:u.p,t:"Zaku Ambush Tactics",must:1})}))}
   return o};
  if(s.hand[e].length||live(s,e).some(q=>has(q,"Reactive Fire")))respond(s,e,()=>u.nn+" ended its movement",null,R)}
 function detonate(s,L){s.m=s.m.filter(x=>!L.includes(x));L.forEach(x=>{const q=s.u[x.o];if(!x.f&&q.mn!==undefined)q.mn++;say(x.c,"detonates a "+(x.f?"Fusion Charge":"Space Mine"),{a:[x.p],f:x.p})});
- L.forEach(x=>{const q=s.u[x.o],m=occ(s);once([x.p,...B.nb[x.p]],m).forEach(h=>{const o=m.get(h);if(o&&o.c!==x.c&&!o.b){const z=thing(s,h,o);hit(s,z,x.f?1:2,{c:x.c,u:q});if(x.f&&z.u)stat(s,x.c,z.u,"fr")}})})}
+ L.forEach(x=>{const q=s.u[x.o],m=occ(s);once([x.p,...B.nb[x.p]],m).forEach(h=>{const o=m.get(h);if(o&&o.c!==x.c&&!o.b){const z=thing(s,h,o);hit(s,z,x.f?1:2,{c:x.c,u:q,n:x.f?"Fusion Charge":"Space Mine"});if(x.f&&z.u)stat(s,x.c,z.u,"fr")}})})}
 const slashers=(s,u)=>has(u,"Blitzing Slash")&&u.e>0;
 function go(s,u,h,w,bud,noEng){const f=u.p;let t=null;if(slashers(s,u)){const m=occ(s),L=[...m].filter(([x,o])=>o.c!==u.c&&!o.b).map(x=>x[0]);t=(routes(s,u,f,bud||9,m,noEng,L).get(h))||L.filter(x=>dist(x,h)===1)}
  u.p=h;delete s.x.blk;say(u.c,w,{f,h});ended(s,u,t)}
@@ -273,11 +274,11 @@ function rip(s,x,by){const o=ups(x);const t=ask(s,by,{k:"upg",o,t:"Destroy which
 // Push / Pull, one hex at a time. The player using it picks each hex; a hex that is higher or occupied means a collision (2 damage to everyone in it)
 // t: {u} or {r}; O: u = the unit doing it, more = extra collision damage
 function shove(s,t,src,n,pull,by,O){O=O||{};const u=t.u||t.r;if(!u||u.p<0)return;if(t.u&&isC(u)){say(u.c,u.nn+" is a Carrier and can’t be moved");return}if(t.u&&by!==u.c&&has(u,"Entrenched")&&byOb(s,u.p)){say(u.c,u.nn+" is Entrenched and can’t be moved");return}
- const S={c:by,u:O.u},nm=tname(t);let any=0;const sl=t.u&&slashers(s,u)?new Set:null,end=()=>{if(any&&t.u)ended(s,t.u,sl&&[...sl])};for(let i=0;i<n&&u.p>=0;i++){const d=dist(u.p,src);if(pull&&d<=1&&el(u.p)>=el(src))return end();const m=occ(s),o=B.nb[u.p].filter(h=>pull?dist(h,src)<d:dist(h,src)>d);if(!o.length)return end();
+ const S={c:by,u:O.u,n:"Collision"},nm=tname(t);let any=0;const sl=t.u&&slashers(s,u)?new Set:null,end=()=>{if(any&&t.u)ended(s,t.u,sl&&[...sl])};for(let i=0;i<n&&u.p>=0;i++){const d=dist(u.p,src);if(pull&&d<=1&&el(u.p)>=el(src))return end();const m=occ(s),o=B.nb[u.p].filter(h=>pull?dist(h,src)<d:dist(h,src)>d);if(!o.length)return end();
   const bad=h=>m.has(h)||B.imp.has(h)||el(h)>el(u.p),mine=h=>{const x=m.get(h);return x&&x.c===by&&!x.b&&!x.kp};
   const def=()=>{let h=o.find(h=>bad(h)&&!mine(h));if(h===undefined)h=o.find(h=>!bad(h));return h===undefined?null:h};
   const h=ask(s,by,{k:"hex",o,skip:1,t:(pull?"Pull ":"Push ")+nm+" "+(n>1?"("+(i+1)+" of "+n+")":"1 hex"),hit:o.filter(bad)},def);if(h==null)return end();if(t.u)drop(s,u);
-  if(bad(h)){const x=m.get(h),dm=2+(O.more||0);say(by,nm+" collides: "+dm+" damage");const z=x&&!x.b&&!x.kp?thing(s,h,x):null;hit(s,t,dm,S);if(z)hit(s,z,dm,S);return end()}
+  if(bad(h)){const x=m.get(h),dm=2+(O.more||0);say(by,nm+" collides");const z=x&&!x.b&&!x.kp?thing(s,h,x):null;hit(s,t,dm,S);if(z)hit(s,z,dm,S);return end()}
   if(!any){any=1;say(by,(pull?"Pulls ":"Pushes ")+nm)}u.p=h;if(sl)adj(s,u).forEach(x=>sl.add(x))}end()}
 function rescue(s,u,h){const c=u.c;s.g[c].splice(s.g[c].indexOf(h),1);s.res[c]++;vp(s,c,2,"Rescues a Garrison");if(has(u,"Escape from Side 7"))juice(s,u,1);if(has(u,"Supply"))gain(s,u,"sh");if(has(u,"Attitude Control Vernier"))roam(s,u,2,"Attitude Control Vernier: Move up to 2")}
 // what happens to Objective i when side c contests it: a units of c and e of the other side on or next to it. r: 1 captured, 0 turned neutral, -1 not enough units, 2 already c's.
@@ -290,7 +291,7 @@ function nodes(s,c){const N=B.sc.nb;if(!N||s.nb[c]||!N.o.every(i=>s.o[i]===c))re
 const take=(s,c,i)=>{if(s.o[i]!==c){s.o[i]=c;say(c,"captures Objective "+(i+1));nodes(s,c)}};
 // put a Remote Weapon System on a hex; the Iśvara then hits something next to it
 function place(s,r,h){const was=r.p;r.p=h;say(r.c,(was<0?"deploys the ":"repositions the ")+NM[r.k],{a:[h],f:was<0?s.u[r.o].p:was});
- if(r.k==="EX02-U03A"&&!s.nd[r.c]){const L=B.nb[h].filter(x=>{const q=at(s,x);return q&&q.c!==r.c}),x=pickFoe(s,r.c,L,"Beam Saber Drones: deal 1 damage to which enemy?");if(x!=null)zap(s,x,1,{c:r.c,u:s.u[r.o]})}}
+ if(r.k==="EX02-U03A"&&!s.nd[r.c]){const L=B.nb[h].filter(x=>{const q=at(s,x);return q&&q.c!==r.c}),x=pickFoe(s,r.c,L,"Beam Saber Drones: deal 1 damage to which enemy?");if(x!=null)zap(s,x,1,{c:r.c,u:s.u[r.o],n:"Beam Saber Drones"})}}
 function rwsHex(s,r,L){const c=r.c,sc=h=>{let v=0;for(const q of s.u)if(q.p>=0){const d=du(q,h);if(r.k==="EX02-U01A")v+=d===1?(q.c===c?1:.9):0;else if(q.c!==c)v+=d===1?2+(q.hp<=1?5:0):d===2?.3:0;else if(d===1)v-=.1}return v};let b=L[0],v=-9;for(const h of L){const x=sc(h);if(x>v){v=x;b=h}}return{h:b,v}}
 
 // Bit Assault, for the AI. Every Remote Weapon System hits at once, so together they can defeat a unit with no more HP and Shields than there are of them: bitAim is the one worth most.
@@ -397,7 +398,7 @@ export function attack(s,u,w0,h,dir,o){o=o||{};const m=occ(s),c=u.c,e=1-c,w=eff(
  // crit effects, then damage
  const crit=noc?0:R.filter(v=>v>=P.cr).length;if(crit&&f.x2){const x=[d10(),d10()];R.push(...x);say(c,"crit: rolls 2 more dice",{d:x,cr:P.cr,ac:top()})}
  if(crit){un().forEach(t=>{if(f.slow)stat(s,c,t.u,"slow");if(f.dis)stat(s,c,t.u,"dis")});if(f.push)T.filter(t=>!t.g).forEach(t=>shove(s,t,u.p,f.push,false,c,{u,more:swing}));if(f.ripc)un().forEach(t=>rip(s,t.u,c));if(f.en)juice(s,u,1);if(f.spd)gain(s,u,"sp");
-  if(f.drones){const r=s.w.find(r=>r.o===s.u.indexOf(u)&&r.p>=0);if(r)once(B.nb[r.p],occ(s)).forEach(x=>{const q=occ(s).get(x);if(q&&q.c===e&&!q.b)hit(s,thing(s,x,q),2,src)})}}
+  if(f.drones){const r=s.w.find(r=>r.o===s.u.indexOf(u)&&r.p>=0);if(r)once(B.nb[r.p],occ(s)).forEach(x=>{const q=occ(s).get(x);if(q&&q.c===e&&!q.b)hit(s,thing(s,x,q),2,{...src,n:NM[r.k]})})}}
  const dm=T.map(t=>{let d=raw(t);if(t.u&&t.u.fr&&d>=3&&pos(t)>=0){d+=3;t.u.fr=0;say(e,t.u.nn+" is Fractured: 3 more damage")}return d}),on=T.map(t=>pos(t)>=0);
  say(c,T.map((t,i)=>!on[i]?tname(t)+" is already gone":t.u||t.kp?dm[i]+" damage to "+tname(t):(dm[i]?"hits ":"misses ")+tname(t).replace(/^a /,"the ")).join(", ")+(crit?" (crit)":""));
  const dealt=[];T.forEach((t,i)=>{if(!on[i])return;if(dm[i])dealt.push(t);hit(s,t,dm[i],src,true)});
@@ -405,15 +406,15 @@ export function attack(s,u,w0,h,dir,o){o=o||{};const m=occ(s),c=u.c,e=1-c,w=eff(
  if(crit&&f.frac)un().forEach(t=>stat(s,c,t.u,"fr"));if(crit&&f.str&&u.p>=0)gain(s,u,"st");
  const aliveT=()=>un().filter(t=>t.u.p>=0);
  respond(s,c,()=>"Your attack is done",()=>aliveT().map(t=>tname(t)+" has "+t.u.hp+" HP").join(". "),()=>{const O=[],A=aliveT();
-  if(u.p>=0&&u.k==="ST01-U02"&&A.length&&can(s,c,"ST01-T02"))O.push(crd("ST01-T02",()=>u.hp>4&&A.some(t=>t.u.hp+t.u.sh<=2)?1:0,()=>{A.forEach(t=>hurt(s,t.u,2,src));hurt(s,u,2,src)}));
+  if(u.p>=0&&u.k==="ST01-U02"&&A.length&&can(s,c,"ST01-T02"))O.push(crd("ST01-T02",()=>u.hp>4&&A.some(t=>t.u.hp+t.u.sh<=2)?1:0,()=>{const x={...src,n:CD["ST01-T02"].name};A.forEach(t=>hurt(s,t.u,2,x));hurt(s,u,2,x)}));
   if(u.p>=0&&u.e>0&&has(u,"Cowardly Shot")&&A.some(t=>!t.u.slow))O.push(abil(s,u,"Cowardly Shot",1,()=>0,()=>A.forEach(t=>stat(s,c,t.u,"slow"))));
   if(u.p>=0&&u.e>0&&has(u,"Lockdown")){const Z=A.filter(t=>!t.u.slow&&rwsBy(s,t.u.p,c,"EX02-U02A",t.u));if(Z.length)O.push(abil(s,u,"Lockdown",1,()=>.2,()=>stat(s,c,Z[0].u,"slow")))}
   if(u.p>=0&&u.e>0&&has(u,"Stunning Shot")&&A.length)O.push(abil(s,u,"Stunning Shot",1,()=>1,()=>A.forEach(t=>later(s,c,t.u,1))));
-  for(const q of live(s,c))if(q!==u&&has(q,"Artillery Support")){const Z=T.filter(t=>pos(t)>=0&&near(s,c,q.p,pos(t),3)&&(!t.g||s.g[e].includes(t.h)));if(Z.length)O.push(abil(s,q,"Artillery Support",0,()=>3,()=>Z.forEach(t=>hit(s,t,1,{c,u:q}))))}
+  for(const q of live(s,c))if(q!==u&&has(q,"Artillery Support")){const Z=T.filter(t=>pos(t)>=0&&near(s,c,q.p,pos(t),3)&&(!t.g||s.g[e].includes(t.h)));if(Z.length)O.push(abil(s,q,"Artillery Support",0,()=>3,()=>Z.forEach(t=>hit(s,t,1,{c,u:q,n:"Artillery Support"}))))}
   return O});
  if(u.p>=0&&has(u,"Crowd Control")&&dealt.length>1&&!s.nd[c])draw(s,c);
- if(fort&&fort.u&&fort.u.p>=0){say(e,"Zeon Fortification: 2 damage to "+u.nn);hurt(s,u,2,{c:e,u:fort.u})}
- respond(s,e,()=>u.nn+"’s attack is done",null,()=>{const O=[];if(u.p<0)return O;for(const q of live(s,e))if(has(q,"Tri-Star Assault")&&q.e>0&&T.some(t=>t.u!==q)&&nearU(s,e,q.p,u,4))O.push(abil(s,q,"Tri-Star Assault",1,()=>2,()=>hurt(s,u,3,{c:e,u:q})));
+ if(fort&&fort.u&&fort.u.p>=0){hurt(s,u,2,{c:e,u:fort.u,n:"Zeon Fortification"})}
+ respond(s,e,()=>u.nn+"’s attack is done",null,()=>{const O=[];if(u.p<0)return O;for(const q of live(s,e))if(has(q,"Tri-Star Assault")&&q.e>0&&T.some(t=>t.u!==q)&&nearU(s,e,q.p,u,4))O.push(abil(s,q,"Tri-Star Assault",1,()=>2,()=>hurt(s,u,3,{c:e,u:q,n:"Tri-Star Assault"})));
   if(can(s,e,"PA01-T08")){const Z=aliveT().filter(t=>atks(s,t.u,U[t.u.k].w,u.p).length);if(Z.length)O.push(crd("PA01-T08",()=>2,()=>{const x=ask(s,e,{k:"hex",o:Z.map(pos),t:"Counter Attack: who attacks?"},()=>pos(Z[0])),t=Z.find(t=>pos(t)===x);offer(s,t.u,U[t.u.k].w,{dtl:-1,at:u.p,t:"Counter Attack",must:1})}))}return O});
  s.nd=nd0;
  if(f.team)for(const q of live(s,c).filter(q=>q!==u&&u.p>=0&&nearU(s,c,u.p,q,3))){const t=T[0];if(!alive(t))break;if(q.p<0)continue;const tp=pos(t);roam(s,q,2,q.nn+": Move up to 2 towards "+tname(t),{ok:towards(tp),def:r=>atks(s,q,U[q.k].w,tp).length?null:r.slice().sort((a,b)=>dist(a,tp)-dist(b,tp))[0]});if(q.p>=0&&alive(t))offer(s,q,U[q.k].w,{at:pos(t),t:"Three-Pronged Assault"})}
@@ -425,7 +426,7 @@ export function attack(s,u,w0,h,dir,o){o=o||{};const m=occ(s),c=u.c,e=1-c,w=eff(
  return crit}
 export const adj=(s,u)=>{const m=occ(s);return u.p<0?[]:(isC(u)?[...new Set(hexes(u).flatMap(h=>B.nb[h]))]:B.nb[u.p]).filter(h=>{const o=m.get(h);return o&&o.c!==u.c&&!o.b})};
 const adjU=(s,u)=>adj(s,u).filter(h=>at(s,h));
-function kick(s,u){if(!has(u,"Char Kick")||u.p<0)return;const L=adj(s,u),h=pickFoe(s,u.c,L,"Char Kick: deal 1 damage to an adjacent enemy",1);if(h!=null){say(u.c,"Char Kick: 1 damage");zap(s,h,1,{c:u.c,u})}}
+function kick(s,u){if(!has(u,"Char Kick")||u.p<0)return;const L=adj(s,u),h=pickFoe(s,u.c,L,"Char Kick: deal 1 damage to an adjacent enemy",1);if(h!=null){zap(s,h,1,{c:u.c,u,n:"Char Kick"})}}
 
 // ---------- the Timeline ----------
 export function next(s){for(;;){const lo=Math.min(...s.u.map(u=>u.t)),PL=B.sc.pl;
@@ -506,15 +507,15 @@ export function cmdOk(s,u,id){const C=cmds(u,s).find(x=>x.id===id);if(!C||s.x[id
  case"mp":return s.m.some(x=>!x.f&&x.o===s.u.indexOf(u)&&near(s,u.c,u.p,x.p,3));case"rm":return s.g[u.c].some(h=>near(s,u.c,u.p,h,3));
  case"mt":{const L=mates(s,u,3,1);return L.length>0&&(ups(u).length>0||L.some(q=>ups(q).length>0))}case"ss":return fracs(s,u).length>0;
  case"fu":return empties(s,u,3).length>0;case"rw":return empties(s,u,rwRange[u.k]).length>0}return true}
-function cmd(s,u,a,m){const c=u.c,id=a[1];if(!cmdOk(s,u,id))return false;const C=cmds(u,s).find(x=>x.id===id),src={c,u},E=t=>{if(C.e)u.e--;s.x[id]=1;say(c,"uses "+C.n+(t||""))},step2=n=>a[2]!=null&&u.p>=0&&reach(s,u,u.p,n,occ(s)).includes(a[2])&&go(s,u,a[2],"moves",n);
+function cmd(s,u,a,m){const c=u.c,id=a[1];if(!cmdOk(s,u,id))return false;const C=cmds(u,s).find(x=>x.id===id),src={c,u,n:C.n},E=t=>{if(C.e)u.e--;s.x[id]=1;say(c,"uses "+C.n+(t||""))},step2=n=>a[2]!=null&&u.p>=0&&reach(s,u,u.p,n,occ(s)).includes(a[2])&&go(s,u,a[2],"moves",n);
  if(a[2]!=null&&id!=="ex"&&!reach(s,u,u.p,2,m).includes(a[2]))return false;switch(id){
  case"fp":E(": Strength +3");s.x.str=(s.x.str||0)+3;return true;
  case"el":E();guide(s,3,1,"Guide a launch");return true;
  case"ba":{const L=mates(s,u,4).filter(q=>q.hp<U[q.k].hp),q=pickMate(s,u,L,"Battlefield Assistance: who Repairs 2?",q=>Math.min(2,U[q.k].hp-q.hp)/U[q.k].hp*U[q.k].vp+(q.hp<=4?.5:0));E();repair(s,q,2);return true}
- case"ca":{const L=callers(s,u),top=q=>Math.max(...foesIn(s,c,q.p,2,1).map(h=>worth(s,h))),q=pickMate(s,u,L,"Call to Arms: which ally deals 2 damage?",top),h=pickFoe(s,c,foesIn(s,c,q.p,2,1),"Call to Arms: "+q.nn+" deals 2 damage to which enemy?");E();zap(s,h,2,{c,u:q});return true}
+ case"ca":{const L=callers(s,u),top=q=>Math.max(...foesIn(s,c,q.p,2,1).map(h=>worth(s,h))),q=pickMate(s,u,L,"Call to Arms: which ally deals 2 damage?",top),h=pickFoe(s,c,foesIn(s,c,q.p,2,1),"Call to Arms: "+q.nn+" deals 2 damage to which enemy?");E();zap(s,h,2,{c,u:q,n:C.n});return true}
  case"cm":E(": Accuracy +2");s.x.acc=2;s.x.rip=1;return true;
  case"fc":E();step2(2);return true;
- case"ex":E(": 3 damage to itself");hurt(s,u,3,src);step2(2);return true;
+ case"ex":E();hurt(s,u,3,src);step2(2);return true;
  case"av":E(": Strength +1");s.x.str=(s.x.str||0)+1;step2(2);return true;
  case"ne":{const h=pickFoe(s,c,slowable(s,u),"No Escape: Slow which enemy?");E();stat(s,c,at(s,h),"slow");return true}
  case"he":{const h=pickFoe(s,c,adj(s,u),"Hunter’s Edge: which enemy?"),t=thing(s,h,m.get(h));E();if(t.g){boom(s,h,c);return true}shove(s,t,u.p,2,false,c,{u});hit(s,t,1,src);return true}
@@ -563,7 +564,7 @@ const wn=(u,n)=>U[u.k].w.find(w=>w.n===n),pushable=(s,u)=>{const m=occ(s);return
 const kycs=(s,c)=>{const m=occ(s);return once([...new Set(B.obj.flatMap((h,i)=>s.o[i]===c?[...m].filter(([x,o])=>o.c!==c&&o.i!==undefined&&!o.b&&(x===h||near(s,c,h,x,3,m))).map(x=>x[0]):[]))],m)};
 const coraxed=(s,u)=>{const r=myRws(s,u);return r&&r.p>=0?[...new Set(B.nb[r.p].map(h=>at(s,h)))].filter(q=>q&&q.c!==u.c):[]};
 const rwsFoes=(s,r,c)=>{c=c===undefined?r.c:c;const m=occ(s);return B.nb[r.p].filter(h=>{const o=m.get(h);return o&&o.c!==c&&!o.b})};
-function card(s,u,a,m){const c=u.c,k=a[1],src={c,u};if(!cardOk(s,u,k))return false;if(k==="ST01-T14"&&!reach(s,u,u.p,2,m).includes(a[2]))return false;use(s,c,k);switch(k){
+function card(s,u,a,m){const c=u.c,k=a[1];if(!cardOk(s,u,k))return false;if(k==="ST01-T14"&&!reach(s,u,u.p,2,m).includes(a[2]))return false;use(s,c,k);const n=CD[k].name,src={c,u,n};switch(k){
  case"ST01-T04":stat(s,c,at(s,pickFoe(s,c,fracs(s,u),"Armor Shatter: Fracture which enemy?")),"fr");break;
  case"ST01-T05":repair(s,u,4);break;case"ST01-T06":juice(s,u,2);break;case"DX01-T28":juice(s,u,1);break;
  case"ST01-T07":gain(s,u,"sp");break;case"ST01-T13":gain(s,u,"sh");break;case"ST01-T15":gain(s,u,"st");break;
@@ -576,12 +577,12 @@ function card(s,u,a,m){const c=u.c,k=a[1],src={c,u};if(!cardOk(s,u,k))return fal
  case"DX01-T32":for(let i=0,M=[];i<2;i++){const b=s.ev.slice();/* two different launches */const hold=M.map(h=>s.ev.splice(s.ev.indexOf(h),1)[0]);guide(s,2,0,"Amuro’s Guidance");const x=s.ev.find(h=>!b.includes(h));s.ev.push(...hold);if(x===undefined)break;M.push(x)}draw(s,c);break;
  case"DX01-T33":if(B.sc.vt&&s.o[B.sc.vt]===c)["st","sh","sp"].forEach(t=>gain(s,u,t));else gain(s,u,pickUp(s,c,u));break;
  case"DX01-T34":roam(s,u,2,"Casval’s Vengeance: Move up to 2",{def:r=>{const z=s.ph===2&&s.kp>0&&dist(u.p,B.kp)!==1&&r.find(h=>dist(h,B.kp)===1);return z!=null&&z!==false?z:s.ph===2&&s.kp>0&&dist(u.p,B.kp)===1?null:bestHex(s,u,r)}});if(u.p>=0&&s.kp>0&&s.ph===2&&dist(u.p,B.kp)===1){s.kp=0;s.ovp[c]+=10;vp(s,c,10,"removes Kycilia’s Command Post")}break;
- case"DX01-T35":{const D=[];for(let i=0;i<2;i++){const h=pickFoe(s,c,kycs(s,c).filter(h=>!D.includes(at(s,h))),"Kycilia’s Final Stand: deal 1 damage to which enemy? ("+(i+1)+" of 2)",1);if(h==null)break;D.push(at(s,h));zap(s,h,1,{c})}if(s.kp>0)draw(s,c);break}
+ case"DX01-T35":{const D=[];for(let i=0;i<2;i++){const h=pickFoe(s,c,kycs(s,c).filter(h=>!D.includes(at(s,h))),"Kycilia’s Final Stand: deal 1 damage to which enemy? ("+(i+1)+" of 2)",1);if(h==null)break;D.push(at(s,h));zap(s,h,1,{c,n})}if(s.kp>0)draw(s,c);break}
  case"DX01-T06":for(const q of ef(s,c))roam(s,q,1,"Federation Advance: "+q.nn+" Moves up to 1",{ter:1,noEng:1});s.x.nx=(s.x.nx||0)+2;break;
  case"DX01-T07":{const h=pickFoe(s,c,foesIn(s,c,u.p,2,1),"Pin Down: Slow which enemy?");stat(s,c,at(s,h),"slow");for(const q of live(s,c))if(q===u||near(s,c,q.p,h,2))juice(s,q,1);break}
  case"DX01-T08":for(const q of live(s,c))if(TEAM.includes(q.k)&&q.p>=0)offer(s,q,U[q.k].w.filter(w=>w.tl===2),{tl:1,t:"Three Man Team"});break;
  case"DX01-T09":{const by=h=>B.nb[h].some(x=>{const q=at(s,x);return q&&q.c===c}),g=garAsk(s,c,"White Base Support",h=>by(h)?1:0);const L=B.nb[g].filter(x=>{const q=at(s,x);return q&&q.c===c}),h=ask(s,c,{k:"hex",o:L,t:"Who Rescues the Garrison?"},()=>L.slice().sort((a,b)=>resV(at(s,b))-resV(at(s,a)))[0]);if(h!=null)rescue(s,at(s,h),g);if(s.res[c]>=3)draw(s,c);break}
- case"DX01-T22":{const f=h=>B.nb[h].some(x=>{const q=at(s,x);return q&&q.c!==c})?1:0,g=garAsk(s,c,"Guerrilla Tactics",f),h=pickFoe(s,c,B.nb[g].filter(x=>{const o=occ(s).get(x);return o&&o.c!==c&&!o.b}),"Guerrilla Tactics: deal 2 damage to which enemy?");if(h!=null)zap(s,h,2,{c});break}
+ case"DX01-T22":{const f=h=>B.nb[h].some(x=>{const q=at(s,x);return q&&q.c!==c})?1:0,g=garAsk(s,c,"Guerrilla Tactics",f),h=pickFoe(s,c,B.nb[g].filter(x=>{const o=occ(s).get(x);return o&&o.c!==c&&!o.b}),"Guerrilla Tactics: deal 2 damage to which enemy?");if(h!=null)zap(s,h,2,{c,n});break}
  case"DX01-T13":{const L=B.obj.filter((h,i)=>du(u,h)<=1&&s.o[i]!==c),h=ask(s,c,{k:"hex",o:L,t:"Contest which Objective?"},()=>best(L,h=>B.ov[B.obj.indexOf(h)]));contest(s,u,B.obj.indexOf(h));break}
  case"DX01-T14":repair(s,u,2);u.slow=u.dis=u.fr=0;break;
  case"DX01-T18":foesIn(s,c,u.p,3).forEach(h=>zap(s,h,1,src));break;
@@ -589,14 +590,14 @@ function card(s,u,a,m){const c=u.c,k=a[1],src={c,u};if(!cardOk(s,u,k))return fal
   const D=[];for(;;){const L=s.m.filter(x=>!x.f&&x.c===c&&!D.includes(x)),h=ask(s,c,{k:"hex",o:[...new Set(L.map(x=>x.p))],skip:1,t:"Detonate which Space Mines?"+(D.length?" ("+D.length+" chosen)":"")},()=>{const x=L.find(x=>hotM(s,c,x.p));return x?x.p:null});if(h==null)break;D.push(L.find(x=>x.p===h))}if(D.length)detonate(s,D);break}
  case"DX01-T21":{const t=at(s,pickFoe(s,c,foesIn(s,c,u.p,3,1),"Clean Shot: deal 1 damage to which enemy?")),n=s.kd[c];hurt(s,t,1,src);if(s.kd[c]>n)draw(s,c);break}
  case"DX01-T23":s.x.nx=(s.x.nx||0)+2;s.x.nlos=1;break;
- case"DX01-T24":for(const q of live(s,c))if(tr(q,"Zeon")&&q.p>=0){const h=pickFoe(s,c,foesIn(s,c,q.p,2),"Zeonic Devotion: "+q.nn+" deals 1 damage to");if(h!=null)zap(s,h,1,{c,u:q})}break;
+ case"DX01-T24":for(const q of live(s,c))if(tr(q,"Zeon")&&q.p>=0){const h=pickFoe(s,c,foesIn(s,c,q.p,2),"Zeonic Devotion: "+q.nn+" deals 1 damage to");if(h!=null)zap(s,h,1,{c,u:q,n})}break;
  case"DX01-T29":{const h=pickFoe(s,c,pushable(s,u),"Shoulder Bash: Push 2 which enemy?");shove(s,thing(s,h,m.get(h)),u.p,2,false,c,{u});break}
  case"EX02-T01":{const L=s.w.filter(r=>r.p>=0),all=r=>{const m=occ(s);return B.H.map((_,h)=>h).filter(h=>empty(s,h,m))};for(const r of L)if(r.p>=0){const o=all(),h=ask(s,c,{k:"hex",o,skip:1,t:"Bit Assault: move the "+(r.c===c?"":"enemy ")+NM[r.k]+" to"},()=>bitHex(s,c,r,o,L));if(h!=null&&h!==r.p)place(s,r,h)}
   const Z=[];for(const r of L)if(r.p>=0){const o=B.nb[r.p].filter(x=>{const q=at(s,x);return q&&q.c!==c}),h=ask(s,c,{k:"hex",o,t:"Bit Assault: "+NM[r.k]+" deals 1 damage to"},()=>{const f=bitAim(s,c,L);return o.find(x=>f&&at(s,x)===f)??byVp(s,o)});if(h!=null)Z.push(at(s,h))}/* all at once (Q46): one total for each unit */new Set(Z).forEach(q=>hurt(s,q,Z.filter(x=>x===q).length,src));break}
  case"EX02-T02":coraxed(s,u).forEach(q=>later(s,c,q,1));break;
  case"EX02-T03":{const r=myRws(s,u);if(r&&r.p>=0){const L=B.nb[r.p].filter(h=>!m.has(h)&&!B.imp.has(h)),h=ask(s,c,{k:"hex",o:L,skip:1,t:"Iśvara Assault: reposition Darilbalde to"},()=>{const f=h=>{const o=clone(s);o.u[s.act].p=h;return posVal(s,u,h)+Math.max(0,...atks(o,o.u[s.act],U[u.k].w).map(x=>x.v-x.w.tl*W0.tl))},b=best(L,f);return b!=null&&f(b)>f(u.p)?b:null});if(h!=null)go(s,u,h,"repositions",1,true)}s.x.dm=(s.x.dm||0)+2;break}
  case"EX02-T04":{const L=s.u.filter(q=>q.c!==c&&q.p>=0&&cnt(q)&&rwsBy(s,q.p,c,"",q)),q=at(s,ask(s,c,{k:"hex",o:L.map(q=>q.p),t:"Dismantle: destroy all Upgrades on"},()=>best(L,q=>upV(q)).p));q.st=q.sp=q.sh=q.sd=0;say(c,"destroys every Upgrade on "+q.nn);break}
- case"EX02-T05":for(const r of s.w.filter(r=>r.c===c&&r.p>=0)){const h=pickFoe(s,c,rwsFoes(s,r),"Drone Assault: "+NM[r.k]+" deals 1 damage to");if(h!=null)zap(s,h,1,{c,u:s.u[r.o]})}break;
+ case"EX02-T05":for(const r of s.w.filter(r=>r.c===c&&r.p>=0)){const h=pickFoe(s,c,rwsFoes(s,r),"Drone Assault: "+NM[r.k]+" deals 1 damage to");if(h!=null)zap(s,h,1,{c,u:s.u[r.o],n})}break;
  case"EX02-T06":foesIn(s,c,u.p,3,1).forEach(h=>stat(s,c,at(s,h),"dis"));break;
  case"EX01-T01":{const h=pickFoe(s,c,foesIn(s,c,u.p,2),"Psycho-Frame Overload: deal "+cnt(u)+" damage to");zap(s,h,cnt(u),src);break}
  case"EX01-T02":{const R=routes(s,u,u.p,5,m,false,s.g[c]),L=reach(s,u,u.p,5,m),h=ask(s,c,{k:"hex",o:L,skip:1,t:"Critical Rescue: Move up to 5. It Rescues every Garrison it passes"},()=>best(L,h=>(R.get(h)||[]).length*2+posVal(s,u,h)));if(h!=null){go(s,u,h,"moves",5);if(u.p>=0)for(const g of R.get(h)||[])if(s.g[c].includes(g)&&u.p>=0)rescue(s,u,g)}break}
