@@ -16,6 +16,7 @@ const FACE={card:['',0,.7],rules:['-r',1600,.7],print:['-p',1000,.7],small:['-s'
 
 // in the page: make the wording as large as it can go, then say what doesn't fit
 function size(face){const el=document.querySelector('.fc'),R=x=>x.getBoundingClientRect(),bad=[],t=face==='card'&&el.querySelector('.tx'),c=el.querySelector('.cols');
+ el.querySelectorAll('.tr7 span').forEach(x=>{const b=x.previousElementSibling;if(b&&Math.abs(R(b).top-R(x).top)<2)x.classList.add('j')});
  if(t){const o=t.closest('.ab'),B=R(o).bottom-parseFloat(getComputedStyle(o).paddingBottom);let ok=0;
   for(let z=38;z>=18;z-=.5){t.style.fontSize=z+'px';if(R(t.firstElementChild).bottom<=B&&t.scrollWidth<=t.clientWidth+1&&[...t.querySelectorAll('.k')].every(x=>R(x).right<=R(o).right)){ok=z;break}}if(!ok)bad.push('wording too long')}
  if(c){const H=[...c.querySelectorAll('.hx')],W=H.map(h=>+h.getAttribute('width')),hex=r=>H.forEach((h,i)=>{h.style.width=Math.round(W[i]*r/8)+'px';h.style.height='auto'}),
