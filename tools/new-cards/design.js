@@ -169,7 +169,7 @@ var U7=(T,id)=>k=>{const c=CD[k],F=COL(k),[n,m]=split(c.name),two=c.w.length>1,[
  ${box7(T,26,24,456,194,`<h2 style="font:700 ${Math.floor(z)}px/.93 ${CD7};color:${T.ni(F)};white-space:nowrap;padding-bottom:${/[gjpqy(]/.test(L[L.length-1])?Math.round(z*.1):0}px">${L.map(esc).join('<br>')}</h2>`,`display:flex;flex-direction:column;justify-content:center;padding:0 ${T.band?6:20}px`,T.np)}
  ${nums(T,c,24,194,[498,598,698],[92,92,76],76)}
  ${box7(T,26,276,222,264,`${m?`<div style="font:700 ${Math.floor(Math.min(52,186/(m.length*.47)))}px/1 ${CD7};white-space:nowrap">${esc(m)}</div>`:''}${tr7(c)}<span style="margin-top:auto;font-weight:600;font-size:16px">${k}</span>`,'padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px')}
- ${box7(T,258,276,306,264,`<svg width="303" height="261" viewBox="0 0 526 453" role="img" aria-label="Model kit frame with the unit and its weapons">${SPRUE.draw(k,0,0,526,453,14,.42)}</svg>`,'overflow:hidden')}
+ ${box7(T,258,276,306,264,`<svg width="303" height="261" viewBox="0 0 526 453" role="img" aria-label="Model kit frame with the unit">${SPRUE.draw(k,0,0,526,453,14,.42)}</svg>`,'overflow:hidden')}
  ${c.w.map((w,i)=>box7(T,574,276+i*137,200,two?127:264,`<div style="font-weight:600;font-size:${two?19:22}px;line-height:1.15">${esc(w.n)}</div>${stl(w).replace('class="stl"','class="stl" style="gap:'+(w.s[1]==='SP'?'6px;font-size:27px':'8px;font-size:30px')+'"')}`,'padding:8px 14px;display:flex;flex-direction:column;justify-content:center;gap:10px')).join('')}`)};
 var K7={command:'cmd',response:'rsp',ongoing:'ong'};
 var tk=s=>tx(s).replace(/\[(Command|Response|Ongoing)\]/g,(_,w)=>`<span class="kd ${K7[w.toLowerCase()]}">${I(K7[w.toLowerCase()])}${w}</span>`);
