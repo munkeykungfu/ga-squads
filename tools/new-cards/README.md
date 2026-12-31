@@ -10,7 +10,7 @@ For now only the app's owner sees them (see the top of `app/newcards.js`).
 ## When new cards come out
 
 1. Add them to `app/carddata.js` as usual.
-2. For each new tactics card, choose a picture in `ART4` in `design.js` (the choices are in `PIC`). Without one it gets the star. For each new unit, add a drawing to `UNIT` in `sprue.js`; without one it gets a plain head and `build.js` says so. Draw it from simple shapes, don't trace Bandai's pictures. Weapons pick their outline from their name in `wk`; one that needs its own drawing goes in `OWN` in `sprue.js`, in the same greys. Carriers get `ship:1`, are drawn flat from the side and fill the frame, with no weapons.
+2. For each new tactics card, choose a picture in `ART4` in `design.js` (the choices are in `PIC`). Without one it gets the star. For each new unit, add a drawing to `UNIT` in `sprue.js`; without one it gets a plain head and `build.js` says so. Draw it from simple shapes, don't trace Bandai's pictures. Its gates stop at the edge of the drawing by themselves (`outline.js`). Then give it a runner of its own in `LAY` in `runner.js` (the notes there say what each setting does; without one it gets a plain runner). `z` in `UNIT` makes a small unit sit smaller. Weapons pick their outline from their name in `wk`; one that needs its own drawing goes in `OWN` in `sprue.js`, in the same greys. Carriers get `ship:1`, are drawn flat from the side and fill the frame, with no weapons.
 3. Run `node tools/new-cards/build.js` (all cards, about 20 seconds) or `node tools/new-cards/build.js DX02-U01 DX02-T01` (only those), and look at the pictures.
 
 ## Giving it to everyone
