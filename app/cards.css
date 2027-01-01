@@ -399,6 +399,7 @@ span.gsy.gsy-k{text-transform:uppercase;letter-spacing:.02em}
 .gsy-o{--gr:.32em}.gsy-o .gsi{margin-right:0}.gsy-p.gsy-o{--gr:.68em}
 .gsy-bar{--gc:#e4007f}.gsy-aar{--gc:#4fae2b}.gsy-acd{--gc:#00aec2}
 .gsy-str{--gc:#b01524}.gsy-spd{--gc:#027957}.gsy-shd{--gc:#037ba4}.gsy-slow,.gsy-dis,.gsy-frac{--gc:#7f0f86}
+.gsy-ammo{--gc:#7a4520}
 .gsy-en{--gc:#eec200;--gt:#140a00}
 .gsy-cmd{--gc:#23297d}.gsy-rsp{--gc:#ea6000}.gsy-ong{--gc:#009c42}.gsy-setup{--gc:#009bdf}.gsy-atk{--gc:#c11722}
 /* printed cards are the same in light and dark mode; only wording on a coloured or dark box has the edge */

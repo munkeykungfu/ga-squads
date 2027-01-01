@@ -1,11 +1,11 @@
 // Makes the new card pictures: node tools/new-cards/build.js [CARD-KEY ...]
-// With no keys it makes every card in app/carddata.js; with keys, only those. It writes app/img/cards/<KEY>.webp (card),
+// With no keys it makes every card in app/carddata.js and app/preview.js; with keys, only those. It writes app/img/cards/<KEY>.webp (card),
 // <KEY>-r (rules side), <KEY>-p (a unit as a playing card, for printing and Practice v AI), <KEY>-h (its head, for the
 // coloured squad card) and <KEY>-s (small picture), and updates the
 // list of cards at the top of app/newcards.js. It stops with an error if any wording doesn't fit.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const APP=path.join(__dirname,'../../app'),OUT=path.join(APP,'img/cards'),LIST=path.join(APP,'newcards.js'),read=f=>fs.readFileSync(f,'utf8');
-const box={};box.window=box;vm.runInNewContext(read(APP+'/carddata.js'),box);
+const box={};box.window=box;vm.runInNewContext(read(APP+'/carddata.js')+read(APP+'/preview.js')+';Object.assign(CD,PX.C)',box);
 const D=require('./design.js')(box.CD,require(APP+'/symbols.js')),only=process.argv.slice(2),css=read(APP+'/cards.css').replace(/^[\s\S]*?(?=\/\* the game's symbols)/,'')+read(__dirname+'/design.css'); // the symbols' styles are the app's own
 // pictures are square cornered (the printed cards are cut out); the app rounds them
 const SQ='body{margin:0}.fc{border-radius:0!important}.fc.p7::after{border-radius:26px}.fc.sm::after{border-radius:34px}';

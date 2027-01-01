@@ -12,7 +12,7 @@ function isU(k){return /-U/.test(k)&&!isTok(k)}
 function tokImg(k){return "https://global.bandai-hobby.net/en-others/site/gundam-assemble/images/othercard/card/img_card_"+k.toLowerCase()+"_en.webp"}
 function faces(k){var l=k.toLowerCase(),nw=NC.has(k);
  if(nw&&!isU(k))return[{n:"Card",src:NC.src(k),th:NC.th(k),nw:1}];
- if(isU(k))return nw?[{n:"Card",src:NC.src(k),th:NC.th(k),nw:1},{n:"Rules",src:NC.src(k,"r"),nw:1},{n:"Model",src:HD+"unitlist/unit/img_unit_"+l+".webp"}]:[{n:"Card",src:HD+"unitlist/card/img_card_"+l+"_en.webp",th:"img/"+k+".jpg"},{n:"Rules",src:HD+"unitlist/card/img_card_front_"+l+"_en.webp"},{n:"Model",src:HD+"unitlist/unit/img_unit_"+l+".webp"}];
+ if(isU(k))return nw?[{n:"Card",src:NC.src(k),th:NC.th(k),nw:1},{n:"Rules",src:NC.src(k,"r"),nw:1}].concat(PX.has(k)?[]:[{n:"Model",src:HD+"unitlist/unit/img_unit_"+l+".webp"}]):[{n:"Card",src:HD+"unitlist/card/img_card_"+l+"_en.webp",th:"img/"+k+".jpg"},{n:"Rules",src:HD+"unitlist/card/img_card_front_"+l+"_en.webp"},{n:"Model",src:HD+"unitlist/unit/img_unit_"+l+".webp"}];
 if(isTok(k))return[{n:"Card",src:tokImg(k)}];
  return[{n:"Card",src:HD+"tacticscard/card/img_card_"+l+"_en.webp",th:"img/"+k+".jpg"}]}
 function cd(k){return(window.CD||{})[k]}
@@ -53,7 +53,7 @@ function info(k){var c=cd(k);if(!c)return'<p class="mute">No details for this ca
  if(tags)h+='<div class="cvtags">'+tags+'</div>';
  h+=sigPanel(k);
  if(c.scn)h+='<p class="cvscn"><em>Scenario</em> '+esc(c.scn)+' only</p>';
- if(c.tok)h+='<p class="cvtok"><em>Tokens</em> '+(c.tok.k&&cd(c.tok.k)?'<button class="tg" data-cv="go" data-v="'+esc(c.tok.k)+'">'+esc(c.tok.n)+'</button>':esc(c.tok.n))+' ×'+esc(c.tok.q)+' <span class="mute">(placed on the board)</span></p>';
+ if(c.tok)h+='<p class="cvtok"><em>Tokens</em> '+(c.tok.k&&cd(c.tok.k)?'<button class="tg" data-cv="go" data-v="'+esc(c.tok.k)+'">'+esc(c.tok.n)+'</button>':esc(c.tok.n))+' ×'+esc(c.tok.q)+(/^ammo$/i.test(c.tok.n)?'':' <span class="mute">(placed on the board)</span>')+'</p>';
  if(c.e)h+='<p><em>Effect</em> '+tx(c.e)+'</p>';if(c.c)h+='<p>'+GSYM.tag("Critical")+' '+tx(c.c)+'</p>';
  if(c.w&&c.w.length)h+='<h3>'+(c.w.length>1?"Weapons":"Weapon")+'</h3>'+c.w.map(weap).join("");
  if(c.a&&c.a.length)h+='<h3>Abilities</h3>'+c.a.map(function(x){return '<div class="cvw"><div class="cvwh"><b>'+esc(x.n)+'</b>'+fx(x.n)+(x.k?GSYM.tag(x.k):"")+(x.cost?GSYM.tag(x.cost):"")+'</div>'+(x.e?'<p>'+tx(x.e)+'</p>':"")+'</div>'}).join("");

@@ -11,13 +11,17 @@ var UL=[
  "EX01 U01 U02 U03",
  "EX02 U01 U02 U03",
  "PA01 U01 U02 U03",
- "ST01 U01 U02 U03 U04 U05 U06"],
+ "ST01 U01 U02 U03 U04 U05 U06",
+ "EX03 U01 U02 U03",
+ "EX04 U01 U02 U03"],
 TL=[
  "DX01 T01 T02 T03 T04 T05 T06 T07 T08 T09 T10 T11 T12 T13 T14 T15 T16 T17 T18 T19 T20 T21 T22 T23 T24 T25 T26 T27 T28 T29 T30 T31 T32 T33 T34 T35 T36",
  "EX01 T01 T02 T03 T04 T05 T06 T07 T08 T09",
  "EX02 T01 T02 T03 T04 T05 T06 T07 T08 T09",
  "PA01 T01 T02 T03 T04 T05 T06 T07 T08 T09",
- "ST01 T01 T02 T03 T04 T05 T06 T07 T08 T09 T10 T11 T12 T13 T14 T15 T16 T17 T18"];
+ "ST01 T01 T02 T03 T04 T05 T06 T07 T08 T09 T10 T11 T12 T13 T14 T15 T16 T17 T18",
+ "EX03 T01 T02 T03 T04 T05 T06 T07 T08 T09",
+ "EX04 T01 T02 T03 T04 T05 T06 T07 T08 T09"];
 function list(a){var o=[];a.forEach(function(s){var p=s.split(" ");p.slice(1).forEach(function(n){o.push(p[0]+"-"+n)})});return o}
 UL=list(UL);TL=list(TL);
 // room for 127 units and 256 tactics cards. 127 in the Carrier's place = no Carrier. CK = check number: a mistyped code gets through about 1 time in 250

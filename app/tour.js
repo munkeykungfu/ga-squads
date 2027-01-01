@@ -92,7 +92,7 @@ function chips(a){return a.map(function(n){return '<span class="chip ty-'+ty(n)+
 function vTour(){
  if(tse===null&&tsv){var tv0=UI.tsView(tsv);if(tv0)return tv0}
  if(tse!==null){var r=tsBy(tse);
-  var pan=[0,1,2].map(function(i){var h="",k;for(k=0;k<4;k++)h+='<div class="ur">'+sel("q"+i+"u"+k,S.lib.u,"Unit "+(k+1))+'</div>';var tt="";for(k=0;k<12;k++)tt+=selT("q"+i+"t"+k,S.lib.t,"Card "+(k+1));
+  var pan=[0,1,2].map(function(i){var h="",k;for(k=0;k<4;k++)h+='<div class="ur">'+sel("q"+i+"u"+k,PX.us(S.lib.u),"Unit "+(k+1))+'</div>';var tt="";for(k=0;k<12;k++)tt+=selT("q"+i+"t"+k,PX.ts(S.lib.t),"Card "+(k+1));
    return '<section class="side tsq"><h3>Squad '+(i+1)+'</h3><label>Squad name<input name="q'+i+'n" autocomplete="off" placeholder="For example Zeon swarm"></label>'
    +(S.squads.length?'<label>Start from a saved squad<select data-a="tfrom" data-q="'+i+'"><option value="">Pick a saved squad (optional)</option>'+abcBy(S.squads,"name").map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join("")+'</select></label>':'')
    +UI.prow("tf","q"+i,"u",4,"Units",1)+UI.prow("tf","q"+i,"t",12,"Tactics",1)+'<div class="slots" hidden><fieldset><legend>Units (4)</legend>'+h+'</fieldset><fieldset><legend>Tactics cards (12)</legend>'+tt+'</fieldset></div><p class="chk" id="tchk-'+i+'"></p></section>'}).join("");
