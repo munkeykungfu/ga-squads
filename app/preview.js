@@ -3,7 +3,7 @@
 // PX.set(true) adds them to every card list in the app, PX.set(false) takes them out again. They are never saved in the lists in S.lib.
 // To give a set to everyone: move its cards to carddata.js, then add them to SEED, UT, TAC and CT in app.js like the other sets, and
 // add them to S.lib once (like S.t36). A card's place in shortcode.js stays as it is.
-// Not in Practice v AI until practice-engine.js knows their rules.
+// Practice v AI knows their rules (practice-engine.js), and can only use them while they are in the lists.
 var PX=(function(){
 var C={
 "EX03-U01":{name:"Gouf MS-07B",hp:15,vp:8,tl:2,sig:"Heat Rusher",tr:["Ramba Ral","Zeon"],w:[{n:"Heat Saber",e:"[Strength +2] while attacking an enemy affected by [Slow].",c:"[Damage +1].",s:[2,1,4]},{n:"Heat Rod",e:"[Before Attack Roll] Pull 1 the target.",c:"Gain [Energy 1].",s:[3,2,6]}],a:[{n:"Shock",k:"command",cost:"Energy 1",e:"Deal [Damage 1] to an adjacent enemy. Then, [Slow] it."},{n:"Exemplar Commander",k:"response",e:"At the start of Round 5 and 10 of each Phase: An allied Mass Produced unit within 4 hexes gains [Energy 1]."}],set:"EX03"},

@@ -74,9 +74,11 @@ const sameT=(m,a,b)=>{if(a===b)return true;const x=m.get(a),y=m.get(b);return!!(
 const ids=(p,n)=>[...Array(n)].map((_,i)=>p+String(i+1).padStart(2,"0"));
 // every card the rules below know
 export const FULL=[...ids("ST01-U",6),...ids("DX01-U",12),"DX01-U09A",...ids("EX01-U",3),...ids("EX02-U",3),"EX02-U01A","EX02-U02A","EX02-U03A",...ids("PA01-U",3),
- ...ids("ST01-T",18),...ids("DX01-T",36),...ids("EX01-T",9),...ids("EX02-T",9),...ids("PA01-T",9)];
+ ...ids("ST01-T",18),...ids("DX01-T",36),...ids("EX01-T",9),...ids("EX02-T",9),...ids("PA01-T",9),
+ ...ids("EX03-U",3),...ids("EX04-U",3),...ids("EX03-T",9),...ids("EX04-T",9)];
 export const NM={"ST01-U01":"Gundam","ST01-U02":"Wing Zero","ST01-U03":"Barbatos","ST01-U04":"Char’s Zaku II","ST01-U05":"Epyon","ST01-U06":"Vidar","DX01-U01":"Gundam","DX01-U02":"Guncannon","DX01-U03":"Guntank","DX01-U04":"GM","DX01-U05":"Ball","DX01-U07":"Zaku I","DX01-U08":"Rick Dom","DX01-U09":"Zeong","DX01-U09A":"Zeong Head","DX01-U10":"Zaku Minelayer","DX01-U11":"Oggo","DX01-U06":"White Base","DX01-U12":"Musai",
- "EX01-U01":"Unicorn","EX01-U02":"Torohachi","EX01-U03":"Delta Plus","EX02-U01":"Aerial","EX02-U02":"Pharact","EX02-U03":"Darilbalde","EX02-U01A":"BIT Stave","EX02-U02A":"Corax","EX02-U03A":"Iśvara B Type","PA01-U01":"Gundam","PA01-U02":"Guncannon","PA01-U03":"Guntank"};
+ "EX01-U01":"Unicorn","EX01-U02":"Torohachi","EX01-U03":"Delta Plus","EX02-U01":"Aerial","EX02-U02":"Pharact","EX02-U03":"Darilbalde","EX02-U01A":"BIT Stave","EX02-U02A":"Corax","EX02-U03A":"Iśvara B Type","PA01-U01":"Gundam","PA01-U02":"Guncannon","PA01-U03":"Guntank",
+ "EX03-U01":"Gouf","EX03-U02":"Magella Attack","EX03-U03":"Magella Top","EX04-U01":"Wing Gundam","EX04-U02":"Deathscythe","EX04-U03":"Heavyarms"};
 export let CD=null;export const U={},CARDS={},RW={};
 // weapon effects. Crit: cb = [Damage +N], per = +1 per crit (max 4), perSh / perUp = +1 per Shield / Upgrade on the attacker (max 4), x2 = 2 more dice,
 // slow / dis / frac = status on the target, push = Push N, ripc = destroys an Upgrade, en / spd / str = attacker gains Energy or an Upgrade, drones = 2 damage round the Iśvara,
@@ -92,15 +94,21 @@ const WX={"Vulcan Guns":{x2:1},"Beam Saber/ST01-U01":{noSh:1,cb:2},"Beam Saber/S
  "Beam Saber/EX01-U01":{str:1},"Beam Magnum":{perUp:1},"Armored Frame":{perSh:1},"Twin-Barreled Grenade Launcher":{slow:1},"Beam Rifle/EX01-U03":{bysp:1,spd:1},
  "Beam Sabers":{rep:1},"Beam Rifle/EX02-U01":{rws:1,cb:2},"Beak Foot":{x2:1},"Beam Arquebus":{noSh:1,mv:1},"Shackle Claw":{near:1,dis:1},"Beam Saber/EX02-U03":{drones:1},
  "Beam Saber/PA01-U01":{frac:1},"Beam Rifle/PA01-U01":{dis:1},"240mm Low-Recoil Cannon/PA01-U02":{frac:1},"Beam Rifle/PA01-U02":{splash:1,cb:1},"120mm Low-Recoil Cannons/PA01-U03":{nolos:1,dis:1},
- "Beam Rifle/DX01-T01":{cb:5},"Bazooka/DX01-T17":{team:1,cb:2},"2-Barrel Main Guns":{per:1},"Twin Mega Particle Gun":{car:3,per:1}};
+ "Beam Rifle/DX01-T01":{cb:5},"Bazooka/DX01-T17":{team:1,cb:2},"Heat Saber/EX03-U01":{svs:2,cb:1},"Heat Rod/EX03-U01":{pull:1,en:1},"3-Barrel Machine Gun":{slow:1},"175mm Cannon/EX03-U02":{far:1,cb:1},"175mm Cannon/EX03-U03":{nolos:1,cb:1},
+ "Machine Cannons":{frac:1},"Buster Rifle":{cb:1},"Buster Shield":{gtl:1,en:1},"Beam Scythe":{nr:1,cn:2,cb:3},"Micro Missiles":{dis:1},"Beam Gatling":{am:1,cb:1},"Army Knife":{dry:3,load:1,cb:1},
+ "2-Barrel Main Guns":{per:1},"Twin Mega Particle Gun":{car:3,per:1}};
+// svs = Strength against a Slowed target, far = 1 less Strength for each hex in between, gtl = Timeline -1 against a Garrison, nr = the enemy can't use Response abilities, cn = how many crits it takes (1 if not given),
+// am = spends 1 Ammo for each target, dry = Strength with no Ammo left, load = takes back up to 3 Ammo
 // Command abilities: id by printed name. hex 1 = the move hex is picked first
 const CN={"Frenzied Charge":["fc",1],"Full Power":["fp"],"Alaya-Vijnana Exertion":["ex",1],"Annihilate":["an"],"Checkmate":["cm"],"No Escape":["ne"],"Hunter's Edge":["he"],"Alaya-Vijnana Type E System":["av",1],
  "Federation Icon":["fi"],"Long Range Assault":["lra"],"Emergency Repairs":["er"],"Push Through":["pt"],"Mine Cluster":["mc"],"Mine Pack Thrusters":["mp"],"Saturated Fire":["sat"],"Rescue Maneuver":["rm"],"Material Transfer":["mt"],
- "Sundering Strike":["ss"],"Iśvara B Type Direct":["rw"],"Corax Direct":["rw"],"BIT Stave Direct":["rw"],"Call to Arms":["ca"],"Battlefield Assistance":["ba"]};
+ "Sundering Strike":["ss"],"Iśvara B Type Direct":["rw"],"Corax Direct":["rw"],"BIT Stave Direct":["rw"],"Call to Arms":["ca"],"Battlefield Assistance":["ba"],
+ "Shock":["shk"],"Rolling In":["ri"],"Jet Wing":["jw"],"Reaper's Harvest":["rh"],"Tactical Reload":["tr"]};
 // cards tied to one unit
 export const OWN={"ST01-T01":"ST01-U01","ST01-T02":"ST01-U02","ST01-T03":"ST01-U03","ST01-T10":"ST01-U04","ST01-T11":"ST01-U05","ST01-T12":"ST01-U06","DX01-T01":"DX01-U01","DX01-T02":"DX01-U02","DX01-T03":"DX01-U03","DX01-T04":"DX01-U04","DX01-T05":"DX01-U05",
- "DX01-T16":"DX01-U07","DX01-T17":"DX01-U08","DX01-T18":"DX01-U09","DX01-T19":"DX01-U10","DX01-T20":"DX01-U11","DX01-T31":"DX01-U01","DX01-T34":"DX01-U09","EX01-T01":"EX01-U01","EX01-T02":"EX01-U02","EX01-T03":"EX01-U03","EX02-T01":"EX02-U01","EX02-T02":"EX02-U02","EX02-T03":"EX02-U03","PA01-T01":"PA01-U01","PA01-T02":"PA01-U02","PA01-T03":"PA01-U03"};
-export const ATK=["ST01-T01","ST01-T11","ST01-T12","DX01-T17"],owner=k=>OWN[k]||"";
+ "DX01-T16":"DX01-U07","DX01-T17":"DX01-U08","DX01-T18":"DX01-U09","DX01-T19":"DX01-U10","DX01-T20":"DX01-U11","DX01-T31":"DX01-U01","DX01-T34":"DX01-U09","EX01-T01":"EX01-U01","EX01-T02":"EX01-U02","EX01-T03":"EX01-U03","EX02-T01":"EX02-U01","EX02-T02":"EX02-U02","EX02-T03":"EX02-U03","PA01-T01":"PA01-U01","PA01-T02":"PA01-U02","PA01-T03":"PA01-U03",
+ "EX03-T01":"EX03-U01","EX03-T02":"EX03-U02","EX03-T03":"EX03-U03","EX04-T01":"EX04-U01","EX04-T02":"EX04-U02","EX04-T03":"EX04-U03"};
+export const ATK=["ST01-T01","ST01-T11","ST01-T12","DX01-T17","EX04-T03"],owner=k=>OWN[k]||"";
 const owns=(k,u)=>!OWN[k]||OWN[k]===u.k||((k==="DX01-T18"||k==="DX01-T34")&&u.k==="DX01-U09A");
 export function load(cd){CD=cd;const W=(k,w)=>({n:w.n,tl:w.s[0],rg:w.s[1]==="SP"?0:w.s[1],st:w.s[2],hx:w.hx?w.hx.map(([q,h])=>[q,(h-q)/2]):null,fx:WX[w.n+"/"+k]||WX[w.n]||{}});
  FULL.forEach(k=>{const c=cd[k];if(!c)return;if(/A$/.test(k)&&k!=="DX01-U09A")RW[k]={k,n:NM[k],vp:c.vp,of:c.of};
@@ -113,7 +121,7 @@ const has=(u,n)=>U[u.k].ab.has(n),tr=(u,t)=>U[u.k].tr.includes(t);
 
 // ---------- state (plain JSON) ----------
 // u: units {k card, nn name, c side (0 red, 1 blue), hp, p hex or -1 in Reserve, t round 1-20, q stack order, e Energy, sh/sd active and used Shields,
-// sp Speed, st Strength, slow, dis, fr, mn Space Mines left, rf Reinforcement, out removed from the game}. w Remote Weapon Systems {k,c,o owner,p}, m Space Mines on the board {c,o,p}
+// sp Speed, st Strength, slow, dis, fr, mn Space Mines left, am Ammo left (3 at the start, and at most), rf Reinforcement, out removed from the game}. w Remote Weapon Systems {k,c,o owner,p}, m Space Mines on the board {c,o,p}
 // g Garrisons, o Objective owners, up face-down Upgrades, en Energy on the board, cu cards played this activation, x what the active unit has done, mvd units that moved this activation, nd sides that can't respond
 // Scenario rules: cr where each supply crate lies (-1 = carried, u.cr is the crate a unit carries), it Interaction Points left, u.fc Fusion Charges on a unit's card (on the board they are in m, with f:1),
 // pu Singularity pulses so far, pf the pulse in force {k which, a effect, im sides it skips}, im sides that skip the next one, nb sides that had the four-node bonus, dc data cores
@@ -124,7 +132,7 @@ export function start(sq,decks){const s={u:[],w:[],m:[],g:[B.gar[0].slice(),B.ga
  // Upgrades: 5 Shield, 5 Strength and 5 Speed shuffled together, one face down on each Upgrade spot. Nobody sees the ones left over (s.lo)
  s.lo=shuffle(["sh","st","sp"].flatMap(k=>Array(5).fill(k)));B.up.forEach(h=>s.up[h]=s.lo.pop());B.en.forEach(h=>s.en[h]=1);
  decks.forEach((d,c)=>{s.deck[c]=shuffle(d.slice());s.hand[c]=s.deck[c].splice(0,3)});return s}
-function add(s,k,c,t,rf){const u={k,c,hp:U[k].hp,p:-1,t,q:s.seq++,e:0,sh:0,sd:0,sp:0,st:0,slow:0,dis:0,fr:0};if(k==="DX01-U10")u.mn=6;if(rf)u.rf=1;s.u.push(u);
+function add(s,k,c,t,rf){const u={k,c,hp:U[k].hp,p:-1,t,q:s.seq++,e:0,sh:0,sd:0,sp:0,st:0,slow:0,dis:0,fr:0};if(k==="DX01-U10")u.mn=6;if(k==="EX04-U03")u.am=3;if(rf)u.rf=1;s.u.push(u);
  for(const r in RW)if(RW[r].of===k)s.w.push({k:r,c,o:s.u.length-1,p:-1});
  // names: numbered when a side has two alike, with the side in front when both sides have one
  const both=x=>s.u.some(y=>y.c!==x.c&&NM[y.k]===NM[x.k]);s.u.forEach((x,i)=>{const same=s.u.filter(y=>y.c===x.c&&NM[y.k]===NM[x.k]);x.nn=(both(x)?["Red ","Blue "][x.c]:"")+NM[x.k]+(same.length>1?" "+(same.indexOf(x)+1):"")});return u}
@@ -208,14 +216,21 @@ function hurt(s,u,n,src,combat){src=src||{c:1-u.c};if(n<=0||u.p<0||u.dy)return;l
  if(!combat&&src.u&&src.c!==u.c&&tr(src.u,"Zeon")&&src.u.p>=0&&live(s,src.c).some(z=>has(z,"Judgement of Zeon")&&du(src.u,z.p)<=4)){n++;joz=1}
  if(!combat&&src.n)say(src.c,src.n+": "+n+" damage to "+u.nn+(joz?" (+1 Judgement of Zeon)":""));
  const b=Math.min(n,u.sh);u.sh-=b;u.sd+=b;n-=b;if(b)say(u.c,u.nn+"’s Shields stop "+b);if(n<=0)return;u.hp=Math.max(0,u.hp-n);
- if(u.hp<=0)fall(s,u,src,combat);if(u.p<0)return;
+ const was=u.df;if(u.hp<=0)fall(s,u,src,combat);
+ if(n>=3&&src.u&&src.c!==u.c&&src.u.p>=0&&can(s,src.c,"EX03-T05"))respond(s,src.c,()=>src.u.nn+" dealt "+n+" damage to "+u.nn,null,()=>can(s,src.c,"EX03-T05")&&src.u.p>=0?[crd("EX03-T05",()=>1,()=>juice(s,src.u,2))]:[]);
+ if(u.p<0||u.df!==was)return;
  if(can(s,u.c,"PA01-T05"))respond(s,u.c,()=>u.nn+" was dealt damage",()=>"It has "+u.hp+" HP left.",()=>can(s,u.c,"PA01-T05")?[crd("PA01-T05",()=>1,()=>juice(s,u,2))]:[]);
  if(!combat&&src.c!==u.c&&can(s,src.c,"DX01-T25"))respond(s,src.c,()=>u.nn+" was dealt non-combat damage",null,()=>can(s,src.c,"DX01-T25")&&u.p>=0?[crd("DX01-T25",()=>u.fr&&u.slow?0:1,()=>{stat(s,src.c,u,"fr");stat(s,src.c,u,"slow")})]:[])}
-function fall(s,u,src,combat){const c=u.c;u.dy=1;let saved=false;
+// a unit is defeated, unless something saves it. Then its side may answer
+function fall(s,u,src,combat){const p0=u.p,c=u.c,n=u.df||0;fall1(s,u,src,combat);if((u.df||0)===n)return;const T09="EX03-T09",T04="EX03-T04";if(!can(s,c,T09)&&!can(s,c,T04))return;
+ respond(s,c,()=>u.nn+" was defeated",null,()=>{const o=[],L=live(s,c);if(can(s,c,T04)&&L.length)o.push(crd(T04,()=>1,()=>{const q=at(s,ask(s,c,{k:"hex",o:L.map(q=>q.p),t:"Garma’s Funeral: who gains 1 Energy and 1 Strength?"},()=>L.slice().sort((a,b)=>a.t-b.t||U[b.k].vp-U[a.k].vp)[0].p));juice(s,q,1);gain(s,q,"st")}));
+  /* not a Reinforcement (Q47). With Basic Model there is no penalty left (Q48) */if(can(s,c,T09)&&!u.out&&!isC(u)&&u.p<0&&tr(u,"Mass Produced")&&!occ(s).has(p0)&&!B.bs.has(p0))o.push(crd(T09,()=>1,()=>{u.t=Math.max(s.t0,u.t-1);u.q=s.seq++;u.p=p0;say(c,u.nn+" redeploys where it was defeated",{a:[p0]});if(has(u,"Fueled"))juice(s,u,1);land(s,u)}));return o})}
+function fall1(s,u,src,combat){const c=u.c;u.dy=1;let saved=false;
  respond(s,c,()=>u.nn+" would be defeated",null,()=>{const o=[];if(saved)return o;if(u.k==="ST01-U03"&&can(s,c,"ST01-T03"))o.push(crd("ST01-T03",()=>9,()=>{saved=true;delete u.dy;u.hp=1;say(c,"Barbatos stays up on 1 HP");roam(s,u,2,"Iron-Blooded Tenacity: Move up to 2");if(u.p>=0)offer(s,u,[U[u.k].w[0]],{tl:0,t:"Rex Claws at Timeline 0"})}));
   if(has(u,"Emergency Escape")&&u.e>0)o.push(abil(s,u,"Emergency Escape",1,()=>9,()=>{saved=true;delete u.dy;u.k="DX01-U09A";u.hp=U[u.k].hp;name(s,u);say(c,"Zeong Transforms into Zeong Head")}));
-  if(u.k==="DX01-U01"&&combat&&src.u&&!u.ls&&can(s,c,"DX01-T01"))o.push(crd("DX01-T01",()=>1,()=>{u.ls=1;offer(s,u,[CARDS["DX01-T01"]],{tl:0,t:"Last Shooting"})}));return o});
- delete u.ls;if(saved)return;delete u.dy;const e=1-c,K=U[u.k],p0=u.p;s.kd[e]++;drop(s,u);u.p=-1;u.slow=u.dis=u.fr=0;vp(s,e,K.vp,"defeats "+u.nn);const i=s.u.indexOf(u);s.w.forEach(r=>{if(r.o===i)r.p=-1});u.df=1;
+  if(u.k==="DX01-U01"&&combat&&src.u&&!u.ls&&can(s,c,"DX01-T01"))o.push(crd("DX01-T01",()=>1,()=>{u.ls=1;offer(s,u,[CARDS["DX01-T01"]],{tl:0,t:"Last Shooting"})}));
+  if(!saved&&can(s,c,"EX04-T07")){const Z=()=>foesIn(s,c,u.p,4);if(Z().length)o.push(crd("EX04-T07",()=>Z().reduce((a,h)=>{const q=at(s,h);return a+(q?q.hp+q.sh<=3?6:1:2)},0)>=2?2:0,()=>Z().forEach(h=>zap(s,h,3,{c,n:CD["EX04-T07"].name}))))}return o});
+ delete u.ls;if(saved)return;delete u.dy;const e=1-c,K=U[u.k],p0=u.p;s.kd[e]++;drop(s,u);u.p=-1;u.slow=u.dis=u.fr=0;vp(s,e,K.vp,"defeats "+u.nn);const i=s.u.indexOf(u);s.w.forEach(r=>{if(r.o===i)r.p=-1});u.df=(u.df||0)+1;
  if(B.kp>=0&&src.u&&src.c===e&&[[src.u,u],[u,src.u]].some(([a,b])=>a.k==="DX01-U01"&&a.c===1&&/^DX01-U09/.test(b.k)&&b.c===0))vp(s,e,5,"wins the Newtype Duel");
  if(isC(u)){u.p=p0;hulk(s,u);return}
  if(u.rf){u.out=1;u.t=99;u.hp=K.hp;say(c,u.nn+" leaves the game");return}
@@ -228,11 +243,11 @@ function boom(s,h,c){for(const e of[0,1]){const i=s.g[e].indexOf(h);if(i>=0){s.g
 const crash=(s,r)=>{if(r.p<0)return;r.p=-1;vp(s,1-r.c,2,"destroys the "+NM[r.k])};
 // something on the board: {u} unit, {g:1,h} Garrison, {r} Remote Weapon System
 // and {kp:1,h} the Command Post. h with a Carrier is the hex being aimed at
-const thing=(s,h,o)=>o.g?{g:1,h}:o.kp?{kp:1,h}:o.w!==undefined?{r:s.w[o.w]}:{u:s.u[o.i],h},pos=t=>t.g?t.h:t.kp?(t.gone?-1:t.h):t.u&&isC(t.u)&&t.u.p>=0&&t.h!==undefined?t.h:(t.u||t.r).p,tname=t=>t.g?"a Garrison":t.kp?"Kycilia’s Command Post":t.r?"the "+NM[t.r.k]:t.u.nn;
+const thing=(s,h,o)=>o.g?{g:1,h}:o.kp?{kp:1,h}:o.w!==undefined?{r:s.w[o.w]}:{u:s.u[o.i],h},pos=t=>t.g?t.h:t.gone?-1:t.kp?t.h:t.u&&isC(t.u)&&t.u.p>=0&&t.h!==undefined?t.h:(t.u||t.r).p,tname=t=>t.g?"a Garrison":t.kp?"Kycilia’s Command Post":t.r?"the "+NM[t.r.k]:t.u.nn;
 const hit=(s,t,n,src,combat)=>{if(n<=0)return;if(!combat&&src.n&&!t.u&&pos(t)>=0&&(!t.kp||s.kp>0)&&(!t.g||s.g[0].includes(t.h)||s.g[1].includes(t.h)))say(src.c,src.n+(t.kp?": "+n+" damage to ":" hits ")+tname(t).replace(/^a /,"the "));if(t.g){if(s.g[0].includes(t.h)||s.g[1].includes(t.h))boom(s,t.h,src.c)}else if(t.kp){if(!t.gone&&post(s,n,src.c))t.gone=1}else if(t.r)crash(s,t.r);else hurt(s,t.u,n,src,combat)};
 // damage to the Command Post. True when it is gone
 function post(s,n,c){if(s.kp<=0)return true;s.kp=Math.max(0,s.kp-n);if(s.kp){say(c,"The Command Post has "+s.kp+" HP left");return false}vp(s,c,s.ph===1?10:5,"destroys Kycilia’s Command Post");return true}
-const foesIn=(s,c,p,n,unitOnly)=>{const m=occ(s),o=[];for(const[h,x]of m)if(x.c!==c&&!x.b&&(!unitOnly||x.i!==undefined)&&h!==p&&near(s,c,p,h,n,m))o.push(h);return once(o,m)};
+const foesIn=(s,c,p,n,unitOnly)=>{const m=occ(s),o=[];for(const[h,x]of m)if(x.c!==c&&!x.b&&(!unitOnly||x.i!==undefined)&&h!==p&&near(s,c,p,h,n,m)&&!jam(s,c,x,dist(p,h)))o.push(h);return once(o,m)};
 const zap=(s,h,n,src)=>{const o=occ(s).get(h);if(o&&!o.b)hit(s,thing(s,h,o),n,src)};
 const worth=(s,h)=>{const o=occ(s).get(h);if(!o)return 0;if(o.kp)return kpV(s)*.2;if(o.i===undefined)return 2;const u=s.u[o.i],K=U[u.k];return K.vp*(1.5-u.hp/K.hp)+(u.hp+u.sh<=1?20:0)};
 const byVp=(s,L)=>L.slice().sort((a,b)=>worth(s,b)-worth(s,a))[0];
@@ -303,23 +318,30 @@ function bitHex(s,c,r,o,L){const f=bitAim(s,c,L),O=[r.p,...o],by=h=>du(f,h)===1;
 // ---------- attacks ----------
 const xOf=(s,u)=>s.act>=0&&s.u[s.act]===u?s.x:{};
 // the weapon as it is right now, after Command abilities and cards
-export const eff=(s,u,w)=>{const x=xOf(s,u);let r=w;if(x.lra&&w.n==="120mm Low-Recoil Cannons")r={...r,rg:w.rg+3,fx:{...w.fx,nolos:1}};if(x.nlos&&!r.fx.nolos)r={...r,fx:{...r.fx,nolos:1}};if(x.hy&&w.n==="Hyper Bazooka")r={...r,tl:Math.max(1,r.tl-3)};return r};
+export const eff=(s,u,w)=>{const x=xOf(s,u);let r=w;if(x.lra&&w.n==="120mm Low-Recoil Cannons")r={...r,rg:w.rg+3,fx:{...w.fx,nolos:1}};if((x.nlos||x.nla)&&!r.fx.nolos)r={...r,fx:{...r.fx,nolos:1}};if(x.hy&&w.n==="Hyper Bazooka")r={...r,tl:Math.max(1,r.tl-3)};if(x.mb&&r.tl>1)r={...r,tl:r.tl-1};return r};
+// Hyper Jammer: nothing an enemy does from 3 or more hexes away reaches this unit. o: what is on the hex (j when it is only imagined there), d: how far
+const jam=(s,c,o,d)=>d>=3&&o.i!==undefined&&o.c!==c&&(o.j!==undefined?o.j:has(s.u[o.i],"Hyper Jammer"));
+// what an attack costs against these targets
+export const tlOf=(w,T)=>w.fx.gtl&&w.tl>1&&T.some(t=>t.g)?w.tl-1:w.tl;
 // Strength, crit floor and Accuracy for an attack made from a hex. ta: the targets, as units or things
 export function prof(s,u,w,from,ta){const x=xOf(s,u),f=w.fx,c=u.c;let st=w.st+u.st+(x.str||0)+(x.nx||0),cr=has(u,"Zero System")?7:9,ac=f.acc||0;const T=(ta||[]).map(t=>t.k&&t.p!==undefined&&t.o===undefined?{u:t}:t.o!==undefined?{r:t}:t),P=T.map(pos).filter(h=>h>=0);
  if(has(u,"Fight to the End")){const d=U[u.k].hp-u.hp;st+=(d>=6)+(d>=12)}if(w.n==="Beam Saber"&&x.fc)st+=s.res[c];
  if(f.ally){const m=occ(s);st+=f.ally*pals(s,c).filter(o=>o!==u&&nearU(s,c,from,o,3,m)).length}
  if(f.car&&T.some(t=>t.u&&isC(t.u)))st+=f.car;for(const h of B.tw)if(from===h||s.u.some(o=>o.c===c&&o.p>=0&&(o!==u||isC(u))&&hexes(o).includes(h)))st++;if(s.kp>0&&c===0&&(isC(u)?du(u,B.kp):dist(from,B.kp))<=3)ac++;
  if(f.bysp)st+=u.sp;if(f.big&&T.some(t=>t.u&&U[t.u.k].vp>=9))st+=f.big;if(f.rws&&P.length)st+=Math.max(...T.map(t=>rwsBy(s,pos(t),c,"",t.u)));
+ if(f.svs&&T.some(t=>t.u&&t.u.slow))st+=f.svs;if(f.far&&P.length)st-=Math.max(0,dist(from,P[0])-1);if(f.dry&&!u.am)st+=f.dry;if(x.rh&&w.n==="Beam Scythe")st+=x.rh;
+ if(has(u,"Opportunist")&&T.some(t=>t.u&&t.u.hp<U[t.u.k].hp))st+=2;if(T.length>1&&s.u.some(q=>q.c===c&&q.p>=0&&has(q,"Execute the Mission")&&(q===u||du(q,from)<=4)))st+=2;
+ for(const q of s.u)if(q!==u&&q.c===c&&q.p>=0&&has(q,"Eyes in the Sky")&&near(s,c,q.p,from,3))ac++;
  if(has(u,"Exploit Weakness")&&T.some(t=>t.u&&(t.u.slow||t.u.dis||t.u.fr)))st+=2;if(has(u,"Entrenched")&&byOb(s,from))st+=2;
  if(has(u,"Firing Line")&&from===u.p&&!s.mvd.includes(s.u.indexOf(u))){st++;ac++}if(T.some(t=>rwsBy(s,pos(t),c,"EX02-U02A",t.u)))ac++;return{st,cr,ac}}
 // height, Water (-1 for each side standing in it) and Minovsky Particles (-2 once, when not adjacent)
 export const accOf=(s,u,from,h)=>h<0||from<0?0:(xOf(s,u).acc||0)+Math.sign(el(from)-el(h))-(B.wet.has(from)?1:0)-(B.wet.has(h)?1:0)-(dist(from,h)>1&&(B.fog.has(from)||B.fog.has(h))?2:0);
 export const isHit=(v,acc,cr)=>v!==1&&(v>=cr||v+acc>=4);
 // enemy hexes an attack would hit, or null if it isn't allowed
-export function tgts(s,u,w0,from,h,dir,m){let L;const w=eff(s,u,w0),nl=w.fx.nolos;
+export function tgts(s,u,w0,from,h,dir,m){let L;const w=eff(s,u,w0),nl=w.fx.nolos;if(w.fx.am&&!u.am)return null;
  if(w.hx)L=aoe(from,w,dir).filter(x=>{const o=m.get(x);return o&&o.c!==u.c&&!o.b&&(nl||los(u.c,from,x,m,true))});
  else{const d=dist(from,h),o=m.get(h);if(d>w.rg||d<1||!o||o.c===u.c||o.b||!(nl||los(u.c,from,h,m)))return null;L=[h];if(w.fx.splash)B.nb[h].forEach(x=>{const q=m.get(x);if(q&&q.c!==u.c&&!q.b)L.push(x)})}
- if(!L.length)return null;/* a Carrier is hit once, on the hex that is easiest to hit */if(L.length>1&&L.some(x=>m.get(x).v)){const b=new Map;for(const x of L){const o=m.get(x);if(o.v&&(!b.has(o.i)||accOf(s,u,from,x)>accOf(s,u,from,b.get(o.i)))&&!(b.get(o.i)===h))b.set(o.i,x)}L=L.filter(x=>!m.get(x).v||b.get(m.get(x).i)===x)}
+ L=L.filter(x=>!jam(s,u.c,m.get(x),dist(from,x)));if(!w.hx&&!L.includes(h))return null;if(!L.length)return null;/* a Carrier is hit once, on the hex that is easiest to hit */if(L.length>1&&L.some(x=>m.get(x).v)){const b=new Map;for(const x of L){const o=m.get(x);if(o.v&&(!b.has(o.i)||accOf(s,u,from,x)>accOf(s,u,from,b.get(o.i)))&&!(b.get(o.i)===h))b.set(o.i,x)}L=L.filter(x=>!m.get(x).v||b.get(m.get(x).i)===x)}
  const E=engaged(s,u,from,m);return E.length&&!L.some(x=>E.includes(x))?null:L}
 const pay=(s,u,n)=>{u.t+=n;u.q=s.seq++};
 // every attack a unit could make with these weapons, best first. at = must hit this hex
@@ -331,12 +353,16 @@ function offer(s,u,ws,O){let A=atks(s,u,ws,O.at);if(!A.length)return false;const
   attack(s,u,a.w,a.h,a.d,{tl:cost(a.w)});return true}
  const a=A.slice().sort((a,b)=>b.v-cost(b.w)*W0.tl-a.v+cost(a.w)*W0.tl)[0];if(!O.must&&a.v-cost(a.w)*W0.tl<0)return false;attack(s,u,a.w,a.h,a.d,{tl:cost(a.w)});return true}
 // cards that add to the attack before the roll: [Strength, Accuracy] or null when they can't be used
-export const PRE={"ST01-T16":()=>[3,0],"ST01-T08":()=>[2,0],"DX01-T10":(s,u)=>tr(u,"Earth Federation")?[4,0]:null,"DX01-T30":(s,u,T)=>T.some(t=>t.u&&U[t.u.k].vp>U[u.k].vp)?[4,0]:null,"PA01-T04":(s,u)=>pals(s,u.c).some(q=>q!==u&&nearU(s,u.c,u.p,q,3))?[2,2]:null,"EX02-T08":(s,u,T)=>[3+Math.max(0,...T.map(t=>rwsBy(s,pos(t),u.c,"",t.u))),0],"PA01-T07":(s,u)=>s.gd[u.c]>=3&&s.act>=0&&s.u[s.act].c===u.c?[4,0]:null};
-export function attack(s,u,w0,h,dir,o){o=o||{};const m=occ(s),c=u.c,e=1-c,w=eff(s,u,w0),f=w.fx,X=xOf(s,u),L=tgts(s,u,w0,u.p,h,dir,m);if(!L)return 0;
- const cost=o.tl!==undefined?o.tl:w.tl;if(cost)pay(s,u,cost);const T=L.map(x=>thing(s,x,m.get(x))),un=()=>T.filter(t=>t.u),src={c,u};
+export const PRE={"ST01-T16":()=>[3,0],"ST01-T08":()=>[2,0],"DX01-T10":(s,u)=>tr(u,"Earth Federation")?[4,0]:null,"DX01-T30":(s,u,T)=>T.some(t=>t.u&&U[t.u.k].vp>U[u.k].vp)?[4,0]:null,"PA01-T04":(s,u)=>pals(s,u.c).some(q=>q!==u&&nearU(s,u.c,u.p,q,3))?[2,2]:null,"EX02-T08":(s,u,T)=>[3+Math.max(0,...T.map(t=>rwsBy(s,pos(t),u.c,"",t.u))),0],"EX03-T08":(s,u)=>tr(u,"Mass Produced")?[4,0]:null,"EX04-T08":(s,u)=>foesIn(s,u.c,u.p,3).length>1?[4,0]:null,"PA01-T07":(s,u)=>s.gd[u.c]>=3&&s.act>=0&&s.u[s.act].c===u.c?[4,0]:null};
+// an attack, then whatever may follow once it is resolved. 0 when it isn't allowed or has no crit
+export function attack(s,u,w0,h,dir,o){const r=attack1(s,u,w0,h,dir,o);if(r===null)return 0;const c=u.c,k="EX03-T02";if(!(o&&o.rep)&&can(s,c,k)){const L=()=>live(s,c).filter(q=>q!==u&&q.k==="EX03-U02"&&atks(s,q,U[q.k].w).length),V=q=>Math.max(...atks(s,q,U[q.k].w).map(x=>x.v-Math.max(0,x.w.tl-2)*W0.tl));
+  respond(s,c,()=>u.nn+"’s attack is done",null,()=>can(s,c,k)&&L().length?[crd(k,()=>Math.max(...L().map(V))>1.2?1:0,()=>{const Z=L(),x=ask(s,c,{k:"hex",o:Z.map(q=>q.p),t:"Follow Through: who attacks?"},()=>best(Z.map(q=>q.p),h=>V(at(s,h))));offer(s,at(s,x),U["EX03-U02"].w,{dtl:-2,t:"Follow Through"})})]:[])}return r}
+function attack1(s,u,w0,h,dir,o){o=o||{};const m=occ(s),c=u.c,e=1-c,w=eff(s,u,w0),f=w.fx,X=xOf(s,u),L=tgts(s,u,w0,u.p,h,dir,m);if(!L)return null;
+ const T=L.map(x=>thing(s,x,m.get(x))),cost=o.tl!==undefined?o.tl:tlOf(w,T);if(cost)pay(s,u,cost);const un=()=>T.filter(t=>t.u),src={c,u};
  if(X.sat&&w.n==="120mm Machine Gun"){const q=foesIn(s,c,u.p,3).filter(x=>!L.includes(x)),x=pickFoe(s,c,q,"Saturated Fire: choose a second target",1);if(x!=null)T.push(thing(s,x,m.get(x)))}
+ /* 1 Ammo for each target (Q51) */if(f.am){u.am--;let k=1;while(u.am>0){const q=foesIn(s,c,u.p,w.rg).filter(x=>!T.some(t=>sameT(m,pos(t),x))),x=pickFoe(s,c,q,"Beam Gatling: spend 1 more Ammo on another target? ("+u.am+" left)",1);if(x==null)break;u.am--;k++;T.push(thing(s,x,m.get(x)))}say(c,u.nn+" spends "+k+" Ammo, "+u.am+" left")}
  say(c,(X===s.x&&s.act>=0?"":u.nn+" ")+"attacks "+T.map(tname).join(" and ")+" with "+w.n,{f:u.p,a:T.map(pos)});
- const nd0=s.nd.slice();if(has(u,"Newtype Destroyer"))s.nd[e]=1;if(T.some(t=>t.u&&has(t.u,"Newtype Destroyer")))s.nd[c]=1;
+ const nd0=s.nd.slice();if(has(u,"Newtype Destroyer")||f.nr)s.nd[e]=1;if(T.some(t=>t.u&&has(t.u,"Newtype Destroyer")))s.nd[c]=1;
  let bonus=0,accB=0;const red=new Map,key=t=>t.g?"g"+t.h:t.kp?"kp":t.u||t.r,less=(t,n)=>red.set(key(t),(red.get(key(t))||0)+n),TN=()=>T.map(tname).join(" and ");const chs=new Set;let swing=0,R=[];const netS=t=>R.length?net(t):0,alive=t=>t.g?s.g[e].includes(t.h):pos(t)>=0;
  const nextA=X.nx||0,strength=()=>prof(s,u,w,u.p,T).st+bonus;
  // Before Attack Roll: attacker, then defender
@@ -344,7 +370,8 @@ export function attack(s,u,w0,h,dir,o){o=o||{};const m=occ(s),c=u.c,e=1-c,w=eff(
  respond(s,c,()=>"Before you roll: use a card or ability?",()=>u.nn+" attacks "+TN()+" with "+strength()+" dice.",()=>{const O=[],want=k=>o.boost===k?1:0;if(u.p<0)return O;for(const k in PRE)if(can(s,c,k)){const b=PRE[k](s,u,T);if(b)O.push(crd(k,()=>want(k),()=>{bonus+=b[0];accB+=b[1];if(k==="ST01-T08")un().forEach(t=>rip(s,t.u,c))}))}
   if(f.spend&&u.e>0)O.push(abil(s,u,"Energy for Strength +2",1,()=>un().length?1:0,()=>{bonus+=2}));
   if(has(u,"Coordinated Payload")&&u.e>0){const n=pals(s,c).filter(q=>q!==u&&nearU(s,c,u.p,q,3)).length;if(n)O.push(abil(s,u,"Coordinated Payload",1,()=>un().length?1:0,()=>{bonus+=2*n}))}
-  for(const q of live(s,c))if(q!==u&&has(q,"Psycho-Frame Synchrony")&&q.e>0&&q.st>0&&near(s,c,q.p,u.p,3))O.push(abil(s,q,"Psycho-Frame Synchrony",1,()=>q.st>1&&un().length?1:0,()=>{bonus+=q.st}));return O});
+  for(const q of live(s,c))if(q!==u&&has(q,"Psycho-Frame Synchrony")&&q.e>0&&q.st>0&&near(s,c,q.p,u.p,3))O.push(abil(s,q,"Psycho-Frame Synchrony",1,()=>q.st>1&&un().length?1:0,()=>{bonus+=q.st}));
+  for(const q of live(s,c))if(q!==u&&has(q,"Combined Arms")&&q.e>0&&near(s,c,q.p,u.p,3))O.push(abil(s,q,"Combined Arms",1,()=>un().length?1:0,()=>{bonus+=3}));return O});
  const swapT=(t,q)=>{const a=q.p,b=pos(t),was=tname(t);if(t.g)s.g[e][s.g[e].indexOf(t.h)]=a;else(t.u||t.r).p=a;q.p=b;const old=t.u;delete t.g;delete t.h;delete t.r;t.u=q;chs.add(q);say(e,q.nn+" swaps with "+was+" and becomes the target");if(old)ended(s,old);ended(s,q)};
  const fits=(t,q,n)=>pos(t)>=0&&!t.kp&&!(t.u&&isC(t.u))&&!isC(q)&&q.p>=0&&!T.some(z=>z.u===q)&&near(s,e,q.p,pos(t),n)&&!B.bs.has(q.p),who=(q,n)=>T.filter(t=>fits(t,q,n));
  const est=()=>strength()*.75,cover=(q,n,f)=>{const t=(f||who)(q,n).slice().sort((a,b)=>(b.u?U[b.u.k].vp:2)-(a.u?U[a.u.k].vp:2))[0];if(!t)return 0;const d=est(),hp=t.u?t.u.hp+t.u.sh:1,v=t.u?U[t.u.k].vp:2;return d>=hp*.8&&d<(q.hp+q.sh)*.8?v:t.u&&U[q.k].vp<v-2&&d>=hp*.8?1:0};
@@ -366,7 +393,7 @@ export function attack(s,u,w0,h,dir,o){o=o||{};const m=occ(s),c=u.c,e=1-c,w=eff(
  function whom(t){const L=T.filter(x=>pos(x)>=0);if(!L.length)return T[0];const b=()=>L.slice().sort((a,b)=>(b.u?1:0)-(a.u?1:0)||(b.u&&a.u?(netS(b)>=b.u.hp)-(netS(a)>=a.u.hp)||U[b.u.k].vp-U[a.u.k].vp:0))[0],x=ask(s,e,{k:"hex",o:L.map(pos),t},()=>pos(b()));return L.find(z=>pos(z)===x)||b()}
  const P=prof(s,u,w,u.p,T);if(X.nx){delete s.x.nx}if(X.nlos)delete s.x.nlos;const acc=t=>accB+P.ac+accOf(s,u,u.p,pos(t)),top=()=>Math.max(...T.map(acc));for(let i=0;i<Math.max(0,P.st+bonus);i++)R.push(d10());say(c,"rolls "+R.length+" dice"+(top()?" (Accuracy "+(top()>0?"+":"")+top()+")":""),{d:R.slice(),cr:P.cr,ac:top()});
  let plus=X.dm||0,noc=false,ra=0;
- const allUp=()=>u.st+u.sp+u.sh+u.sd,cb=()=>{const k=noc?0:R.filter(v=>v>=P.cr).length;return k?(f.cb||0)+(f.per?Math.min(4,k):0)+(f.perSh?Math.min(4,u.sh+u.sd):0)+(f.perUp?Math.min(4,allUp()):0):0};
+ const allUp=()=>u.st+u.sp+u.sh+u.sd,cb=()=>{const k=noc?0:R.filter(v=>v>=P.cr).length;return k>=(f.cn||1)?(f.cb||0)+(f.per?Math.min(4,k):0)+(f.perSh?Math.min(4,u.sh+u.sd):0)+(f.perUp?Math.min(4,allUp()):0):0};
  const raw=t=>Math.max(0,R.filter(v=>isHit(v,acc(t),P.cr)).length+cb()+plus-ra-(red.get(key(t))||0)-rwsBy(s,pos(t),e,"EX02-U01A",t.u));
  const net=t=>{if(!t.u)return raw(t);let d=raw(t);if(t.u.fr&&d>=3)d+=3;return Math.max(0,d-t.u.sh)};
  const showR=()=>say(c,"dice are now",{d:R.slice(),cr:P.cr,ac:top()}),crits=n=>{for(let i=0;i<n;i++){let j=-1;R.forEach((v,x)=>{if(v<P.cr&&(j<0||v<R[j]))j=x});if(j>=0)R[j]=10}showR()},miss=()=>R.map((v,i)=>isHit(v,top(),P.cr)?-1:i).filter(i=>i>=0),again=n=>{const M=miss().slice(0,n);M.forEach(i=>R[i]=d10());showR();return M.length};
@@ -393,24 +420,28 @@ export function attack(s,u,w0,h,dir,o){o=o||{};const m=occ(s),c=u.c,e=1-c,w=eff(
   q("ST01-T09",3,"Quick Block: who takes 3 less damage?");q("DX01-T11",2,"Federation Shield: who takes 2 less damage and gains a Shield?",z=>z.u&&tr(z.u,"Earth Federation"),z=>gain(s,z.u,"sh"));
   q("DX01-T27",2,"Zeon Fortification: who takes 2 less damage?",null,z=>{fort=z});q("EX01-T09",4,"Grunt’s Guard: who takes 4 less damage?",z=>(z.u?U[z.u.k].vp:2)<U[u.k].vp);
   if(can(s,e,"EX02-T07")){const n=z=>3+s.w.filter(r=>r.c===e&&r.p>=0&&near(s,e,pos(z),r.p,2)).length;O.push(crd("EX02-T07",()=>dv(3),()=>{const z=whom("BIT Shield: who takes less damage?");less(z,n(z))}))}
+  if(can(s,e,"EX04-T06")){const n=z=>3+s.u.filter(q=>q.c===c&&q.p>=0&&nearU(s,e,pos(z),q,3)).length;O.push(crd("EX04-T06",()=>dv(4),()=>{const z=whom("Alone, Not Weak: who takes less damage?");less(z,n(z))}))}
+  const gf=un().find(t=>t.u.k==="EX03-U01"&&t.u.p>=0);if(gf&&can(s,e,"EX03-T01"))O.push(crd("EX03-T01",()=>Math.max(net(gf)<gf.u.hp?1:0,dv(1)),()=>{juice(s,gf.u,1);gain(s,gf.u,"sh");gain(s,gf.u,"st")}));
   if(can(s,e,"DX01-T12"))O.push(crd("DX01-T12",()=>dv(3),()=>{ra+=3}));if(cost<=3&&can(s,e,"DX01-T15"))O.push(crd("DX01-T15",()=>dv(4),()=>{ra+=4}));
   for(const ch of chs)if(ch.p>=0&&has(ch,"Guard")&&ch.e>0)O.push(abil(s,ch,"Guard",1,()=>dv(1)>0?1:0,()=>gain(s,ch,"sh")));return O});
  // crit effects, then damage
- const crit=noc?0:R.filter(v=>v>=P.cr).length;if(crit&&f.x2){const x=[d10(),d10()];R.push(...x);say(c,"crit: rolls 2 more dice",{d:x,cr:P.cr,ac:top()})}
+ const cr0=noc?0:R.filter(v=>v>=P.cr).length,crit=cr0>=(f.cn||1)?cr0:0;if(crit&&f.x2){const x=[d10(),d10()];R.push(...x);say(c,"crit: rolls 2 more dice",{d:x,cr:P.cr,ac:top()})}
  if(crit){un().forEach(t=>{if(f.slow)stat(s,c,t.u,"slow");if(f.dis)stat(s,c,t.u,"dis")});if(f.push)T.filter(t=>!t.g).forEach(t=>shove(s,t,u.p,f.push,false,c,{u,more:swing}));if(f.ripc)un().forEach(t=>rip(s,t.u,c));if(f.en)juice(s,u,1);if(f.spd)gain(s,u,"sp");
   if(f.drones){const r=s.w.find(r=>r.o===s.u.indexOf(u)&&r.p>=0);if(r)once(B.nb[r.p],occ(s)).forEach(x=>{const q=occ(s).get(x);if(q&&q.c===e&&!q.b)hit(s,thing(s,x,q),2,{...src,n:NM[r.k]})})}}
  const dm=T.map(t=>{let d=raw(t);if(t.u&&t.u.fr&&d>=3&&pos(t)>=0){d+=3;t.u.fr=0;say(e,t.u.nn+" is Fractured: 3 more damage")}return d}),on=T.map(t=>pos(t)>=0);
  say(c,T.map((t,i)=>!on[i]?tname(t)+" is already gone":t.u||t.kp?dm[i]+" damage to "+tname(t):(dm[i]?"hits ":"misses ")+tname(t).replace(/^a /,"the ")).join(", ")+(crit?" (crit)":""));
- const dealt=[];T.forEach((t,i)=>{if(!on[i])return;if(dm[i])dealt.push(t);hit(s,t,dm[i],src,true)});
+ const dealt=[];T.forEach((t,i)=>{if(!on[i])return;if(dm[i])dealt.push(t);const d0=t.u&&t.u.df;hit(s,t,dm[i],src,true);/* defeated, and back at once: this attack is done with it */if(t.u&&t.u.df!==d0)t.gone=1});
+ if(f.load&&u.p>=0&&u.am<3){u.am=3;say(c,u.nn+" has 3 Ammo again")}
+ if(X.mb&&!X.mbd){X.mbk=[...new Set([...(X.mbk||[]),...dealt.map(t=>t.u?"u"+s.u.indexOf(t.u):key(t)+"")])];if(X.mbk.length>1){X.mbd=1;draw(s,c)}}
  // After Combat Damage: attacker, then defender
- if(crit&&f.frac)un().forEach(t=>stat(s,c,t.u,"fr"));if(crit&&f.str&&u.p>=0)gain(s,u,"st");
- const aliveT=()=>un().filter(t=>t.u.p>=0);
+ if(crit&&f.frac)un().filter(t=>pos(t)>=0).forEach(t=>stat(s,c,t.u,"fr"));if(crit&&f.str&&u.p>=0)gain(s,u,"st");
+ const aliveT=()=>un().filter(t=>t.u.p>=0&&!t.gone);
  respond(s,c,()=>"Your attack is done",()=>aliveT().map(t=>tname(t)+" has "+t.u.hp+" HP").join(". "),()=>{const O=[],A=aliveT();
   if(u.p>=0&&u.k==="ST01-U02"&&A.length&&can(s,c,"ST01-T02"))O.push(crd("ST01-T02",()=>u.hp>4&&A.some(t=>t.u.hp+t.u.sh<=2)?1:0,()=>{const x={...src,n:CD["ST01-T02"].name};A.forEach(t=>hurt(s,t.u,2,x));hurt(s,u,2,x)}));
   if(u.p>=0&&u.e>0&&has(u,"Cowardly Shot")&&A.some(t=>!t.u.slow))O.push(abil(s,u,"Cowardly Shot",1,()=>0,()=>A.forEach(t=>stat(s,c,t.u,"slow"))));
   if(u.p>=0&&u.e>0&&has(u,"Lockdown")){const Z=A.filter(t=>!t.u.slow&&rwsBy(s,t.u.p,c,"EX02-U02A",t.u));if(Z.length)O.push(abil(s,u,"Lockdown",1,()=>.2,()=>stat(s,c,Z[0].u,"slow")))}
   if(u.p>=0&&u.e>0&&has(u,"Stunning Shot")&&A.length)O.push(abil(s,u,"Stunning Shot",1,()=>1,()=>A.forEach(t=>later(s,c,t.u,1))));
-  for(const q of live(s,c))if(q!==u&&has(q,"Artillery Support")){const Z=T.filter(t=>pos(t)>=0&&near(s,c,q.p,pos(t),3)&&(!t.g||s.g[e].includes(t.h)));if(Z.length)O.push(abil(s,q,"Artillery Support",0,()=>3,()=>Z.forEach(t=>hit(s,t,1,{c,u:q,n:"Artillery Support"}))))}
+  for(const q of live(s,c))if(q!==u&&has(q,"Artillery Support")){const Z=T.filter(t=>pos(t)>=0&&near(s,c,q.p,pos(t),3)&&!(t.u&&has(t.u,"Hyper Jammer")&&dist(q.p,pos(t))>=3)&&(!t.g||s.g[e].includes(t.h)));if(Z.length)O.push(abil(s,q,"Artillery Support",0,()=>3,()=>Z.forEach(t=>hit(s,t,1,{c,u:q,n:"Artillery Support"}))))}
   return O});
  if(u.p>=0&&has(u,"Crowd Control")&&dealt.length>1&&!s.nd[c])draw(s,c);
  if(fort&&fort.u&&fort.u.p>=0){hurt(s,u,2,{c:e,u:fort.u,n:"Zeon Fortification"})}
@@ -429,7 +460,11 @@ const adjU=(s,u)=>adj(s,u).filter(h=>at(s,h));
 function kick(s,u){if(!has(u,"Char Kick")||u.p<0)return;const L=adj(s,u),h=pickFoe(s,u.c,L,"Char Kick: deal 1 damage to an adjacent enemy",1);if(h!=null){zap(s,h,1,{c:u.c,u,n:"Char Kick"})}}
 
 // ---------- the Timeline ----------
-export function next(s){for(;;){const lo=Math.min(...s.u.map(u=>u.t)),PL=B.sc.pl;
+// Exemplar Commander: at the start of rounds 5 and 10 of each Phase. s.rc: how many of those have begun
+const RCM=[5,10,15,20];
+function rally(s){for(const c of[0,1])for(const g of live(s,c))if(has(g,"Exemplar Commander"))respond(s,c,()=>"Round "+((RCM[s.rc-1]-1)%10+1)+" begins",null,()=>{const L=live(s,c).filter(q=>tr(q,"Mass Produced")&&du(q,g.p)<=4);return L.length&&g.p>=0?[abil(s,g,"Exemplar Commander",0,()=>1,()=>{const h=ask(s,c,{k:"hex",o:L.map(q=>q.p),t:"Exemplar Commander: who gains 1 Energy?"},()=>L.slice().sort((a,b)=>a.e-b.e||a.t-b.t)[0].p);juice(s,at(s,h),1)})]:[]})}
+export function next(s){for(;;){const lo=Math.min(...s.u.map(u=>u.t)),PL=B.sc.pl,rc=s.rc||0;
+  if(rc<4&&lo>=RCM[rc]&&(rc<2||s.ph===2)){s.rc=rc+1;rally(s);continue}
   if(PL&&s.pu<4&&lo>PL.at[s.pu%2]+(s.pu>1?10:0)){pulse(s);continue}
   if(s.ph===1&&lo>10){score(s);s.ph=2;for(const c of[0,1])s.hand[c].push(...s.deck[c].splice(0,3));say(-1,"Phase 2: both players draw 3 cards",{hd:1});continue}
   if(lo>END){if(!s.over){score(s);s.over=true}return-1}
@@ -506,6 +541,7 @@ export function cmdOk(s,u,id){const C=cmds(u,s).find(x=>x.id===id);if(!C||s.x[id
  case"pt":return adjU(s,u).length>0||reach(s,u,u.p,1,occ(s)).length>0;case"mc":return u.mn>0&&empties(s,u,3).length>0;
  case"mp":return s.m.some(x=>!x.f&&x.o===s.u.indexOf(u)&&near(s,u.c,u.p,x.p,3));case"rm":return s.g[u.c].some(h=>near(s,u.c,u.p,h,3));
  case"mt":{const L=mates(s,u,3,1);return L.length>0&&(ups(u).length>0||L.some(q=>ups(q).length>0))}case"ss":return fracs(s,u).length>0;
+ case"shk":return adj(s,u).length>0;case"ri":return foesIn(s,u.c,u.p,2).length>0||reach(s,u,u.p,1,occ(s)).length>0;case"rh":return s.gd[u.c]>0;case"tr":return u.am<3||reach(s,u,u.p,1,occ(s)).length>0;
  case"fu":return empties(s,u,3).length>0;case"rw":return empties(s,u,rwRange[u.k]).length>0}return true}
 function cmd(s,u,a,m){const c=u.c,id=a[1];if(!cmdOk(s,u,id))return false;const C=cmds(u,s).find(x=>x.id===id),src={c,u,n:C.n},E=t=>{if(C.e)u.e--;s.x[id]=1;say(c,"uses "+C.n+(t||""))},step2=n=>a[2]!=null&&u.p>=0&&reach(s,u,u.p,n,occ(s)).includes(a[2])&&go(s,u,a[2],"moves",n);
  if(a[2]!=null&&id!=="ex"&&!reach(s,u,u.p,2,m).includes(a[2]))return false;switch(id){
@@ -513,6 +549,11 @@ function cmd(s,u,a,m){const c=u.c,id=a[1];if(!cmdOk(s,u,id))return false;const C
  case"el":E();guide(s,3,1,"Guide a launch");return true;
  case"ba":{const L=mates(s,u,4).filter(q=>q.hp<U[q.k].hp),q=pickMate(s,u,L,"Battlefield Assistance: who Repairs 2?",q=>Math.min(2,U[q.k].hp-q.hp)/U[q.k].hp*U[q.k].vp+(q.hp<=4?.5:0));E();repair(s,q,2);return true}
  case"ca":{const L=callers(s,u),top=q=>Math.max(...foesIn(s,c,q.p,2,1).map(h=>worth(s,h))),q=pickMate(s,u,L,"Call to Arms: which ally deals 2 damage?",top),h=pickFoe(s,c,foesIn(s,c,q.p,2,1),"Call to Arms: "+q.nn+" deals 2 damage to which enemy?");E();zap(s,h,2,{c,u:q,n:C.n});return true}
+ case"shk":{const h=pickFoe(s,c,adj(s,u),"Shock: deal 1 damage to which enemy?"),q=at(s,h),n=q&&q.df;E();zap(s,h,1,src);if(q&&q.p>=0&&q.df===n)stat(s,c,q,"slow");return true}
+ case"ri":{const F=()=>foesIn(s,c,u.p,2);E();roam(s,u,1,"Rolling In: Move up to 1",{def:r=>F().length?null:r.find(h=>[...occ(s)].some(([x,o])=>o.c!==c&&!o.b&&near(s,c,h,x,2)))??bestHex(s,u,r)});if(u.p<0)return true;const h=pickFoe(s,c,F(),"Rolling In: deal 1 damage to which enemy?");if(h!=null)zap(s,h,1,src);return true}
+ case"jw":E(": ignores Line of Sight");s.x.nla=1;roam(s,u,1,"Jet Wing: Move up to 1");return true;
+ case"rh":E(": Beam Scythe Strength +"+s.gd[c]);s.x.rh=s.gd[c];return true;
+ case"tr":E();roam(s,u,1,"Tactical Reload: Move up to 1");if(u.p>=0&&u.am<3){u.am++;say(c,u.nn+" has "+u.am+" Ammo")}return true;
  case"cm":E(": Accuracy +2");s.x.acc=2;s.x.rip=1;return true;
  case"fc":E();step2(2);return true;
  case"ex":E();hurt(s,u,3,src);step2(2);return true;
@@ -545,7 +586,9 @@ export function cardOk(s,u,k){const c=u.c;if(!can(s,c,k)||ATK.includes(k)||PRE[k
  case"ST01-T04":return fracs(s,u).length>0;case"ST01-T05":return u.hp<U[u.k].hp;case"ST01-T06":return s.res[c]>=3;
  case"ST01-T14":return !isC(u);case"DX01-T32":return c===1&&evMove(s,2);case"DX01-T35":return kycs(s,c).length>0||s.kp>0;
  case"DX01-T03":return B.obj.some((h,i)=>dist(h,u.p)<=1&&s.o[i]!==c)||atks(s,u,[wn(u,"Quadruple Bop Missile")]).length>0;
- case"DX01-T05":case"DX01-T20":return s.t0<END;
+ case"DX01-T05":case"DX01-T20":case"EX03-T03":return s.t0<END;
+ case"EX03-T06":return s.u.some(q=>q.c===c&&q.p>=0&&q.t>s.t0&&tr(q,"Mass Produced"));case"EX03-T07":return u.e>0&&foesIn(s,c,u.p,3).length>0;
+ case"EX04-T01":return orbit(s,u).length>0;case"EX04-T02":return reap(s,u).length>0;case"EX04-T04":return live(s,c).some(q=>tr(q,"G Team")&&reach(s,q,q.p,2,occ(s)).length);case"EX04-T05":return tr(u,"G Team");
  case"DX01-T06":return true;case"DX01-T07":return foesIn(s,c,u.p,2,1).length>0;
  case"DX01-T08":return live(s,c).some(q=>TEAM.includes(q.k)&&atks(s,q,U[q.k].w.filter(w=>w.tl===2)).length);
  case"DX01-T09":return s.g[c].length>0;case"DX01-T13":return B.obj.some((h,i)=>du(u,h)<=1&&s.o[i]!==c);
@@ -554,11 +597,14 @@ export function cardOk(s,u,k){const c=u.c;if(!can(s,c,k)||ATK.includes(k)||PRE[k
  case"DX01-T23":return tr(u,"Zeon");case"DX01-T24":return live(s,c).some(q=>tr(q,"Zeon")&&foesIn(s,c,q.p,2).length);
  case"DX01-T29":return pushable(s,u).length>0;
  case"EX02-T01":return s.w.some(r=>r.p>=0);case"EX02-T02":return coraxed(s,u).length>0;
- case"EX02-T03":return true;case"EX02-T04":return s.u.some(q=>q.c!==c&&q.p>=0&&cnt(q)&&rwsBy(s,q.p,c,"",q));
+ case"EX02-T03":return true;case"EX02-T04":return s.u.some(q=>q.c!==c&&q.p>=0&&cnt(q)&&rwsBy(s,q.p,c,"",q)&&!jam(s,c,{i:s.u.indexOf(q),c:q.c},du(q,u.p)));
  case"EX02-T05":return s.w.some(r=>r.c===c&&r.p>=0&&rwsFoes(s,r).length);case"EX02-T06":return tr(u,"Asticassia")&&foesIn(s,c,u.p,3,1).length>0;
- case"EX01-T01":return cnt(u)>0&&foesIn(s,c,u.p,2).length>0;case"EX01-T03":return s.u.some(q=>q!==u&&q.p>=0&&(q.e||cnt(q))&&nearU(s,c,u.p,q,3));
+ case"EX01-T01":return cnt(u)>0&&foesIn(s,c,u.p,2).length>0;case"EX01-T03":return s.u.some(q=>q!==u&&q.p>=0&&(q.e||cnt(q))&&nearU(s,c,u.p,q,3)&&!jam(s,c,{i:s.u.indexOf(q),c:q.c},du(q,u.p)));
  case"EX01-T04":return tr(u,"Londo Bell");case"EX01-T07":return lb(s,c).length>0;
  case"PA01-T02":return atks(s,u,[wn(u,"240mm Low-Recoil Cannon")]).length>0;case"PA01-T06":return foesIn(s,c,u.p,2,1).some(h=>cnt(at(s,h)))}return true}
+// Orbital Bombardment: who it can hit. Death's Edge: who it can defeat
+const orbit=(s,u)=>s.x.nla?s.u.filter(q=>q.c!==u.c&&q.p>=0&&du(q,u.p)<=3&&!jam(s,u.c,{i:s.u.indexOf(q),c:q.c},du(q,u.p))).map(q=>q.p):foesIn(s,u.c,u.p,3,1);
+const reap=(s,u)=>{const m=occ(s);return adj(s,u).filter(h=>{const o=m.get(h);return o.kp?s.kp<=4:o.i===undefined||s.u[o.i].hp<=4})};
 const wn=(u,n)=>U[u.k].w.find(w=>w.n===n),pushable=(s,u)=>{const m=occ(s);return adj(s,u).filter(h=>{const o=m.get(h);return!o.g&&!o.v&&!o.kp})};
 // Kycilia’s Final Stand: enemy units within Range 3 of an Objective this side controls
 const kycs=(s,c)=>{const m=occ(s);return once([...new Set(B.obj.flatMap((h,i)=>s.o[i]===c?[...m].filter(([x,o])=>o.c!==c&&o.i!==undefined&&!o.b&&(x===h||near(s,c,h,x,3,m))).map(x=>x[0]):[]))],m)};
@@ -573,6 +619,13 @@ function card(s,u,a,m){const c=u.c,k=a[1];if(!cardOk(s,u,k))return false;if(k===
   if(h!=null&&h>=0){rush(s,u,h,"Dashes at Timeline 0",n)}if(u.p>=0)offer(s,u,[U[u.k].w[0]],{tl:0,t:"Heat Hawk at Timeline 0"});break}
  case"DX01-T03":B.obj.forEach((h,i)=>{if(dist(h,u.p)<=1)take(s,c,i)});offer(s,u,[wn(u,"Quadruple Bop Missile")],{tl:1,t:"Dig In"});break;
  case"DX01-T05":add(s,"DX01-U05",c,s.t0+1,1);say(c,"adds a Ball Reinforcement");break;case"DX01-T20":add(s,"DX01-U11",c,s.t0+1,1);say(c,"adds an Oggo Reinforcement");break;
+ case"EX03-T03":add(s,"EX03-U03",c,s.t0+1,1);say(c,"adds a Magella Top Reinforcement");break;
+ case"EX03-T06":for(const q of live(s,c))if(tr(q,"Mass Produced")&&q.t>s.t0){q.t--;q.q=s.seq++;say(c,q.nn+" moves down 1 Timeline")}break;
+ case"EX03-T07":{const h=pickFoe(s,c,foesIn(s,c,u.p,3),"Energy Burst: deal "+u.e+" damage to");zap(s,h,u.e,src);break}
+ case"EX04-T01":{const h=pickFoe(s,c,orbit(s,u),"Orbital Bombardment: deal 2 damage to which enemy?"),q=at(s,h),d=q.df;hurt(s,q,2,src);/* whoever plays it picks the hex (Q53) */if(q.p<0||q.df!==d||isC(q)||(has(q,"Entrenched")&&byOb(s,q.p)))break;const r=reach(s,q,q.p,1,occ(s),true,{ter:1}),x=ask(s,c,{k:"hex",o:r,skip:1,t:"Orbital Bombardment: move "+q.nn+" 1 hex?"},()=>{const b=best(r,h=>-posVal(s,q,h));return b!=null&&posVal(s,q,b)<posVal(s,q,q.p)?b:null});if(x!=null)go(s,q,x,"has "+q.nn+" moved",1,true);break}
+ case"EX04-T02":{const h=pickFoe(s,c,reap(s,u),"Death’s Edge: defeat which enemy?"),t=thing(s,h,m.get(h));/* not damage, so Shields don't help (Q52) */if(t.u)fall(s,t.u,src);else if(t.kp)post(s,s.kp,c);else hit(s,t,1,{c,u});break}
+ case"EX04-T04":for(const q of live(s,c))if(tr(q,"G Team"))roam(s,q,2,"Launch the Operation: "+q.nn+" Moves up to 2");break;
+ case"EX04-T05":s.x.mb=1;break;case"EX04-T09":s.x.spd=(s.x.spd||0)+2;u.slow=u.dis=u.fr=0;break;
  case"DX01-T31":s.x.hy=1;break;
  case"DX01-T32":for(let i=0,M=[];i<2;i++){const b=s.ev.slice();/* two different launches */const hold=M.map(h=>s.ev.splice(s.ev.indexOf(h),1)[0]);guide(s,2,0,"Amuro’s Guidance");const x=s.ev.find(h=>!b.includes(h));s.ev.push(...hold);if(x===undefined)break;M.push(x)}draw(s,c);break;
  case"DX01-T33":if(B.sc.vt&&s.o[B.sc.vt]===c)["st","sh","sp"].forEach(t=>gain(s,u,t));else gain(s,u,pickUp(s,c,u));break;
@@ -596,13 +649,13 @@ function card(s,u,a,m){const c=u.c,k=a[1];if(!cardOk(s,u,k))return false;if(k===
   const Z=[];for(const r of L)if(r.p>=0){const o=B.nb[r.p].filter(x=>{const q=at(s,x);return q&&q.c!==c}),h=ask(s,c,{k:"hex",o,t:"Bit Assault: "+NM[r.k]+" deals 1 damage to"},()=>{const f=bitAim(s,c,L);return o.find(x=>f&&at(s,x)===f)??byVp(s,o)});if(h!=null)Z.push(at(s,h))}/* all at once (Q46): one total for each unit */new Set(Z).forEach(q=>hurt(s,q,Z.filter(x=>x===q).length,src));break}
  case"EX02-T02":coraxed(s,u).forEach(q=>later(s,c,q,1));break;
  case"EX02-T03":{const r=myRws(s,u);if(r&&r.p>=0){const L=B.nb[r.p].filter(h=>!m.has(h)&&!B.imp.has(h)),h=ask(s,c,{k:"hex",o:L,skip:1,t:"Iśvara Assault: reposition Darilbalde to"},()=>{const f=h=>{const o=clone(s);o.u[s.act].p=h;return posVal(s,u,h)+Math.max(0,...atks(o,o.u[s.act],U[u.k].w).map(x=>x.v-x.w.tl*W0.tl))},b=best(L,f);return b!=null&&f(b)>f(u.p)?b:null});if(h!=null)go(s,u,h,"repositions",1,true)}s.x.dm=(s.x.dm||0)+2;break}
- case"EX02-T04":{const L=s.u.filter(q=>q.c!==c&&q.p>=0&&cnt(q)&&rwsBy(s,q.p,c,"",q)),q=at(s,ask(s,c,{k:"hex",o:L.map(q=>q.p),t:"Dismantle: destroy all Upgrades on"},()=>best(L,q=>upV(q)).p));q.st=q.sp=q.sh=q.sd=0;say(c,"destroys every Upgrade on "+q.nn);break}
+ case"EX02-T04":{const L=s.u.filter(q=>q.c!==c&&q.p>=0&&cnt(q)&&rwsBy(s,q.p,c,"",q)&&!jam(s,c,{i:s.u.indexOf(q),c:q.c},du(q,u.p))),q=at(s,ask(s,c,{k:"hex",o:L.map(q=>q.p),t:"Dismantle: destroy all Upgrades on"},()=>best(L,q=>upV(q)).p));q.st=q.sp=q.sh=q.sd=0;say(c,"destroys every Upgrade on "+q.nn);break}
  case"EX02-T05":for(const r of s.w.filter(r=>r.c===c&&r.p>=0)){const h=pickFoe(s,c,rwsFoes(s,r),"Drone Assault: "+NM[r.k]+" deals 1 damage to");if(h!=null)zap(s,h,1,{c,u:s.u[r.o],n})}break;
  case"EX02-T06":foesIn(s,c,u.p,3,1).forEach(h=>stat(s,c,at(s,h),"dis"));break;
  case"EX01-T01":{const h=pickFoe(s,c,foesIn(s,c,u.p,2),"Psycho-Frame Overload: deal "+cnt(u)+" damage to");zap(s,h,cnt(u),src);break}
  case"EX01-T02":{const R=routes(s,u,u.p,5,m,false,s.g[c]),L=reach(s,u,u.p,5,m),h=ask(s,c,{k:"hex",o:L,skip:1,t:"Critical Rescue: Move up to 5. It Rescues every Garrison it passes"},()=>best(L,h=>(R.get(h)||[]).length*2+posVal(s,u,h)));if(h!=null){go(s,u,h,"moves",5);if(u.p>=0)for(const g of R.get(h)||[])if(s.g[c].includes(g)&&u.p>=0)rescue(s,u,g)}break}
- case"EX01-T03":{const L=s.u.filter(q=>q!==u&&q.p>=0&&(q.e||cnt(q))&&nearU(s,c,u.p,q,3)),q=at(s,ask(s,c,{k:"hex",o:L.map(q=>q.p),t:"Swift Appropriation: take from which unit?"},()=>best(L,q=>(q.c===c?-5:0)+(q.e?1:0)+(q.st?2:cnt(q)?1:0)).p));if(q.e){q.e--;juice(s,u,1)}const o=ups(q),t=ask(s,c,{k:"upg",o,t:"Take which Upgrade from "+q.nn+"?"},()=>o[0]);if(t){takeUp(q,t);gain(s,u,t)}break}
- case"EX01-T04":s.x.spd=3;s.x.hov=1;break;
+ case"EX01-T03":{const L=s.u.filter(q=>q!==u&&q.p>=0&&(q.e||cnt(q))&&nearU(s,c,u.p,q,3)&&!jam(s,c,{i:s.u.indexOf(q),c:q.c},du(q,u.p))),q=at(s,ask(s,c,{k:"hex",o:L.map(q=>q.p),t:"Swift Appropriation: take from which unit?"},()=>best(L,q=>(q.c===c?-5:0)+(q.e?1:0)+(q.st?2:cnt(q)?1:0)).p));if(q.e){q.e--;juice(s,u,1)}const o=ups(q),t=ask(s,c,{k:"upg",o,t:"Take which Upgrade from "+q.nn+"?"},()=>o[0]);if(t){takeUp(q,t);gain(s,u,t)}break}
+ case"EX01-T04":s.x.spd=(s.x.spd||0)+3;s.x.hov=1;break;
  case"EX01-T05":gain(s,u,pickUp(s,c,u));break;
  case"EX01-T06":repair(s,u,3);if(u.hp===U[u.k].hp)juice(s,u,1);break;
  case"EX01-T07":{let o=["st","sh","sp"];for(const q of lb(s,c).slice(0,3)){const t=pickUp(s,c,q,o);gain(s,q,t);o=o.filter(x=>x!==t)}break}
@@ -623,7 +676,7 @@ const flat=(u,f)=>(f.cb||0)+(f.perSh?Math.min(4,u.sh+u.sd):0)+(f.perUp?Math.min(
 export function odds(s,u,w0,from,x,T){const w=eff(s,u,w0),P=prof(s,u,w,from,T||[x]),ph=hitP(s,u,from,x.p,P.cr,P.ac),pc=(11-P.cr)/10,n=Math.max(0,P.st),sh=w.fx.noSh?0:x.sh,less=rwsBy(s,x.p,1-u.c,"EX02-U01A"),dm=xOf(s,u).dm||0,out={dice:n,hit:ph,avg:0,kill:0};
  const add=(k,q)=>{let d=Math.max(0,k+dm-less);if(x.fr&&d>=3)d+=3;d=Math.max(0,d-sh);out.avg+=q*d;if(d>=x.hp)out.kill+=q};
  if(u.dis){binom(n,Math.round(ph*ph*100)/100).forEach((q,k)=>add(k,q));return out}
- const C=binom(n,pc);for(let k=0;k<=n;k++){const H=binom(n-k,Math.round((ph-pc)/(1-pc)*1e4)/1e4);for(let j=0;j<=n-k;j++){const q=C[k]*H[j],base=k+j+(k?flat(u,w.fx)+(w.fx.per?Math.min(4,k):0):0);if(k&&w.fx.x2)binom(2,ph).forEach((z,i)=>add(base+i,q*z));else add(base,q)}}
+ const C=binom(n,pc);for(let k=0;k<=n;k++){const H=binom(n-k,Math.round((ph-pc)/(1-pc)*1e4)/1e4);for(let j=0;j<=n-k;j++){const q=C[k]*H[j],base=k+j+(k>=(w.fx.cn||1)?flat(u,w.fx)+(w.fx.per?Math.min(4,k):0):0);if(k&&w.fx.x2)binom(2,ph).forEach((z,i)=>add(base+i,q*z));else add(base,q)}}
  return out}
 
 // ---------- the AI: every value is in VP ----------
@@ -662,17 +715,19 @@ function posVal(s,u,h,ds){const c=u.c,K=U[u.k];let v=0,nd=0,g=9,en=99;if(s.up[h]
 const bestOf=(s,u,r)=>{let b=r[0],v=-1e9;for(const h of r){const x=posVal(s,u,h);if(x>v){v=x;b=h}}return b};
 const bestHex=(s,u,r,ds)=>{let b=null,v=posVal(s,u,u.p);for(const h of r){const x=posVal(s,u,h,ds);if(x>v){v=x;b=h}}return b};
 // what an attack is worth. ex / ea: extra Strength and Accuracy from a card. Counts the abilities the AI would use with it
-function atkVal(s,u,w0,from,h,dir,m,ex,ea){const L=tgts(s,u,w0,from,h,dir,m);if(!L)return null;const w=eff(s,u,w0),f=w.fx,c=u.c,X=xOf(s,u),T=L.map(x=>{const o=m.get(x);return o.i!==undefined?{u:s.u[o.i],h:x}:o.kp?{kp:1,h:x}:{g:1,h:x}}),P=prof(s,u,w,from,T),pc=(11-P.cr)/10,quiet=T.some(t=>t.u&&has(t.u,"Newtype Destroyer"));let n=P.st+(ex||0),sure=0,rr=0,arty=0;
+function atkVal(s,u,w0,from,h,dir,m,ex,ea){let L=tgts(s,u,w0,from,h,dir,m);if(!L)return null;const w=eff(s,u,w0),f=w.fx,c=u.c;if(f.am&&u.am>1)L=[...L,...foesIn(s,c,from,w.rg).filter(x=>!sameT(m,x,h)).sort((a,b)=>worth(s,b)-worth(s,a)).slice(0,u.am-1)];const X=xOf(s,u),T=L.map(x=>{const o=m.get(x);return o.i!==undefined?{u:s.u[o.i],h:x}:o.kp?{kp:1,h:x}:{g:1,h:x}}),P=prof(s,u,w,from,T),pc=(11-P.cr)/10,quiet=T.some(t=>t.u&&has(t.u,"Newtype Destroyer"));let n=P.st+(ex||0),sure=0,rr=0,arty=0;
  if(!quiet){if(f.spend&&u.e>0)n+=2;for(const q of s.u)if(q.c===c&&q.p>=0){const d=q===u?0:dist(q.p,from);if(q!==u&&u.e>0&&d<=3&&has(u,"Coordinated Payload"))n+=2;if(q!==u&&q.e>0&&q.st>1&&d<=3&&has(q,"Psycho-Frame Synchrony"))n+=q.st;if(q.e>0&&d<=3&&has(q,"Permet Burst"))sure++;if(q!==u&&d<=2&&has(q,"Inspiring Presence"))rr+=3;if(q!==u&&has(q,"Artillery Support")&&dist(q.p,T[0].h)<=3)arty++}if(u.e>0&&has(u,"Newtype Reflexes"))sure+=2}
- if(u.dis)sure=0;n=Math.max(0,n);sure=Math.min(sure,n);const any=u.dis?0:sure?1:1-Math.pow(1-pc,n),fl=flat(u,f);let v=0;
- for(const t of T){let ph=hitP(s,u,from,t.h,P.cr,P.ac+(ea||0));if(u.dis)ph*=ph;if(rr&&n)ph+=(1-ph)*ph*Math.min(1,rr/Math.max(.5,n*(1-ph)));const D=binom(n-sure,Math.round(ph*100)/100),less=rwsBy(s,t.h,1-c,"EX02-U01A",t.u);if(t.kp){let e=0,k0=0;D.forEach((q,k)=>{const d=k+sure-less+(any>.5?fl:0);if(d>=s.kp)k0+=q;else if(d>0)e+=q*d});v+=kpV(s)*(k0+(1-k0)*e/10*.75);continue}if(!t.u){let p0=0;D.forEach((q,k)=>{if(k+sure<=less)p0+=q});v+=2*(1-p0);continue}
-  const x=t.u,K=U[x.k],cb=Math.round(any*(fl+(f.per?Math.min(4,Math.max(sure,n*pc)/any):0)))+(X.dm||0)+arty||0,sh=f.noSh?0:x.sh;let pk=0,ed=0;D.forEach((q,k)=>{let d=Math.max(0,k+sure+cb-less);if(x.fr&&d>=3)d+=3;d-=sh;if(d>=x.hp)pk+=q;else if(d>0)ed+=q*d});
+ if(u.dis)sure=0;n=Math.max(0,n);sure=Math.min(sure,n);const any=u.dis?0:f.cn?(sure>=f.cn?1:sure?1-Math.pow(1-pc,n-1):1-Math.pow(1-pc,n)-n*pc*Math.pow(1-pc,Math.max(0,n-1))):sure?1:1-Math.pow(1-pc,n),fl=flat(u,f),two=[];let v=0;
+ for(const t of T){let ph=hitP(s,u,from,t.h,P.cr,P.ac+(ea||0));if(u.dis)ph*=ph;if(rr&&n)ph+=(1-ph)*ph*Math.min(1,rr/Math.max(.5,n*(1-ph)));const D=binom(n-sure,Math.round(ph*100)/100),less=rwsBy(s,t.h,1-c,"EX02-U01A",t.u);if(t.kp){let e=0,k0=0;D.forEach((q,k)=>{const d=k+sure-less+(any>.5?fl:0);if(d>=s.kp)k0+=q;else if(d>0)e+=q*d});v+=kpV(s)*(k0+(1-k0)*e/10*.75);continue}if(!t.u){let p0=0;D.forEach((q,k)=>{if(k+sure<=less)p0+=q});v+=2*(1-p0);two.push(1-p0);continue}
+  const x=t.u,K=U[x.k],cb=Math.round(any*(fl+(f.per?Math.min(4,Math.max(sure,n*pc)/any):0)))+(X.dm||0)+arty||0,sh=f.noSh?0:x.sh;let pk=0,ed=0,hurts=0;D.forEach((q,k)=>{let d=Math.max(0,k+sure+cb-less);if(x.fr&&d>=3)d+=3;d-=sh;if(d>=x.hp)pk+=q;else if(d>0)ed+=q*d;if(d>0)hurts+=q});two.push(hurts);
   if(has(x,"Emergency Escape")&&x.e>0&&!has(u,"Newtype Destroyer"))pk*=.4;v+=pk*(K.vp+(x.rf?.5:2.2)+(B.obj.some(o=>dist(o,x.p)<=1)?1.5:0)+(isC(x)?-1:0)+(B.kp>=0&&((u.k==="DX01-U01"&&/^DX01-U09/.test(x.k))||(/^DX01-U09/.test(u.k)&&x.k==="DX01-U01"))?5:0)+(x.cr!=null?1.3*crV(s):0))+ed/K.hp*K.vp*W0.dmg+(1-pk)*any*((f.slow?.5:0)+(f.dis?1.2:0)+(f.frac&&!x.fr?1.2:0));if(f.cap)B.obj.forEach((o,i)=>{if(dist(o,x.p)<=1&&s.o[i]!==c)v+=objVal(s,i,c)})}
+ /* Meteor Blast: a card for hitting two */if(X.mb&&!X.mbd&&two.length>1){two.sort((a,b)=>b-a);v+=two[0]*two[1]*1.2}
+ if(f.am)v-=L.length*.45;if(f.load)v+=(3-u.am)*.45;
  v+=any*((f.str?1.6:0)+(f.spd?.8:0)+(f.en?W0.en:0)+(f.ripc&&T[0].u&&cnt(T[0].u)?1.1:0));if((f.rip||X.rip)&&T[0].u&&cnt(T[0].u))v+=1.2;if(f.team)v+=2*s.u.filter(q=>q!==u&&q.c===c&&q.p>=0&&dist(q.p,from)<=3).length;
  return v}
 // what the unit could do as its Primary Action from a hex
 function prims(s,u,from,m){const c=u.c,o=[],ws=U[u.k].w.map((q,i)=>[q,i,null]);for(const k of ATK)if(owns(k,u)&&can(s,c,k))ws.push([CARDS[k],0,k]);const B4=s.cu[c]?[]:s.hand[c].filter((k,i,a)=>PRE[k]&&a.indexOf(k)===i);
- for(const[q0,i,cd]of ws){const q=eff(s,u,q0),cost=q.tl*W0.tl+(cd?W0.card*.6:0),add=(h,d)=>{const v=atkVal(s,u,q0,from,h,d,m);if(v==null)return;let b=v-cost,bo=null;if(!cd&&v>1.5&&B4.length){const T=tgts(s,u,q0,from,h,d,m).map(x=>thing(s,x,m.get(x)));for(const k of B4){const x=PRE[k](s,u,T);if(!x)continue;const y=atkVal(s,u,q0,from,h,d,m,x[0],x[1])-cost-W0.card*1.3;if(y>b){b=y;bo=k}}}
+ for(const[q0,i,cd]of ws){const q=eff(s,u,q0),cost=q.tl*W0.tl+(cd?W0.card*.6:0),add=(h,d)=>{const v=atkVal(s,u,q0,from,h,d,m);if(v==null)return;let b=v-cost+(q.fx.gtl&&q.tl>1&&h>=0&&m.get(h).g?W0.tl:0),bo=null;if(!cd&&v>1.5&&B4.length){const T=tgts(s,u,q0,from,h,d,m).map(x=>thing(s,x,m.get(x)));for(const k of B4){const x=PRE[k](s,u,T);if(!x)continue;const y=atkVal(s,u,q0,from,h,d,m,x[0],x[1])-cost-W0.card*1.3;if(y>b){b=y;bo=k}}}
    const an=q.n==="Tail Blade"&&u.e>0;if(an)b+=1.2;if(q.fx.rep)b+=v*.25;o.push({v:b,a:["atk",i,h,d,cd,bo],an})};
   if(q.hx)for(let d=0;d<6;d++)add(-1,d);else{for(const x of s.u)if(x.c!==c&&x.p>=0){if(!isC(x)){if(dist(from,x.p)<=q.rg)add(x.p,0)}else{/* the hex of a Carrier that is easiest to hit */let b=-1;for(const y of hexes(x))if(dist(from,y)<=q.rg&&(q.fx.nolos||los(c,from,y,m))&&(b<0||accOf(s,u,from,y)>accOf(s,u,from,b)))b=y;if(b>=0)add(b,0)}}for(const r of s.w)if(r.c!==c&&r.p>=0&&dist(from,r.p)<=q.rg)add(r.p,0);if(c===1&&s.kp>0&&dist(from,B.kp)<=q.rg)add(B.kp,0);let g=0;for(const h of s.g[1-c])if(g<2&&dist(from,h)<=q.rg){add(h,0);g++}}}
  if(c===1&&s.ev.length){const e=evFree(s).find(h=>du(u,h)<=1&&(isC(u)||dist(h,from)<=1)||(!isC(u)&&dist(h,from)<=1));if(e!==undefined)o.push({v:5+.8-2*W0.tl,a:["res",e]})}
@@ -698,7 +753,7 @@ function core(s,lite,dash){if(s.x.pr)return spare(s);const u=s.u[s.act],c=u.c;if
  if(dash){const gap=h=>Math.min(99,...[...B.obj.filter((_,i)=>s.o[i]!==c),...(c===1?s.ev:[]),...s.cr.filter(x=>x>=0)].map(o=>dist(o,h))),far=ds.slice().sort((a,b)=>gap(a)-gap(b)).slice(0,3);
   for(const h of new Set([...(s.x.blk?[]:[from]),...by.slice(0,lite?3:6),...far]))for(const d of reach(s,u,h,dashN(u,s),m))out.push({v:(s.cr.length?posVal(s,u,d,1):PV(d))+(h!==from&&(s.up[h]||s.en[h])?1:0)-2*W0.tl,st:[...(h!==from?[["adv",h]]:slow),["dash",d]]})}
  return out}
-const HEXC=["fc","ex","av"],DICE=["an","DX01-T03","DX01-T08","PA01-T02","ST01-T10","EX02-T01"],LATER={"DX01-T06":1,"DX01-T31":1,"DX01-T23":1,"EX02-T03":1,"EX01-T04":1,fp:1,cm:1,lra:1,sat:1};
+const HEXC=["fc","ex","av"],DICE=["an","DX01-T03","DX01-T08","PA01-T02","ST01-T10","EX02-T01"],LATER={"DX01-T06":1,"DX01-T31":1,"DX01-T23":1,"EX02-T03":1,"EX01-T04":1,"EX04-T05":1,"EX04-T09":1,rh:1,jw:1,fp:1,cm:1,lra:1,sat:1};
 // abilities and cards the unit could use now
 function preps(s,u,lite){const o=[],c=u.c,near2=h=>reach(s,u,u.p,2,occ(s)).map(h=>[posVal(s,u,h),h]).sort((a,b)=>b[0]-a[0]).slice(0,lite?2:5).map(x=>x[1]);
  if(s.x.blk)return o;for(const C of cmds(u,s))if(!["mt","mp"].includes(C.id)&&cmdOk(s,u,C.id)&&!(C.id==="ex"&&u.hp<=6)){if(HEXC.includes(C.id))near2().forEach(h=>o.push(["cmd",C.id,h]));else o.push(["cmd",C.id])}
@@ -721,7 +776,7 @@ export const bad={n:0,ok:0};
 export function act(s,a){if(step(s,a)){bad.ok++;return true}if(a[0]==="adv"&&s.u[s.act].p>=0&&isC(s.u[s.act])){const u=s.u[s.act];if(s.x.adv)return false;let b=null,v=pv(s,u);for(const z of reachC(s,u,advN(u,s)).keys()){const x=carV(s,u,Math.floor(z/6),z%6);if(x>v){v=x;b=z}}return b!=null&&step(s,["adv",b])}if(a[0]==="adv"){const u=s.u[s.act],r=u.p<0||s.x.adv?[]:reach(s,u,u.p,advN(u,s),occ(s)),h=B.bs.has(u.p)?r.length?bestOf(s,u,r):null:r.length?bestHex(s,u,r):null;if(h!=null)return step(s,["adv",h]);return false}if(a[0]!=="cmd")bad.n++;return false}
 export function exec(s,st){for(const a of st){if(s.u[s.act].p<0)break;act(s,a)}finish(s)}
 // the whole board as VP, for looking ahead
-function judge(s,c){const f=c=>{let v=s.vp[c];if(!s.over){B.obj.forEach((_,i)=>{if(s.o[i]===c)v+=B.ov[i]*(left(s)===2?1.35:.9)});for(const u of s.u)if(u.c===c&&!u.out){const K=U[u.k];v+=Math.max(0,END+1-u.t)*W0.tl*(u.rf?.4:1)-(1-u.hp/K.hp)*K.vp*W0.dmg+upV(u)+u.e*W0.en-u.slow*.4-u.dis*1.2-u.fr*1.2+(u.fc||0)*.6;if(u.cr!=null)v+=B.sc.cr.v*(left(s)===2?1.35:.9);if(u.p>=0)v+=pv(s,u)*.5}if(B.kp>=0){if(c===0&&s.kp>0)v+=5*left(s)*.9+(s.kp-10)/10*kpV(s)*.5;if(c===1)v+=s.ev.length*Math.min(2.4,(END-Math.min(...s.u.map(u=>u.t)))*.25)}v+=s.hand[c].length*W0.card;if(B.sc.nb){if(s.pu<4)v+=s.dc[c]*1.2+(s.o[0]===c?2:0);if(!s.nb[c])v+=[0,.3,1,2.5,0][B.sc.nb.o.filter(i=>s.o[i]===c).length]}
+function judge(s,c){const f=c=>{let v=s.vp[c];if(!s.over){B.obj.forEach((_,i)=>{if(s.o[i]===c)v+=B.ov[i]*(left(s)===2?1.35:.9)});for(const u of s.u)if(u.c===c&&!u.out){const K=U[u.k];v+=Math.max(0,END+1-u.t)*W0.tl*(u.rf?.4:1)-(1-u.hp/K.hp)*K.vp*W0.dmg+upV(u)+u.e*W0.en-u.slow*.4-u.dis*1.2-u.fr*1.2+(u.fc||0)*.6+(u.am||0)*.45;if(u.cr!=null)v+=B.sc.cr.v*(left(s)===2?1.35:.9);if(u.p>=0)v+=pv(s,u)*.5}if(B.kp>=0){if(c===0&&s.kp>0)v+=5*left(s)*.9+(s.kp-10)/10*kpV(s)*.5;if(c===1)v+=s.ev.length*Math.min(2.4,(END-Math.min(...s.u.map(u=>u.t)))*.25)}v+=s.hand[c].length*W0.card;if(B.sc.nb){if(s.pu<4)v+=s.dc[c]*1.2+(s.o[0]===c?2:0);if(!s.nb[c])v+=[0,.3,1,2.5,0][B.sc.nb.o.filter(i=>s.o[i]===c).length]}
   for(const x of s.m)if(x.c===c)v+=.35+Math.min(1,mineV(s,c,x.p)*.25);for(const r of s.w)if(r.c===c&&r.p>=0)v+=.2+.5*rwsHex(s,r,[r.p]).v}return v};return f(c)-f(1-c)}
 // what the AI may not know is shuffled first: the rival's hand, both decks and the face-down Upgrades
 function guess(s,c){const g=clone(s),e=1-c,n=g.hand[e].length,pool=shuffle([...g.hand[e],...g.deck[e]]);g.hand[e]=pool.splice(0,n);g.deck[e]=pool;shuffle(g.deck[c]);const ks=Object.keys(g.up),t=shuffle([...ks.map(k=>g.up[k]),...g.lo]);ks.forEach(k=>g.up[k]=t.pop());g.lo=t;return g}
@@ -745,7 +800,7 @@ export function think(s,lv,ms){if(lv==="hint")return hint(s,ms);if(s.x.pr&&lv!==
 // Every empty hex is tried as if g stood there, so what g blocks or Engages counts; other pieces are tried where they are.
 // a: hexes it can attack. b: more hexes it could only reach with a Command ability it can use now. Cards are not counted: they are hidden
 export function threat(s0,i,g,only){const s=clone(s0),e=s.u[i],a=[],b=[];if(e.out||e.t>END||(e.p<0&&isC(e)))return{a,b};s.act=i;s.x={};
- const q=g>=0&&!isC(s.u[g])&&s.u[g].p>=0?s.u[g]:null,gp=q?q.p:-1,me=1-e.c,car=isC(e);
+ const jm=g>=0&&has(s.u[g],"Hyper Jammer"),q=g>=0&&!isC(s.u[g])&&s.u[g].p>=0?s.u[g]:null,gp=q?q.p:-1,me=1-e.c,car=isC(e);
  let from=[e.p],dk=false;if(e.p<0){if(has(e,"Fueled"))e.e++;from=B.car?docks(s,e.c):B.base[e.c];dk=!!B.car}
  const own=s0.u[i].p<0?[]:hexes(e),n=advN(e,s),W=U[e.k].w,id=s.u.length,m=occ(s);if(car)hexes(e).forEach(h=>m.delete(h));else if(e.p>=0)m.delete(e.p);if(q)m.delete(gp);
  if(e.p<0){e.p=dk?from.find(h=>!m.has(h)):from[0];if(e.p===undefined)return{a,b}}const st=()=>dk?from.filter(h=>!m.has(h)):from;
@@ -755,10 +810,10 @@ export function threat(s0,i,g,only){const s=clone(s0),e=s.u[i],a=[],b=[];if(e.ou
    if(dist(f,h)>r)return false;if(tgts(s,e,w,f,h,0,m))return true;return!!w.fx.splash&&B.nb[h].some(x=>{const L=tgts(s,e,w,f,x,0,m);return L&&L.includes(h)})},
   hits=(O,ws,h)=>O.some(f=>ws.some(w=>can1(f,w,h)));
  // a Carrier: from every place it could stop, with its hull there
- if(car){const p0=e.p,d0=e.d,Z=[p0*6+d0,...reachC(s,e,n).keys()],hit=new Set;for(const z of Z){e.p=Math.floor(z/6);e.d=z%6;const F=hexes(e);F.forEach(h=>m.set(h,{c:e.c,i,v:1}));B.H.forEach((_,h)=>{if(hit.has(h)||own.includes(h)||(only!==undefined&&h!==only)||F.includes(h)||!W.some(w=>w.hx||dist(e.p,h)<=w.rg))return;const o=m.get(h),add=!o&&!B.imp.has(h);if(o?o.c!==me||o.b:!add)return;if(add)m.set(h,{c:me,i:id});if(W.some(w=>can1(e.p,w,h)))hit.add(h);if(add)m.delete(h)});F.forEach(h=>m.delete(h))}return{a:[...hit].sort((x,y)=>x-y),b}}
+ if(car){const p0=e.p,d0=e.d,Z=[p0*6+d0,...reachC(s,e,n).keys()],hit=new Set;for(const z of Z){e.p=Math.floor(z/6);e.d=z%6;const F=hexes(e);F.forEach(h=>m.set(h,{c:e.c,i,v:1}));B.H.forEach((_,h)=>{if(hit.has(h)||own.includes(h)||(only!==undefined&&h!==only)||F.includes(h)||!W.some(w=>w.hx||dist(e.p,h)<=w.rg))return;const o=m.get(h),add=!o&&!B.imp.has(h);if(o?o.c!==me||o.b:!add)return;if(add)m.set(h,{c:me,i:id,j:jm});if(W.some(w=>can1(e.p,w,h)))hit.add(h);if(add)m.delete(h)});F.forEach(h=>m.delete(h))}return{a:[...hit].sort((x,y)=>x-y),b}}
  if(q)m.set(gp,{c:me,i:g});const O1=go1(),O2=mv?go2():O1;if(q)m.delete(gp);const F1=go1(),F2=mv?go2():F1,ws2=far?W.map(w=>{s.x.lra=1;const r=eff(s,e,w);s.x.lra=0;return r}):W;
  const near1=h=>from.some(p=>dist(p,h)<=n+1);
- B.H.forEach((_,h)=>{if((only!==undefined&&h!==only)||own.includes(h))return;const o=m.get(h);if(o){if(o.c!==me||o.b)return;if(q)m.set(gp,{c:me,i:g})}else{if(B.imp.has(h))return;m.set(h,{c:me,i:id})}
+ B.H.forEach((_,h)=>{if((only!==undefined&&h!==only)||own.includes(h))return;const o=m.get(h);if(o){if(o.c!==me||o.b)return;if(q)m.set(gp,{c:me,i:g})}else{if(B.imp.has(h))return;m.set(h,{c:me,i:id,j:jm})}
   if(hits(o?O1:near1(h)?go1():F1,W,h))a.push(h);else if((mv||far)&&hits(o?O2:F2.filter(x=>x!==h),ws2,h))b.push(h);
   if(!o)m.delete(h);else if(q)m.delete(gp)});return{a,b}}
 // the rest of this turn as the Hard AI would play it, before or after the main action. It can't see the rival's hand

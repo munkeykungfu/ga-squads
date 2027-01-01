@@ -73,4 +73,4 @@ document.addEventListener("click",e=>{if(tab!=="prac"||!$i("labR"))return;let b;
  if(b=e.target.closest("[data-lp]")){if(job)return;cur=past.find(x=>x.at===+b.dataset.lp)||cur;err="";paint();return $i("labR").scrollIntoView({block:"start"})}
  if(!(b=e.target.closest("[data-la]")))return;const a=b.dataset.la;if(a==="go")return start();if(a==="stop"&&job)return finish();if(a==="clear"){if(b.dataset.sure){again();past=past.filter(x=>x===cur);save();return paint()}b.dataset.sure=1;const n=past.filter(x=>x!==cur).length;b.textContent="Tap again to delete "+(n===1?"it":"all "+n)+" from here and Stats"}});
 document.addEventListener("change",e=>{const k=tab==="prac"&&e.target.dataset&&e.target.dataset.lo;if(!k)return;o[k]=e.target.value;again();save();R();const f=document.querySelector('[data-lo="'+k+'"]');if(f)f.focus()});
-return{page}}
+return{page,/* the cards have changed (sync in practice.js) */stop:()=>{if(job)finish()}}}

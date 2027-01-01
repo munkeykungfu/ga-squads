@@ -13,7 +13,7 @@ const wide=matchMedia("(min-width:800px)");wide.addEventListener("change",()=>{i
 // bars, rows, lists and the Sort by state are shared with v Players (stats-kit.js)
 const{sum,pc,f1,s1,mid,range,bar,mbar,seg,sel,tile,card,row,wrow,line,KEYT,CHEV,best,by,rows,listCard,find,and,sort,few}=SK,won=L=>sum(L,g=>g.w),tot=L=>({n:L.length,w:won(L)});
 Object.assign(SK.opts,SORT);Object.assign(sort,{u:"wr",s:"wr",t:"wr",w:"per"});
-const nm=k=>NM[k]||(CD[k]?CD[k].name:k),img=(k,c)=>'<img class="axp '+(c||"")+'" src="img/'+k+'.jpg" alt="" loading="lazy" decoding="async">',pic=(k,c)=>'<button type="button" class="axo" data-a="cvo" data-k="'+k+'" data-l="'+k+'" aria-label="Open '+esc(nm(k))+'">'+img(k,c)+'</button>',trio=u=>'<span class="axt" aria-hidden="true">'+u.slice(0,3).map(k=>img(k)).join("")+'</span>';
+const nm=k=>NM[k]||(CD[k]?CD[k].name:k),img=(k,c)=>'<img class="axp '+(c||"")+'" src="'+(PX.has(k)?NC.src(k,"s"):"img/"+k+".jpg")+'" alt="" loading="lazy" decoding="async">',pic=(k,c)=>'<button type="button" class="axo" data-a="cvo" data-k="'+k+'" data-l="'+k+'" aria-label="Open '+esc(nm(k))+'">'+img(k,c)+'</button>',trio=u=>'<span class="axt" aria-hidden="true">'+u.slice(0,3).map(k=>img(k)).join("")+'</span>';
 const scn=k=>SCN.find(z=>z.k===k),mapN=k=>scn(k)?scn(k).n.replace("Operation ",""):k,mapP=k=>scn(k)?'<img class="axp" src="'+scnMap(scn(k))+'" alt="" loading="lazy" decoding="async">':"";
 // games grouped by one or more keys each
 const grp=(L,key)=>{const m=new Map;for(const g of L)for(const k of new Set([].concat(key(g)))){let o=m.get(k);if(!o)m.set(k,o={k,n:0,w:0,G:[]});o.n++;o.w+=g.w;o.G.push(g)}return[...m.values()]};
