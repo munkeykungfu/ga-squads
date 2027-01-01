@@ -26,7 +26,8 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **New card design**: every card has a new picture drawn for this app, because Bandai's card pictures are now marked SAMPLE. Each unit is a model kit on its runner, and every tactics card shows its full wording. To go back to Bandai's pictures, switch off **New card design** on the Sync, Backup and Settings page. [More](#sync-backup-and-settings)
 - **EX03 and EX04**: all 24 cards from the two new expansion packs, with a recommended squad for each. They are typed from previews, so a detail could still change. [More](#squads)
 - **Sync, Backup and Settings** is the new name of Sync and backup.
-- **Tactics cards in the Database** now show the full card in the list, so you can read it without opening it.
+- **Tactics cards in the Database** now show the full card in the list, so you can read it without opening it. So do the cards you draw in Test draw, Log game and Practice v AI.
+- **Log game** starts every new game with tactics cards on **Track** for both players.
 
 ### Earlier (31 December 2026)
 
@@ -298,7 +299,7 @@ Step by step: [Log a game](#log-a-game-with-a-tactics-hand-and-the-score-tracker
    - **VP**: next to the player's colour. Type the score (numbers only) or use the **−** and **+** buttons. Or switch **VP** to **Score tracker** and the app adds up the score as you play (see below).
    - **The squad**: pick a **Saved squad** to fill in all 3 units and 9 cards in one tap, or tap **Units** and **Tactics** to choose them in the card picker. The rows show the cards you've chosen as small pictures. Tactics cards are colour-coded: red for Attack, blue for Command, orange for Response. Cards you can't add are under **Unavailable**, with the reason, such as "Already chosen" or "Needs Zeon".
    - The **Saved squad** list also has your **tournament squads**. Pick one and untick 1 unit and 3 tactics cards to leave the 3 + 9 you played. A saved **4 + 12** squad works the same way.
-   - **Tactics cards: Track | Don't track**: switch a player to **Don't track** when you don't know or don't want to enter their tactics (for example your opponent's deck). Their Tactics and Played rows are hidden and you can save with just their units. The Played check, Draw a hand and Save this squad skip that player, and Stats leave their cards out (units, wins and VP still count). History shows "Tactics cards weren't tracked in this game". The app remembers each colour's last choice for the next game.
+   - **Tactics cards: Track | Don't track**: switch a player to **Don't track** when you don't know or don't want to enter their tactics (for example your opponent's deck). Their Tactics and Played rows are hidden and you can save with just their units. The Played check, Draw a hand and Save this squad skip that player, and Stats leave their cards out (units, wins and VP still count). History shows "Tactics cards weren't tracked in this game". Every new game starts on **Track** for both players.
    - **Played**: tap to open the section under the squad, then tap each tactics card that was actually played. Played cards turn gold with a tick, and the heading counts them (for example "2 of 9 played"). Tap the heading again to close it. Stats use this to show which cards earn their place. (If you use **Draw a hand**, the hand does this for you: see below.)
    - If you entered a squad by hand, tick **Save this squad to my Squads list** and give it a name to keep it for next time.
 4. If the VP are tied, the app asks the tie-break question (see [Who wins](#who-wins-vp-and-ties)).
@@ -570,7 +571,7 @@ The full card library: every unit, tactics card and token.
 
 **Tap a card to open the viewer:**
 
-- **Tactics cards** show the full card, with its wording, in the list. Opening one shows the **Summary** picture above its details, rulings and any corrections; tap **Full card** to see the whole card again.
+- **Tactics cards** show the full card, with its wording, in the list. Opening one shows the full card above its details, rulings and any corrections; tap **Summary** for the large picture with just the name and trait.
 - A **sharp, high-resolution picture** of each side of the card, and a photo of the model for most units. The first time you open a card it needs internet (until then you see the small image and a note saying so). After that it's saved on your phone.
 - Units have three sides: **Card**, **Rules** (the back) and **Model** (a photo of the model kit).
 - **Zoom**: pinch or double-tap to zoom in on small text, and drag to look around.

@@ -24,7 +24,8 @@ function key(n){var m=/\[([A-Z0-9]+-U\d+A?)\]$/.exec(n||"")||/\(([A-Z0-9]+-T\d+)
 function img(n){var k=key(n);return k?NC.th(k):""}
 // "" , or the wording of tactics card n to show beside its small picture (new card design only)
 function wrd(n){return NC.words(key(n))}
-function thumb(n,cls){if(window.CW&&CW.isN(n))return CW.thumb(n,cls);var s=img(n);return s?'<img class="'+cls+(NC.has(key(n))?" nc-i":"")+'" src="'+s+'" alt="'+esc(cname(n))+'" loading="lazy" decoding="async">':'<span class="'+cls+' noimg">'+esc(cname(n))+'</span>'}
+// full: a tactics card with its wording (a hand)
+function thumb(n,cls,full){if(window.CW&&CW.isN(n))return CW.thumb(n,cls);var s=full&&key(n)?NC.full(key(n)):img(n);return s?'<img class="'+cls+(full?" nc-f":"")+(NC.has(key(n))?" nc-i":"")+'" src="'+s+'" alt="'+esc(cname(n))+'" loading="lazy" decoding="async">':'<span class="'+cls+' noimg">'+esc(cname(n))+'</span>'}
 var TN={A:"Attack",C:"Command",R:"Response"};
 function fd(d){if(!d)return"";var x=new Date(d+"T12:00:00");return isNaN(x)?esc(d):x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}
 function byDate(a,b){return b.d<a.d?-1:b.d>a.d?1:b.id<a.id?-1:1}
@@ -99,7 +100,7 @@ function rnd(n){if(window.crypto&&crypto.getRandomValues){var a=new Uint32Array(
 function shuffle(l){var a=l.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),x=a[i];a[i]=a[j];a[j]=x}return a}
 function tdFor(q){var sig=q.id+"|"+q.t.join("|");if(!TD||TD.sig!==sig)TD={sig:sig,deck:shuffle(q.t),hand:[],pl:[]};return TD}
 function tdView(q){if(!q.t.length)return"";var d=tdFor(q),left=d.deck.length,np=d.pl.filter(Boolean).length,keys=d.hand.map(key).filter(Boolean);
- var hand=d.hand.map(function(n,i){var p=d.pl[i];return '<div class="tdc'+(p?" used":"")+'"><button class="tdi" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'" aria-label="Enlarge '+esc(cname(n))+'"><i class="tdn">'+(i+1)+'</i>'+thumb(n,"tt")+(p?'<span class="tick">'+ic("check")+'</span>':"")+'</button><span class="tdl">'+esc(cname(n))+'</span><button class="tdp" data-a="tdplay" data-i="'+i+'" aria-pressed="'+!!p+'">'+(p?ic("check")+"Played":"Play")+'</button></div>'}).join("");
+ var hand=d.hand.map(function(n,i){var p=d.pl[i];return '<div class="tdc'+(p?" used":"")+'"><button class="tdi" data-a="cvo" data-k="'+key(n)+'" data-l="'+esc(keys.join(","))+'" aria-label="Enlarge '+esc(cname(n))+'"><i class="tdn">'+(i+1)+'</i>'+thumb(n,"tt",1)+(p?'<span class="tick">'+ic("check")+'</span>':"")+'</button><span class="tdl">'+esc(cname(n))+'</span><button class="tdp" data-a="tdplay" data-i="'+i+'" aria-pressed="'+!!p+'">'+(p?ic("check")+"Played":"Play")+'</button></div>'}).join("");
  return '<section class="td" id="td"><h3>Test draw</h3><p class="mute">A shuffled deck of this squad’s tactics cards. Cards stay in your hand until you reshuffle. Tap Play to mark a card played.'+(q12(q)?" This draws from all 12 cards; in a game you leave 3 out.":"")+'</p>'
  +'<div class="tdk"><div class="tdpile'+(left?"":" empty")+'" aria-label="'+left+' left in deck"><span class="tdb"></span><span class="tdb"></span><span class="tdb"><b>'+left+'</b><small>left in deck</small></span></div>'
  +'<div class="tdbs"><button class="sm" data-a="tdraw" data-n="1"'+(left<1?" disabled":"")+'>Draw 1</button><button class="sm" data-a="tdraw" data-n="3"'+(left<3?" disabled":"")+'>Draw 3</button><button class="sm" data-a="tdraw" data-n="'+left+'"'+(left<1?" disabled":"")+'>'+(d.hand.length?"Draw the rest ("+left+")":"Draw all ("+left+")")+'</button></div></div>'

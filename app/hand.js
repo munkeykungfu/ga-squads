@@ -79,7 +79,7 @@ function paint(){var f=form();if(!f)return;f.classList.toggle("hdm",FM==="draw")
 function side(c){var f=form(),e=f.elements,p=e[c+"p"]&&(e[c+"p"].value==="__new"?e[c+"pn"].value.trim():e[c+"p"].value),q=e[c+"sq"]&&e[c+"sq"].value,nm=q&&(sqBy(q)||{}).name||(q&&tsqPick(q)?tsqPick(q).n||"Tournament squad":"");
  return [p||(c==="red"?"Red player":"Blue player"),nm].filter(Boolean).join(" · ")}
 function card(h,i,keys,played){var n=h.order[i];
- return '<div class="tdc'+(played?" used":"")+'"><button type="button" class="tdi" data-a="cvo" data-k="'+UI.key(n)+'" data-l="'+esc(keys)+'" aria-label="Enlarge '+esc(cname(n))+'"><i class="tdn">'+(i+1)+'</i>'+UI.thumb(n,"tt")+(played?'<span class="tick">'+UI.ic("check")+'</span>':"")+'</button><span class="tdl">'+esc(cname(n))+'</span>'
+ return '<div class="tdc'+(played?" used":"")+'"><button type="button" class="tdi" data-a="cvo" data-k="'+UI.key(n)+'" data-l="'+esc(keys)+'" aria-label="Enlarge '+esc(cname(n))+'"><i class="tdn">'+(i+1)+'</i>'+UI.thumb(n,"tt",1)+(played?'<span class="tick">'+UI.ic("check")+'</span>':"")+'</button><span class="tdl">'+esc(cname(n))+'</span>'
   +(played?"":'<button type="button" class="tdp" data-a="hdplay" data-i="'+i+'">Play</button>')+'</div>'}
 function screen(){var c=OPEN,h=get(c);if(!h||h.stale){OPEN="";return""}var s=st(h),keys=h.order.slice(0,s.n).map(UI.key).filter(Boolean).join(","),last=h.log[h.log.length-1];
  var undo=last?(last.d?"Undo last draw":"Undo playing "+cname(h.order[last.p])):"";
