@@ -7,7 +7,7 @@ var K={"DX01-A01":"2be14","DX01-T01":"b4725","DX01-T02":"4d129","DX01-T03":"b905
 var HDC="ga-hd",OFF="ga-nc-off";
 function get(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
 function put(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}catch(e){}}
-var off=get(OFF);put("ga-nc-own",""); // left over from when only the owner saw it
+var off=get(OFF);put("ga-nc-own","");put("ga-own",""); // left over from when only the owner (and testers) saw the design, and Events
 function on(){return!off}
 // the cards in preview.js have no other picture, so the switch doesn't change them
 function has(k){return(PX.has(k)||on())&&K.hasOwnProperty(k)}
