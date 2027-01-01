@@ -39,7 +39,7 @@ function keep(){if(busy||!on()||!window.caches||!navigator.serviceWorker||!navig
 // redraw the page, unless something is being filled in (it changes the next time the page opens)
 function show(){if(!(tab==="log"||tab==="sq"&&sqe!==null||tab==="tour"&&tse!==null||/^(cw|sw|fb|prac|ev|dice)$/.test(tab)||document.getElementById("lb")||document.getElementById("pk")))R();keep()}
 // isAdmin: true, false, or null when the check failed (no signal): then the same account keeps what it had
-function auth(isAdmin,uid){var o=own;if(isAdmin)own=uid||"1";else if(isAdmin!==null||own!==uid)own="";if(o===own)return;put(OWN,own);if(!!o!==!!own){PX.set(owner());show()}}
+function auth(isAdmin,uid){var o=own;if(isAdmin)own=uid||"1";else if(isAdmin!==null||own!==uid)own="";if(o===own)return;put(OWN,own);if(!!o!==!!own){PX.set(owner());show();/* a game against the AI that uses these cards */if(tab==="prac"&&window.PRAC)R()}}
 // the owner's switch, on Backup and lists
 function sw(){return owner()?'<div class="cchip"><div><b>New card design</b><span>Only you can see this while it’s being tried out. EX03 and EX04 always use it.</span></div>'+swBtn(!off,"ncsw","New card design")+'</div>':""}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a=ncsw]");if(!b)return;off=off?"":"1";put(OFF,off);R();keep()});
