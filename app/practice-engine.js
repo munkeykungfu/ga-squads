@@ -609,7 +609,7 @@ const wn=(u,n)=>U[u.k].w.find(w=>w.n===n),pushable=(s,u)=>{const m=occ(s);return
 // Kycilia’s Final Stand: enemy units within Range 3 of an Objective this side controls
 const kycs=(s,c)=>{const m=occ(s);return once([...new Set(B.obj.flatMap((h,i)=>s.o[i]===c?[...m].filter(([x,o])=>o.c!==c&&o.i!==undefined&&!o.b&&(x===h||near(s,c,h,x,3,m))).map(x=>x[0]):[]))],m)};
 const coraxed=(s,u)=>{const r=myRws(s,u);return r&&r.p>=0?[...new Set(B.nb[r.p].map(h=>at(s,h)))].filter(q=>q&&q.c!==u.c):[]};
-const rwsFoes=(s,r,c)=>{c=c===undefined?r.c:c;const m=occ(s);return B.nb[r.p].filter(h=>{const o=m.get(h);return o&&o.c!==c&&!o.b})};
+const rwsFoes=(s,r,c)=>{if(r.p<0)return[];/* destroyed meanwhile, such as by Mission Comes First */c=c===undefined?r.c:c;const m=occ(s);return B.nb[r.p].filter(h=>{const o=m.get(h);return o&&o.c!==c&&!o.b})};
 function card(s,u,a,m){const c=u.c,k=a[1];if(!cardOk(s,u,k))return false;if(k==="ST01-T14"&&!reach(s,u,u.p,2,m).includes(a[2]))return false;use(s,c,k);const n=CD[k].name,src={c,u,n};switch(k){
  case"ST01-T04":stat(s,c,at(s,pickFoe(s,c,fracs(s,u),"Armor Shatter: Fracture which enemy?")),"fr");break;
  case"ST01-T05":repair(s,u,4);break;case"ST01-T06":juice(s,u,2);break;case"DX01-T28":juice(s,u,1);break;
@@ -834,4 +834,4 @@ export function sim(sq,dk,seed,lv){const L0=LOG,S0=rs;setSeed(seed);const s=star
  return{w:winner(s),vp:s.vp.slice(),src,un,cards}}
 
 // ---------- worker: the page sends the position, this sends back the turn ----------
-if(typeof WorkerGlobalScope!=="undefined"&&self instanceof WorkerGlobalScope)self.onmessage=e=>{const d=e.data;if(d.cd)return void load(d.cd);if(d.map)return void board(d.map,d.sc);if(d.sim)return self.postMessage({id:d.id,r:sim(...d.sim)});self.postMessage({id:d.id,st:think(d.s,d.lv,d.ms)})};
+if(typeof WorkerGlobalScope!=="undefined"&&self instanceof WorkerGlobalScope)self.onmessage=e=>{const d=e.data;if(d.cd)return void load(d.cd);if(d.map)return void board(d.map,d.sc);if(d.sim){let r=null;/* null: a fault in this one game */try{r=sim(...d.sim)}catch(e){console.error(e)}return self.postMessage({id:d.id,r})}self.postMessage({id:d.id,st:think(d.s,d.lv,d.ms)})};

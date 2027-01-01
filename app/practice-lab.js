@@ -34,7 +34,7 @@ function start(){const P=plan();if(!P.C.length||job)return;err="";const me=P.me,
  const k=Math.min(4,Q.length,Math.max(1,(navigator.hardwareConcurrency||2)-1));let left=n;
  for(let i=0;i<k;i++){let w;try{w=new Worker("practice-engine.js",{type:"module"})}catch(e){return stop("The tester couldn’t start on this device.")}J.W.push(w);let T=[],map="";
   const next=()=>{if(job!==J)return;if(!T.length){T=(Q.shift()||[]).slice();if(!T.length)return}const x=T[0];if(map!==x.z.k){w.postMessage({map:MAPS[x.z.k],sc:x.z.sc});map=x.z.k}const S=[x.a,x.b],by=x.c?[S[1],S[0]]:S;w.postMessage({id:1,sim:[by.map(q=>team(q,x.z)),by.map(q=>q.t),(Math.random()*4294967296)|0,"normal"]})};
-  w.onerror=()=>stop("The tester stopped because of a problem. The games it had finished are below.");w.onmessage=e=>{if(job!==J)return;add(T.shift(),e.data.r);if(--left<=0)return stop();next();soon()};w.postMessage({cd});next()}
+  w.onerror=()=>stop("The tester stopped because of a problem. The games it had finished are below.");w.onmessage=e=>{if(job!==J)return;/* one game went wrong: play it again with other dice, unless it keeps happening */if(!e.data.r)return(J.bad=(J.bad||0)+1)>20?w.onerror():next();add(T.shift(),e.data.r);if(--left<=0)return stop();next();soon()};w.postMessage({cd});next()}
  paint();const r=$i("labR");if(r)r.scrollIntoView({block:"start"})}
 function add(x,r){const c=x.c,won=r.w===c?1:0,q=cur,t=(m,k,n)=>{const z=m[k]=m[k]||{n:0,w:0,t:n};z.n++;z.w+=won};q.n++;q.w+=won;q.col[c][0]++;q.col[c][1]+=won;t(q.by,x.b.id,x.b.name);t(q.sc,x.z.k,cut(x.z.n));
  [c,1-c].forEach((s,i)=>{q.vp[i]+=r.vp[s];for(const k in r.src[s])q.src[i][k]=(q.src[i][k]||0)+r.src[s][k]});
