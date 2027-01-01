@@ -3,7 +3,7 @@
 (function(){
 var HD="https://global.bandai-hobby.net/en-us/site/gundam-assemble/images/";
 var HDC="ga-hd"; // cache kept across app updates (see sw.js)
-var st={list:[],i:0,f:0,z:1,sum:false};
+var st={list:[],i:0,f:0,z:1};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 // [Damage 2] style keywords become the card symbols
 function tx(s){return GSYM.tx(esc(s))}
@@ -15,8 +15,6 @@ function faces(k){var l=k.toLowerCase(),nw=NC.has(k);
  if(isU(k))return nw?[{n:"Card",src:NC.src(k),th:NC.th(k),nw:1},{n:"Rules",src:NC.src(k,"r"),nw:1}].concat(PX.has(k)?[]:[{n:"Model",src:HD+"unitlist/unit/img_unit_"+l+".webp"}]):[{n:"Card",src:HD+"unitlist/card/img_card_"+l+"_en.webp",th:"img/"+k+".jpg"},{n:"Rules",src:HD+"unitlist/card/img_card_front_"+l+"_en.webp"},{n:"Model",src:HD+"unitlist/unit/img_unit_"+l+".webp"}];
 if(isTok(k))return[{n:"Card",src:tokImg(k)}];
  return[{n:"Card",src:HD+"tacticscard/card/img_card_"+l+"_en.webp",th:"img/"+k+".jpg"}]}
-// the side a card opens on. The Database list already shows the whole tactics card, so from there it opens on the Summary
-function first(){var F=faces(st.list[st.i]);return st.sum&&F[1]&&F[1].n==="Summary"?1:0}
 function cd(k){return(window.CD||{})[k]}
 // all searchable words for a card (weapon, ability and effect text)
 function words(k){var c=cd(k);if(!c)return"";var a=[c.sig,c.type,c.e,c.c,c.tok&&c.tok.n,c.tok&&"token"];
@@ -85,8 +83,8 @@ function paint(){var k=st.list[st.i],c=cd(k)||{},F=faces(k),n=st.list.length,d=d
  d.querySelector(".cvwrap").scrollTop=0;setImg()}
 function zoom(z){st.z=Math.max(1,Math.min(4,z));var box=document.querySelector("#lb .cvimg");if(!box)return;
  box.querySelector("img").style.width=(st.z*100)+"%";box.classList.toggle("zm",st.z>1)}
-function step(d){var j=st.i+d;if(j<0||j>=st.list.length)return;st.i=j;st.f=first();paint()}
-function open(k,list,sum){list=(list&&list.indexOf(k)>=0)?list:[k];st.list=list;st.i=list.indexOf(k);st.sum=!!sum;st.f=first();
+function step(d){var j=st.i+d;if(j<0||j>=st.list.length)return;st.i=j;st.f=0;paint()}
+function open(k,list){list=(list&&list.indexOf(k)>=0)?list:[k];st.list=list;st.i=list.indexOf(k);st.f=0;
  var x=document.getElementById("lb");if(x)x.remove();var d=document.createElement("div");d.id="lb";d.className="cv";d.setAttribute("role","dialog");
  d.innerHTML='<div class="cvwrap"><div class="cvbar"><button class="sm" data-cv="p" aria-label="Previous card">‹</button><div class="cvt"></div><button class="sm" data-cv="n" aria-label="Next card">›</button><button class="sm" data-a="lbx" aria-label="Close">✕</button></div>'
   +'<div class="cvimg"><img alt="" decoding="async"><p class="cvmsg mute" role="status"></p></div><div class="cvf"></div><div class="cvinfo"></div></div>';
@@ -109,7 +107,7 @@ function wire(box){var P={},d0=0,z0=1,sx=0,sy=0,t0=0,lastTap=0,pinched=false;
  box.addEventListener("pointerup",up);box.addEventListener("pointercancel",function(e){delete P[e.pointerId];d0=0})}
 document.addEventListener("click",function(e){if(e.target.closest("#lb [data-er=img]")){erImg();return}var b=e.target.closest("[data-cv]");if(!b||!document.getElementById("lb"))return;var a=b.dataset.cv;
  if(a==="p")step(-1);if(a==="n")step(1);if(a==="f"){st.f=+b.dataset.v;setImg()}if(a==="z")zoom(st.z>1?1:2.5);
- if(a==="go"){var g=b.dataset.v,j=st.list.indexOf(g);if(j<0){st.list=st.list.slice(0,st.i+1).concat([g],st.list.slice(st.i+1));j=st.i+1}st.i=j;st.f=first();paint()}});
+ if(a==="go"){var g=b.dataset.v,j=st.list.indexOf(g);if(j<0){st.list=st.list.slice(0,st.i+1).concat([g],st.list.slice(st.i+1));j=st.i+1}st.i=j;st.f=0;paint()}});
 document.addEventListener("keydown",function(e){var d=document.getElementById("lb");if(!d||!d.classList.contains("cv"))return;
  if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
 // Android back button closes the viewer instead of leaving the app

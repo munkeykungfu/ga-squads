@@ -471,7 +471,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(SY){SY=n
  if(e.key==="Enter"&&E&&e.target.tagName==="INPUT"&&e.target.closest("#cwf"))e.preventDefault()});
 document.addEventListener("submit",function(e){if(e.target.id==="cwf")e.preventDefault()},true);
 // the official card viewer can't show custom cards: open them in this viewer instead
-if(window.CV&&CV.open){var cvo=CV.open;CV.open=function(k,L,s){if(isK(k))return viewer(k);return cvo(k,(L||[]).filter(function(x){return!isK(x)}),s)}}
+if(window.CV&&CV.open){var cvo=CV.open;CV.open=function(k,L){if(isK(k))return viewer(k);return cvo(k,(L||[]).filter(function(x){return!isK(x)}))}}
 loadPics().then(function(){if(Object.keys(PU).length&&["cw","sq","hist","log"].indexOf(window.tab)>=0)R()});
 fontsReady().then(function(){fitIn(document)});
 

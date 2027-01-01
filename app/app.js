@@ -282,7 +282,7 @@ document.addEventListener("click",function(e){
  if(a==="dbt"){dbt=dbt===b.dataset.v?"":b.dataset.v;R()}
  if(a==="dtr"){dbq=b.dataset.v;R();window.scrollTo(0,0)}
  if(a==="dbc"){dbq="";dbk="all";dbt="";dbs="";R()}
- if(a==="dbo"){if(window.CV)CV.open(b.dataset.k,dbL,1);else lb(b.dataset.k)}
+ if(a==="dbo"){if(window.CV)CV.open(b.dataset.k,dbL);else lb(b.dataset.k)}
  if(a==="lbx")lbx();
  if(a==="scmk"){SM.home();delete FROM.sw;return go("sw")}
  if(a==="sco"){delete FROM.scn;scv=b.dataset.v;go("scn")}

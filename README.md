@@ -570,7 +570,7 @@ The full card library: every unit, tactics card and token.
 
 **Tap a card to open the viewer:**
 
-- **Tactics cards** show the full card, with its wording, in the list. Opening one shows the **Summary** picture above its details, rulings and any corrections; tap **Full card** to see the whole card again.
+- **Tactics cards** show the full card, with its wording, in the list. Opening one shows the full card above its details, rulings and any corrections; tap **Summary** for the large picture with just the name and trait.
 - A **sharp, high-resolution picture** of each side of the card, and a photo of the model for most units. The first time you open a card it needs internet (until then you see the small image and a note saying so). After that it's saved on your phone.
 - Units have three sides: **Card**, **Rules** (the back) and **Model** (a photo of the model kit).
 - **Zoom**: pinch or double-tap to zoom in on small text, and drag to look around.
