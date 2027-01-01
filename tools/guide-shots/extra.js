@@ -37,7 +37,7 @@ await sec('sync',async()=>{await p.route(/gsi\/client/,r=>r.fulfill({contentType
 await sec('pdf',async()=>{await p.context().route(/bandai-hobby\.net/,r=>{const k=r.request().url().match(/img_card_(?:front_)?(.+?)_en/)[1].toUpperCase();return r.fulfill({path:__dirname+'/../../app/img/'+k+'.jpg'})});await p.evaluate(()=>go("sq"));await W();await shot('pdf-0-list');await p.click('[data-a=sqview] >> nth=0');await W();await sc('[data-a=pdfsq]',-300);await shot('pdf-1-view');await p.click('[data-a=pdfsq]');await W(500);await shot('pdf-2-pick');
  await p.click('[data-a=pdfhd]');await p.waitForSelector('[data-a=pdfpr]');await W();await shot('pdf-3-print');});
 await sec('cards',async()=>{await p.evaluate(()=>go("db"));await W();await p.click('[data-a=dbk]:has-text("Tactics")');await W();await shot('cards-tac');await p.click('[data-a=dbk]:has-text("All")');
- await p.click('[data-a=dbo][data-k=DX01-U09]');await W(900);await p.click('#lb button:has-text("Rules")');await W(600);await shot('cards-rules');await p.click('#lb button:has-text("Model")');await W(900);await shot('cards-model');});
+ await p.fill('#dq','Zeong');await W();await p.click('[data-a=dbo][data-k=DX01-U09]');await W(900);await p.click('#lb button:has-text("Rules")');await W(600);await shot('cards-rules');});
 await sec('scn',async()=>{await p.evaluate(()=>go("scn"));await W();await shot('scn-list');
  const btn=await p.$$('#app button');let hit=null;for(const x of btn){const t=await x.innerText();if(/Sleeping Leviathan/.test(t)){hit=x;break}}await hit.click();await W(800);await top();await shot('scn-detail');
  await p.evaluate(()=>scrollBy(0,700));await W();await shot('scn-detail-2');await p.evaluate(()=>scrollBy(0,700));await W();await shot('scn-detail-3');});
@@ -50,7 +50,7 @@ await sec('five',async()=>{await p.evaluate(()=>go("sq"));await W();await p.clic
  await p.click('[data-a=sqview] >> text=OSO Recommended Blue');await W(500);await top();await shot('five-4-oso');
  await p.click('[data-a=sqf][data-v="0"]').catch(()=>{});
  await p.evaluate(()=>go("log"));await W();const o=await p.$$eval('[name=s] option',a=>a.map(x=>x.textContent));console.log(o.join('|'));
- await p.selectOption('[name=s]',{label:'Operation Star One'});await W();await top();await shot('five-5-log');
+ await p.selectOption('[name=s]',{label:'Operation Star One · 5v5'});await W();await top();await shot('five-5-log');
  await p.selectOption("[name=redp]","Alex");await p.selectOption("[name=redsq]",{label:"OSO Recommended Red"}).catch(e=>console.log('nored'));await p.selectOption("[name=bluep]","Sam");await p.selectOption("[name=bluesq]",{label:"OSO Recommended Blue"}).catch(e=>console.log('noblue'));await W();
  await p.evaluate(()=>{const e=document.querySelector('[name=redp]');e.scrollIntoView({block:'start'});scrollBy(0,-140)});await shot('five-6-red');});
 await sec('dice',async()=>{await p.evaluate(()=>{window.__seq=[];crypto.getRandomValues=function(a){var v=__seq.length?__seq.shift():5;a[0]=v-1;return a}});

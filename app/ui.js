@@ -9,7 +9,7 @@ var hv="",hside="red",homeT="recent",sqv="",tsv="";
 // presses that button). Opening the detail from its own list, or choosing a tab, forgets it.
 var FROM={};
 function fromSnap(){var l={home:"Home",log:"Log game",hist:hv?"Game details":"History",sq:sqv?"Squad":"Squads",tour:tsv?"Tournament list":"Tournament",stats:"Stats",
- scn:scv?"Scenario":"Scenarios",db:"Cards",rules:"Rules",col:"Collection",cw:"Card workshop",sw:"Scenario workshop",lib:"Backup and lists",fb:"Report",fbm:"My reports",fbi:"Inbox",guide:"User guide",dice:"Dice",prac:"Practice",ev:"Event"}[tab]||"Back";
+ scn:scv?"Scenario":"Scenarios",db:"Cards",rules:"Rules",col:"Collection",cw:"Card workshop",sw:"Scenario workshop",lib:"Sync, Backup and Settings",fb:"Report",fbm:"My reports",fbi:"Inbox",guide:"User guide",dice:"Dice",prac:"Practice",ev:"Event"}[tab]||"Back";
  return{t:tab,l:l,hv:hv,hside:hside,sqv:sqv,tsv:tsv,scv:scv,y:window.scrollY||0}}
 function fromLbl(k,def){return FROM[k]?FROM[k].l:def}
 // returns true when it went back to the page noted for view k
@@ -59,7 +59,7 @@ function home(){var G=S.games.slice().sort(byDate);
  +(window.HD&&HD.pending()?'<div class="resw"><button class="cta resume" data-a="hdresume"><span class="ci">'+ic("chev")+'</span><span class="ct"><b>Game in progress · Resume</b><span>'+esc(HD.line())+'</span></span></button><button type="button" class="rx" data-a="hdask" aria-label="Discard game in progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>':'')+'<button class="cta" data-t="log"><span class="ci">'+ic("plus")+'</span><span class="ct"><b>Log a game</b><span>'+(G.length?"Last game: "+fd(G[0].d):"Record your first game")+'</span></span></button>'
  +seg([["recent","Recent games"],["stats","Stats"]],homeT,"homet")
  +(homeT==="recent"?(G.length?'<div class="rl">'+G.slice(0,5).map(row).join("")+'</div><p class="more"><button class="lnk" data-t="hist">See all history</button></p>':'<p class="empty">No games yet. Tap Log a game to record your first one.</p>'):homeStats())
- +'<p class="disc">This is a fan-made app. It is not made by, endorsed by or affiliated with Bandai Namco or BANDAI SPIRITS. Gundam Assemble, its card art and its card text belong to their owners. Sharp card images are loaded from Bandai’s official card list website.</p>'}
+ +'<p class="disc">This is a fan-made app. It is not made by, endorsed by or affiliated with Bandai Namco or BANDAI SPIRITS. Gundam Assemble, its card art and its card text belong to their owners. The card pictures are drawn for this app. Photos of the models, and Bandai’s own card pictures if you switch to them, are loaded from Bandai’s official card list website.</p>'}
 
 // ---------- History: game details ----------
 function detail(id){var g=S.games.filter(function(x){return x.id===id})[0];if(!g){hv="";return null}

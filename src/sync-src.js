@@ -222,7 +222,7 @@ if (!cfg) {
       if (changedUser && hasData(window.S)) {
         // different account and this phone holds data: ask before merging it into that account
         meta.ask = u.uid; keep(); paint();
-        window.say && window.say("Choose what to do with this phone’s games on the Sync and backup page.");
+        window.say && window.say("Choose what to do with this phone’s games on the Sync, Backup and Settings page.");
         return;
       }
       if (changedUser) meta.replace = false;

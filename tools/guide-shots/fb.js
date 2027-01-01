@@ -25,7 +25,7 @@ await p.click('[data-a=fbsend]');await W(900);await top();await shot('fb-6-sent'
 await p.click('#app [data-t=fbm]');await W(800);await top();await shot('fb-7-mine');
 await p.click('#mbtn');await W();await p.click('#nav [data-t=fb][data-fbk=idea]');await W(500);
 await p.fill('#fbttl','Show win rate for each scenario');await p.fill('#fbwhat','So we can see which maps favour Zeon.');await p.click('[data-a=fbarea][data-v=Stats]');await p.click('[data-a=fboft][data-v=most]');await W();await top();await shot('fb-8-idea');
-const pic='data:image/jpeg;base64,'+require('fs').readFileSync(process.env.PIC).toString('base64');await p.evaluate(x=>{window.__pics=[x]},pic);
+const pic='data:image/jpeg;base64,'+require('fs').readFileSync(process.env.PIC||__dirname+'/../readme-shots/pic.jpg').toString('base64');await p.evaluate(x=>{window.__pics=[x]},pic);
 await p.evaluate(()=>{FB.auth(true)});await W(500);await p.evaluate(()=>go('fbi'));await W(700);await top();await shot('fb-9-inbox');
 await p.click('[data-a=fbopen] >> nth=0');await W(800);await top();await shot('fb-10-inbox-open');
 await b.close()})();
