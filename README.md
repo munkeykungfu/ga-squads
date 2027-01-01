@@ -21,6 +21,8 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 
 ### What's new (1 January 2027)
 
+- **Practice v AI**: play a full 3v3 or 5v5 game against the computer at Easy, Normal or Hard, with hints and undo. **Test a squad** plays many quick games with one of your squads and shows how it did. [More](#practice-v-ai)
+- **Events**: run an event from your phone. Scan players' squads, pair the rounds, time them, enter results and share the final standings. [More](#events)
 - **New card design**: every card has a new picture drawn for this app, because Bandai's card pictures are now marked SAMPLE. Each unit is a model kit on its runner, and every tactics card shows its full wording. To go back to Bandai's pictures, switch off **New card design** on the Sync, Backup and Settings page. [More](#sync-backup-and-settings)
 - **EX03 and EX04**: all 24 cards from the two new expansion packs, with a recommended squad for each. They are typed from previews, so a detail could still change. [More](#squads)
 - **Sync, Backup and Settings** is the new name of Sync and backup.
@@ -61,7 +63,9 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
   - [Log game](#log-game)
   - [Chess clock](#chess-clock)
   - [Dice](#dice)
+  - [Practice v AI](#practice-v-ai)
   - [History](#history)
+  - [Events](#events)
   - [Squads](#squads)
   - [Tournament](#tournament)
   - [Stats](#stats)
@@ -89,6 +93,8 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **Log games**: date, scenario, both players, their squads, which tactics cards were actually played, VP and notes. The app works out the winner, including tie-breaks. You can also let the app **deal each player's tactics hand** and **keep the score** as you play, and a game in progress is saved on your phone as you go.
 - **Use a chess clock**: Red and Blue each get their own time, on one phone between you.
 - **Roll dice**: a quick D10 roller, and an attack roller that works out hits, crits, damage and effects for you.
+- **Practise against the computer** in 3v3 or 5v5, or let it test a squad for you over many quick games.
+- **Run events**: players, squad checks by QR code, pairings, a round timer, results and standings.
 - **Test draw** a saved squad's tactics deck to see what a starting hand looks like.
 - **History** of every game, which you can filter, open for the full details with card pictures, edit or delete.
 - **Stats**: win rates for players, units, squads and tactics cards, each with its likely range. Pick a player to see what works for them. **Matchups** shows who each unit and squad does well and badly against, and **Winning** shows where the VP comes from and if going first helps. Filter by player, game type, scenario and date.
@@ -172,7 +178,7 @@ The app opens on **Home**: the title banner, a short description, a big **Log a 
 Every page has a slim bar at the top with the GA SQUADS logo. Tap **☰** (top left) to open the side menu:
 
 - **Home**
-- **Play:** Log game · Dice · Chess clock · History
+- **Play:** Log game · Dice · Chess clock · Practice v AI · History · Events
 - **Build:** Squads · Tournament · Cards · Collection · Card workshop · Scenario workshop
 - **Learn:** Scenarios · Rules · Stats
 - **Help:** Report a bug · Suggest a feature · My reports
@@ -402,6 +408,28 @@ Tap **Roll attack**. The result shows the **damage taken** and how it was worked
 
 Every die is a fair D10 from the phone's secure random number generator (`crypto.getRandomValues`, with values that would favour some faces thrown away and drawn again). The number is chosen before the animation starts.
 
+### Practice v AI
+
+<p>
+<img src="docs/screenshots/prac-1-setup.jpg" width="200" alt="Setting up a game: both squads, your colour and the AI level.">
+<img src="docs/screenshots/prac-2-move.jpg" width="200" alt="Your turn: light hexes show where the unit can move.">
+<img src="docs/screenshots/prac-3-hint.jpg" width="200" alt="A hint: the steps the AI would take, numbered on the board.">
+</p>
+
+Play a full 3v3 or 5v5 game against the computer. Open it from the side menu, under Play. No sign-in needed, and it works offline.
+
+Pick the scenario, your squad and the AI's squad (any saved or recommended squad without custom cards), your colour and the AI level (**Easy**, **Normal** or **Hard**), then tap **Start game**.
+
+- **Your turn**: tap a light hex to Advance, or pick a weapon, Dash, Rescue, Energize, an ability or a card. For an attack, tap a target to see the chances, then tap **Attack**.
+- **Response cards**: the game stops and asks when you can play one.
+- **Hint** suggests a turn, and **Enemy threat** marks the hexes the AI could attack next.
+- **Undo** takes a step back.
+- The AI's hand stays hidden, and it can't see yours. The game is kept on your phone, so you can leave and carry on later.
+
+**Test a squad** lets the computer play both sides of many quick games with one of your squads, then shows how often it won, where its points came from and which opponents it struggled against.
+
+Finished games and squad tests are added up on the [Stats](#stats) page, under **v AI** and **Squad tests**. They don't go in History, and they aren't in cloud sync, but they are in the backup file.
+
 ### History
 
 <img src="docs/screenshots/history-1-list.jpg" width="240" alt="History tab"> <img src="docs/screenshots/history-2-details.jpg" width="240" alt="Game details">
@@ -418,6 +446,26 @@ Every game, newest first, one row each: the players, who won, the game type, sce
 - On the game details, **Edit** opens the game in the Log game form so you can fix anything. **Delete** asks "Sure?" before it removes the game.
 - Tap a scenario name to open its overview.
 - "(tie-break)" next to the result means the VP were level and the tie-break decided it.
+
+### Events
+
+<p>
+<img src="docs/screenshots/events-1-players.jpg" width="200" alt="Players in an event, each with a valid squad.">
+<img src="docs/screenshots/events-2-round.jpg" width="200" alt="Round 1: the timer and the pairings at each table.">
+<img src="docs/screenshots/events-3-standings.jpg" width="200" alt="Final standings after 3 rounds.">
+</p>
+
+Run an event from your phone, from sign-up to final standings. Open it from the side menu, under Play. No sign-in needed, and it works offline.
+
+1. Tap **New event** and pick the type: **My own** (you choose the rounds, squad size and rules), **Friendly Battle** or **Friendly Cup** (both set to Bandai's rules).
+2. **Players**: type their names, and tap **Scan a squad** to read the QR code from a player's **Share squad** screen or squad card. You can also paste a code. Squads that break the rules can't be registered.
+3. **Tables**: each table gets a scenario, which you can change or randomise again.
+4. **Rounds**: pair the round, start the timer and enter each result. After Round 1, players on the same points meet, without repeat opponents while that's possible. The timer can also be shown on a second screen.
+5. **Standings**: after the last round, save a picture of the standings or a full PDF report. A Friendly Battle has no standings.
+
+You only see the events you create: players don't get a page of their own. If you're signed in, your events sync between your devices.
+
+Official Bandai events must also be run on BANDAI TABLETOP GAMES (BTG). Its pairings and standings are the ones that count.
 
 ### Squads
 
@@ -465,6 +513,8 @@ For **Challenger Cup** events, where you register 3 squads up front.
 <img src="docs/screenshots/stats-1-overview.jpg" width="240" alt="Stats: who is winning"> <img src="docs/screenshots/stats-2-one-player.jpg" width="240" alt="Stats for one player"> <img src="docs/screenshots/stats-3-units.jpg" width="240" alt="Units and their win rates">
 
 Filter every page by **Player**, **Game type**, **Scenario** and **When** (and by squad size once you have logged both 3v3 and 5v5 games). The six buttons switch between the pages.
+
+The switch at the top chooses which games you see: **v Players** (your logged games, described here), **v AI** (games you finished in [Practice v AI](#practice-v-ai)) or **Squad tests**.
 
 **Overview** shows who is winning, what stands out, and the average VP on each scenario. Tap a player, or pick one under **Player**, and it becomes about them: their record against each opponent, what is working, what is costing them games, and what their wins have in common.
 
@@ -702,7 +752,7 @@ The text list and offline PDF are made on the phone itself, so they work offline
 
 ## Using it offline
 
-After you've opened the app once with internet, it works fully offline: logging games (including drawing hands and the score tracker), squads, registrations, stats, the card library, scenarios (each 3D map once you've opened it), rules, your collection, the Card and Scenario workshops and PDF export. It opens straight from your phone, so a weak signal doesn't leave you with a blank screen.
+After you've opened the app once with internet, it works fully offline: logging games (including drawing hands and the score tracker), Practice v AI, Events, squads, registrations, stats, the card library, scenarios (each 3D map once you've opened it), rules, your collection, the Card and Scenario workshops and PDF export. It opens straight from your phone, so a weak signal doesn't leave you with a blank screen.
 
 Things that need internet:
 
@@ -752,14 +802,14 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       shortcode.js       short squad codes for the squad card. New cards go at the END of its lists, or old cards stop working
       squadcard.js       Squad card: a whole squad drawn on one playing card, to save, share or print
       share.js           squad and tournament list codes, the share and import boxes, links into the app
-      events.js          Events page (being tested, only the owner and chosen testers see it): players, squad QR scanning, table scenarios, pairings, results, standings, the standings picture and the report PDF (EVX = the pairing and standings maths, no page code)
+      events.js          Events page: players, squad QR scanning, table scenarios, pairings, results, standings, the standings picture and the report PDF (EVX = the pairing and standings maths, no page code)
       eventlive.js       Events: the round timer and the second screen display (EL). Two devices on one account follow each other through GAsync.pull every 15 seconds
       stats-kit.js       Stats: the bars and lists shared by v Players, v AI and Squad tests
       stats.js           Stats: games between players, and Who went first? on Log game
       hand.js            Draw a hand in Log game, and keeping the game in progress (ga-hand)
       clock.js           Chess clock: the full screen, the small clock on the Score tracker, and Chess clock in the menu
       score.js           Score tracker in Log game
-      practice.js        Practice v AI page (loaded when it is opened; being tested, only the owner and chosen testers see it)
+      practice.js        Practice v AI page (loaded when it is opened)
       practice-lab.js    Practice v AI: the squad tester (many AI v AI games in workers, then a report)
       practice-guide.js  Practice v AI: the two picture guides (how the squad tester works, how the AI picks a turn)
       practice-store.js  Practice v AI: the record kept of each finished game and squad test (on the phone and in the backup file, not synced)
@@ -809,7 +859,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
 - Card pictures are in `app/img/cards` and are saved on the device after the app opens (`app/newcards.js`). Photos of the models, and Bandai's card pictures when New card design is off, are loaded from Bandai's site. The service worker caches both.
 - `sw.js` caches the app for offline use and serves it from the phone first. Bump `V` in it whenever you change files in `app/`; the `Publish app` workflow also stamps the cache name with the commit so every publish reaches phones.
 - Data lives in `localStorage` (key `gat1`): the collection in `S.col`, custom cards in `S.cc`, events in `S.ev` (the format is described at the top of `events.js`; squads are kept as share codes). Custom card pictures are in IndexedDB (`ga-cc`) and are never synced. A Log game in progress (form, hands and score tracker) is kept in `ga-hand`. Score tracker games save the tracker's event log as `g.tk` and each side's breakdown as `side.sc` ({u, g, o:[phase 1, phase 2], x, k:[[unit, times defeated]]}).
-- Reports this phone has sent are listed in `ga-reps` (id, status, reply); reports waiting for a connection, pictures included, are in `ga-rq`. `ga-own` holds the owner's or tester's User UID once the online check has said yes, so Events still opens at a venue with no signal; it is cleared on sign-out.
+- Reports this phone has sent are listed in `ga-reps` (id, status, reply); reports waiting for a connection, pictures included, are in `ga-rq`.
 - Run the scripts in `tools/` from the repo root.
 
 ### Updating the rules and Q&A
@@ -837,6 +887,6 @@ Google sign-in keeps a copy of everything in Firebase (Firestore, free plan), on
 
 Reports go to Firestore too (no sign-in needed): `reports/{id}` holds the text and app details, and each shrunk JPEG picture is its own document at `reports/{id}/pics/{0-2}`, so everything stays on the free Spark plan (Firebase Storage needs the paid Blaze plan). The id is 20 random characters made on the phone; the sender reads their report back by id, while listing, status changes and replies are only for owners. The rules in `firestore.rules` check every field and size.
 
-To make yourself the owner (shows the Inbox and the Events page): sign in to the app once with your Google account, find your **User UID** in the Firebase console under Authentication > Users, then in Firestore create a collection `admins` with a document whose id is that UID (no fields needed). Publish the rules from `firestore.rules` first.
+To make yourself the owner (shows the Inbox): sign in to the app once with your Google account, find your **User UID** in the Firebase console under Authentication > Users, then in Firestore create a collection `admins` with a document whose id is that UID (no fields needed). Publish the rules from `firestore.rules` first.
 
-To let someone else open a page that is still being tested (Practice v AI and Events), do the same in a collection called `testers`: a document whose id is their User UID, with no fields needed. It opens only the test pages, not the Inbox. Delete the document to take it away again.
+The `testers` collection in Firestore works the same way, for people who may open a page that is still being tested. No page uses it now: Practice v AI and Events are open to everyone. `sync.js` still looks it up and passes the answer to `FB.auth` as its second argument, ready for the next test page.

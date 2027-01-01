@@ -11,15 +11,15 @@
 // Loaded after ui.js and before app.js; app.js calls FB.page/FB.mine/FB.inbox and FB.after().
 var FB=(function(){
 var RQ="ga-rq",RS="ga-reps",DAY=10,MAXP=3;
-var mode="bug",from={t:"",l:""},d={},pics=[],sent=null,busy=false,admin=false,tester=false,box=null,boxF="all",open="",opics={},nnew=0,arcV=false,OWN="ga-own",own=ls(OWN,"");
+var mode="bug",from={t:"",l:""},d={},pics=[],sent=null,busy=false,admin=false,box=null,boxF="all",open="",opics={},nnew=0,arcV=false;
 var I={bug:'<path d="M8 8a4 4 0 0 1 8 0v1H8zM6 9h12v5a6 6 0 0 1-12 0zM12 9v11M3 13h3M18 13h3M4 7l3 2M20 7l-3 2M4 19l3-2M20 19l-3-2"/>',
  idea:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
  msg:'<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3.5M12 13.5v.01"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12l5 5 9-10"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  inbox:'<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5"/>'};
 function sv(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'}
-var PAGES=[["home","Home"],["log","Log game"],["hist","History"],["sq","Squads"],["tour","Tournament"],["db","Cards"],["col","Collection"],["cw","Card workshop"],["sw","Scenario workshop"],["scn","Scenarios"],["rules","Rules"],["stats","Stats"],["lib","Sync, Backup and Settings"],["other","Somewhere else"]];
-var AREAS=["Log game","Squads","Stats","Cards","Rules","Scenarios","Tournament","Collection","Card workshop","Scenario workshop","Something new"];
+var PAGES=[["home","Home"],["log","Log game"],["prac","Practice v AI"],["ev","Events"],["hist","History"],["sq","Squads"],["tour","Tournament"],["db","Cards"],["col","Collection"],["cw","Card workshop"],["sw","Scenario workshop"],["scn","Scenarios"],["rules","Rules"],["stats","Stats"],["lib","Sync, Backup and Settings"],["other","Somewhere else"]];
+var AREAS=["Log game","Practice v AI","Events","Squads","Stats","Cards","Rules","Scenarios","Tournament","Collection","Card workshop","Scenario workshop","Something new"];
 var OFTEN=[["now","Now and then"],["most","Most games"],["day","Every day"]];
 var ST={new:"New",seen:"Seen",planned:"Planned",fixed:"Fixed",no:"Not planned"};
 function ls(k,def){try{var v=JSON.parse(localStorage.getItem(k));return v==null?def:v}catch(e){return def}}
@@ -152,7 +152,7 @@ function arcAll(){if(!window.GArep||!box)return;var L=box.list.filter(function(x
  Promise.all(L.map(function(x){return GArep.set(x.id,{arc:true}).then(function(){x.arc=true;return 1},function(e){return e})})).then(function(r){
   var ok=r.filter(function(v){return v===1}).length,bad=r.filter(function(v){return v!==1})[0];count();
   say(bad?"Archived "+ok+" of "+r.length+". Couldn’t save: "+err(bad):"Archived "+ok+(ok>1?" reports.":" report."));if(tab==="fbi")R()})}
-function menu(){var pv=document.getElementById("pracnav");if(pv)pv.hidden=!(admin||tester);var en=document.getElementById("evnav");if(en)en.hidden=!own;var b=document.getElementById("fbinbox");if(!b)return;b.hidden=!admin;var n=b.querySelector(".nb");if(n){n.textContent=nnew;n.hidden=!nnew}}
+function menu(){var b=document.getElementById("fbinbox");if(!b)return;b.hidden=!admin;var n=b.querySelector(".nb");if(n){n.textContent=nnew;n.hidden=!nnew}}
 
 // ---------- events ----------
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
@@ -192,10 +192,6 @@ function after(){
   document.getElementById("app").insertAdjacentHTML("beforeend",'<p class="fbfoot">'+sv("msg")+'<span>Something not right on this page? <button class="lnk" data-t="fb" data-fbk="bug">Report a bug</button> · <button class="lnk" data-t="fb" data-fbk="idea">Suggest a feature</button></span></p>')}
 
 return{page:page,mine:mine,inbox:inbox,after:after,flush:flush,
- // sync.js tells us who is signed in, so the Inbox shows only for the owner
- // may this person see Practice v AI while it is being tested? The owner, and anyone listed in Firestore testers/{uid} (menu, and prac() in app.js)
- prac:function(){return admin||tester},
- // may this person use Events while it is being tested? The owner and testers too, but remembered on this phone (ga-own) so the page still opens with no signal. It is forgotten on
- // signing out, with another account, or when Firestore says this account is neither; not when either check just failed
- evt:function(){return!!own},
- auth:function(isAdmin,isTester,uid){var o=own;if(isAdmin||isTester)own=uid||"1";else if((isAdmin!==null&&isTester!==null)||own!==uid)own="";if(o!==own){if(own)lsSet(OWN,own);else try{localStorage.removeItem(OWN)}catch(e){}if(tab==="ev"&&!!o!==!!own)R()}var was=admin||tester;admin=!!isAdmin;tester=!!isTester;menu();if(was!==(admin||tester)&&(tab==="prac"||tab==="stats"))R();if(admin&&!box)load();if(!admin){box=null;nnew=0}if(tab==="fbi")R();flush();refresh()}}})();
+ // sync.js tells us who is signed in, so the Inbox shows only for the owner. It also passes isTester (Firestore testers/{uid}),
+ // for pages that are still being tested; none are now
+ auth:function(isAdmin){admin=!!isAdmin;menu();if(admin&&!box)load();if(!admin){box=null;nnew=0}if(tab==="fbi")R();flush();refresh()}}})();

@@ -92,5 +92,5 @@ document.addEventListener("click",function(e){var b=e.target.closest("button"),a
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&el){awake();last=0}});
 document.addEventListener("fullscreenchange",function(){wide=!!document.fullscreenElement;paint()});
 // a reload on the second screen goes straight back to the display
-window.addEventListener("load",function(){var i="";try{i=sessionStorage.getItem(KEY)}catch(e){}if(i&&FB.evt()&&by(i))open(i)});
+window.addEventListener("load",function(){var i="";try{i=sessionStorage.getItem(KEY)}catch(e){}if(i&&by(i))open(i)});
 return{tm:tm,left:left,fresh:fresh,change:change,clock:clock,warn:warn,next:next,merge:merge,clean:clean,card:card,link:link,synced:synced}})();

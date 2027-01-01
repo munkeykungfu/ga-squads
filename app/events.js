@@ -1,6 +1,5 @@
-// Events (being tested, owner and testers only): run an event from the phone. Players, squad QR scan, table scenarios, Swiss pairings, results and standings.
-// Only the owner and chosen testers see the page (FB.evt in feedback.js: Firestore admins/{uid} or testers/{uid}, remembered on this phone
-// so it opens with no signal). Everyone has their own events.
+// Events: run an event from the phone. Players, squad QR scan, table scenarios, Swiss pairings, results and standings.
+// Everyone has their own events.
 // Data: S.ev, one entry per event, synced and backed up like squads (mergeData and clean in app.js):
 //  {id, m (last change), n name, d date, ty type (EVT below), rn rounds, lk squads locked at Round 1, lt latecomers allowed, x4 takes 4 + 12 squads as well as 3 + 9,
 //   sm "rand"|"same"|"none", sc [scenario names], p [{id, n, sq squad code GA1-…, j rounds missed before joining, dr 1 = dropped}],
@@ -99,10 +98,9 @@ function find(txt){var s=String(txt||"");try{if(/%2[05B]/i.test(s)&&!SH.x.find(s
 function sqLine(ev,p){if(!p.sq)return"No squad yet";var d=read(p.sq);return d?d.name+(ev.x4?" · "+qs(d):""):"Squad code can’t be read"}
 
 // ---------- pages ----------
-function page(){if(!FB.evt())return '<h2>Events</h2><p class="mute">Events is still being tested, so only chosen testers can open it. If that’s you, sign in on Sync, Backup and Settings first.</p>';
- if(ed)return form();var ev=E();return ev?view(ev):home()}
+function page(){if(ed)return form();var ev=E();return ev?view(ev):home()}
 function home(){var L=list().slice().sort(function(a,b){return over(a)-over(b)||(b.d<a.d?-1:b.d>a.d?1:0)||(b.m||0)-(a.m||0)});
- return '<h2>Events</h2><p class="mute">Run an event from your phone. This page is being tested. Your events are only in your own app and account.</p><p class="acts"><button class="go" data-a="evnew">'+ic("add")+'New event</button></p>'
+ return '<h2>Events</h2><p class="mute">Run an event from your phone. Your events are only in your own app and account.</p><p class="acts"><button class="go" data-a="evnew">'+ic("add")+'New event</button></p>'
  +(L.length?'<div class="card evl">'+L.map(function(e){return '<button class="evr" data-a="evopen" data-i="'+esc(e.id)+'"><span class="gt"><b>'+esc(e.n)+'</b><span>'+esc([EVT[e.ty].n,UI.fd(e.d),pls(e.p.length)].filter(Boolean).join(" · "))+'</span></span><span class="evst'+(over(e)?"":" on")+'">'+state(e)+'</span>'+ic("go")+'</button>'}).join("")+'</div>':'<p class="empty">No events yet. Tap New event to set one up.</p>')
  +'<p class="mute">Official Bandai events must also be run on BANDAI TABLETOP GAMES (BTG). Its pairings and standings are the ones that count.</p>'}
 
