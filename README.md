@@ -6,7 +6,7 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 
 **Open the app:** https://munkeykungfu.github.io/ga-squads/
 
-> This is a fan-made app. It is not made by, endorsed by or affiliated with Bandai Namco or BANDAI SPIRITS. Gundam Assemble, its card art and its card text belong to their owners. Sharp card images are loaded from Bandai's official card list website.
+> This is a fan-made app. It is not made by, endorsed by or affiliated with Bandai Namco or BANDAI SPIRITS. Gundam Assemble, its card art and its card text belong to their owners. The card pictures are drawn for this app. Photos of the models, and Bandai's own card pictures if you switch to them, are loaded from Bandai's official card list website.
 
 <p>
 <img src="docs/screenshots/home.jpg" width="200" alt="Home screen">
@@ -19,7 +19,13 @@ A free phone app for **Gundam Assemble** players. Use it to build squads, record
 
 Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step).
 
-### What's new (31 December 2026)
+### What's new (1 January 2027)
+
+- **New card design**: every card has a new picture drawn for this app, because Bandai's card pictures are now marked SAMPLE. Each unit is a model kit on its runner, and every tactics card shows its full wording. To go back to Bandai's pictures, switch off **New card design** on the Sync, Backup and Settings page. [More](#sync-backup-and-settings)
+- **EX03 and EX04**: all 24 cards from the two new expansion packs, with a recommended squad for each. They are typed from previews, so a detail could still change. [More](#squads)
+- **Sync, Backup and Settings** is the new name of Sync and backup.
+
+### Earlier (31 December 2026)
 
 - **Chess clock**: 30 minutes each for Red and Blue, for competitive games. Lay the phone between you: each half faces its own player, and tapping your side when you're done starts the other player's time. The Score tracker asks if you want it when a game starts, so it stays out of sight if you don't. It's also in the menu under Play. [More](#chess-clock)
 
@@ -65,7 +71,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
   - [Card workshop](#card-workshop)
   - [Scenario workshop](#scenario-workshop)
   - [Rules](#rules)
-  - [Sync and backup](#sync-and-backup)
+  - [Sync, Backup and Settings](#sync-backup-and-settings)
 - [Report a bug or suggest a feature](#report-a-bug-or-suggest-a-feature)
 - [Squad rules the app checks](#squad-rules-the-app-checks)
 - [Who wins: VP and ties](#who-wins-vp-and-ties)
@@ -99,7 +105,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **Report a bug or suggest a feature** with screenshots, and see the replies under **My reports**.
 - **Works offline**, and with an optional **Google sign-in** your data syncs between devices and is backed up online.
 
-Cards included: Entry Set ST01, DX01, PA01, EX01 and EX02.
+Cards included: Entry Set ST01, DX01, PA01, EX01, EX02, EX03 and EX04.
 
 ---
 
@@ -142,7 +148,7 @@ With a Google account:
 
 How to sign in:
 
-1. Open **Sync and backup** (the cloud button at the top right).
+1. Open **Sync, Backup and Settings** (the cloud button at the top right).
 2. Tap **Sign in with Google** and pick your account.
 3. You'll see "Signed in as …" and the sync status, such as **Up to date** and when it last synced.
 
@@ -171,7 +177,7 @@ Every page has a slim bar at the top with the GA SQUADS logo. Tap **☰** (top l
 - **Learn:** Scenarios · Rules · Stats
 - **Help:** Report a bug · Suggest a feature · My reports
 
-At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto follows your phone), **Sync and backup** opens sign-in, backup files and card images, and the app version is shown. The cloud button at the top right goes there too. Short messages, such as "Deleted." or a reminder of what still needs filling in, appear in a bar under the top bar.
+At the bottom of the menu, **Light / Dark / Auto** sets the colour mode (Auto follows your phone), **Sync, Backup and Settings** opens sign-in, backup files and the card design, and the app version is shown. The cloud button at the top right goes there too. Short messages, such as "Deleted." or a reminder of what still needs filling in, appear in a bar under the top bar.
 
 **Choosing cards.** In Log game, Squads and Tournament, tap **Units** or **Tactics** to open a full-screen picker with the card pictures. Tap a card to add it and tap it again to remove it. Filter by Attack, Command or Response, or search by name, pack number or trait. The **Sort** drop-down, to the right of those buttons, puts tactics cards in order of **Traits** (signature cards, then cards that need a trait, then the rest), **Type** (Attack, Command, Response) or **A to Z**. Each group is alphabetical, with a line between groups, and the app remembers your choice. Cards you can't add (a trait none of your units have, already chosen, or used in another tournament squad) are listed under **Unavailable**, which is closed until you tap it and says why for each card. Cards already in another tournament squad come first there, with a gold border and a tick. Tap **Done** to go back.
 
@@ -422,6 +428,7 @@ Step by step: [Build a squad](#build-a-squad).
 Build a squad once, then pick it whenever you log a game.
 
 - Each squad in the list shows its unit pictures, its record and how many Attack, Command and Response cards it has. **Tap a squad** to view it: its record, unit and tactics card pictures (tap one to enlarge) and notes. **Sort** puts the tactics cards in groups by **Traits** or **Type**, or **A to Z**, the same as in the card picker (tournament lists have it too). Tap **Edit** to change it.
+- **Recommended squads** are built in: two for the Entry Set (ST01), one each for PA01, EX01, EX02, EX03 and EX04, and two for Operation Star One. Open **Recommended** under your own squads, then use one as it is in Log game, or tap **Copy** to make your own version.
 - **New squad**: give it a name, tap **Units** and **Tactics** to choose 3 units and 9 tactics cards in the card picker, add notes (how it plays, combos to remember), then **Save squad**. Pick units first: the trait rule depends on them, and cards that can't go in the squad are moved to **Unavailable**.
 - **Squad list** (3v3 only): **3 units + 9 tactics**, or **4 units + 12 tactics**. When you pick a 4 + 12 squad in Log game, you untick the 1 unit and 3 tactics cards you didn't play, and the game can't be saved until 3 + 9 are left. This is separate from tournament lists. On the Squads page, tap **3v3** to show only **3 + 9** or **4 + 12** squads.
 - **Start from a tournament squad**: pick one of your registered squads and untick 1 unit and 3 tactics cards to make a 3 + 9 squad from it, or choose **4 units + 12 tactics** to copy all of it.
@@ -512,7 +519,7 @@ The full card library: every unit, tactics card and token.
 
 **Tap a card to open the viewer:**
 
-- A **sharp, high-resolution image** from Bandai's official card list. The first time you open a card it needs internet (until then you see the small image and a note saying so). After that it's saved on your phone.
+- A **sharp, high-resolution picture** of each side of the card, and a photo of the model for most units. The first time you open a card it needs internet (until then you see the small image and a note saying so). After that it's saved on your phone.
 - Units have three sides: **Card**, **Rules** (the back) and **Model** (a photo of the model kit).
 - **Zoom**: pinch or double-tap to zoom in on small text, and drag to look around.
 - Swipe left or right, or use the **‹ ›** arrows, to go to the next card.
@@ -527,7 +534,7 @@ The full card library: every unit, tactics card and token.
 
 Tell the app which Gundam Assemble products you own, so you can build squads you can actually put on the table. It's in the side menu under **Build**.
 
-- **Released sets**: each set (Starter Set 01, Deluxe Set 01, Expansion Packs 01 and 02, Paint Pack 01) with its unit and tactics counts and a few unit pictures. Use **−** and **+** to set how many copies you own.
+- **Sets**: each set (Starter Set 01, Deluxe Set 01, Expansion Packs 01 to 04, Paint Pack 01) with its unit and tactics counts and a few unit pictures. Use **−** and **+** to set how many copies you own.
 - The totals at the top show how many sets, units and tactics cards you own.
 - **Build squads from my collection** (off until you turn it on): when it's on, the card picker in **Squads** and **Tournament** moves cards you don't own to **Unavailable**, saying which set they're in. You can also flip it with the **My collection only** switch at the top of those pickers.
 - Units count as owned by card number, so owning one version of a unit (such as the Starter Set 01 Gundam) doesn't count as owning the others. Tactics cards count by name, so a reprint in any set you own counts. The number of copies only matters for **Mass Produced** units you want more than once: the picker shows "You own N".
@@ -597,17 +604,21 @@ The Official Core Rulebook (currently **v1.3, 11 Dec 2026**) and Bandai's offici
 - **Carry on where you left off**: Contents takes you back to the topic you were last reading. The back button takes you from a topic back to Contents.
 - Q&A answers that are new or changed since the last check are marked **New** or **Updated**.
 
-### Sync and backup
+### Sync, Backup and Settings
 
-Open it from **Sync and backup** at the bottom of the side menu, or the cloud button at the top right.
+Open it from **Sync, Backup and Settings** at the bottom of the side menu, or the cloud button at the top right.
 
 - **Cloud sync**: sign in with Google, see the sync status, **Sync now**, **Sign out**. See [Signing in](#signing-in-to-sync-and-back-up).
 - **Storage**: how much of the cloud sync limit your data uses (custom card pictures don't count).
-- **Card images**: **Save all card images** downloads them all at once (about 11 MB) so they're ready without internet. It shows how many are saved.
 - **Backup**:
   - **Download backup file** saves a `.json` file with everything in it, including your collection and custom cards. Tick **Include custom card pictures** to put their pictures in too (it makes the file bigger). Keep it somewhere safe, or send it to yourself.
   - **Load backup file** restores from one. This **replaces** everything on the phone (and in your online copy, if you're signed in), so be sure first.
   - **Copy and paste backup instead** is for moving data from the old web version of the game log.
+- **Settings**, at the bottom of the page:
+  - **New card design** is on to start with. Switch it off to see Bandai's card pictures, which are now marked SAMPLE. Cards with no Bandai picture in the app, such as EX03 and EX04, keep the new design. The switch is for this phone only.
+  - **Save all card images** downloads every large picture at once (about 14 MB) so they're ready without internet. It shows how many are saved.
+
+<img src="docs/screenshots/settings.jpg" width="200" alt="Settings: the New card design switch and Save all card images">
 
 ---
 
@@ -679,7 +690,7 @@ Handy for tournament registration sheets, or to print and bring to the table.
 3. Choose a layout:
    - **Text list**: a clean list of units and cards. A full 3-squad registration fits on one A4 page. If a registration has rule problems, they're printed in red so you can spot them.
    - **Card images**: real-size cards to print and cut out, with cut lines around the edge. Tactics cards are always playing card size (63 × 88 mm). For units, pick **Playing card units** (63 × 88 mm, with all their weapons and abilities) or **Full size units** (148 mm wide, rules side and picture side on one page). Each squad starts on a new page.
-     - **Get high-res cards** downloads Bandai's sharp images (needs internet, about 1 MB for a squad), then opens your browser's print screen. Print from there, or choose **Save as PDF**.
+     - **Get high-res cards** downloads the sharp pictures (needs internet, about 1 MB for a squad), then opens your browser's print screen. Print from there, or choose **Save as PDF**.
      - **Offline PDF** needs no internet. The app draws the units itself, so their text is sharp; pictures and tactics cards are softer. Full size units have one side, with all their weapons and abilities.
 4. For a text list or offline PDF, choose **Share or print** (send it to WhatsApp, email, Drive, a printer and so on) or **Save to phone**.
 
@@ -696,7 +707,7 @@ After you've opened the app once with internet, it works fully offline: logging 
 Things that need internet:
 
 - **Signing in** and **syncing** (changes made offline sync automatically when you're back online).
-- **Sharp card images** the first time you view each one. Use **Save all card images** on the Sync and backup page before a tournament or anywhere with bad signal. Without them, the smaller built-in images still show.
+- **Sharp card images** the first time you view each one. Use **Save all card images** on the Sync, Backup and Settings page before a tournament or anywhere with bad signal. Without them, the smaller built-in images still show.
 
 ---
 
@@ -714,7 +725,7 @@ Things that need internet:
 ## Questions and problems
 
 - **I don't see "Add to Home screen"**: make sure you're in Chrome (Android) or Safari (iPhone), not inside another app's built-in browser (like opening the link from WhatsApp or Instagram). Open the link in the browser itself.
-- **My data is gone on a new phone**: sign in with the same Google account on the Sync and backup page, or load your backup file.
+- **My data is gone on a new phone**: sign in with the same Google account on the Sync, Backup and Settings page, or load your backup file.
 - **A card image is blurry**: that's the small built-in image. Open it with internet once to get the sharp version, or use Save all card images.
 - **I can't save a game**: look for red messages under each player; a squad rule isn't met, or the VP are tied and the tie-break question needs answering.
 - **New cards are missing**: they get added in app updates. Ask Liam, or use **Suggest a feature**.
@@ -765,7 +776,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       tour.js            Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker
       cardview.js        card viewer
       carddata.js        card text
-      preview.js         cards from sets that aren't out yet (owner only)
+      preview.js         EX03 and EX04 cards, typed from previews
       scenarios.js       scenario data (sc: Garrisons and Objective values for the Score tracker; ter: terrain for the Dice page)
       map3d.js           Flat map / 3D switch and its controls
       map3d-view.js      draws the 3D board (loads three.js from lib/ the first time it's opened)
@@ -788,14 +799,14 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
     tools/clock-test.js   checks for the chess clock's turns, pause, running out of time and changing the time
     tools/events-test.js  checks for the Events page's pairings, byes, tiebreaks and table scenarios over random events, and the round timer
     tools/squad-code-test.js  checks for short squad codes: run it after adding new cards
-    tools/new-cards/     makes the pictures of the new card design in app/img/cards (being tried out, owner only; see its README)
+    tools/new-cards/     makes the pictures of the new card design in app/img/cards (see its README)
     tools/map3d/         scripts that rebuild app/map3d-data.js and app/img/scn3d/
     firestore.rules      Firestore security rules (pasted into the Firebase console)
     docs/screenshots/    pictures for this README
     tools/readme-shots/  scripts that retake them with made-up demo data: sh tools/readme-shots/run.sh
 
 - The card picker fills in the hidden form fields so the rule checks in `app.js` and `tour.js` still apply.
-- Sharp card images are loaded from Bandai's site and cached by the service worker.
+- Card pictures are in `app/img/cards` and are saved on the device after the app opens (`app/newcards.js`). Photos of the models, and Bandai's card pictures when New card design is off, are loaded from Bandai's site. The service worker caches both.
 - `sw.js` caches the app for offline use and serves it from the phone first. Bump `V` in it whenever you change files in `app/`; the `Publish app` workflow also stamps the cache name with the commit so every publish reaches phones.
 - Data lives in `localStorage` (key `gat1`): the collection in `S.col`, custom cards in `S.cc`, events in `S.ev` (the format is described at the top of `events.js`; squads are kept as share codes). Custom card pictures are in IndexedDB (`ga-cc`) and are never synced. A Log game in progress (form, hands and score tracker) is kept in `ga-hand`. Score tracker games save the tracker's event log as `g.tk` and each side's breakdown as `side.sc` ({u, g, o:[phase 1, phase 2], x, k:[[unit, times defeated]]}).
 - Reports this phone has sent are listed in `ga-reps` (id, status, reply); reports waiting for a connection, pictures included, are in `ga-rq`. `ga-own` holds the owner's or tester's User UID once the online check has said yes, so Events still opens at a venue with no signal; it is cleared on sign-out.

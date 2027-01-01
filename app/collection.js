@@ -47,7 +47,7 @@ function vCol(){var I=colIdx(),on=colOn();
  return '<h2>Collection</h2><p class="mute">Set how many of each set you own. Turn on the switch to build squads only from cards you have.</p>'
  +'<section class="card colsw"><div><b>Build squads from my collection</b><span class="mute">Squads and tournament squads list cards you don’t own under Unavailable. Log game is never limited.</span></div>'+swBtn(on,"colsw","Build squads from my collection")+'</section>'
  +'<div class="tiles t3"><div class="tile"><b>'+I.order.filter(setCopies).length+' of '+I.order.length+'</b><span>Sets owned</span></div><div class="tile"><b>'+colTally("u")+'</b><span>Units</span></div><div class="tile"><b>'+colTally("t")+'</b><span>Tactics</span></div></div>'
- +'<h3>Released sets</h3>'+I.order.map(function(c){var s=I.sets[c],n=setCopies(c);
+ +'<h3>Sets</h3>'+I.order.map(function(c){var s=I.sets[c],n=setCopies(c);
   return '<div class="setr'+(n?"":" off")+'"><div class="sn"><b><span class="code">'+esc(c)+'</span>'+esc(setName(c))+'</b><span>'+mainU(s).length+(mainU(s).length===1?" unit":" units")+' · '+s.t.length+' tactics</span></div>'
   +'<div class="stp" role="group" aria-label="Copies of '+esc(c)+'"><button type="button" data-a="colm" data-v="'+esc(c)+'" aria-label="One fewer '+esc(c)+'"'+(n?"":" disabled")+'>−</button><b aria-live="polite">'+(n?"×"+n:"None")+'</b><button type="button" data-a="colp" data-v="'+esc(c)+'" aria-label="One more '+esc(c)+'"'+(n>=COLMAX?" disabled":"")+'>+</button></div>'
   +'<div class="sst">'+mainU(s).slice(0,3).map(function(k){return '<img src="'+esc(NC.th(k))+'" alt="" loading="lazy" decoding="async">'}).join("")+'</div></div>'}).join("")

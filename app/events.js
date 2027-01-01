@@ -99,7 +99,7 @@ function find(txt){var s=String(txt||"");try{if(/%2[05B]/i.test(s)&&!SH.x.find(s
 function sqLine(ev,p){if(!p.sq)return"No squad yet";var d=read(p.sq);return d?d.name+(ev.x4?" · "+qs(d):""):"Squad code can’t be read"}
 
 // ---------- pages ----------
-function page(){if(!FB.evt())return '<h2>Events</h2><p class="mute">Events is still being tested, so only chosen testers can open it. If that’s you, sign in on Sync and backup first.</p>';
+function page(){if(!FB.evt())return '<h2>Events</h2><p class="mute">Events is still being tested, so only chosen testers can open it. If that’s you, sign in on Sync, Backup and Settings first.</p>';
  if(ed)return form();var ev=E();return ev?view(ev):home()}
 function home(){var L=list().slice().sort(function(a,b){return over(a)-over(b)||(b.d<a.d?-1:b.d>a.d?1:0)||(b.m||0)-(a.m||0)});
  return '<h2>Events</h2><p class="mute">Run an event from your phone. This page is being tested. Your events are only in your own app and account.</p><p class="acts"><button class="go" data-a="evnew">'+ic("add")+'New event</button></p>'

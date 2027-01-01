@@ -6,7 +6,7 @@ module.exports=[
  ['g-menu-dark','Pick a theme','Light, Dark or Auto sit at the foot of the menu.'],
  ['g-home-dark','Dark mode','Easier on the eyes at the gaming table.'],
  ['g-hist-2-game','Tap a recent game','Any game on Home opens its full details.'],
- ['g-sync-1','Sign in to sync','Menu, Sync and backup keeps games safe if you lose your phone.']]},
+ ['g-sync-1','Sign in to sync','Menu, Sync, Backup and Settings keeps games safe if you lose your phone.']]},
 {id:'02-squads',area:'Squads',title:'Build a squad',lead:'A 3v3 squad is 3 units and 9 tactics cards (5v5 has its own guide). The app checks the rules as you pick, so you can\'t save one that breaks them. Share any squad with a code, link or QR code.',steps:[
  ['squads-1-list','Open Squads','From the menu. Tap New squad.'],
  ['squads-2-new','Name it','Choose 3v3 or 5v5, then pick units first: the trait rule depends on them.'],
@@ -124,8 +124,8 @@ module.exports=[
  ['rules-6-search','Search','Rulebook, glossary and Q&A at once.'],
  ['rules-4-allqa','All Q&A','Browse by topic, or by set for card rulings.'],
  ['rules-5-topic-pick','Every answer','Tags open the card or rule it\'s about.']]},
-{id:'16-sync-backup',area:'Sync and backup',title:'Keep your games safe',lead:'Everything is saved on your phone. Sign in to sync it to the cloud, or keep a backup file as an extra copy.',steps:[
- ['menu','Open Sync and backup','At the bottom of the menu.'],
+{id:'16-sync-backup',area:'Sync, Backup and Settings',title:'Keep your games safe',lead:'Everything is saved on your phone. Sign in to sync it to the cloud, or keep a backup file as an extra copy.',steps:[
+ ['menu','Open Sync, Backup and Settings','At the bottom of the menu.'],
  ['g-sync-1','Sign in with Google','Games, squads and cards sync between your devices.'],
  ['g-sync-2-signed','Synced','Shows when it last synced. Sync now any time.'],
  ['g-sync-3-backup','Backup file','Download a copy to keep anywhere, or load one back.'],

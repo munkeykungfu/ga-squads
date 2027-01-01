@@ -26,7 +26,7 @@ if(!only||only=='tour'){await p.evaluate(()=>go("tour"));await L.shot(p,'tour-1-
  await p.click('[data-a=tsview]');await W();await L.shot(p,'tour-2-view');
  await p.evaluate(()=>go("log"));await p.selectOption('[name=fmt]','cc');await W();
  const rd=await p.$$eval('[name=rd] option',a=>a.map(x=>x.value+'|'+x.textContent));console.log(rd.join(' '));
- await p.selectOption('[name=rd]','1');await p.selectOption('[name=s]',{label:'Operation Lockdown'});
+ await p.selectOption('[name=rd]','1');await p.selectOption('[name=s]',{label:'Operation Lockdown · 3v3'});
  await p.selectOption('[name=redp]','Alex');const o=await p.$$eval('[name=redsq] option',a=>a.map(x=>x.value+'|'+x.textContent));console.log(o.join(' / '));
  await p.selectOption('[name=redts]',{index:1});await W();await sc('[name=redp]',-150);await L.shot(p,'tour-3-log');}
 if(!only||only=='cards'){await p.evaluate(()=>go("db"));await L.shot(p,'cards-1');

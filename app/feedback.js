@@ -18,7 +18,7 @@ var I={bug:'<path d="M8 8a4 4 0 0 1 8 0v1H8zM6 9h12v5a6 6 0 0 1-12 0zM12 9v11M3 
  x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12l5 5 9-10"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  inbox:'<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5"/>'};
 function sv(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'}
-var PAGES=[["home","Home"],["log","Log game"],["hist","History"],["sq","Squads"],["tour","Tournament"],["db","Cards"],["col","Collection"],["cw","Card workshop"],["sw","Scenario workshop"],["scn","Scenarios"],["rules","Rules"],["stats","Stats"],["lib","Sync and backup"],["other","Somewhere else"]];
+var PAGES=[["home","Home"],["log","Log game"],["hist","History"],["sq","Squads"],["tour","Tournament"],["db","Cards"],["col","Collection"],["cw","Card workshop"],["sw","Scenario workshop"],["scn","Scenarios"],["rules","Rules"],["stats","Stats"],["lib","Sync, Backup and Settings"],["other","Somewhere else"]];
 var AREAS=["Log game","Squads","Stats","Cards","Rules","Scenarios","Tournament","Collection","Card workshop","Scenario workshop","Something new"];
 var OFTEN=[["now","Now and then"],["most","Most games"],["day","Every day"]];
 var ST={new:"New",seen:"Seen",planned:"Planned",fixed:"Fixed",no:"Not planned"};
@@ -117,7 +117,7 @@ function refresh(){if(!window.GArep||!navigator.onLine)return;var a=ls(RS,[]),id
 function isArc(x){return x.arc===true}
 function done(x){return x.st==="fixed"||x.st==="no"}
 function inbox(){var h='<h2>'+(arcV?'Archived reports':'Inbox'+(nnew?' <span class="nb">'+nnew+' new</span>':''))+'</h2>';
- if(!admin)return h+'<p class="mute">The Inbox is only for the app’s owner. Sign in on Sync and backup with the owner’s Google account.</p>';
+ if(!admin)return h+'<p class="mute">The Inbox is only for the app’s owner. Sign in on Sync, Backup and Settings with the owner’s Google account.</p>';
  if(!box)return h+'<p class="mute">Loading reports…</p>';
  if(box.err)return h+'<p class="chk">Couldn’t load reports: '+esc(box.err)+'</p><p><button class="sm" data-a="fbload">Try again</button></p>';
  var arc=box.list.filter(isArc),live=box.list.filter(function(x){return !isArc(x)}),res=live.filter(done).length;
@@ -198,4 +198,4 @@ return{page:page,mine:mine,inbox:inbox,after:after,flush:flush,
  // may this person use Events while it is being tested? The owner and testers too, but remembered on this phone (ga-own) so the page still opens with no signal. It is forgotten on
  // signing out, with another account, or when Firestore says this account is neither; not when either check just failed
  evt:function(){return!!own},
- auth:function(isAdmin,isTester,uid){NC.auth(isAdmin,uid);var o=own;if(isAdmin||isTester)own=uid||"1";else if((isAdmin!==null&&isTester!==null)||own!==uid)own="";if(o!==own){if(own)lsSet(OWN,own);else try{localStorage.removeItem(OWN)}catch(e){}if(tab==="ev"&&!!o!==!!own)R()}var was=admin||tester;admin=!!isAdmin;tester=!!isTester;menu();if(was!==(admin||tester)&&(tab==="prac"||tab==="stats"))R();if(admin&&!box)load();if(!admin){box=null;nnew=0}if(tab==="fbi")R();flush();refresh()}}})();
+ auth:function(isAdmin,isTester,uid){var o=own;if(isAdmin||isTester)own=uid||"1";else if((isAdmin!==null&&isTester!==null)||own!==uid)own="";if(o!==own){if(own)lsSet(OWN,own);else try{localStorage.removeItem(OWN)}catch(e){}if(tab==="ev"&&!!o!==!!own)R()}var was=admin||tester;admin=!!isAdmin;tester=!!isTester;menu();if(was!==(admin||tester)&&(tab==="prac"||tab==="stats"))R();if(admin&&!box)load();if(!admin){box=null;nnew=0}if(tab==="fbi")R();flush();refresh()}}})();

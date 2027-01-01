@@ -36,7 +36,9 @@ var REC0=[
  {id:"rec-sl-red",rec:1,name:"Recommended ST01-2",scn:"Sleeping Leviathan",side:"red",u:["ST01-U04","ST01-U05","ST01-U06"],t:["ST01-T10","ST01-T11","ST01-T12","ST01-T13","ST01-T14","ST01-T15","ST01-T16","ST01-T17","ST01-T18"],note:"Recommended squad for Player 2 from the Sleeping Leviathan scenario."},
  {id:"rec-pa01",rec:1,name:"PA01 Recommended",u:["PA01-U01","PA01-U02","PA01-U03"],t:["PA01-T01","PA01-T02","PA01-T03","PA01-T04","PA01-T05","PA01-T06","PA01-T07","PA01-T08","PA01-T09"],note:"The 3 units and 9 tactics cards that come in Paint Pack 01."},
  {id:"rec-ex01",rec:1,name:"EX01 Recommended",u:["EX01-U01","EX01-U02","EX01-U03"],t:["EX01-T01","EX01-T02","EX01-T03","EX01-T04","EX01-T05","EX01-T06","EX01-T07","EX01-T08","EX01-T09"],note:"The 3 units and 9 tactics cards that come in Expansion Pack 01."},
- {id:"rec-ex02",rec:1,name:"EX02 Recommended",u:["EX02-U01","EX02-U02","EX02-U03"],t:["EX02-T01","EX02-T02","EX02-T03","EX02-T04","EX02-T05","EX02-T06","EX02-T07","EX02-T08","EX02-T09"],note:"The 3 units and 9 tactics cards that come in Expansion Pack 02."}
+ {id:"rec-ex02",rec:1,name:"EX02 Recommended",u:["EX02-U01","EX02-U02","EX02-U03"],t:["EX02-T01","EX02-T02","EX02-T03","EX02-T04","EX02-T05","EX02-T06","EX02-T07","EX02-T08","EX02-T09"],note:"The 3 units and 9 tactics cards that come in Expansion Pack 02."},
+ {id:"rec-ex03",rec:1,name:"EX03 Recommended",u:["EX03-U01","EX03-U02","EX03-U03"],t:["EX03-T01","EX03-T02","EX03-T03","EX03-T04","EX03-T05","EX03-T06","EX03-T07","EX03-T08","EX03-T09"],note:"The 3 units and 9 tactics cards that come in Expansion Pack 03."},
+ {id:"rec-ex04",rec:1,name:"EX04 Recommended",u:["EX04-U01","EX04-U02","EX04-U03"],t:["EX04-T01","EX04-T02","EX04-T03","EX04-T04","EX04-T05","EX04-T06","EX04-T07","EX04-T08","EX04-T09"],note:"The 3 units and 9 tactics cards that come in Expansion Pack 04."}
 ],REC=null;
 // card names come from app.js (SEED, SEEDT), so the list is built on first use
 function recs(){if(!REC)REC=REC0.map(function(q){q=JSON.parse(JSON.stringify(q));q.u=abc(q.u.map(ukey));q.cr=q.cr?ukey(q.cr):"";q.t=abc(q.t.map(tkey));return q});return REC}
