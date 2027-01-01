@@ -78,6 +78,8 @@ textarea{min-height:200px}
 /* keep stats, type and trait on the bottom edge so tiles in a row line up when names wrap */
 .gc>.gn{margin-bottom:auto}.gc>.gn+*{margin-top:4px}
 .gi{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}.gi img{width:100%;height:auto;display:block;border-radius:5px}
+/* keeps a place for pictures not loaded yet, so the list only fetches the ones near the screen */
+.gc[class*=" ty-"] .gi img[src^="img/cards/"]{aspect-ratio:5/7}
 .gn{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;margin:8px 0 4px}.gn b{font:700 1.05rem/1.15 "Barlow Condensed",Impact,sans-serif}
 .gc .pill{background:var(--tc,var(--red));margin:0;flex:none}
 .gtg{display:flex;flex-wrap:wrap;gap:4px}.tl{font-size:.75rem;font-weight:600;color:var(--tc);padding:1px 4px 1px 0}

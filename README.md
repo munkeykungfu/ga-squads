@@ -26,6 +26,7 @@ Want to see how it works? Jump to the [step-by-step walkthroughs](#step-by-step)
 - **New card design**: every card has a new picture drawn for this app, because Bandai's card pictures are now marked SAMPLE. Each unit is a model kit on its runner, and every tactics card shows its full wording. To go back to Bandai's pictures, switch off **New card design** on the Sync, Backup and Settings page. [More](#sync-backup-and-settings)
 - **EX03 and EX04**: all 24 cards from the two new expansion packs, with a recommended squad for each. They are typed from previews, so a detail could still change. [More](#squads)
 - **Sync, Backup and Settings** is the new name of Sync and backup.
+- **Tactics cards in the Database** now show the full card in the list, so you can read it without opening it.
 
 ### Earlier (31 December 2026)
 
@@ -569,6 +570,7 @@ The full card library: every unit, tactics card and token.
 
 **Tap a card to open the viewer:**
 
+- **Tactics cards** show the full card, with its wording, in the list. Opening one shows the **Summary** picture above its details, rulings and any corrections; tap **Full card** to see the whole card again.
 - A **sharp, high-resolution picture** of each side of the card, and a photo of the model for most units. The first time you open a card it needs internet (until then you see the small image and a note saying so). After that it's saved on your phone.
 - Units have three sides: **Card**, **Rules** (the back) and **Model** (a photo of the model kit).
 - **Zoom**: pinch or double-tap to zoom in on small text, and drag to look around.
@@ -666,7 +668,7 @@ Open it from **Sync, Backup and Settings** at the bottom of the side menu, or th
   - **Copy and paste backup instead** is for moving data from the old web version of the game log.
 - **Settings**, at the bottom of the page:
   - **New card design** is on to start with. Switch it off to see Bandai's card pictures, which are now marked SAMPLE. Cards with no Bandai picture in the app, such as EX03 and EX04, keep the new design. The switch is for this phone only.
-  - **Save all card images** downloads every large picture at once (about 14 MB) so they're ready without internet. It shows how many are saved.
+  - **Save all card images** downloads every large picture at once (about 18 MB) so they're ready without internet. It shows how many are saved.
 
 <img src="docs/screenshots/settings.jpg" width="200" alt="Settings: the New card design switch and Save all card images">
 

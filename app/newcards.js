@@ -30,14 +30,15 @@ function words(k){var c=(window.CD||{})[k],w,p=function(h){return h?'<span class
 var busy=false;
 function keep(){if(busy||!window.caches||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;busy=true;
  caches.open(HDC).then(function(c){return c.keys().then(function(R){var have={},end=function(){busy=false};
-  R.forEach(function(r){var m=/\/img\/cards\/([A-Z0-9-]+?)(-[rpsh])?\.webp\?(\w+)$/.exec(r.url);if(!m)return;if(K[m[1]]===m[3])have[m[1]+(m[2]||"")]=1;else c.delete(r)});
+  R.forEach(function(r){var m=/\/img\/cards\/([A-Z0-9-]+?)(-[rpshb])?\.webp\?(\w+)$/.exec(r.url);if(!m)return;if(K[m[1]]===m[3])have[m[1]+(m[2]||"")]=1;else c.delete(r)});
   var L=Object.keys(K).filter(has),q=L.map(function(k){return[k,"s"]}).concat(L.filter(isU).map(function(k){return[k,"p"]}),L.filter(isU).map(function(k){return[k,"h"]})).filter(function(x){return!have[x[0]+"-"+x[1]]}),next=function(){var x=q.shift();if(!x||!has(x[0]))return;var u=src(x[0],x[1]);return fetch(u).then(function(r){return r.ok?c.put(u,r):0}).then(next)};
   return Promise.all([next(),next(),next()]).then(end,end)})}).catch(function(){busy=false})}
 // the switch, on Sync, Backup and Settings
 function sw(){return '<div class="cchip"><div><b>New card design</b><span>Switch it off to see Bandai’s card pictures, which are now marked SAMPLE. Cards with no Bandai picture in the app, such as EX03 and EX04, keep the new design.</span></div>'+swBtn(!off,"ncsw","New card design")+'</div>'}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a=ncsw]");if(!b)return;off=off?"":"1";put(OFF,off);R();keep()});
-// a small picture that isn't on this device yet, with no signal: use the usual one
-document.addEventListener("error",function(e){var m=e.target.tagName==="IMG"&&/img\/cards\/([A-Z0-9-]+)-s\.webp/.exec(e.target.src);if(m)e.target.src=isTok(m[1])?CV.tokImg(m[1]):"img/"+m[1]+".jpg"},true);
+// with no signal: a whole tactics card in the Database that isn't on this device yet shows its small picture, and a small picture that isn't here shows the usual one
+document.addEventListener("error",function(e){var f=e.target.tagName==="IMG"&&e.target.closest("#gal")&&/img\/cards\/([A-Z0-9-]+)\.webp/.exec(e.target.src);if(f){e.target.src=src(f[1],"s");return}
+ var m=e.target.tagName==="IMG"&&/img\/cards\/([A-Z0-9-]+)-s\.webp/.exec(e.target.src);if(m)e.target.src=isTok(m[1])?CV.tokImg(m[1]):"img/"+m[1]+".jpg"},true);
 window.addEventListener("load",function(){setTimeout(keep,4000)});
 // the first time the app is opened, pictures can be kept once sw.js is in charge
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("controllerchange",function(){setTimeout(keep,2000)});
