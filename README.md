@@ -765,6 +765,7 @@ Plain HTML, CSS and JavaScript with no build step. Everything the phone download
       tour.js            Challenger Cup formats, registrations and the 4 + 12 to 3 + 9 picker
       cardview.js        card viewer
       carddata.js        card text
+      preview.js         cards from sets that aren't out yet (owner only)
       scenarios.js       scenario data (sc: Garrisons and Objective values for the Score tracker; ter: terrain for the Dice page)
       map3d.js           Flat map / 3D switch and its controls
       map3d-view.js      draws the 3D board (loads three.js from lib/ the first time it's opened)

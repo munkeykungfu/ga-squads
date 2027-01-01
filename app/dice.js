@@ -59,7 +59,7 @@ function fxOf(e){e=String(e||"");var f={},m;
  if((m=/\[Strength \+(\d+)\]/i.exec(e)))f.str=+m[1];
  if(f.str&&/for each|an additional \[Strength/i.test(e))f.per=1;
  return f.cm||f.sc||f.rm||f.acc||f.str?f:null}
-function cat(){if(CAT)return CAT;CAT=[];if(!window.CD)return CAT;
+function cat(){var n=Object.keys(window.CD||{}).length;if(CAT&&CAT.n===n)return CAT;CAT=[];CAT.n=n;if(!n)return CAT;
  Object.keys(CD).forEach(function(k){var c=CD[k];
   (c.a||[]).forEach(function(a,i){var f=fxOf(a.e);if(f)CAT.push({id:k+":"+i,n:a.n,k:k,e:a.e,u:1,f:f})});
   if(/-T\d/.test(k)&&c.e){var f=fxOf(c.e);if(f)CAT.push({id:k,n:c.name,k:k,e:c.e,u:0,f:f})}});

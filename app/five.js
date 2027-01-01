@@ -47,7 +47,7 @@ function allSq(){return recs().concat(S.squads)}
 // Squad editor: hidden input sqsz. Log game: the scenario's size, or the Game size dropdown when the scenario's size isn't known. Challenger Cup is always 3v3.
 function fsz(c){var f=$(c==="sq"?"#sf":"#gf");if(!f)return 3;if(c==="sq")return f.elements.sqsz&&f.elements.sqsz.value==="5"?5:3;
  if(f.elements.fmt&&f.elements.fmt.value==="cc")return 3;var s=scnSz(f.elements.s.value);if(s)return s;return f.elements.gsz&&f.elements.gsz.value==="5"?5:3}
-function carOpts(){return S.lib.u.concat(window.CW?CW.us():[]).filter(isCar)}
+function carOpts(){return PX.us(S.lib.u).concat(window.CW?CW.us():[]).filter(isCar)}
 function carSlot(f,c){return '<div class="crw" id="crw-'+c+'" hidden>'+UI.prow(f,c,"cr",1,"Carrier",f==="sf"?1:0)+'</div>'}
 function carSel(c){return '<fieldset class="crf"><legend>Carrier</legend><div class="ur">'+sel(c+"cr0",carOpts(),"Carrier")+'</div></fieldset>'}
 function crOf(f,c){var s=f.elements[c+"cr0"];return s&&s.value||""}

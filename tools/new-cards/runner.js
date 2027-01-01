@@ -50,6 +50,12 @@ const LAY={
 'ST01-U03':{left:'c',split:.5,guns:'vh',head:'LrB',nook:['bl'],ring:'-',run:'#bcb7ab',bits:'fist bracket cap ball fin'},
 'ST01-U04':{left:'b',split:.52,guns:'hh',head:'lRB',nook:['tr'],ring:'t.58',run:'#d6a0a0',bits:'cap ball vern toe plate'},
 'ST01-U05':{left:'f',split:.48,guns:'mh',head:'TBlr',nook:[],ring:'b.66',run:'#a98a9c',bits:'joint fin plate cap bracket'},
+'EX03-U01':{left:'b',split:.5,guns:'hh',head:'TlR',nook:[],ring:'b.64',run:'#8fb3d1',bits:'joint vern cap plate toe'},
+'EX03-U02':{left:'e',split:.5,guns:'hv',head:'TBR',nook:['tl'],ring:'m',run:'#9dbb92',bits:'cap bracket toe block vent'},
+'EX03-U03':{left:'p',split:.5,guns:'h',head:'RBT',nook:['br'],ring:'t.66',run:'#b3bd86',bits:'vern fin cap ball joint'},
+'EX04-U01':{left:'d',split:.5,guns:'hm',head:'BLR',nook:[],ring:'m',run:'#a8b6e2',bits:'fin star joint plate cap'},
+'EX04-U02':{left:'a',split:.5,guns:'mh',head:'LRB',nook:[],ring:'b.34',run:'#8fa9b3',bits:'fin bracket fist joint vern'},
+'EX04-U03':{left:'g',split:.48,guns:'hw',head:'TLrB',nook:[],ring:'-',run:'#d99c86',bits:'vent cap block fist plate'},
 'ST01-U06':{left:'g',split:.5,guns:'vw',head:'LRT',nook:['br'],ring:'m',run:'#9fadd6',bits:'plate cap fist joint vern'}};
 const PLAINLAY={left:'a',split:.5,guns:'hh',head:'TBLR',nook:[],ring:'m',run:'#b4bdc7',bits:'cap joint block fist vern'};
 

@@ -3,23 +3,23 @@
 const {kit}=require('./runner.js'),{lines,reach,ext,parts}=require('./outline.js');
 // runner colours, and sets of spare parts from PART in runner.js
 const RUN={command:'#a3add8',response:'#e6bb8a',attack:'#dc9a9a',token:'#b7c0ca'},SETS=['cap joint vern fist plate','block ball toe cap vent','bracket plate cap joint vern','fist vent joint toe cap','vern cap block ball bracket'];
-// g: {small: 1 for the small picture, type, tone: [colour, ink], art: the picture round 0,0, unit: the unit's head or null, headtb: 1 to join the head at top and bottom only (its horns are in the way at the side), join: from JOIN in design.js,
+// g: {small: 1 for the small picture, type, tone: [colour, ink], art: the picture round 0,0, unit: the unit's head or null, headz: makes the head smaller, headtb: 1 to join the head at top and bottom only (its horns are in the way at the side), join: from JOIN in design.js (z there makes the picture smaller, y says how far down the side joins go, 0 to 1),
 //     icon(x,y,w,h): what goes on the type panel, x0,y0,x1,y1: frame, plate}
 module.exports=(k,g)=>{g.bad=m=>{if(process.env.TRY)console.log(k,small?'small':'',m);else throw Error(k+(small?' small: ':': ')+m)};const h=[...k].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),L={run:RUN[g.type],bits:SETS[h%5]},{x0,y0,x1,y1,small,unit}=g,K=kit(L,g),{bar,cells,gate,bit,strip,R,f}=K;let main='';K.frame();
  // a drawing in the middle of a cell, as large as it can be
- const put=(svg,a,b,c,d,pad,max)=>{const base=lines(svg),e=ext(base),s=Math.min((c-a-pad)/(e[2]-e[0]),(d-b-pad)/(e[3]-e[1]),max),x=(a+c)/2-s*(e[0]+e[2])/2,y=(b+d)/2-s*(e[1]+e[3])/2;main+=`<g transform="translate(${f(x)} ${f(y)}) scale(${s.toFixed(3)})">${svg}</g>`;g.s=s;return base.map(l=>[x+l[0]*s,y+l[1]*s,x+l[2]*s,y+l[3]*s,l[4]])};
- const head=(a,b,c,d,sides)=>{const ls=put(unit,a,b,c,d,small?30:26,2),e=ext(ls);for(const t of sides){const V=t==='t'||t==='b';gate(ls,t,{t:b,b:d,l:a,r:c}[t],V?(a+c)/2:(b+d)/2,(V?e[2]-e[0]:e[3]-e[1])*.36)}};
+ const put=(svg,a,b,c,d,pad,max,z=1)=>{const base=lines(svg),e=ext(base),s=Math.min((c-a-pad)/(e[2]-e[0]),(d-b-pad)/(e[3]-e[1]),max)*z,x=(a+c)/2-s*(e[0]+e[2])/2,y=(b+d)/2-s*(e[1]+e[3])/2;main+=`<g transform="translate(${f(x)} ${f(y)}) scale(${s.toFixed(3)})">${svg}</g>`;g.s=s;return base.map(l=>[x+l[0]*s,y+l[1]*s,x+l[2]*s,y+l[3]*s,l[4]])};
+ const head=(a,b,c,d,sides)=>{const ls=put(unit,a,b,c,d,small?30:26,2,g.headz),e=ext(ls);for(const t of sides){const V=t==='t'||t==='b';gate(ls,t,{t:b,b:d,l:a,r:c}[t],V?(a+c)/2:(b+d)/2,(V?e[2]-e[0]:e[3]-e[1])*.36)}};
  // the card's picture: every part of it is joined to the runner at its outer edge. A stub goes straight from a side of the cell to the
  // part, away from the cell's corners, and never past or through another part or a flash
- const pic=(a,b,c,d)=>{const ls=put(g.art,a,b,c,d,small?48:40,1.5),P=parts(ls,9*g.s),all=P.flatMap(p=>p.ls),C=[],used=[];
+ const pic=(a,b,c,d)=>{const ls=put(g.art,a,b,c,d,small?48:40,1.5,g.join&&g.join.z),P=parts(ls,9*g.s),all=P.flatMap(p=>p.ls),C=[],used=[];
   P.forEach((p,n)=>{if(p.flash)return;const other=all.filter(l=>!p.ls.includes(l)),[X0,Y0,X1,Y1]=p.box;
    ['l','r','t','b'].forEach((t,ti)=>{const V=t==='t'||t==='b',u=t==='t'||t==='l'?1:-1,e={t:b,b:d,l:a,r:c}[t],lo=Math.max(V?X0:Y0,(V?a:b)+30),hi=Math.min(V?X1:Y1,(V?c:d)-30),at=(q,l)=>V?reach(l,q,e,0,u):reach(l,e,q,u,0);
     for(let q=lo+3;q<=hi-3;q+=2){const m=at(q,p.ls);if(m===Infinity||m<8)continue;if([-9,-4,0,4,9].some(k=>at(q+k,other)<m+4)||[-8,8].some(k=>at(q+k,p.ls)<m-16))continue;
-     const un=Math.min(30,Math.abs(at(q-3,p.ls)-m))+Math.min(30,Math.abs(at(q+3,p.ls)-m)),mid=V?(X0+X1)/2:(Y0+Y1)/2;C.push({n,t,q,m,e,V,u,s:V?[q,Math.min(e,e+u*m),q,Math.max(e,e+u*m)]:[Math.min(e,e+u*m),q,Math.max(e,e+u*m),q],c:m*.7+un*1.6+Math.abs(q-mid)*.35+(m<14?12:0)+(h>>ti*3&7)*3})}})});
+     const un=Math.min(30,Math.abs(at(q-3,p.ls)-m))+Math.min(30,Math.abs(at(q+3,p.ls)-m)),mid=V?(X0+X1)/2:Y0+(Y1-Y0)*(g.join&&g.join.y||.5);C.push({n,t,q,m,e,V,u,s:V?[q,Math.min(e,e+u*m),q,Math.max(e,e+u*m)]:[Math.min(e,e+u*m),q,Math.max(e,e+u*m),q],c:m*.7+un*1.6+Math.abs(q-mid)*.35+(m<14?12:0)+(h>>ti*3&7)*3})}})});
   const ok=x=>!used.some(y=>x.s[0]<y.s[2]+24&&y.s[0]<x.s[2]+24&&x.s[1]<y.s[3]+24&&y.s[1]<x.s[3]+24),add=(l,w)=>{const x=l.filter(ok).sort((p,q)=>p.c+w(p)-q.c-w(q))[0];if(x)used.push(x);return x};
   const J=g.join&&(g.join.parts||g.join);
   if(J){if(J.length!==P.length)g.bad(`JOIN has ${J.length} parts, its picture ${P.length}`);
-   J.forEach((w,n)=>{if(typeof w==='string')for(const t of w)add(C.filter(x=>x.n===n&&x.t===t),()=>0)||g.bad(`part ${n} can't be joined from ${t}`)});
+   J.forEach((w,n)=>{if(typeof w==='string')for(const t of w)add(C.filter(x=>x.n===n&&x.t===t&&!used.some(y=>y.n===n&&y.t===t&&Math.abs(y.q-x.q)<(x.V?P[n].box[2]-P[n].box[0]:P[n].box[3]-P[n].box[1])*.4)),()=>0)||g.bad(`part ${n} can't be joined from ${t}`)});
    J.forEach((w,n)=>{if(w>0)for(let i=0;i<w;i++)add(C.filter(x=>x.n===n&&!used.some(y=>y.n===n&&y.t===x.t)),x=>used.some(y=>y.n!==n&&y.t===x.t)?10:0)||g.bad(`part ${n} has only ${i} joins`)});
    for(const pair of g.join.link||[]){const [A,B]=pair.map(n=>P[n]),V=!g.join.flat&&Math.abs(A.box[1]-B.box[1])>Math.abs(A.box[0]-B.box[0]),[lo,hi]=V?[Math.max(A.box[0],B.box[0]),Math.min(A.box[2],B.box[2])]:[Math.max(A.box[1],B.box[1]),Math.min(A.box[3],B.box[3])],mid=(lo+hi)/2;let L=null;
     // from the edge of one part straight across the gap to the other, near the middle

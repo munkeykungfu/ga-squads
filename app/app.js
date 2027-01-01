@@ -116,8 +116,8 @@ function ftSel(id,v){return '<select id="'+id+'"><option value="">All game types
 function sqBy(id){for(var i=0;i<S.squads.length;i++)if(S.squads[i].id===id)return S.squads[i];return recBy(id)}
 function sqRec(id,gf,p){var r={n:0,w:0,l:0,d:0};S.games.forEach(function(g){if(gf&&!gf(g))return;var z=win(g);["red","blue"].forEach(function(c){if(g[c].sq!==id||p&&g[c].p!==p)return;r.n++;if(z===c)r.w++;else if(z==="draw")r.d++;else if(z)r.l++})});return r}
 function recTxt(r){return r.n?r.n+(r.n===1?" game":" games")+": "+r.w+" won, "+r.l+" lost"+(r.d?", "+r.d+" drawn":""):"Not played yet"}
-function units(u,c){var h="";for(var i=0;i<MAXU;i++)h+='<div class="ur">'+sel(c+"u"+i,S.lib.u.concat(window.CW?CW.us():[]),"Unit "+(i+1))+'<span class="pill" id="pl-'+c+"u"+i+'" hidden></span></div>';return h}
-function cards(c){var L=S.lib.t.concat(window.CW?CW.ts():[]),h="";for(var i=0;i<tS(c);i++)h+=c==="sq"?selT(c+"t"+i,L,"Card "+(i+1)):'<div class="tr">'+selT(c+"t"+i,L,"Card "+(i+1))+'<label class="ply"><input type="checkbox" name="'+c+'pl'+i+'"> Played</label></div>';return h}
+function units(u,c){var h="";for(var i=0;i<MAXU;i++)h+='<div class="ur">'+sel(c+"u"+i,PX.us(S.lib.u).concat(window.CW?CW.us():[]),"Unit "+(i+1))+'<span class="pill" id="pl-'+c+"u"+i+'" hidden></span></div>';return h}
+function cards(c){var L=PX.ts(S.lib.t).concat(window.CW?CW.ts():[]),h="";for(var i=0;i<tS(c);i++)h+=c==="sq"?selT(c+"t"+i,L,"Card "+(i+1)):'<div class="tr">'+selT(c+"t"+i,L,"Card "+(i+1))+'<label class="ply"><input type="checkbox" name="'+c+'pl'+i+'"> Played</label></div>';return h}
 function fillSide(f,c,u,t,cr){for(var i=0;i<MAXU;i++)f.elements[c+"u"+i].value=u[i]||"";for(i=0;i<tS(c);i++)f.elements[c+"t"+i].value=t[i]||"";if(f.elements[c+"cr0"])f.elements[c+"cr0"].value=cr||""}
 function pick(f,c,k,m){var a=[],i;for(i=0;i<k;i++){var v=f.elements[c+m+i].value;if(v)a.push(v)}return a}
 function same(a,b){return a.length===b.length&&a.slice().sort().join("|")===b.slice().sort().join("|")}
@@ -356,4 +356,5 @@ if(!S.v2){SC.forEach(function(n){if(S.lib.s.indexOf(n)<0)S.lib.s.push(n)});S.v2=
 if(!S.sv1){sv1(S);save()}
 if(!S.dx5){dx5(S);save()}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+PX.set(NC.owner()); // after the lines above, which copy SEED and SEEDT into the saved lists
 R();
